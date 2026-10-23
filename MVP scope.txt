@@ -41,5 +41,9 @@ choose from a set list of software
 Needs discussed:
 
 1. what if user does not have a PC
+discussed response: let users leave the form blank
 
 2. is the AI agent an agreed requirement
+
+3. applications page
+- applications page is not a requirement. 

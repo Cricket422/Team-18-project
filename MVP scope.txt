@@ -1,0 +1,49 @@
+our website must:
+
+1. be well designed and easy to navigate
+-users should be able to find what theyre looking for easily
+
+2. let users can input their computer specs to see if their computer can use an application of their choice
+-main purpose of the website
+
+3. be usable on mobile and desktop devices
+-allows users to access the website to wishlist or buy new parts
+
+4. let users create an account
+-allows them to view their machine and any machines theyve saved
+
+5. tell the user if the PC what they're lacking in components, and redirect them to new or pre-owned parts
+- gives the user what they need to buy and where
+
+6. let the user view recommendations and save them
+- lets the user come back and make purchases when theyre able to
+
+7. allow the user to give feedback
+- allows for the website to be improved overtime
+
+8. make use of APIs to gain information on available hardware components and application specifications
+OR
+choose from a set list of software
+-gives us an up to date look at hardware and software
+
+9. interact with databases and APIs through Java
+- requirement to save user accounts and recieve hardware recommendations
+
+10. have proper security in place
+- required by law
+
+11. have admin access where admins can edit user and hardware details
+-allows admins to delete user accounts and add new hardware
+
+12. not let users access any admin details
+- security risk
+
+Needs discussed:
+
+1. what if user does not have a PC
+discussed response: let users leave the form blank
+
+2. is the AI agent an agreed requirement
+
+3. applications page
+- applications page is not a requirement. 

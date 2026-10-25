@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Find Your PC Specifications</title>
+    <!--Bootstrap css-->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+>
+    <link rel="stylesheet" href="hardware-guide.css">
+    <script src="hardware-guide.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>Find Your PC Specifications</h1>
+
+        <p>
+            Not sure what hardware is inside your computer?
+            Follow these simple steps to find the information
+            needed to check compatible upgrades.
+        </p>
+    </header>
+
+    <main class="container my-5">
+
+    <h2 class="mb-3">How to find your hardware information</h2>
+    <div class="alert alert-info" role="note">
+    <strong>Tip:</strong> This guide opens in a separate tab.
+    Once you have found your PC specifications,
+    close this tab to return to your form.
+    </div>
+    <p class="text-muted mb-4">
+        Select a component below to see step-by-step instructions.
+        These instructions are intended for Windows 10 and Windows 11.
+    </p>
+
+    <div class="accordion" id="hardwareAccordion">
+
+        <!-- CPU -->
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="cpuHeading">
+                <button class="accordion-button" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#cpuInstructions"
+                        aria-expanded="true"
+                        aria-controls="cpuInstructions">
+                    1. Processor (CPU)
+                </button>
+            </h3>
+
+            <div id="cpuInstructions"
+                 class="accordion-collapse collapse show"
+                 aria-labelledby="cpuHeading"
+                 data-bs-parent="#hardwareAccordion">
+
+                <div class="accordion-body">
+                    <ol>
+                        <li>Press <kbd>Windows + I</kbd> to open Settings.</li>
+                        <li>Select <strong>System</strong>.</li>
+                        <li>Open <strong>About</strong>.</li>
+                        <li>Find the <strong>Processor</strong> field.</li>
+                    </ol>
+
+                    <p><strong>Example:</strong> Intel Core i5-12400</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RAM -->
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="ramHeading">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#ramInstructions"
+                        aria-expanded="false"
+                        aria-controls="ramInstructions">
+                    2. Memory (RAM)
+                </button>
+            </h3>
+
+            <div id="ramInstructions"
+                 class="accordion-collapse collapse"
+                 aria-labelledby="ramHeading"
+                 data-bs-parent="#hardwareAccordion">
+
+                <div class="accordion-body">
+                    <ol>
+                        <li>Press <kbd>Windows + I</kbd>.</li>
+                        <li>Go to <strong>System → About</strong>.</li>
+                        <li>Find <strong>Installed RAM</strong>.</li>
+                    </ol>
+
+                    <p><strong>Example:</strong> 16 GB</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- GPU -->
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="gpuHeading">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#gpuInstructions"
+                        aria-expanded="false"
+                        aria-controls="gpuInstructions">
+                    3. Graphics Card (GPU)
+                </button>
+            </h3>
+
+            <div id="gpuInstructions"
+                 class="accordion-collapse collapse"
+                 aria-labelledby="gpuHeading"
+                 data-bs-parent="#hardwareAccordion">
+
+                <div class="accordion-body">
+                    <ol>
+                        <li>Right-click the <strong>Start</strong> button.</li>
+                        <li>Select <strong>Device Manager</strong>.</li>
+                        <li>Expand <strong>Display adapters</strong>.</li>
+                        <li>Find your graphics card model.</li>
+                    </ol>
+
+                    <p><strong>Example:</strong> NVIDIA GeForce GTX 1660</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Motherboard -->
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="motherboardHeading">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#motherboardInstructions"
+                        aria-expanded="false"
+                        aria-controls="motherboardInstructions">
+                    4. Motherboard
+                </button>
+            </h3>
+
+            <div id="motherboardInstructions"
+                 class="accordion-collapse collapse"
+                 aria-labelledby="motherboardHeading"
+                 data-bs-parent="#hardwareAccordion">
+
+                <div class="accordion-body">
+                    <ol>
+                        <li>Press <kbd>Windows + R</kbd>.</li>
+                        <li>Type <code>msinfo32</code> and press Enter.</li>
+                        <li>Find <strong>BaseBoard Manufacturer</strong>.</li>
+                        <li>Find <strong>BaseBoard Product</strong>.</li>
+                    </ol>
+
+                    <p><strong>Example:</strong> ASUS PRIME B660M-A</p>
+
+                    <div class="alert alert-warning" role="alert">
+                        Some computers may not display the full motherboard
+                        model. Check the manufacturer's documentation if
+                        this information is missing.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Storage -->
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="storageHeading">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#storageInstructions"
+                        aria-expanded="false"
+                        aria-controls="storageInstructions">
+                    5. Storage (HDD / SSD)
+                </button>
+            </h3>
+
+            <div id="storageInstructions"
+                 class="accordion-collapse collapse"
+                 aria-labelledby="storageHeading"
+                 data-bs-parent="#hardwareAccordion">
+
+                <div class="accordion-body">
+                    <ol>
+                        <li>Open <strong>Task Manager</strong>.</li>
+                        <li>Select the <strong>Performance</strong> tab.</li>
+                        <li>Choose a disk.</li>
+                        <li>Check its type and model, if displayed.</li>
+                    </ol>
+
+                    <div class="alert alert-info" role="alert">
+                        Knowing whether a drive is an HDD or SSD is not
+                        enough to confirm compatibility. You may also need
+                        to check whether your motherboard supports SATA
+                        or the relevant M.2 interface.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Windows -->
+        <div class="accordion-item">
+            <h3 class="accordion-header" id="windowsHeading">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#windowsInstructions"
+                        aria-expanded="false"
+                        aria-controls="windowsInstructions">
+                    6. Windows Version
+                </button>
+            </h3>
+
+            <div id="windowsInstructions"
+                 class="accordion-collapse collapse"
+                 aria-labelledby="windowsHeading"
+                 data-bs-parent="#hardwareAccordion">
+
+                <div class="accordion-body">
+                    <ol>
+                        <li>Press <kbd>Windows + I</kbd>.</li>
+                        <li>Open <strong>System → About</strong>.</li>
+                        <li>Find <strong>Windows specifications</strong>.</li>
+                    </ol>
+
+                    <p><strong>Example:</strong> Windows 11 Pro</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+</main>
+    <!-- Bootstrap 5.3 JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

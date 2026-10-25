@@ -1,0 +1,7 @@
+# IntelliJ settings are personal; each person's IntelliJ creates its own
+.idea/
+*.iml
+out/
+
+# macOS Finder files
+.DS_Store

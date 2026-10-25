@@ -1,0 +1,186 @@
+app_id,app_name,category
+1,Google Chrome,Browser
+2,Microsoft Edge,Browser
+3,Mozilla Firefox,Browser
+4,Safari,Browser
+5,Opera,Browser
+6,Brave,Browser
+7,Microsoft Word,Office
+8,Microsoft Excel,Office
+9,Microsoft PowerPoint,Office
+10,Microsoft Outlook,Office
+11,Microsoft OneNote,Office
+12,Google Docs,Office
+13,Google Sheets,Office
+14,Google Slides,Office
+15,LibreOffice,Office
+16,"Apple iWork (Pages, Numbers, Keynote)",Office
+17,Notion,Productivity
+18,Evernote,Productivity
+19,Adobe Acrobat Reader,Productivity
+20,Grammarly,Productivity
+21,Zoom,Communication
+22,Microsoft Teams,Communication
+23,Slack,Communication
+24,Discord,Communication
+25,WhatsApp Desktop,Communication
+26,Telegram Desktop,Communication
+27,Google Meet,Communication
+28,Mozilla Thunderbird,Communication
+29,Cisco Webex,Communication
+30,Microsoft OneDrive,Cloud storage
+31,Google Drive for desktop,Cloud storage
+32,Dropbox,Cloud storage
+33,iCloud,Cloud storage
+34,ChatGPT,AI assistant
+35,Claude,AI assistant
+36,Microsoft Copilot,AI assistant
+37,Google Gemini,AI assistant
+38,Perplexity,AI assistant
+39,Spotify,Media
+40,VLC Media Player,Media
+41,Netflix,Media
+42,Windows Media Player,Media
+43,Audacity,Media
+44,OBS Studio,Media
+45,HandBrake,Media
+46,Adobe Photoshop,Creative
+47,Adobe Premiere Pro,Creative
+48,Adobe After Effects,Creative
+49,Adobe Lightroom Classic,Creative
+50,Adobe InDesign,Creative
+51,Canva,Creative
+52,Figma,Creative
+53,Blender,Creative
+54,DaVinci Resolve,Creative
+55,Final Cut Pro,Creative
+56,CapCut,Creative
+57,Paint.NET,Creative
+58,Visual Studio Code,Development
+59,Visual Studio,Development
+60,Git / GitHub Desktop,Development
+61,IntelliJ IDEA,Development
+62,PyCharm,Development
+63,Xcode,Development
+64,Android Studio,Development
+65,Docker Desktop,Development
+66,Notepad++,Development
+67,Postman,Development
+68,Cursor,Development
+69,Steam,Gaming
+70,Epic Games Launcher,Gaming
+71,Xbox app,Gaming
+72,EA app,Gaming
+73,Minecraft (Java Edition),Gaming
+74,Roblox,Gaming
+75,Fortnite,Gaming
+76,League of Legends,Gaming
+77,Counter-Strike 2,Gaming
+78,7-Zip,Utility
+79,WinRAR,Utility
+80,Malwarebytes,Security
+81,Microsoft Defender,Security
+82,Norton Antivirus,Security
+83,1Password,Security
+84,TeamViewer,Utility
+85,AnyDesk,Utility
+86,NordVPN,Security
+87,Microsoft PowerToys,Utility
+88,AutoCAD,Business
+89,Salesforce,Business
+90,QuickBooks,Business
+91,Trello,Business
+92,Asana,Business
+93,Valorant,Gaming
+94,Grand Theft Auto V (Enhanced),Gaming
+95,Cyberpunk 2077,Gaming
+96,Baldur's Gate 3,Gaming
+97,Dota 2,Gaming
+98,Apex Legends,Gaming
+99,Call of Duty (Black Ops 7 / Warzone),Gaming
+100,Rocket League,Gaming
+101,Overwatch 2,Gaming
+102,Elden Ring,Gaming
+103,The Sims 4,Gaming
+104,EA Sports FC 26,Gaming
+105,PUBG: Battlegrounds,Gaming
+106,Marvel Rivals,Gaming
+107,Helldivers 2,Gaming
+108,Genshin Impact,Gaming
+109,Stardew Valley,Gaming
+110,Rainbow Six Siege X,Gaming
+111,Microsoft Flight Simulator 2024,Gaming
+112,NVIDIA App,Hardware tool
+113,AMD Software: Adrenalin Edition,Hardware tool
+114,MSI Afterburner,Hardware tool
+115,Logitech G HUB,Hardware tool
+116,Razer Synapse,Hardware tool
+117,CPU-Z,Hardware tool
+118,HWiNFO,Hardware tool
+119,Unreal Engine 5,3D / game dev
+120,Unity,3D / game dev
+121,Autodesk Maya,3D / game dev
+122,Autodesk 3ds Max,3D / game dev
+123,Cinema 4D,3D / game dev
+124,ZBrush,3D / game dev
+125,SketchUp,3D / CAD
+126,Autodesk Fusion,3D / CAD
+127,SOLIDWORKS,3D / CAD
+128,Autodesk Revit,3D / CAD
+129,Krita,Creative
+130,Clip Studio Paint,Creative
+131,Adobe Express,Creative
+132,Adobe Lightroom (desktop),Creative
+133,Shotcut,Creative
+134,Kdenlive,Creative
+135,Ableton Live,Audio
+136,FL Studio,Audio
+137,Logic Pro,Audio
+138,GarageBand,Audio
+139,Adobe Audition,Audio
+140,REAPER,Audio
+141,Steinberg Cubase,Audio
+142,LM Studio,Local AI
+143,Ollama,Local AI
+144,ComfyUI,Local AI
+145,GitHub Copilot,AI assistant
+146,Python,Development
+147,Node.js,Development
+148,Eclipse IDE,Development
+149,Sublime Text,Development
+150,Anaconda / Jupyter,Development
+151,RStudio,Development
+152,MATLAB,Development
+153,Windows Subsystem for Linux (WSL),Development
+154,Oracle VirtualBox,Development
+155,VMware Workstation Pro,Development
+156,Windows Terminal,Development
+157,Tableau Desktop,Data / analytics
+158,Power BI Desktop,Data / analytics
+159,Obsidian,Productivity
+160,Todoist,Productivity
+161,Microsoft To Do,Productivity
+162,Microsoft Visio,Productivity
+163,Microsoft Access,Productivity
+164,Microsoft Project,Productivity
+165,Miro,Productivity
+166,Airtable,Productivity
+167,monday.com,Productivity
+168,ClickUp,Productivity
+169,Zotero,Productivity
+170,Calibre,Productivity
+171,YouTube,Media
+172,Plex Media Server,Media
+173,Kodi,Media
+174,Amazon Prime Video,Media
+175,Disney+,Media
+176,Audible,Media
+177,Facebook Messenger,Communication
+178,Proton Mail,Communication
+179,Bitdefender,Security
+180,McAfee,Security
+181,ExpressVPN,Security
+182,Proton VPN,Security
+183,KeePassXC,Security
+184,Macrium Reflect,Utility
+185,Everything (voidtools),Utility

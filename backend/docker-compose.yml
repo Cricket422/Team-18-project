@@ -1,0 +1,28 @@
+# Local PostgreSQL with the real catalogue, for running the API against real data.
+#
+#   docker compose up -d          start it (first start loads the data; takes ~10 seconds)
+#   docker compose down           stop it (data is kept)
+#   docker compose down -v        stop it and delete the data (next "up" reloads from docker/initdb)
+#
+# The API's defaults in application.properties already match this database (user web_app, password change-me).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hardware-db
+    environment:
+      POSTGRES_DB: hardware
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+      - hardware-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hardware"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  hardware-db-data:

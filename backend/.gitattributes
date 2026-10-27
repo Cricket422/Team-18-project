@@ -1,0 +1,4 @@
+# Files that run inside Docker (Linux) must keep Unix line endings, even when checked out on Windows.
+# Without this, Git for Windows converts them to CRLF and the database set-up script fails.
+*.sh               text eol=lf
+docker/initdb/**   text eol=lf

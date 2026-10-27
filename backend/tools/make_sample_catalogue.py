@@ -35,6 +35,6 @@ data = {
 for r in data["verdict_type"]: r["runs"] = bool(r["runs"])
 for r in data["compatibility"]: r["is_native_os"] = bool(r["is_native_os"])
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "sample-catalogue.json")
-with open(out, "w") as f:
+with open(out, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=1)
 print({k: len(v) for k, v in data.items()})

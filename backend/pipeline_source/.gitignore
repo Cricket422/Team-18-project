@@ -1,0 +1,11 @@
+# Files the pipeline generates. Rebuild them with:  python run_all.py  (python3 on macOS/Linux)
+/applications.csv
+/requirements_by_os.csv
+/cpu_benchmarks.csv
+/gpu_benchmarks.csv
+/*.xlsx
+/computers/*.csv
+/computers/*.xlsx
+/database/hardware.db
+/database/postgres/load/
+__pycache__/

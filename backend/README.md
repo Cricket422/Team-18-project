@@ -30,11 +30,13 @@ This starts PostgreSQL 16 and, on the first start only, loads the full catalogue
 |---|---|
 | `docker compose down` | Stop the database. The data is kept. |
 | `docker compose down -v` | Stop it and delete the data. The next `up` loads everything again. |
-| `python3 tools/export_load_csvs.py path/to/hardware.db` | Refresh `docker/initdb/load/*.csv` after the pipeline produces a new `hardware.db`. Run `down -v` and then `up -d` afterwards. |
+| `python3 tools/export_load_csvs.py path/to/hardware.db` (on Windows, `python` instead of `python3`) | Refresh `docker/initdb/load/*.csv` after the pipeline produces a new `hardware.db`. Run `down -v` and then `up -d` afterwards. |
 
 The database is at `localhost:5432`, in a database called `hardware`. The admin login is `postgres` / `postgres`, which works in tools like pgAdmin or IntelliJ's Database panel. The API uses the read-only `web_app` login.
 
-If the database doesn't load, run `docker compose logs db` to see why. If the log says "permission denied", run `chmod -R a+rX docker` and then `docker compose down -v && docker compose up -d`.
+If the database doesn't load, run `docker compose logs db` to see why. If the log says "permission denied" (Mac or Linux), run `chmod -R a+rX docker`. Then run `docker compose down -v`, followed by `docker compose up -d`.
+
+**On Windows:** run commands one at a time rather than joining them with `&&`, because Windows PowerShell 5.1 (the default in IntelliJ's Terminal) doesn't support it. Docker Desktop needs WSL 2, which its installer sets up.
 
 If `docker compose up` says port 5432 is already in use, another PostgreSQL is running on your computer. Stop it, or change the left-hand port in `docker-compose.yml` (for example `"5433:5432"`) and set `DB_URL` to match.
 
@@ -65,9 +67,13 @@ Errors use the standard "problem details" JSON, with `status`, `detail` and, for
 { "apps": ["Microsoft Flight Simulator 2024", "DaVinci Resolve"], "limit": 5 }
 ```
 ```json
-[ { "computerId": "C022", "brand": "Alienware", "model": "m18 R2 (...)", "year": 2024,
-    "formFactor": "laptop", "os": "Windows", "appsAtRecommended": 1 }, ... ]
+[
+  { "computerId": "C022", "brand": "Alienware", "model": "m18 R2 (i9-14900HX, RTX 4090 Laptop 16 GB, 32 GB, 2 TB)",
+    "year": 2024, "formFactor": "laptop", "os": "Windows", "appsAtRecommended": 1 }
+]
 ```
+
+The real response lists up to `limit` computers; one is shown here.
 
 - App names must match `GET /api/applications` exactly. Unknown names give a **400** that lists them in `unknownApps`.
 - Duplicate names and extra spaces are removed before searching.
@@ -94,11 +100,13 @@ Returns the best verdicts first. With `includeLinux=true`, Linux verdicts are ad
 
 ```json
 { "computerId": "C063", "appName": "Microsoft Flight Simulator 2024", "verdict": "Fails minimum",
-  "detail": "RAM 8 GB < 16 GB; ...", "upgradePath": "Possibly",
+  "detail": "RAM 8 GB < 16 GB; CPU score 9500 < 10689; GPU score 1224 < 9636", "upgradePath": "Possibly",
   "issues": [ { "issueType": "fail", "component": "ram", "problem": "RAM 8 GB < 16 GB",
                 "required": "16 GB", "computerHas": "8 GB", "upgradePossible": "Yes",
-                "upgradeNote": "Add RAM to reach 16 GB ..." }, ... ] }
+                "upgradeNote": "Add RAM to reach 16 GB (4 DIMM slots, max 64 GB)" } ] }
 ```
+
+The real response has one entry in `issues` for each failing part (here also `cpu` and `gpu`); one is shown.
 
 ### `GET /api/applications?category=Gaming`: apps for the software picker
 
@@ -169,7 +177,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 
-To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db`. If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.
+To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.
 
 ## Not built yet
 

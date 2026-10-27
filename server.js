@@ -5,7 +5,7 @@ const path = require('path');
 const { GoogleGenAI } = require('@google/genai');
 
 const app = express();
-const PORT = 3000;
+const PORT = 8080;
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 

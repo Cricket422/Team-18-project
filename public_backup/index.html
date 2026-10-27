@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local AI Hardware Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+        }
+
+        #response {
+            background: #f4f4f4;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Ask the OpenDB AI Agent</h2>
+    <p>Query your locally hosted PC component dataset using Gemini.</p>
+
+    <textarea id="userQuery" placeholder="e.g., Which AMD CPUs are available in the dataset?"></textarea>
+    <button id="sendBtn" onclick="askAgent()">Submit Query</button>
+
+    <h3>Agent Response:</h3>
+    <div id="response">Your answer will appear here...</div>
+
+    <script>
+        async function askAgent() {
+            const query = document.getElementById('userQuery').value;
+            const responseDiv = document.getElementById('response');
+            const button = document.getElementById('sendBtn');
+
+            if (!query.trim()) return alert("Please enter a question.");
+
+            responseDiv.innerText = "Analyzing local database...";
+            button.disabled = true;
+
+            try {
+                // Fetch request pointing to your Express backend endpoint
+                const res = await fetch('/api/ask-hardware', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await res.json();
+
+                if (data.error) {
+                    responseDiv.innerText = "Error: " + data.error;
+                } else {
+                    responseDiv.innerText = data.answer;
+                }
+            } catch (err) {
+                responseDiv.innerText = "Failed to communicate with the local server.";
+                console.error(err);
+            } finally {
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

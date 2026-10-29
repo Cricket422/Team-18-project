@@ -1,5 +1,5 @@
 """Load the pipeline outputs into hardware.db using schema.sql. Run after ./run_all.sh."""
-import os, sqlite3
+import os, re, sqlite3
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -23,7 +23,31 @@ def load(table, df):
 
 apps = pd.read_csv(os.path.join(ROOT, "applications.csv"))
 load("application", apps)
-load("app_requirement", pd.read_csv(os.path.join(ROOT, "requirements_by_os.csv")))
+req = pd.read_csv(os.path.join(ROOT, "requirements_by_os.csv"))
+load("app_requirement", req)
+for c in ("min_cpu_score", "rec_cpu_score", "min_cpu_cores", "min_gpu_score", "rec_gpu_score"):
+    req[c] = req[c].round().astype("Int64")
+load("part_requirement", req)
+
+# Stand-alone CPUs and GPUs, with IDs built from their names so they don't change between rebuilds
+slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+cpus = pd.read_csv(os.path.join(ROOT, "cpu_benchmarks.csv"))
+gpus = pd.read_csv(os.path.join(ROOT, "gpu_benchmarks.csv"))
+parts = pd.concat([
+    pd.DataFrame({"component_id": "cpu-" + cpus.match_key.map(slug), "component_type": "cpu", "name": cpus.cpu_name,
+                  "brand": cpus.brand, "segment": cpus.segment, "score": cpus.cpu_mark,
+                  "single_thread_mark": cpus.single_thread_mark, "cores": cpus.cores, "threads": cpus.threads,
+                  "vram_gb": None, "integrated_gpu": cpus.integrated_gpu, "match_key": cpus.match_key,
+                  "aliases": cpus.aliases, "source": cpus.source}),
+    pd.DataFrame({"component_id": "gpu-" + gpus.match_key.map(slug), "component_type": "gpu", "name": gpus.gpu_name,
+                  "brand": gpus.brand, "segment": gpus.gpu_type, "score": gpus.g3d_mark,
+                  "single_thread_mark": None, "cores": None, "threads": None,
+                  "vram_gb": gpus.typical_vram_gb, "integrated_gpu": None, "match_key": gpus.match_key,
+                  "aliases": gpus.aliases, "source": gpus.source})], ignore_index=True)
+for c in ("score", "single_thread_mark", "cores", "threads"):
+    parts[c] = pd.to_numeric(parts[c]).round().astype("Int64")
+assert parts.component_id.is_unique, "two parts produce the same component_id"
+load("component", parts)
 comp = pd.read_csv(os.path.join(ROOT, "computers", "computers.csv"))
 for c in ("cpu_cores", "cpu_mark", "g3d_mark", "year"):
     comp[c] = comp[c].astype("Int64")
@@ -34,7 +58,7 @@ load("compatibility", x)
 load("compatibility_issue", pd.read_csv(os.path.join(ROOT, "computers", "compatibility_issues.csv")))
 con.commit()
 
-for t in ("verdict_type", "application", "app_requirement", "computer", "compatibility", "compatibility_issue"):
+for t in ("verdict_type", "application", "app_requirement", "part_requirement", "component", "computer", "compatibility", "compatibility_issue"):
     print(f"{t:22} {con.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]:>6}")
 bad = con.execute("PRAGMA foreign_key_check").fetchall()
 assert not bad, bad[:5]

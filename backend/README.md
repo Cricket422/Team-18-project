@@ -1,6 +1,6 @@
 # Hardware recommendation API
 
-Spring Boot REST API for the website. It reads the `catalogue` schema built by the data pipeline and answers the group's queries Q1–Q4 over HTTP.
+Spring Boot REST API for the website. It reads the `catalogue` schema built by the data pipeline and answers the group's queries Q1–Q4 over HTTP. It also lets users look up a stand-alone CPU or graphics card, check it against software, and get upgrade suggestions for a computer.
 
 ## Running it
 
@@ -8,7 +8,7 @@ You need Java 17 or newer. Open the folder in IntelliJ using **File → Open**, 
 
 ### Option A: no database (sample data)
 
-The `in-memory` profile serves 8 real computers and 8 real apps from `src/main/resources/sample-catalogue.json`. It's useful for frontend work.
+The `in-memory` profile serves 8 real computers, 8 real apps and every CPU and GPU (430 parts) from `src/main/resources/sample-catalogue.json`. It's useful for frontend work.
 
 In IntelliJ, open the run configuration for `HardwareApiApplication` and set **Active profiles** to `in-memory`. Or from a terminal:
 
@@ -24,7 +24,7 @@ With Docker Desktop running, open a terminal in this folder. In IntelliJ that's 
 docker compose up -d
 ```
 
-This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers and 35,150 verdicts, plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
+This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, and 35,150 verdicts, plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
 
 | Command | What it does |
 |---|---|
@@ -54,7 +54,7 @@ If `docker compose up` says port 5432 is already in use, another PostgreSQL is r
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters, results and computer details. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters, results, computer details, a **CPU & GPU** tab and upgrade suggestions. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
 
 ## Endpoints
@@ -112,6 +112,55 @@ The real response has one entry in `issues` for each failing part (here also `cp
 
 Returns `[ { "appId": 69, "appName": "Steam", "category": "Gaming" }, ... ]`, sorted by category and then name. Leave out `category` to get all apps.
 
+### CPUs and GPUs on their own
+
+These use two tables the pipeline adds: `component` (499 CPUs and GPUs with PassMark scores, including popular older parts back to about 2011) and `part_requirement` (each app's CPU and GPU requirements as numbers, per OS). Part IDs are built from the name, such as `gpu-rtx-3060` or `cpu-i5-8500`, so they stay the same when the data is rebuilt.
+
+### `GET /api/components?q=rtx 3060&type=gpu&limit=10`: find a part
+
+Every word must appear in the part's name, so `rtx 3060`, `i5 8500` and `ryzen 5 3600` all work. Exact matches come first, then shorter names. `type` (`cpu` or `gpu`) is optional, and `limit` is 1–50.
+
+```json
+[ { "componentId": "gpu-rtx-3060", "componentType": "gpu", "name": "GeForce RTX 3060", "brand": "NVIDIA",
+    "segment": "Discrete", "score": 16886, "cores": null, "threads": null, "vramGb": 12.0, "integratedGpu": null } ]
+```
+
+`GET /api/components/{id}` returns one part, or **404**.
+
+`GET /api/components/all?type=cpu` returns every part (about 500, so there's no paging) for a pick-from-a-list menu: CPUs before GPUs, then by brand, then by name. `type` is optional (`cpu` or `gpu`); anything else is a **400**.
+
+### `GET /api/components/{id}/software?os=Windows&app=Blender&app=Steam`: how a part does with software
+
+Leave out `app` to check every app. `os` is `Windows` (the default), `macOS` or `Linux`. The response has the part, a `summary` count for each verdict, and one entry for each app:
+
+```json
+{ "appName": "Microsoft Flight Simulator 2024", "verdict": "Below minimum",
+  "minimum": "Radeon RX 5700 or GeForce GTX 970", "minScore": 9636, "minVramGb": 4.0,
+  "reasons": ["G3D Mark 1224 is below the minimum of 9636 (Radeon RX 5700 or GeForce GTX 970)"],
+  "caveats": [], "notChecked": [] }
+```
+
+| Verdict | Meaning |
+|---|---|
+| Meets recommended / Meets minimum | Compared against the vendor's numbers |
+| Below minimum | `reasons` says why: score, cores, video memory or Apple silicon |
+| No specific requirement | The vendor gives nothing scoreable for this part (e.g. "Pentium 4 or newer") |
+| Can't tell | The minimum names a family ("Core i5"), not a model |
+| Runs in browser / Not available on this OS | From the app's availability on that OS |
+
+A part on its own can't show everything. AVX2, clock speed, DirectX or OpenGL level, RAM and storage are listed under `notChecked` instead of being guessed. The rules are the pipeline's own (`validation/run_verdicts_v2.py`), limited to one part. Across the full data, they agree with the pipeline's computer verdicts on every CPU and GPU score failure.
+
+### `GET /api/computers/{id}/upgrades?app=…&target=minimum&limit=5`: what to upgrade
+
+`target` is `minimum` (just run it) or `recommended` (run it well). For the CPU and the GPU separately, the response says whether the part falls short, whether it can be swapped (`Yes`, `Possibly`, `No` or `Not needed`), the computer's own upgrade note, and `suggestions`:
+
+- **Least powerful part that's enough first,** so users don't overbuy.
+- **GPUs:** desktop graphics cards only, with enough video memory. There are none when graphics are built in (all laptops). A note like "Low-profile PCIe cards only" is passed on, because size can't be checked.
+- **CPUs:** none when soldered. For socketed Intel desktops, only the generations the socket takes, read from notes like "Socketed: LGA1151 (Intel 8th–9th gen)".
+- **`otherIssues`** lists anything else that fails today (RAM, storage, OS version), with its own upgrade note.
+
+If the app has no version for the computer's OS, or only runs in a browser, `message` explains this and `parts` is empty.
+
 ## How it's organised
 
 Requests flow controller → service → DAO. The services and DAOs are interfaces, so Spring injects whichever implementation is active.
@@ -158,12 +207,51 @@ classDiagram
     CatalogueDao <|.. InMemoryCatalogueDao : in-memory profile
 ```
 
+The CPU/GPU features follow the same pattern, in their own classes so the classes above are unchanged:
+
+```mermaid
+classDiagram
+    direction TB
+    class ComponentController {
+        +search(String q, String type, int limit) List~ComponentSummary~
+        +listAll(String type) List~ComponentSummary~
+        +get(String componentId) ComponentSummary
+        +software(String componentId, String os, List~String~ apps) ComponentCheck
+    }
+    class UpgradeController {
+        +upgrades(String computerId, String app, String target, int limit) UpgradeAdvice
+    }
+    class ComponentService { <<interface>> }
+    class UpgradeService { <<interface>> }
+    class PartChecks { +check(ComponentSummary, PartRequirement) AppPartCheck }
+    class ComponentDao {
+        <<interface>>
+        +searchComponents(String type, List~String~ words, int limit)
+        +listComponents(String type)
+        +findComponent(String componentId)
+        +findPartRequirements(String os, List~String~ appNames)
+        +findComputerParts(String computerId)
+        +findUpgradeCandidates(String type, List~String~ segments, int minScore, BigDecimal minVramGb, String brand)
+    }
+    ComponentController --> ComponentService
+    UpgradeController --> UpgradeService
+    ComponentService <|.. ComponentServiceImpl
+    UpgradeService <|.. UpgradeServiceImpl
+    ComponentServiceImpl --> PartChecks
+    ComponentServiceImpl --> ComponentDao
+    UpgradeServiceImpl --> ComponentDao
+    UpgradeServiceImpl --> CatalogueDao : today's verdict and issues
+    ComponentDao <|.. SqlComponentDao : default profile
+    ComponentDao <|.. InMemoryComponentDao : in-memory profile
+```
+
 | Package | Contents |
 |---|---|
 | `controller` | HTTP only: reading the request, validation, and choosing the status code |
 | `service` | Rules, for example removing duplicate app names, rejecting unknown ones, and returning 404 for missing computers |
 | `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
+| `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`); never returned as-is |
 | `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
 
 **How the SQL differs from `05_queries.sql`:** queries use `:named` JDBC parameters, and lists are sent as real `text[]` arrays. "No filter" is an empty list instead of NULL. `LIMIT` is a parameter, and `computer_id` is an extra sort key so that ties always come back in the same order.
@@ -176,6 +264,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
+- **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
 To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.
 

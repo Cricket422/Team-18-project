@@ -74,6 +74,53 @@ CREATE TABLE computer (
     upgrade_source   TEXT
 );
 
+-- Each app's CPU/GPU requirements as numbers, per OS: used to check a single CPU or GPU against an app,
+-- and to suggest upgrade parts. One row per app_requirement row. NULL = not stated / not applicable.
+CREATE TABLE part_requirement (
+    app_id                      INTEGER NOT NULL,
+    os                          TEXT    NOT NULL,
+    min_cpu_score               INTEGER,           -- PassMark CPU Mark of the vendor's minimum CPU
+    rec_cpu_score               INTEGER,
+    min_cpu_cores               INTEGER,
+    min_cpu_ghz                 REAL,              -- not checkable from a CPU alone (no clock data); reported as not checked
+    requires_avx2               INTEGER CHECK (requires_avx2 IN (0, 1)),
+    requires_sse42              INTEGER CHECK (requires_sse42 IN (0, 1)),
+    requires_virtualisation     INTEGER CHECK (requires_virtualisation IN (0, 1)),
+    requires_apple_silicon      INTEGER CHECK (requires_apple_silicon IN (0, 1)),
+    rec_requires_apple_silicon  INTEGER CHECK (rec_requires_apple_silicon IN (0, 1)),
+    min_gpu_score               INTEGER,           -- PassMark G3D Mark of the vendor's minimum GPU
+    rec_gpu_score               INTEGER,
+    min_vram_shared_ok          INTEGER CHECK (min_vram_shared_ok IN (0, 1)),   -- 1 = integrated graphics count for min_vram_gb
+    rec_vram_shared_ok          INTEGER CHECK (rec_vram_shared_ok IN (0, 1)),
+    min_directx                 REAL,
+    min_opengl                  REAL,
+    requires_vulkan_1_3         INTEGER CHECK (requires_vulkan_1_3 IN (0, 1)),
+    requires_metal              INTEGER CHECK (requires_metal IN (0, 1)),
+    requires_certified_gpu      INTEGER CHECK (requires_certified_gpu IN (0, 1)),
+    PRIMARY KEY (app_id, os),
+    FOREIGN KEY (app_id, os) REFERENCES app_requirement(app_id, os)
+);
+
+-- Stand-alone CPUs and GPUs with their benchmark scores (from cpu_benchmarks.csv / gpu_benchmarks.csv).
+-- component_id is built from the part's name ('gpu-geforce-rtx-3060'), so it stays the same across rebuilds.
+CREATE TABLE component (
+    component_id        TEXT PRIMARY KEY,
+    component_type      TEXT    NOT NULL CHECK (component_type IN ('cpu', 'gpu')),
+    name                TEXT    NOT NULL,
+    brand               TEXT    NOT NULL,
+    segment             TEXT    NOT NULL,          -- CPU: 'Desktop', 'Laptop / low-power', 'Apple silicon', 'Arm (Windows)'
+                                                   -- GPU: 'Discrete', 'Laptop', 'Integrated', 'Workstation'
+    score               INTEGER NOT NULL,          -- PassMark CPU Mark (CPUs) or G3D Mark (GPUs)
+    single_thread_mark  INTEGER,                   -- CPUs only, where collected
+    cores               INTEGER,                   -- CPUs only
+    threads             INTEGER,                   -- CPUs only
+    vram_gb             REAL,                      -- GPUs only; NULL = integrated (shared memory)
+    integrated_gpu      TEXT,                      -- CPUs only: the built-in graphics, if any
+    match_key           TEXT    NOT NULL,          -- normalised name used for matching and search ranking
+    aliases             TEXT,                      -- other names, separated by '|'
+    source              TEXT
+);
+
 -- ---------------------------------------------------------------- results
 -- One row per computer x app x OS. Windows x86 PCs also have rows for os = 'Linux' (is_native_os = 0).
 CREATE TABLE compatibility (

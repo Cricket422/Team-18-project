@@ -292,3 +292,111 @@ for c in ["Intel N100", "Intel Core i3-N305", "Intel Core i7-11800H @ 2.30GHz"]:
 # Jasper Lake (16 EU) reports the generic 'Intel(R) UHD Graphics' name; PassMark's generic entry is an average across
 # Xe parts, so it overstates this chip – but it is far above every integrated-GPU minimum in the dataset, so verdicts are unaffected.
 IGPU["Intel Celeron N4500 @ 1.10GHz"] = "Intel UHD Graphics (Xe, 11th–13th gen)"
+
+# ---- Added 29 Oct 2026: popular older parts (roughly 2011–2017), so people reusing an older PC can find theirs ----
+# PassMark compare pages fetched 29 Oct 2026. (name, CPU Mark, single-thread, PassMark id, cores, threads)
+CPU_ID29 = "cpubenchmark.net/cpu.php?id={} (fetched 29 Oct 2026)"
+OLD_CPUS = [
+ ("Intel Core i3-2100 @ 3.10GHz", 1865, 1410, 749, 2, 4),
+ ("Intel Core i5-2500K @ 3.30GHz", 4145, 1697, 804, 4, 4),
+ ("Intel Core i7-2600K @ 3.40GHz", 5475, 1740, 868, 4, 8),
+ ("Intel Core i5-3470 @ 3.20GHz", 4654, 1930, 822, 4, 4),
+ ("Intel Core i7-3770K @ 3.50GHz", 6522, 2077, 2, 4, 8),
+ ("Intel Core i3-4130 @ 3.40GHz", 3332, 1872, 2015, 2, 4),
+ ("Intel Core i5-4570 @ 3.20GHz", 5225, 2025, 1896, 4, 4),
+ ("Intel Core i5-4590 @ 3.30GHz", 5381, 2080, 2234, 4, 4),
+ ("Intel Core i5-4670K @ 3.40GHz", 5592, 2142, 1921, 4, 4),
+ ("Intel Core i5-4690K @ 3.50GHz", 5680, 2184, 2284, 4, 4),
+ ("Intel Core i7-4770K @ 3.50GHz", 7150, 2160, 1919, 4, 8),
+ ("Intel Xeon E3-1230 v3 @ 3.30GHz", 6845, 2075, 1942, 4, 8),
+ ("Intel Core i7-5820K @ 3.30GHz", 9832, 1992, 2340, 6, 12),
+ ("Intel Core i5-6400 @ 2.70GHz", 5183, 1947, 2578, 4, 4),
+ ("Intel Core i3-7100 @ 3.90GHz", 4314, 2269, 2924, 2, 4),
+ ("Intel Core i5-7400 @ 3.00GHz", 5482, 2067, 2929, 4, 4),
+ ("Intel Core i5-7500 @ 3.40GHz", 6043, 2244, 2910, 4, 4),
+ ("Intel Core i5-7600 @ 3.50GHz", 6582, 2449, 2920, 4, 4),
+ ("Intel Core i5-7600K @ 3.80GHz", 6811, 2536, 2919, 4, 4),
+ ("Intel Pentium G3258 @ 3.20GHz", 2066, 1832, 2267, 2, 2),
+ ("Intel Pentium G4560 @ 3.50GHz", 3520, 2072, 2925, 2, 4),
+ ("AMD FX-8320 Eight-Core", 5478, 1465, 1782, 8, 8),
+ ("AMD FX-6350 Six-Core", 4653, 1578, 1910, 6, 6),
+ ("AMD A10-7850K APU", 3389, 1492, 2133, 4, 4),
+ ("AMD Athlon X4 860K", 3414, 1513, 2362, 4, 4),
+ ("AMD Ryzen 3 2200G", 6698, 2035, 3186, 4, 4),
+ ("AMD Ryzen 5 2400G", 8706, 2139, 3183, 4, 8),
+ ("AMD Ryzen 7 1700", 14729, 1996, 2970, 8, 16),
+ ("AMD Ryzen 7 1800X", 16267, 2196, 2966, 8, 16),
+ ("Intel Core i5-3210M @ 2.50GHz", 2464, 1514, 815, 2, 4),
+ ("Intel Core i5-3230M @ 2.60GHz", 2569, 1571, 1849, 2, 4),
+ ("Intel Core i5-4200U @ 1.60GHz", 2180, 1283, 1947, 2, 4),
+ ("Intel Core i5-4210U @ 1.70GHz", 2310, 1368, 2259, 2, 4),
+ ("Intel Core i7-4710HQ @ 2.50GHz", 5502, 1770, 2243, 4, 8),
+ ("Intel Core i5-5200U @ 2.20GHz", 2497, 1486, 2440, 2, 4),
+ ("Intel Core i7-5500U @ 2.40GHz", 2803, 1650, 2470, 2, 4),
+ ("Intel Core i5-6300U @ 2.40GHz", 3198, 1628, 2609, 2, 4),
+ ("Intel Core i7-6700HQ @ 2.60GHz", 6526, 1916, 2586, 4, 8),
+ ("Intel Core i7-7500U @ 2.70GHz", 3636, 1898, 2863, 2, 4),
+]
+EXTRA_CPUS += [(n, m, st, CPU_ID29.format(i)) for n, m, st, i, _, _ in OLD_CPUS]
+CORES.update({n: (c, t) for n, _, _, _, c, t in OLD_CPUS})
+# PassMark lists FX/A10/Athlon cores as modules, so those stay manufacturer specs
+CORES_FROM_PASSMARK |= {n for n, *_ in OLD_CPUS if not n.startswith(("AMD FX", "AMD A10", "AMD Athlon"))}
+
+G29 = "videocardbenchmark.net/compare (fetched 29 Oct 2026)"
+G29_LIST = "videocardbenchmark.net/mid_range_gpus.html (fetched 29 Oct 2026)"
+EXTRA_GPUS += [
+    # (name, G3D, type, typical VRAM GB, source)
+    ("GeForce GT 710", 617, "Discrete", 1, G29),        # sold with 1 or 2 GB; the smaller size, to be safe
+    ("GeForce GTX 750", 3281, "Discrete", 1, G29_LIST),
+    ("GeForce GTX 660", 4043, "Discrete", 2, G29),
+    ("GeForce GTX 680", 5617, "Discrete", 2, G29),
+    ("GeForce GTX 770", 5963, "Discrete", 2, G29),
+    ("GeForce GTX 780", 7975, "Discrete", 3, G29),
+    ("GeForce GTX 980 Ti", 13615, "Discrete", 6, G29),
+    ("Radeon R7 240", 897, "Discrete", 2, G29),
+    ("Radeon R7 260X", 3206, "Discrete", 2, G29_LIST),
+    ("Radeon HD 7850", 3907, "Discrete", 2, G29),
+    ("Radeon RX 460", 4097, "Discrete", 2, G29),
+    ("Radeon R9 390", 8746, "Discrete", 8, G29),
+    ("Radeon R9 390X", 9190, "Discrete", 8, G29),
+    ("Radeon R9 Fury", 9517, "Discrete", 4, G29),
+    ("GeForce 940MX", 1508, "Laptop", 2, G29),
+    ("GeForce MX130", 1793, "Laptop", 2, G29),
+    ("GeForce GTX 850M", 2532, "Laptop", 2, G29_LIST),
+    ("GeForce GTX 860M", 3091, "Laptop", 2, G29_LIST),
+    ("GeForce GTX 960M", 3371, "Laptop", 2, G29_LIST),
+    ("GeForce GTX 1050 (Mobile)", 4463, "Laptop", 4, G29),
+    ("GeForce GTX 970M", 5714, "Laptop", 3, G29),
+    ("GeForce GTX 1050 Ti (Mobile)", 5918, "Laptop", 4, G29),
+    ("GeForce GTX 980M", 7387, "Laptop", 4, G29),
+    ("Intel HD 4400", 534, "Integrated", None, G29),
+    ("Intel HD 5000", 591, "Integrated", None, G29),
+    ("Intel HD 5500", 596, "Integrated", None, G29),
+    ("Intel Iris 6100", 893, "Integrated", None, G29),
+    ("Radeon RX Vega 11", 2085, "Integrated", None, G29_LIST),
+    ("Intel HD 610", 670, "Integrated", None, G29),
+    ("Radeon R7 (A10-7850K)", 920, "Integrated", None, G29),   # PassMark entry "Radeon R7 A10-7850K"
+]
+IGPU.update({
+    "Intel Core i5-2500K @ 3.30GHz": "Intel HD 3000", "Intel Core i7-2600K @ 3.40GHz": "Intel HD 3000",
+    "Intel Core i7-3770K @ 3.50GHz": "Intel HD 4000", "Intel Core i5-3210M @ 2.50GHz": "Intel HD 4000",
+    "Intel Core i5-3230M @ 2.60GHz": "Intel HD 4000",
+    "Intel Core i3-4130 @ 3.40GHz": "Intel HD 4400", "Intel Core i5-4200U @ 1.60GHz": "Intel HD 4400",
+    "Intel Core i5-4210U @ 1.70GHz": "Intel HD 4400",
+    "Intel Core i5-5200U @ 2.20GHz": "Intel HD 5500", "Intel Core i7-5500U @ 2.40GHz": "Intel HD 5500",
+    "Intel Core i5-6400 @ 2.70GHz": "Intel HD 530", "Intel Core i7-6700HQ @ 2.60GHz": "Intel HD 530",
+    "Intel Core i5-6300U @ 2.40GHz": "Intel HD 520", "Intel Core i7-7500U @ 2.70GHz": "Intel HD 620",
+    "AMD Ryzen 3 2200G": "Radeon Vega 8", "AMD Ryzen 5 2400G": "Radeon RX Vega 11",
+    "Intel Pentium G4560 @ 3.50GHz": "Intel HD 610", "AMD A10-7850K APU": "Radeon R7 (A10-7850K)",
+})
+# Still blank: i3-2100 (HD 2000), i5-3470 (HD 2500) and Pentium G3258 (Haswell HD Graphics) have built-in graphics,
+# but PassMark has no separate entry for them to score.
+for c in ["Intel Core i5-4570 @ 3.20GHz", "Intel Core i5-4590 @ 3.30GHz", "Intel Core i5-4670K @ 3.40GHz",
+          "Intel Core i5-4690K @ 3.50GHz", "Intel Core i7-4770K @ 3.50GHz", "Intel Core i7-4710HQ @ 2.50GHz"]:
+    IGPU[c] = "Intel HD 4600"
+for c in ["Intel Core i3-7100 @ 3.90GHz", "Intel Core i5-7400 @ 3.00GHz", "Intel Core i5-7500 @ 3.40GHz",
+          "Intel Core i5-7600 @ 3.50GHz", "Intel Core i5-7600K @ 3.80GHz"]:
+    IGPU[c] = "Intel HD 630"
+CPU_ALIASES.update({"Intel Xeon E3-1230 v3 @ 3.30GHz": "e3-1230 v3|xeon e3 1230 v3"})
+GPU_ALIASES.update({"GeForce GTX 1050 (Mobile)": "gtx 1050 mobile", "GeForce GTX 1050 Ti (Mobile)": "gtx 1050 ti mobile",
+                    "Radeon RX Vega 11": "vega 11"})

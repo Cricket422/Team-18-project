@@ -25,6 +25,9 @@ data = {
     "verdict_type": rows("SELECT * FROM verdict_type ORDER BY sort_rank", []),
     "application": [{**a, "is_active": True} for a in apps],
     "app_requirement": rows(f"SELECT * FROM app_requirement WHERE app_id IN ({iq}) ORDER BY app_id, os", ids),
+    "part_requirement": rows(f"SELECT * FROM part_requirement WHERE app_id IN ({iq}) ORDER BY app_id, os", ids),
+    # every CPU and GPU (about 500), so part search and upgrade suggestions work in the in-memory profile too
+    "component": [{**c, "is_active": True} for c in rows("SELECT * FROM component ORDER BY component_id", [])],
     "computer": [{**c, "is_active": c["computer_id"] not in RETIRED}
                  for c in rows(f"SELECT * FROM computer WHERE computer_id IN ({cq}) ORDER BY computer_id", COMPUTERS)],
     "compatibility": rows(f"SELECT * FROM compatibility WHERE computer_id IN ({cq}) AND app_id IN ({iq}) "
@@ -34,6 +37,12 @@ data = {
 }
 for r in data["verdict_type"]: r["runs"] = bool(r["runs"])
 for r in data["compatibility"]: r["is_native_os"] = bool(r["is_native_os"])
+PART_FLAGS = ["requires_avx2", "requires_sse42", "requires_virtualisation", "requires_apple_silicon",
+              "rec_requires_apple_silicon", "min_vram_shared_ok", "rec_vram_shared_ok", "requires_vulkan_1_3",
+              "requires_metal", "requires_certified_gpu"]
+for r in data["part_requirement"]:          # SQLite stores booleans as 0/1; PostgreSQL wants true/false
+    for f in PART_FLAGS:
+        r[f] = None if r[f] is None else bool(r[f])
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "sample-catalogue.json")
 with open(out, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=1)

@@ -42,7 +42,7 @@ def cpu_segment(name):
         return "Apple silicon"
     if "snapdragon" in n:
         return "Arm (Windows)"
-    if re.search(r"\d{3,5}(u|h|hs|hx|hq|g4|g7|v)\b", n) or re.search(r"\b(celeron|pentium silver|n100|i3-n|athlon silver)", n):
+    if re.search(r"\d{3,5}(u|h|hs|hx|hq|mq|qm|m|g4|g7|v)\b", n) or re.search(r"\b(celeron|pentium silver|n100|i3-n|athlon silver)", n):
         return "Laptop / low-power"
     return "Desktop"
 

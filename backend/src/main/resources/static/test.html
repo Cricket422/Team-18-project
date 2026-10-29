@@ -33,11 +33,11 @@
   .pill { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--line); color: var(--muted); }
   .pill.ok { background: var(--ok-soft); color: var(--ok); }
   .pill.bad { background: var(--bad-soft); color: var(--bad); }
-  main { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 16px; padding: 8px 24px 24px; }
+  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 16px; padding: 8px 24px 24px; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 8px 16px 16px; } header { padding: 16px 16px 8px; } }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
   .tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
-  .tab { white-space: nowrap; border: 0; background: none; padding: 8px 10px; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab { white-space: nowrap; border: 0; background: none; padding: 8px 8px; font-size: 14px; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
   input[type="search"], input[type="number"], select {
     font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
@@ -64,6 +64,11 @@
   .v-good { background: var(--ok-soft); color: var(--ok); }
   .v-mid { background: var(--warn-soft); color: var(--warn); }
   .v-bad { background: var(--bad-soft); color: var(--bad); }
+  .v-neutral { background: var(--line); color: var(--muted); }
+  button.secondary { font: inherit; font-size: 14px; background: var(--panel); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .partcard { border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px 8px; margin: 10px 0; }
+  .chips-row { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; font-size: 13px; }
+  .tabs { overflow-x: auto; }
   .empty { color: var(--muted); padding: 12px 0; }
   .error { background: var(--bad-soft); color: var(--bad); border-radius: 6px; padding: 10px 12px; margin: 8px 0; }
   .muted { color: var(--muted); }
@@ -97,9 +102,10 @@
   <!-- ======================= search form ======================= -->
   <section class="panel">
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-software" aria-selected="true">By software</button>
-      <button class="tab" role="tab" id="tab-hardware" aria-selected="false">By hardware</button>
+      <button class="tab" role="tab" id="tab-software" aria-selected="true">Software</button>
+      <button class="tab" role="tab" id="tab-hardware" aria-selected="false">Hardware</button>
       <button class="tab" role="tab" id="tab-compat" aria-selected="false">Compatibility</button>
+      <button class="tab" role="tab" id="tab-parts" aria-selected="false">CPU &amp; GPU</button>
     </div>
 
     <form id="form-software">
@@ -166,6 +172,32 @@
       <p class="muted" style="font-size:13px;margin:0 0 8px">Expected answers come from the full catalogue, so run the API against the Docker database, not the <code>in-memory</code> profile.</p>
       <div class="row" style="margin:0 0 8px"><button class="primary" type="button" id="cc-run-all">Run all test cases</button></div>
       <ol class="cases" id="cc-cases"></ol>
+    </div>
+
+    <!-- Stand-alone parts: GET /api/components, /api/components/{id}/software -->
+    <div id="form-parts" class="hidden">
+      <form id="parts-search">
+        <h3 style="margin-top:0">Find your CPU or graphics card</h3>
+        <label class="field">Type
+          <select id="ps-type">
+            <option value="">CPUs and GPUs</option>
+            <option value="cpu">CPUs only</option>
+            <option value="gpu">GPUs only</option>
+          </select>
+        </label>
+        <label class="field">Pick from the full list
+          <select id="ps-all" style="width:100%"><option value="">Loading…</option></select>
+        </label>
+        <p class="muted" style="font-size:13px;margin:4px 0 8px">…or search instead:</p>
+        <label class="field">Type part of the name to filter the list
+          <input type="text" id="ps-q" placeholder="e.g. RTX 3060, i5-8500, Ryzen 5 3600" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">Pick your part
+          <select id="ps-list" size="10" style="width:100%"></select>
+        </label>
+        <p class="muted" id="ps-status" style="font-size:13px;margin:6px 0 0">Start typing to fill the list.</p>
+      </form>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Pick a part to see how it does with every app. Upgrade suggestions are on the <b>Compatibility</b> tab and in the computer details on the other tabs.</p>
     </div>
   </section>
 
@@ -246,7 +278,9 @@ function el(tag, attrs = {}, ...children) {
 }
 
 function verdictBadge(verdict) {
-  const cls = /recommended|minimum|browser/i.test(verdict) ? (/recommended/i.test(verdict) ? "v-good" : "v-mid") : "v-bad";
+  const cls = /^Meets recommended/.test(verdict) ? "v-good"
+      : /^(Meets minimum|Runs in browser|No specific requirement)/.test(verdict) ? "v-mid"
+      : /^(Can't tell|Inconclusive)/.test(verdict) ? "v-neutral" : "v-bad";
   return el("span", { class: "verdict " + cls }, verdict);
 }
 
@@ -273,7 +307,7 @@ function table(columns, rows, onRowClick) {
 
 // ---------------------------------------------------------------- tabs
 function selectTab(name) {
-  for (const t of ["software", "hardware", "compat"]) {
+  for (const t of ["software", "hardware", "compat", "parts"]) {
     $("tab-" + t).setAttribute("aria-selected", String(t === name));
     $("form-" + t).classList.toggle("hidden", t !== name);
   }
@@ -281,6 +315,7 @@ function selectTab(name) {
 $("tab-software").addEventListener("click", () => selectTab("software"));
 $("tab-hardware").addEventListener("click", () => selectTab("hardware"));
 $("tab-compat").addEventListener("click", () => selectTab("compat"));
+$("tab-parts").addEventListener("click", () => selectTab("parts"));
 
 // ---------------------------------------------------------------- app picker (GET /api/applications)
 function renderAppList() {
@@ -437,6 +472,7 @@ function showComputer(computer) {
           { label: "How", key: "upgradeNote" },
         ], r.issues));
       }
+      parts.push(upgradeControls(computer.computerId, appName));
       checkBox.replaceChildren(...parts);
     } catch (e) { showError(checkBox, e.message); }
   }
@@ -516,7 +552,7 @@ async function checkOne(computer, app) {
   const res = await callCompat(computer, app);
   const statusLine = el("p", {}, el("span", { class: "result " + (res.status === 200 ? "pass" : "fail") }, "HTTP " + res.status),
       res.status === 200 ? null : el("span", { class: "muted" }, "  " + res.message));
-  $("results").replaceChildren(statusLine, ...(res.status === 200 ? renderCompat(res.data) : []));
+  $("results").replaceChildren(statusLine, ...(res.status === 200 ? [...renderCompat(res.data), upgradeControls(computer, app)] : []));
   $("log").open = true;
 }
 
@@ -632,6 +668,187 @@ for (const [i, c] of COMPAT_CASES.entries()) {
   $("cc-cases").append(el("li", {},
       el("b", {}, c.computer), " + ", c.app === null ? el("i", {}, "no app") : el("code", {}, JSON.stringify(c.app)),
       el("span", { class: "muted" }, ": " + c.about + " → " + describeExpected(c) + " "), run));
+}
+
+// ---------------------------------------------------------------- upgrades (GET /api/computers/{id}/upgrades)
+function upgradeControls(computerId, appName) {
+  const box = el("div");
+  const toRun = el("button", { type: "button", class: "secondary" }, "Suggest upgrades to run it");
+  const toRunWell = el("button", { type: "button", class: "secondary" }, "Suggest upgrades to run it well");
+  toRun.addEventListener("click", () => showUpgrades(computerId, appName, "minimum", box));
+  toRunWell.addEventListener("click", () => showUpgrades(computerId, appName, "recommended", box));
+  return el("div", {}, el("div", { class: "row" }, toRun, toRunWell), box);
+}
+
+function possibleBadge(value) {
+  const cls = value === "Yes" ? "v-good" : value === "Possibly" ? "v-mid" : value === "No" ? "v-bad" : "v-neutral";
+  return el("span", { class: "verdict " + cls }, value);
+}
+
+async function showUpgrades(computerId, appName, target, box) {
+  box.replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  const url = `/api/computers/${encodeURIComponent(computerId)}/upgrades?app=${encodeURIComponent(appName)}&target=${target}`;
+  try {
+    const u = await api("GET", url);
+    const out = [el("h3", {}, (target === "minimum" ? "To run " : "To run well: ") + u.appName + " on the " + u.computerName)];
+    if (u.message) out.push(el("p", {}, u.message));
+    for (const p of u.parts) {
+      const label = p.component === "cpu" ? "CPU" : "Graphics";
+      const has = p.currentName + (p.currentScore != null ? ` (score ${p.currentScore}` + (p.currentVramGb != null ? `, ${p.currentVramGb} GB` : "") + ")" : "");
+      const card = el("div", { class: "partcard" }, el("p", {}, el("b", {}, label + ": "), has));
+      if (!p.needsUpgrade) {
+        card.append(el("p", { class: "muted" }, "Already good enough for this target."));
+      } else {
+        const needs = [p.requiredScore != null ? "score " + p.requiredScore : null,
+                       p.requiredVramGb != null ? p.requiredVramGb + " GB video memory" : null].filter(Boolean).join(" and ");
+        card.append(el("p", {}, "Needs " + (needs || "a better part") + (p.requirement ? ` (vendor: ${p.requirement})` : "")),
+                    el("p", {}, "Can it be upgraded? ", possibleBadge(p.upgradePossible),
+                       el("span", { class: "muted" }, p.upgradeNote ? "  " + p.upgradeNote : "")));
+        if (p.suggestions.length) {
+          card.append(el("p", { class: "muted", style: "margin-bottom:4px" }, "Least powerful part that's enough first:"),
+              table([
+                { label: "Part", key: "name" },
+                { label: "Score", key: "score" },
+                { label: p.component === "cpu" ? "Cores" : "VRAM", render: s => p.component === "cpu" ? String(s.cores ?? "") : (s.vramGb != null ? s.vramGb + " GB" : "") },
+                { label: "ID", key: "componentId" },
+              ], p.suggestions));
+        } else if (p.upgradePossible !== "No") {
+          card.append(el("p", { class: "muted" }, "No suitable parts found in the catalogue."));
+        }
+      }
+      out.push(card);
+    }
+    if (u.otherIssues.length) {
+      out.push(el("h3", {}, "Other things that fall short"),
+          table([{ label: "Part", key: "component" }, { label: "Problem", key: "problem" }, { label: "How", key: "upgradeNote" }], u.otherIssues));
+    }
+    box.replaceChildren(...out);
+  } catch (e) { showError(box, e.message); }
+}
+
+// ---------------------------------------------------------------- CPU & GPU tab (GET /api/components...)
+// The list is filled from GET /api/components as you type (up to 50 matches, best first).
+let partRows = [], partTimer = null, partRequest = 0;
+
+function partLabel(r) {
+  const extra = r.componentType === "cpu" ? (r.cores ?? "?") + " cores" : (r.vramGb != null ? r.vramGb + " GB" : "shared memory");
+  return `${r.name}  (${extra}, score ${r.score.toLocaleString()})`;
+}
+
+async function fillPartList() {
+  const q = $("ps-q").value.trim(), type = $("ps-type").value, list = $("ps-list");
+  const mine = ++partRequest;                       // ignore answers to older keystrokes
+  if (q.length < 2) {
+    partRows = [];
+    list.replaceChildren();
+    $("ps-status").textContent = "Start typing to fill the list.";
+    return;
+  }
+  $("ps-status").textContent = "Searching…";
+  try {
+    const rows = await api("GET", "/api/components?q=" + encodeURIComponent(q) + (type ? "&type=" + type : "") + "&limit=50");
+    if (mine !== partRequest) return;
+    partRows = rows;
+    const option = (r, i) => el("option", { value: String(i) }, partLabel(r));
+    const groups = type ? [[null, rows]] : [["CPUs", rows.filter(r => r.componentType === "cpu")], ["GPUs", rows.filter(r => r.componentType === "gpu")]];
+    list.replaceChildren(...groups.filter(([, g]) => g.length).flatMap(([name, g]) => {
+      const opts = g.map(r => option(r, rows.indexOf(r)));
+      return name ? [el("optgroup", { label: name }, ...opts)] : opts;
+    }));
+    $("ps-status").textContent = rows.length === 0 ? "No parts match that."
+        : rows.length === 50 ? "Showing the first 50 matches. Type more to narrow it down." : rows.length + " match(es).";
+  } catch (e) {
+    if (mine === partRequest) $("ps-status").textContent = "Error: " + e.message;
+  }
+}
+
+function openPart(row) {
+  $("results-title").textContent = "How this part does with each app";
+  $("results").replaceChildren();
+  showPart(row);
+}
+
+function pickPart() {
+  const row = partRows[Number($("ps-list").value)];
+  if (!row) return;
+  $("ps-all").value = "";
+  openPart(row);
+}
+
+// The full list comes from GET /api/components/all (every part, by type, brand, then name).
+let allParts = [];
+async function fillAllParts() {
+  const type = $("ps-type").value, select = $("ps-all");
+  select.replaceChildren(el("option", { value: "" }, "Loading…"));
+  try {
+    allParts = await api("GET", "/api/components/all" + (type ? "?type=" + type : ""));
+    const groups = new Map();                       // "CPU · Intel" -> options, in the order the API sent them
+    allParts.forEach((r, i) => {
+      const key = r.componentType.toUpperCase() + " · " + r.brand;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(el("option", { value: String(i) }, partLabel(r)));
+    });
+    select.replaceChildren(el("option", { value: "" }, `Choose one of ${allParts.length} parts…`),
+        ...[...groups].map(([label, opts]) => el("optgroup", { label }, ...opts)));
+  } catch (e) {
+    select.replaceChildren(el("option", { value: "" }, "Couldn't load the list: " + e.message));
+  }
+}
+
+$("ps-all").addEventListener("change", () => {
+  const row = allParts[Number($("ps-all").value)];
+  if (!row || $("ps-all").value === "") return;
+  $("ps-list").selectedIndex = -1;
+  openPart(row);
+});
+$("ps-q").addEventListener("input", () => { clearTimeout(partTimer); partTimer = setTimeout(fillPartList, 250); });
+$("ps-type").addEventListener("change", () => { fillPartList(); fillAllParts(); });
+$("ps-list").addEventListener("change", pickPart);
+fillAllParts();
+$("parts-search").addEventListener("submit", ev => {          // Enter picks the top match
+  ev.preventDefault();
+  const list = $("ps-list");
+  if (list.selectedIndex < 0 && list.options.length) list.selectedIndex = 0;
+  pickPart();
+});
+
+function showPart(part) {
+  const box = $("details");
+  const os = el("select", { "aria-label": "Operating system" }, ...["Windows", "macOS", "Linux"].map(o => el("option", { value: o }, o)));
+  const problemsOnly = el("input", { type: "checkbox" });
+  const summary = el("div", { class: "chips-row" });
+  const out = el("div", {}, el("div", { class: "empty" }, "Loading…"));
+  let last = null;
+  box.replaceChildren(
+      el("h2", { style: "margin-top:8px" }, part.name),
+      el("p", { class: "muted" }, `${part.componentType.toUpperCase()} · ${part.segment} · ${part.componentType === "cpu" ? "CPU Mark" : "G3D Mark"} ${part.score} · ID ${part.componentId}`),
+      el("div", { class: "row", style: "margin-top:0" }, el("label", {}, "Operating system ", os),
+         el("label", { class: "check" }, problemsOnly, "Only apps it falls short on")),
+      summary, out);
+
+  function render() {
+    summary.replaceChildren(...Object.entries(last.summary).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n)));
+    const rows = problemsOnly.checked ? last.apps.filter(a => a.verdict === "Below minimum" || a.verdict === "Can't tell") : last.apps;
+    out.replaceChildren(table([
+      { label: "App", key: "appName" },
+      { label: "Category", key: "category" },
+      { label: "Verdict", render: a => verdictBadge(a.verdict) },
+      { label: "Vendor minimum", render: a => (a.minimum ?? "") + (a.minScore != null ? ` (score ${a.minScore})` : "") },
+      { label: "Why", render: a => [...a.reasons, ...a.caveats].join("; ") },
+      { label: "Not checked", render: a => a.notChecked.join(", ") },
+    ], rows));
+  }
+  async function load() {
+    out.replaceChildren(el("div", { class: "empty" }, "Loading…"));
+    try {
+      last = await api("GET", `/api/components/${encodeURIComponent(part.componentId)}/software?os=${os.value}`);
+      render();
+    } catch (e) { showError(out, e.message); }
+  }
+  os.addEventListener("change", load);
+  problemsOnly.addEventListener("change", () => last && render());
+  load();
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 loadApps();

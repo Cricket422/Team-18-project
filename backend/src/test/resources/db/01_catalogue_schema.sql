@@ -98,9 +98,58 @@ CREATE TABLE compatibility_issue (
     FOREIGN KEY (computer_id, app_id, os) REFERENCES compatibility(computer_id, app_id, os) ON DELETE CASCADE
 );
 
+-- Each app's CPU/GPU requirements as numbers, per OS. Used to check a single CPU or GPU against an app
+-- and to suggest upgrade parts. One row per app_requirement row; NULL = not stated / not applicable.
+CREATE TABLE part_requirement (
+    app_id                      integer NOT NULL,
+    os                          text    NOT NULL,
+    min_cpu_score               integer,       -- PassMark CPU Mark of the vendor's minimum CPU
+    rec_cpu_score               integer,
+    min_cpu_cores               smallint,
+    min_cpu_ghz                 numeric(4,2),  -- can't be checked from a CPU alone (no clock data)
+    requires_avx2               boolean,
+    requires_sse42              boolean,
+    requires_virtualisation     boolean,
+    requires_apple_silicon      boolean,
+    rec_requires_apple_silicon  boolean,
+    min_gpu_score               integer,       -- PassMark G3D Mark of the vendor's minimum GPU
+    rec_gpu_score               integer,
+    min_vram_shared_ok          boolean,       -- true = integrated graphics count towards min_vram_gb
+    rec_vram_shared_ok          boolean,
+    min_directx                 numeric(4,1),
+    min_opengl                  numeric(4,1),
+    requires_vulkan_1_3         boolean,
+    requires_metal              boolean,
+    requires_certified_gpu      boolean,
+    PRIMARY KEY (app_id, os),
+    FOREIGN KEY (app_id, os) REFERENCES app_requirement(app_id, os)
+);
+
+-- Stand-alone CPUs and GPUs with benchmark scores. component_id is built from the part's name
+-- ('gpu-geforce-rtx-3060'), so it stays the same across reloads; retired parts get is_active = false.
+CREATE TABLE component (
+    component_id        text PRIMARY KEY,
+    component_type      text     NOT NULL CHECK (component_type IN ('cpu', 'gpu')),
+    name                text     NOT NULL,
+    brand               text     NOT NULL,
+    segment             text     NOT NULL,   -- CPU: Desktop, Laptop / low-power, Apple silicon, Arm (Windows)
+                                             -- GPU: Discrete, Laptop, Integrated, Workstation
+    score               integer  NOT NULL,   -- PassMark CPU Mark (CPUs) or G3D Mark (GPUs)
+    single_thread_mark  integer,
+    cores               smallint,
+    threads             smallint,
+    vram_gb             numeric(5,2),        -- GPUs; NULL = integrated (shared memory)
+    integrated_gpu      text,                -- CPUs: the built-in graphics, if any
+    match_key           text     NOT NULL,
+    aliases             text,                -- other names, separated by '|'
+    source              text,
+    is_active           boolean  NOT NULL DEFAULT true
+);
+
 CREATE INDEX ix_compat_app      ON compatibility (app_id, is_native_os, verdict);
 CREATE INDEX ix_compat_computer ON compatibility (computer_id, is_native_os);
 CREATE INDEX ix_computer_filter ON computer (brand, os, form_factor) WHERE is_active;
+CREATE INDEX ix_component_type  ON component (component_type, score) WHERE is_active;
 
 INSERT INTO verdict_type VALUES
   ('Meets recommended',        1, true,  'Meets the vendor''s recommended specification'),

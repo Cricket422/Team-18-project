@@ -4,88 +4,428 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Local AI Hardware Assistant</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 600px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        textarea {
-            width: 100%;
-            height: 80px;
-            padding: 10px;
-            margin-bottom: 10px;
-        }
-
-        button {
-            background-color: #007bff;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            cursor: pointer;
-        }
-
-        button:disabled {
-            background-color: #ccc;
-        }
-
-        #response {
-            background: #f4f4f4;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 5px;
-            white-space: pre-wrap;
-        }
-    </style>
+    <title>PC Build Specs — Bootstrap 5.3</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="bg-light">
 
-    <h2>Ask the OpenDB AI Agent</h2>
-    <p>Query your locally hosted PC component dataset using Gemini.</p>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4 p-md-5">
+                        <h2 class="card-title mb-1">PC build specifications</h2>
+                        <p class="text-secondary mb-4">
+                            Enter your parts below. Matching components are suggested as you type.
+                        </p>
 
-    <textarea id="userQuery" placeholder="e.g., Which AMD CPUs are available in the dataset?"></textarea>
-    <button id="sendBtn" onclick="askAgent()">Submit Query</button>
+                        <form class="row g-3 needs-validation" novalidate>
 
-    <h3>Agent Response:</h3>
-    <div id="response">Your answer will appear here...</div>
+                            <!-- ===== CPU ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="cpu" class="form-label">CPU</label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="cpuSpinner" role="status" aria-hidden="true"></span>
+                                        <span id="cpuIcon">🧠</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="cpu" placeholder="e.g. Ryzen 7 7800X3D"
+                                        autocomplete="off" role="combobox" aria-autocomplete="list"
+                                        aria-expanded="false" aria-controls="cpuSuggestions" required>
+                                    <div class="invalid-feedback">Please enter a CPU.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="cpuSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="cpuStatus" aria-live="polite"></div>
+                            </div>
 
+                            <!-- ===== Motherboard ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="mobo" class="form-label">Motherboard</label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="moboSpinner" role="status" aria-hidden="true"></span>
+                                        <span>🔌</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="mobo" placeholder="e.g. B650 Tomahawk"
+                                        autocomplete="off" role="combobox" aria-autocomplete="list"
+                                        aria-expanded="false" aria-controls="moboSuggestions" required>
+                                    <div class="invalid-feedback">Please enter a motherboard.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="moboSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="moboStatus" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ===== GPU ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="gpu" class="form-label">GPU</label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="gpuSpinner" role="status" aria-hidden="true"></span>
+                                        <span>🎮</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="gpu"
+                                        placeholder="e.g. RTX 4070 Ti Super" autocomplete="off" role="combobox"
+                                        aria-autocomplete="list" aria-expanded="false" aria-controls="gpuSuggestions"
+                                        required>
+                                    <div class="invalid-feedback">Please enter a GPU.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="gpuSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="gpuStatus" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ===== RAM ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="ram" class="form-label">Memory (RAM)</label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="ramSpinner" role="status" aria-hidden="true"></span>
+                                        <span>💾</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="ram"
+                                        placeholder="e.g. 32GB DDR5-6000 CL30" autocomplete="off" role="combobox"
+                                        aria-autocomplete="list" aria-expanded="false" aria-controls="ramSuggestions"
+                                        required>
+                                    <div class="invalid-feedback">Please enter your RAM kit.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="ramSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="ramStatus" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ===== Storage ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="storage" class="form-label">Storage</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="storageSpinner" role="status" aria-hidden="true"></span>
+                                        <span>🗄️</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="storage"
+                                        placeholder="e.g. 2TB NVMe Gen4" autocomplete="off" role="combobox"
+                                        aria-autocomplete="list" aria-expanded="false"
+                                        aria-controls="storageSuggestions">
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="storageSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="storageStatus" aria-live="polite"></div>
+                            </div>
+
+
+
+                            <!-- ===== Build purpose ===== -->
+                            <div class="col-md-6">
+                                <label for="purpose" class="form-label">Primary use</label>
+                                <select class="form-select" id="purpose" required>
+                                    <option selected disabled value="">Choose…</option>
+                                    <option>Gaming</option>
+                                    <option>Workstation / productivity</option>
+                                    <option>Content creation</option>
+                                    <option>Home server / NAS</option>
+                                    <option>General office</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a use case.</div>
+                            </div>
+
+                            <!-- ===== Specific workload (label changes with Primary use) ===== -->
+                            <div class="col-12 d-none" id="detailsGroup">
+                                <label for="details" class="form-label" id="detailsLabel">Details</label>
+                                <textarea class="form-control" id="details" rows="2"></textarea>
+                                <div class="form-text" id="detailsHelp"></div>
+                                <div class="invalid-feedback">Please fill this in.</div>
+                            </div>
+
+
+
+                            <!-- Buttons -->
+                            <div class="col-12 d-flex gap-2 pt-2">
+                                <button type="submit" class="btn btn-primary px-4">Save build</button>
+                                <button type="reset" class="btn btn-outline-secondary" id="resetBtn">Reset</button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        async function askAgent() {
-            const query = document.getElementById('userQuery').value;
-            const responseDiv = document.getElementById('response');
-            const button = document.getElementById('sendBtn');
+        (() => {
+            'use strict';
 
-            if (!query.trim()) return alert("Please enter a question.");
+            /* =========================================================
+               Suggestions come from the server's hardware database
+               (GET /api/parts/<category>?q=<text>).
+               ========================================================= */
+            async function fetchSuggestions(category, query) {
+                const res = await fetch(`/api/parts/${category}?q=${encodeURIComponent(query)}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                return data.results.map(r => ({ label: r.name, value: r.name, raw: r }));
+            }
 
-            responseDiv.innerText = "Analyzing local database...";
-            button.disabled = true;
+            /* =========================================================
+               Generic autocomplete factory
+               ========================================================= */
+            function attachAutocomplete(inputEl, listEl, opts) {
+                const {
+                    category,
+                    minChars = 1,
+                    debounceMs = 180,
+                    cacheTtlMs = 60000,
+                    statusEl = null,
+                    spinnerEl = null
+                } = opts;
 
-            try {
-                // Fetch request pointing to your Express backend endpoint
-                const res = await fetch('/api/ask-hardware', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: query })
+                let activeIndex = -1;
+                let currentItems = [];
+                let debounceTimer = null;
+                const cache = new Map();
+
+                const setStatus = msg => { if (statusEl) statusEl.textContent = msg; };
+                const setLoading = on => { if (spinnerEl) spinnerEl.classList.toggle('d-none', !on); };
+
+                function close() {
+                    listEl.classList.add('d-none');
+                    inputEl.setAttribute('aria-expanded', 'false');
+                    activeIndex = -1;
+                }
+                function open() {
+                    listEl.classList.remove('d-none');
+                    inputEl.setAttribute('aria-expanded', 'true');
+                }
+                function highlight(index) {
+                    const items = listEl.querySelectorAll('.list-group-item');
+                    items.forEach((el, i) => {
+                        const active = i === index;
+                        el.classList.toggle('active', active);
+                        el.setAttribute('aria-selected', active ? 'true' : 'false');
+                    });
+                    if (items[index]) items[index].scrollIntoView({ block: 'nearest' });
+                }
+                function escapeHtml(s) {
+                    return s.replace(/[&<>"']/g, c => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                    }[c]));
+                }
+
+                function render(items) {
+                    currentItems = items;
+                    activeIndex = -1;
+                    listEl.innerHTML = '';
+                    if (!items.length) { close(); return; }
+
+                    const query = inputEl.value.trim();
+                    items.forEach((item, i) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'list-group-item list-group-item-action';
+                        btn.setAttribute('role', 'option');
+                        btn.id = `${inputEl.id}-opt-${i}`;
+                        btn.setAttribute('aria-selected', 'false');
+
+                        const idx = item.label.toLowerCase().indexOf(query.toLowerCase());
+                        if (idx > -1 && query.length) {
+                            btn.innerHTML =
+                                escapeHtml(item.label.slice(0, idx)) +
+                                '<strong>' + escapeHtml(item.label.slice(idx, idx + query.length)) + '</strong>' +
+                                escapeHtml(item.label.slice(idx + query.length));
+                        } else {
+                            btn.innerHTML = escapeHtml(item.label);
+                        }
+
+                        btn.addEventListener('mousedown', e => { e.preventDefault(); select(i); });
+                        listEl.appendChild(btn);
+                    });
+                    open();
+                }
+
+                function select(index) {
+                    if (index < 0 || index >= currentItems.length) return;
+                    inputEl.value = currentItems[index].label;
+                    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    setStatus('');
+                    close();
+                }
+
+                inputEl.addEventListener('input', () => {
+                    const query = inputEl.value.trim();
+                    clearTimeout(debounceTimer);
+
+                    if (query.length < minChars) {
+                        close(); setStatus(''); return;
+                    }
+
+                    debounceTimer = setTimeout(async () => {
+                        const key = `${category}:${query.toLowerCase()}`;
+                        const hit = cache.get(key);
+                        if (hit && Date.now() - hit.ts < cacheTtlMs) {
+                            render(hit.items);
+                            return;
+                        }
+
+                        setLoading(true);
+                        setStatus('Searching…');
+                        try {
+                            const items = await fetchSuggestions(category, query);
+                            cache.set(key, { ts: Date.now(), items });
+                            render(items);
+                            setStatus(items.length ? '' : 'No matching parts found.');
+                        } catch (err) {
+                            console.error(`Suggestion fetch failed for ${category}:`, err);
+                            close();
+                            setStatus('Could not load suggestions.');
+                        } finally {
+                            setLoading(false);
+                        }
+                    }, debounceMs);
                 });
 
-                const data = await res.json();
+                inputEl.addEventListener('keydown', e => {
+                    const isOpen = !listEl.classList.contains('d-none');
+                    if (!isOpen) {
+                        if (e.key === 'ArrowDown' && currentItems.length) render(currentItems);
+                        return;
+                    }
+                    const total = currentItems.length;
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        activeIndex = (activeIndex + 1) % total;
+                        highlight(activeIndex);
+                        inputEl.setAttribute('aria-activedescendant', `${inputEl.id}-opt-${activeIndex}`);
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        activeIndex = (activeIndex - 1 + total) % total;
+                        highlight(activeIndex);
+                        inputEl.setAttribute('aria-activedescendant', `${inputEl.id}-opt-${activeIndex}`);
+                    } else if (e.key === 'Enter') {
+                        if (activeIndex > -1) { e.preventDefault(); select(activeIndex); }
+                    } else if (e.key === 'Escape') {
+                        close();
+                    }
+                });
 
-                if (data.error) {
-                    responseDiv.innerText = "Error: " + data.error;
-                } else {
-                    responseDiv.innerText = data.answer;
-                }
-            } catch (err) {
-                responseDiv.innerText = "Failed to communicate with the local server.";
-                console.error(err);
-            } finally {
-                button.disabled = false;
+                inputEl.addEventListener('blur', () => setTimeout(close, 150));
             }
-        }
+
+            /* =========================================================
+               Wire up every part field
+               Fields whose inputs aren't in the HTML are skipped, so
+               adding PSU / case / cooler inputs later "just works".
+               ========================================================= */
+            const fields = [
+                { id: 'cpu', category: 'cpu', status: 'cpuStatus', spinner: 'cpuSpinner' },
+                { id: 'mobo', category: 'mobo', status: 'moboStatus', spinner: 'moboSpinner' },
+                { id: 'gpu', category: 'gpu', status: 'gpuStatus', spinner: 'gpuSpinner' },
+                { id: 'ram', category: 'ram', status: 'ramStatus', spinner: 'ramSpinner' },
+                { id: 'storage', category: 'storage', status: 'storageStatus', spinner: 'storageSpinner' },
+                { id: 'psu', category: 'psu', status: 'psuStatus', spinner: 'psuSpinner' },
+                { id: 'pcCase', category: 'pcCase', status: 'caseStatus', spinner: 'caseSpinner' },
+                { id: 'cooler', category: 'cooler', status: 'coolerStatus', spinner: 'coolerSpinner' }
+            ].filter(f => document.getElementById(f.id));
+
+            fields.forEach(f => {
+                attachAutocomplete(
+                    document.getElementById(f.id),
+                    document.getElementById(f.id + 'Suggestions'),
+                    {
+                        category: f.category,
+                        statusEl: document.getElementById(f.status),
+                        spinnerEl: document.getElementById(f.spinner)
+                    }
+                );
+            });
+
+            /* =========================================================
+               "Primary use" -> follow-up question
+               The text of each key must match the <option> text above.
+               ========================================================= */
+            const USE_DETAILS = {
+                'Gaming': {
+                    label: 'Which game(s) do you want to play?',
+                    placeholder: 'e.g. Cyberpunk 2077, Elden Ring, Counter-Strike 2',
+                    help: 'Separate several games with commas.'
+                },
+                'Workstation / productivity': {
+                    label: 'Which software or workloads will you run?',
+                    placeholder: 'e.g. SolidWorks, MATLAB, virtual machines',
+                    help: 'Mention anything heavy, like large datasets or simulations.'
+                },
+                'Content creation': {
+                    label: 'Which apps will you use?',
+                    placeholder: 'e.g. Premiere Pro, DaVinci Resolve, Blender',
+                    help: 'It helps to mention your video resolution, like 1080p or 4K.'
+                },
+                'Home server / NAS': {
+                    label: 'What will the server run?',
+                    placeholder: 'e.g. Plex, Docker, TrueNAS, 4 drives',
+                    help: 'Include how many drives and users you expect.'
+                },
+                'General office': {
+                    label: 'Which tasks or apps will you use?',
+                    placeholder: 'e.g. Microsoft 365, web browsing, video calls',
+                    help: ''
+                }
+            };
+
+            const purposeEl = document.getElementById('purpose');
+            const detailsGroupEl = document.getElementById('detailsGroup');
+            const detailsEl = document.getElementById('details');
+            const detailsLabelEl = document.getElementById('detailsLabel');
+            const detailsHelpEl = document.getElementById('detailsHelp');
+
+            function hideDetails() {
+                detailsGroupEl.classList.add('d-none');
+                detailsEl.required = false;      // hidden fields must not block the form
+                detailsEl.value = '';
+            }
+
+            purposeEl.addEventListener('change', () => {
+                const cfg = USE_DETAILS[purposeEl.value];
+                if (!cfg) { hideDetails(); return; }
+
+                detailsLabelEl.textContent = cfg.label;
+                detailsEl.placeholder = cfg.placeholder;
+                detailsHelpEl.textContent = cfg.help;
+                detailsEl.value = '';            // clear the previous answer when the use changes
+                detailsEl.required = true;
+                detailsGroupEl.classList.remove('d-none');
+            });
+
+            /* ---------- Reset closes all lists and hides the extra box ---------- */
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                fields.forEach(f => {
+                    document.getElementById(f.id + 'Suggestions').classList.add('d-none');
+                    const s = document.getElementById(f.status);
+                    if (s) s.textContent = '';
+                });
+                hideDetails();
+                document.querySelectorAll('.needs-validation').forEach(form => form.classList.remove('was-validated'));
+            });
+
+            /* ---------- Bootstrap validation ---------- */
+            document.querySelectorAll('.needs-validation').forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
     </script>
 </body>
 

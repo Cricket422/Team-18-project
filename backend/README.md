@@ -54,7 +54,7 @@ If `docker compose up` says port 5432 is already in use, another PostgreSQL is r
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters, results, computer details, a **CPU & GPU** tab and upgrade suggestions. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab and upgrade suggestions. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
 
 ## Endpoints
@@ -82,15 +82,38 @@ The real response lists up to `limit` computers; one is shown here.
 ### `POST /api/recommendations/by-hardware`: computers matching filters (Q4)
 
 ```json
-{ "brands": ["Dell", "HP"], "oses": ["Windows"], "formFactors": ["laptop"], "minRamGb": 16, "limit": 5 }
+{ "brands": ["Dell", "HP"], "oses": ["Windows"], "formFactors": ["laptop"], "minRamGb": 16,
+  "minStorageGb": 512, "storageTypes": ["SSD", "NVMe SSD"], "minDisplayIn": 13, "maxDisplayIn": 14.5,
+  "minBatteryWh": 50, "ports": ["usb-c", "hdmi"], "minWifi": "Wi-Fi 6", "minBluetooth": 5.0, "limit": 5 }
 ```
 
-Every field is optional. Leaving a field out means "no preference", so `{}` returns the newest computers.
+Every field is optional. Leaving a field out means "no preference", so `{}` returns the newest computers, and a request with only the original four filters works exactly as before.
 
-- `oses` accepts `Windows` and `macOS`.
-- `formFactors` accepts `laptop` and `desktop`.
+| Filter | Accepts | Notes |
+|---|---|---|
+| `oses` | `Windows`, `macOS` | |
+| `formFactors` | `laptop`, `desktop` | |
+| `minRamGb`, `minStorageGb` | a number of GB | |
+| `storageTypes` | `SSD`, `NVMe SSD`, `eMMC`, `UFS`, `HDD`, `Fusion Drive` | matches any of them |
+| `minDisplayIn`, `maxDisplayIn` | inches | **400** if min is more than max. Leaves out desktops with no screen (all-in-ones like the iMac stay in). |
+| `minBatteryWh` | watt-hours | Battery **capacity**, which every maker states the same way. The makers' "up to N hours" claims are measured differently, so they're returned for display but not filtered on. Leaves out desktops. |
+| `ports` | `usb-c`, `thunderbolt`, `usb-a`, `hdmi`, `displayport`, `ethernet`, `sd-card`, `headphone` | "Must have": every port listed must be there at least once. `thunderbolt` means Thunderbolt or USB4. |
+| `minWifi` | `Wi-Fi 4`, `Wi-Fi 5`, `Wi-Fi 6`, `Wi-Fi 6E`, `Wi-Fi 7` | "At least": `Wi-Fi 6` also matches 6E and 7. Computers without Wi-Fi are left out. |
+| `minBluetooth` | a version, e.g. `5.0` | "At least". |
 
-The response contains `computerId, brand, model, year, formFactor, os, ramGb, ramUpgrade`.
+Each result has `computerId, brand, model, year, formFactor, os, ramGb, ramUpgrade, storageGb, storageType` and `features`:
+
+```json
+{ "features": { "displayIn": 14.2, "batteryWh": 72.4, "batteryClaimedHours": 24,
+    "ports": { "usbC": 3, "thunderbolt": 3, "usbA": 0, "hdmi": 1, "displayPort": 0, "ethernet": 0, "sdCard": 1, "headphone": 1 },
+    "wifi": "Wi-Fi 6E", "bluetooth": 5.3, "confidence": "high" } }
+```
+
+`displayIn`, `batteryWh`, `batteryClaimedHours`, `wifi` and `bluetooth` are `null` when the computer doesn't have that (or the maker publishes no battery claim). `confidence` says how sure the data is (see *Screen, battery, ports and wireless data* below).
+
+### `GET /api/computers/{id}`: one computer's full specs
+
+The same fields as a search result, for one computer (including retired ones). An unknown id gives **404**.
 
 ### `GET /api/computers/{id}/apps?includeLinux=false&limit=5`: apps that run on a computer (Q2)
 
@@ -160,6 +183,16 @@ A part on its own can't show everything. AVX2, clock speed, DirectX or OpenGL le
 - **`otherIssues`** lists anything else that fails today (RAM, storage, OS version), with its own upgrade note.
 
 If the app has no version for the computer's OS, or only runs in a browser, `message` explains this and `parts` is empty.
+
+## Screen, battery, ports and wireless data
+
+These come from `catalogue.computer_feature`, one row per computer, kept separate so the `computer` table and everything that reads it are unchanged. The values were researched per computer from manufacturer spec sheets (Apple Tech Specs, HP QuickSpecs, Lenovo PSREF, Dell spec sheets…) and notebookcheck reviews, and a sample was then checked independently. Each row keeps its sources (`spec_source`), any caveats (`spec_notes`) and a `spec_confidence`:
+
+- **high**: the manufacturer's spec for this exact model;
+- **medium**: a reliable review, or the model comes in variants (battery size, wireless card) and the most common one was used;
+- **low**: couldn't be confirmed.
+
+The data lives in the pipeline at `pipeline_source/computers/computer_features.json` and goes through the usual route (`build_db.py` → `export_load_csvs.py` → `docker/initdb/load/computer_feature.csv`).
 
 ## How it's organised
 
@@ -264,6 +297,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
+- **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
 To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.

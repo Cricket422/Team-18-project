@@ -52,13 +52,34 @@ comp = pd.read_csv(os.path.join(ROOT, "computers", "computers.csv"))
 for c in ("cpu_cores", "cpu_mark", "g3d_mark", "year"):
     comp[c] = comp[c].astype("Int64")
 load("computer", comp)
+
+# Screen, battery, ports and wireless (researched per computer, with sources; see the file's README note)
+import json
+PORT_COLUMNS = {"usb_c": "usb_c_ports", "thunderbolt": "thunderbolt_ports", "usb_a": "usb_a_ports",
+                "hdmi": "hdmi_ports", "displayport": "displayport_ports", "ethernet": "ethernet_ports",
+                "sd_card": "sd_card_slots", "headphone": "headphone_jacks"}
+with open(os.path.join(ROOT, "computers", "computer_features.json"), encoding="utf-8") as f:
+    feats = json.load(f)
+feat_rows = []
+for r in feats:
+    row = {"computer_id": r["computer_id"], "display_in": r["display_in"], "battery_wh": r["battery_wh"],
+           "battery_claimed_hours": r["battery_claimed_hours"], "wifi_standard": r["wifi"],
+           "bluetooth_version": r["bluetooth"], "spec_confidence": r["confidence"],
+           "spec_source": " | ".join(r["sources"]), "spec_notes": r["notes"] or None}
+    row.update({col: int(r["ports"][key]) for key, col in PORT_COLUMNS.items()})
+    feat_rows.append(row)
+features = pd.DataFrame(feat_rows)
+assert features.computer_id.is_unique, "two feature rows for one computer"
+missing = set(comp.computer_id) - set(features.computer_id)
+assert not missing, f"computers with no features: {sorted(missing)}"
+load("computer_feature", features)
 x = pd.read_csv(os.path.join(ROOT, "computers", "compatibility.csv"))
 x["is_native_os"] = (x.os == x.computer_id.map(comp.set_index("computer_id").os)).astype(int)
 load("compatibility", x)
 load("compatibility_issue", pd.read_csv(os.path.join(ROOT, "computers", "compatibility_issues.csv")))
 con.commit()
 
-for t in ("verdict_type", "application", "app_requirement", "part_requirement", "component", "computer", "compatibility", "compatibility_issue"):
+for t in ("verdict_type", "application", "app_requirement", "part_requirement", "component", "computer", "computer_feature", "compatibility", "compatibility_issue"):
     print(f"{t:22} {con.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]:>6}")
 bad = con.execute("PRAGMA foreign_key_check").fetchall()
 assert not bad, bad[:5]

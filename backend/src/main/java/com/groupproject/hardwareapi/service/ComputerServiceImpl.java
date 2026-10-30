@@ -3,6 +3,7 @@ package com.groupproject.hardwareapi.service;
 import com.groupproject.hardwareapi.dao.CatalogueDao;
 import com.groupproject.hardwareapi.dto.AppOnComputer;
 import com.groupproject.hardwareapi.dto.CompatibilityResult;
+import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.exception.NotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,12 @@ public class ComputerServiceImpl implements ComputerService {
 
     public ComputerServiceImpl(CatalogueDao catalogueDao) {
         this.catalogueDao = catalogueDao;
+    }
+
+    @Override
+    public ComputerSummary computer(String computerId) {
+        return catalogueDao.findComputer(computerId)
+                .orElseThrow(() -> new NotFoundException("No computer with id '" + computerId + "'"));
     }
 
     @Override

@@ -74,6 +74,29 @@ CREATE TABLE computer (
     upgrade_source   TEXT
 );
 
+-- Screen, battery, ports and wireless for each computer (one row per computer), for the hardware search.
+-- Port columns are counts; thunderbolt_ports counts the USB-C ports that also do Thunderbolt/USB4.
+-- NULL display/battery = the computer has none (desktops). Data: computers/computer_features.json.
+CREATE TABLE computer_feature (
+    computer_id            TEXT PRIMARY KEY REFERENCES computer(computer_id),
+    display_in             REAL CHECK (display_in > 0),
+    battery_wh             REAL CHECK (battery_wh > 0),
+    battery_claimed_hours  REAL CHECK (battery_claimed_hours > 0),
+    usb_c_ports            INTEGER NOT NULL DEFAULT 0 CHECK (usb_c_ports >= 0),
+    thunderbolt_ports      INTEGER NOT NULL DEFAULT 0 CHECK (thunderbolt_ports BETWEEN 0 AND usb_c_ports),
+    usb_a_ports            INTEGER NOT NULL DEFAULT 0 CHECK (usb_a_ports >= 0),
+    hdmi_ports             INTEGER NOT NULL DEFAULT 0 CHECK (hdmi_ports >= 0),
+    displayport_ports      INTEGER NOT NULL DEFAULT 0 CHECK (displayport_ports >= 0),
+    ethernet_ports         INTEGER NOT NULL DEFAULT 0 CHECK (ethernet_ports >= 0),
+    sd_card_slots          INTEGER NOT NULL DEFAULT 0 CHECK (sd_card_slots >= 0),
+    headphone_jacks        INTEGER NOT NULL DEFAULT 0 CHECK (headphone_jacks >= 0),
+    wifi_standard          TEXT CHECK (wifi_standard IN ('Wi-Fi 4', 'Wi-Fi 5', 'Wi-Fi 6', 'Wi-Fi 6E', 'Wi-Fi 7')),
+    bluetooth_version      REAL CHECK (bluetooth_version > 0),
+    spec_confidence        TEXT NOT NULL CHECK (spec_confidence IN ('high', 'medium', 'low')),
+    spec_source            TEXT,
+    spec_notes             TEXT
+);
+
 -- Each app's CPU/GPU requirements as numbers, per OS: used to check a single CPU or GPU against an app,
 -- and to suggest upgrade parts. One row per app_requirement row. NULL = not stated / not applicable.
 CREATE TABLE part_requirement (

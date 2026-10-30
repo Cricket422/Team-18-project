@@ -172,4 +172,17 @@ abstract class CatalogueDaoContractTest {
         assertThat(dao().computerExists("C065")).isTrue();
         assertThat(dao().computerExists("C999")).isFalse();
     }
+
+    @Test
+    void findComputer_includesRetiredComputers() {
+        ComputerSummary pc = dao().findComputer("C063").orElseThrow();
+        assertThat(pc.brand()).isEqualTo("HP");
+        assertThat(pc.model()).isEqualTo("EliteDesk 800 G4 SFF (i5-8500, 8 GB, 256 GB)");
+        assertThat(pc.year()).isEqualTo(2018);
+        assertThat(pc.formFactor()).isEqualTo("desktop");
+        assertThat(pc.ramGb()).isEqualByComparingTo("8");
+        assertThat(pc.ramUpgrade()).isEqualTo("4 DIMM slots");
+        assertThat(dao().findComputer("C065")).isPresent();
+        assertThat(dao().findComputer("C999")).isEmpty();
+    }
 }

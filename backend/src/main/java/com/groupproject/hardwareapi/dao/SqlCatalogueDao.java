@@ -99,6 +99,12 @@ public class SqlCatalogueDao implements CatalogueDao {
             SELECT app_name FROM catalogue.application WHERE is_active AND app_name = ANY (:names)
             """;
 
+    private static final String ONE_COMPUTER = """
+            SELECT computer_id, brand, model, year, form_factor, os, ram_gb, ram_upgrade
+            FROM catalogue.computer
+            WHERE computer_id = :computerId
+            """;
+
     private static final String COMPUTER_EXISTS = """
             SELECT EXISTS (SELECT 1 FROM catalogue.computer WHERE computer_id = :computerId)
             """;
@@ -201,6 +207,12 @@ public class SqlCatalogueDao implements CatalogueDao {
     public boolean computerExists(String computerId) {
         var params = new MapSqlParameterSource().addValue("computerId", computerId);
         return Boolean.TRUE.equals(jdbc.queryForObject(COMPUTER_EXISTS, params, Boolean.class));
+    }
+
+    @Override
+    public Optional<ComputerSummary> findComputer(String computerId) {
+        var params = new MapSqlParameterSource().addValue("computerId", computerId);
+        return jdbc.query(ONE_COMPUTER, params, SUMMARY).stream().findFirst();
     }
 
     /**

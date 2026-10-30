@@ -49,4 +49,7 @@ public interface CatalogueDao {
 
     /** True if the computer exists, including retired ones (users may have saved them). */
     boolean computerExists(String computerId);
+
+    /** One computer's summary, including retired ones (users may have saved them). Empty if it doesn't exist. */
+    Optional<ComputerSummary> findComputer(String computerId);
 }

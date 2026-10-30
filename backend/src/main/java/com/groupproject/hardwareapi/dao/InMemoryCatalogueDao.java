@@ -204,4 +204,11 @@ public class InMemoryCatalogueDao implements CatalogueDao {
     public boolean computerExists(String computerId) {
         return computers.stream().anyMatch(c -> c.computerId().equals(computerId));
     }
+
+    @Override
+    public Optional<ComputerSummary> findComputer(String computerId) {
+        return computers.stream().filter(c -> c.computerId().equals(computerId)).findFirst()
+                .map(c -> new ComputerSummary(c.computerId(), c.brand(), c.model(), c.year(), c.formFactor(),
+                        c.os(), c.ramGb(), c.ramUpgrade()));
+    }
 }

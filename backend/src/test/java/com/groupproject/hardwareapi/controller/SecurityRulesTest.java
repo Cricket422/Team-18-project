@@ -23,8 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * The access rules in SecurityConfig: what stays public, what needs a login or the admin role, CSRF, and that
- * security errors come back as JSON like the rest of the API. The /api/me and /api/admin endpoints don't exist yet,
- * so a request that gets past security ends in 404, which is how these tests tell "allowed" from "blocked".
+ * security errors come back as JSON like the rest of the API. These tests ask for pages that don't exist, so a request
+ * that gets past security ends in 404, which is how they tell "allowed" from "blocked".
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -68,7 +68,7 @@ class SecurityRulesTest {
     @Test
     @WithMockUser(roles = "USER")
     void myAccount_loggedIn_getsPastSecurity() throws Exception {
-        mvc.perform(get("/api/me/computers")).andExpect(status().isNotFound());   // not written yet, but allowed
+        mvc.perform(get("/api/me/no-such-page")).andExpect(status().isNotFound());   // allowed through, then 404
     }
 
     @Test

@@ -204,6 +204,31 @@ Every POST here needs the CSRF token. An account looks like this (never the pass
 - **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
 - **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
 
+### My computers and my software
+
+Saved items for the logged-in user (`app.user_computer` and `app.user_app`). All need a login, and changes need the CSRF token.
+
+| Request | What it does |
+|---|---|
+| `GET /api/me/computers` | Your computers, the primary one first. |
+| `POST /api/me/computers` | Body `{"computerId": "C063", "nickname": "Study PC", "ramGb": 16, "storageGb": 512, "primary": true}` (only `computerId` is required). **201**. Your first computer is always primary. **400** for an unknown computer or more than 20. |
+| `GET /api/me/computers/{id}` | One of your computers. |
+| `PUT /api/me/computers/{id}` | Body `{"nickname", "ramGb", "storageGb"}`: replaces all three (leave one out to clear it). |
+| `POST /api/me/computers/{id}/primary` | Makes it your primary computer. |
+| `DELETE /api/me/computers/{id}` | **204**. If it was primary, your oldest remaining computer becomes primary. |
+| `GET /api/me/apps` | Your apps. |
+| `POST /api/me/apps` | Body `{"appName": "Blender"}` (exact name from `/api/applications`). **201**, or **200** if already saved; **400** for an unknown name. |
+| `DELETE /api/me/apps/{appId}` | **204**, or **404** if you hadn't saved it. |
+| `GET /api/me/check?computer={id}` | Checks every saved app against your primary computer (or the one given). **404** if you haven't saved a computer. |
+
+A saved computer comes back with its catalogue details. `ramGb` is the RAM it has now: your upgrade if you recorded one, otherwise `stockRamGb`.
+
+**`/api/me/check` takes your upgrades into account.** The catalogue's verdicts are for each computer as shipped. If you've recorded 16 GB of RAM in a computer that shipped with 8 GB, a "needs 16 GB" failure no longer applies. Each app shows the `stockVerdict`, the `verdict` with your upgrades, what still fails (`issues`), and what your upgrades fixed (`fixedByUpgrades`). The rules are deliberately cautious (`UpgradeAdjustments`):
+- Only RAM and storage failures with a size in GB can be fixed. A requirement for an SSD can't be, because the drive type isn't recorded.
+- If every failure is fixed, the verdict becomes "Meets minimum", never "Meets recommended", because the catalogue doesn't record recommended RAM and storage amounts.
+
+**Users only ever see their own items.** The user always comes from the session, and every SQL statement filters on `user_id`, so another user's computer ID gives **404**, the same as one that doesn't exist. The demo user Sam has the same saved computers and apps as in `06_test_data.sql`.
+
 ## How it's organised
 
 Requests flow controller → service → DAO. The services and DAOs are interfaces, so Spring injects whichever implementation is active.
@@ -295,7 +320,7 @@ classDiagram
 | `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
 | `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`, `UserAccount`); never returned as-is |
-| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, and `SessionLogin`, which stores a login in the session |
+| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session) and `CurrentUser` (checks the account is still open on every `/api/me` request) |
 | `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
 | `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
 
@@ -310,6 +335,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
+- **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
@@ -317,4 +343,4 @@ To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_s
 
 ## Not built yet
 
-Saved computers and apps, feedback, and the admin queue (A1–A3). They follow the same controller → service → DAO pattern, using the `app` schema.
+Feedback and the admin queue (A1–A3). They follow the same controller → service → DAO pattern, using the `app` schema.

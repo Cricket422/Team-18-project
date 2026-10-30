@@ -6,13 +6,13 @@ import com.groupproject.hardwareapi.dto.CloseAccountRequest;
 import com.groupproject.hardwareapi.dto.UpdateAccountRequest;
 import com.groupproject.hardwareapi.model.UserAccount;
 import com.groupproject.hardwareapi.security.AccountPrincipal;
+import com.groupproject.hardwareapi.security.CurrentUser;
 import com.groupproject.hardwareapi.security.SessionLogin;
 import com.groupproject.hardwareapi.service.AccountService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,10 +35,12 @@ public class AccountController {
 
     private final AccountService accounts;
     private final SessionLogin sessionLogin;
+    private final CurrentUser currentUser;
 
-    public AccountController(AccountService accounts, SessionLogin sessionLogin) {
+    public AccountController(AccountService accounts, SessionLogin sessionLogin, CurrentUser currentUser) {
         this.accounts = accounts;
         this.sessionLogin = sessionLogin;
+        this.currentUser = currentUser;
     }
 
     /** Who am I? 200 with the account, or 401 if not logged in (or the account has since been closed). */
@@ -87,17 +89,7 @@ public class AccountController {
         sessionLogin.logOut(request, response);
     }
 
-    /**
-     * The logged-in account, checked against the database: if it was closed (e.g. from another browser) since this
-     * session logged in, the session is ended and the request gets 401.
-     */
     private UserAccount activeAccount(AccountPrincipal me, HttpServletRequest request, HttpServletResponse response) {
-        if (me == null) {
-            throw new InsufficientAuthenticationException("Not logged in");
-        }
-        return accounts.findActive(me.userId()).orElseThrow(() -> {
-            sessionLogin.logOut(request, response);
-            return new InsufficientAuthenticationException("Account no longer active");
-        });
+        return currentUser.require(me, request, response);
     }
 }

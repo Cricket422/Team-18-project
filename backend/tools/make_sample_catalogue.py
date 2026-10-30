@@ -30,6 +30,7 @@ data = {
     "component": [{**c, "is_active": True} for c in rows("SELECT * FROM component ORDER BY component_id", [])],
     "computer": [{**c, "is_active": c["computer_id"] not in RETIRED}
                  for c in rows(f"SELECT * FROM computer WHERE computer_id IN ({cq}) ORDER BY computer_id", COMPUTERS)],
+    "computer_feature": rows(f"SELECT * FROM computer_feature WHERE computer_id IN ({cq}) ORDER BY computer_id", COMPUTERS),
     "compatibility": rows(f"SELECT * FROM compatibility WHERE computer_id IN ({cq}) AND app_id IN ({iq}) "
                           "ORDER BY computer_id, app_id, os", COMPUTERS + ids),
     "compatibility_issue": rows(f"SELECT * FROM compatibility_issue WHERE computer_id IN ({cq}) AND app_id IN ({iq}) "

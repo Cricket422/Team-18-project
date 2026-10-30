@@ -146,6 +146,30 @@ CREATE TABLE component (
     is_active           boolean  NOT NULL DEFAULT true
 );
 
+-- Screen, battery, ports and wireless for each computer (one row per computer), for the hardware search.
+-- Kept in its own table so the computer table and everything that reads it are unchanged.
+-- Port columns are counts; a "must have" filter checks > 0. thunderbolt_ports counts the USB-C ports that also do
+-- Thunderbolt/USB4, so it is never more than usb_c_ports. NULL display/battery = the computer has none (desktops).
+CREATE TABLE computer_feature (
+    computer_id            text PRIMARY KEY REFERENCES computer(computer_id),
+    display_in             numeric(3,1) CHECK (display_in > 0),          -- built-in screen, inches
+    battery_wh             numeric(5,1) CHECK (battery_wh > 0),          -- capacity: what the battery filter uses
+    battery_claimed_hours  numeric(4,1) CHECK (battery_claimed_hours > 0), -- manufacturer's claim, for display only
+    usb_c_ports            smallint NOT NULL DEFAULT 0 CHECK (usb_c_ports >= 0),
+    thunderbolt_ports      smallint NOT NULL DEFAULT 0 CHECK (thunderbolt_ports BETWEEN 0 AND usb_c_ports),
+    usb_a_ports            smallint NOT NULL DEFAULT 0 CHECK (usb_a_ports >= 0),
+    hdmi_ports             smallint NOT NULL DEFAULT 0 CHECK (hdmi_ports >= 0),
+    displayport_ports      smallint NOT NULL DEFAULT 0 CHECK (displayport_ports >= 0),
+    ethernet_ports         smallint NOT NULL DEFAULT 0 CHECK (ethernet_ports >= 0),
+    sd_card_slots          smallint NOT NULL DEFAULT 0 CHECK (sd_card_slots >= 0),
+    headphone_jacks        smallint NOT NULL DEFAULT 0 CHECK (headphone_jacks >= 0),
+    wifi_standard          text CHECK (wifi_standard IN ('Wi-Fi 4', 'Wi-Fi 5', 'Wi-Fi 6', 'Wi-Fi 6E', 'Wi-Fi 7')),  -- NULL = none
+    bluetooth_version      numeric(2,1) CHECK (bluetooth_version > 0),   -- NULL = none
+    spec_confidence        text NOT NULL CHECK (spec_confidence IN ('high', 'medium', 'low')),
+    spec_source            text,
+    spec_notes             text
+);
+
 CREATE INDEX ix_compat_app      ON compatibility (app_id, is_native_os, verdict);
 CREATE INDEX ix_compat_computer ON compatibility (computer_id, is_native_os);
 CREATE INDEX ix_computer_filter ON computer (brand, os, form_factor) WHERE is_active;

@@ -7,16 +7,24 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
 
 import java.io.IOException;
 
@@ -35,6 +43,8 @@ import java.io.IOException;
  * also carry a CSRF token (header {@code X-XSRF-TOKEN}), which another website can't obtain. Get one from
  * {@code GET /api/auth/csrf}. The public recommendation POSTs only read data, so they don't need one.
  *
+ * <p>Logging in itself happens in AuthController, using the beans below (SessionLogin puts the result in the session).
+ *
  * <p>Errors are JSON problem details like the rest of the API: 401 = not logged in, 403 = logged in but not allowed
  * (or the CSRF token is missing/wrong).
  */
@@ -46,17 +56,16 @@ public class SecurityConfig {
     public static final String CSRF_HEADER = "X-XSRF-TOKEN";
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper json) throws Exception {
-        // Plain (not masked) token: the frontend sends back exactly the value it was given
-        CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
-        csrfHandler.setCsrfRequestAttributeName(null);   // load the token for every request, so the cookie stays set
-
+    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper json, CsrfTokenRepository csrfTokens,
+                                           CsrfTokenRequestHandler csrfHandler,
+                                           SecurityContextRepository contextRepository) throws Exception {
         http
             .cors(Customizer.withDefaults())             // uses the origins in CorsConfig
             .csrf(csrf -> csrf
-                    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                    .csrfTokenRepository(csrfTokens)
                     .csrfTokenRequestHandler(csrfHandler)
                     .ignoringRequestMatchers("/api/recommendations/**"))   // read-only searches, no login needed
+            .securityContext(context -> context.securityContextRepository(contextRepository))
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
                     .requestMatchers("/api/me/**", "/api/me").authenticated()
@@ -75,6 +84,37 @@ public class SecurityConfig {
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable());
         return http.build();
+    }
+
+    /** CSRF tokens live in the XSRF-TOKEN cookie, which page scripts may read (the session cookie stays hidden). */
+    @Bean
+    public CsrfTokenRepository csrfTokenRepository() {
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    }
+
+    /** Plain (not masked) token: the frontend sends back exactly the value it was given. */
+    @Bean
+    public CsrfTokenRequestHandler csrfTokenRequestHandler() {
+        CsrfTokenRequestAttributeHandler handler = new CsrfTokenRequestAttributeHandler();
+        handler.setCsrfRequestAttributeName(null);   // load the token on every request, so the cookie is always set
+        return handler;
+    }
+
+    /** Where a login is remembered between requests: the server-side session. */
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    /**
+     * Checks an email and password: looks the account up (AccountUserDetailsService) and compares the password with
+     * the stored BCrypt hash. Unknown emails take as long as wrong passwords, so timing doesn't reveal accounts.
+     */
+    @Bean
+    public AuthenticationManager authenticationManager(UserDetailsService accounts, PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(accounts);
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
     }
 
     /** BCrypt: slow on purpose and salted, so a leaked database doesn't reveal passwords. */

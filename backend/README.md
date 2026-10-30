@@ -177,7 +177,27 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 - **Frontends on another address** (e.g. `localhost:5173`) must call `fetch(url, { credentials: "include" })` so the cookie is sent, and be listed in `api.cors.allowed-origins`.
 - **Security errors are JSON** like every other error: **401** = not logged in, **403** = not allowed, or the CSRF token is missing or wrong.
 
-`POST /api/auth/logout` (with the CSRF token) ends the session and returns **204**.
+### Accounts
+
+| Request | What it does |
+|---|---|
+| `GET /api/auth/csrf` | A CSRF token (see above). |
+| `POST /api/auth/register` | Body `{"email", "password", "displayName"}`. Creates the account and logs in: **201** with the account. **400** lists every invalid field; **409** if the email already has an account (any upper/lower case). |
+| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
+| `GET /api/me` | The logged-in account, or **401**. |
+| `POST /api/auth/logout` | Ends the session: **204**. |
+
+Every POST here needs the CSRF token. An account looks like this (never the password or its hash):
+
+```json
+{"userId": 2, "email": "sam@example.com", "displayName": "Sam", "role": "user",
+ "createdAt": "2026-10-30T11:26:28.588785Z", "lastLoginAt": "2026-10-30T11:26:35.499343Z"}
+```
+
+- **Passwords:** 10 to 72 characters (and at most 72 bytes, BCrypt's limit). Length beats complexity rules, so there are no "must contain a symbol" rules.
+- **Emails** are stored in lower case, with spaces around them removed.
+- **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
+- **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
 
 ## How it's organised
 
@@ -269,7 +289,8 @@ classDiagram
 | `service` | Rules, for example removing duplicate app names, rejecting unknown ones, and returning 404 for missing computers |
 | `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
-| `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`); never returned as-is |
+| `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`, `UserAccount`); never returned as-is |
+| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, and `SessionLogin`, which stores a login in the session |
 | `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
 | `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
 
@@ -283,6 +304,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
+- **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
@@ -290,4 +312,4 @@ To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_s
 
 ## Not built yet
 
-These need user login first: the user dashboard (U1), saved computers and apps, feedback, and the admin queue (A1–A3). Login can be added with Spring Security, and those features then follow the same controller → service → DAO pattern, using the `app` schema.
+Account management (edit your name, change your password, close your account), saved computers and apps, feedback, and the admin queue (A1–A3). They follow the same controller → service → DAO pattern, using the `app` schema.

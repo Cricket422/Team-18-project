@@ -56,6 +56,24 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "The catalogue database is unavailable");
     }
 
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    public ProblemDetail emailUsed(EmailAlreadyUsedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(LoginFailedException.class)
+    public ProblemDetail loginFailed(LoginFailedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    /** Same shape as annotation-based validation errors. */
+    @ExceptionHandler(InvalidFieldException.class)
+    public ProblemDetail invalidField(InvalidFieldException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request body is invalid");
+        problem.setProperty("errors", List.of(Map.of("field", ex.getField(), "message", ex.getMessage())));
+        return problem;
+    }
+
     /** Not logged in (thrown from inside a controller or service rather than by the security filter). */
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail notLoggedIn(AuthenticationException ex) {

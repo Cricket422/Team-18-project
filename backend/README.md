@@ -185,6 +185,9 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 | `POST /api/auth/register` | Body `{"email", "password", "displayName"}`. Creates the account and logs in: **201** with the account. **400** lists every invalid field; **409** if the email already has an account (any upper/lower case). |
 | `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
 | `GET /api/me` | The logged-in account, or **401**. |
+| `PATCH /api/me` | Body `{"displayName"}`. **200** with the updated account. |
+| `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token. |
+| `DELETE /api/me` | Body `{"password"}`. Closes the account and logs out: **204**; **400** if the password is wrong. |
 | `POST /api/auth/logout` | Ends the session: **204**. |
 
 Every POST here needs the CSRF token. An account looks like this (never the password or its hash):
@@ -197,6 +200,8 @@ Every POST here needs the CSRF token. An account looks like this (never the pass
 - **Passwords:** 10 to 72 characters (and at most 72 bytes, BCrypt's limit). Length beats complexity rules, so there are no "must contain a symbol" rules.
 - **Emails** are stored in lower case, with spaces around them removed.
 - **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
+- **Closing an account** sets `is_active = false` instead of deleting the row, so feedback it sent stays intact and the email can't be re-registered by someone else. It can't log in again, and any other browser still logged in to it gets **401** on its next request.
+- **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
 - **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
 
 ## How it's organised
@@ -304,7 +309,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
-- **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
+- **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
@@ -312,4 +317,4 @@ To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_s
 
 ## Not built yet
 
-Account management (edit your name, change your password, close your account), saved computers and apps, feedback, and the admin queue (A1–A3). They follow the same controller → service → DAO pattern, using the `app` schema.
+Saved computers and apps, feedback, and the admin queue (A1–A3). They follow the same controller → service → DAO pattern, using the `app` schema.

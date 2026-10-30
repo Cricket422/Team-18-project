@@ -20,4 +20,16 @@ public interface AccountService {
 
     /** Records a successful login and returns the updated account. */
     UserAccount recordLogin(long userId);
+
+    /** Changes the display name (already trimmed and validated) and returns the updated account. */
+    UserAccount updateDisplayName(long userId, String displayName);
+
+    /**
+     * Changes the password after checking the current one.
+     * Throws InvalidFieldException (400) if the current password is wrong, or the new one is too long or unchanged.
+     */
+    void changePassword(long userId, String currentPassword, String newPassword);
+
+    /** Closes the account after checking the password. Throws InvalidFieldException (400) if it's wrong. */
+    void closeAccount(long userId, String password);
 }

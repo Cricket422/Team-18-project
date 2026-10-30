@@ -36,6 +36,15 @@ public class SqlUserDao implements UserDao {
     private static final String RECORD_LOGIN =
             "UPDATE app.user_account SET last_login_at = now() WHERE user_id = :id";
 
+    private static final String UPDATE_NAME =
+            "UPDATE app.user_account SET display_name = :name WHERE user_id = :id";
+
+    private static final String UPDATE_PASSWORD =
+            "UPDATE app.user_account SET password_hash = :hash WHERE user_id = :id";
+
+    private static final String DEACTIVATE =
+            "UPDATE app.user_account SET is_active = false WHERE user_id = :id";
+
     private static final RowMapper<UserAccount> USER = (rs, n) -> new UserAccount(
             rs.getLong("user_id"),
             rs.getString("email"),
@@ -78,5 +87,20 @@ public class SqlUserDao implements UserDao {
     @Override
     public void recordLogin(long userId) {
         jdbc.update(RECORD_LOGIN, new MapSqlParameterSource("id", userId));
+    }
+
+    @Override
+    public void updateDisplayName(long userId, String displayName) {
+        jdbc.update(UPDATE_NAME, new MapSqlParameterSource("id", userId).addValue("name", displayName));
+    }
+
+    @Override
+    public void updatePasswordHash(long userId, String passwordHash) {
+        jdbc.update(UPDATE_PASSWORD, new MapSqlParameterSource("id", userId).addValue("hash", passwordHash));
+    }
+
+    @Override
+    public void deactivate(long userId) {
+        jdbc.update(DEACTIVATE, new MapSqlParameterSource("id", userId));
     }
 }

@@ -26,4 +26,13 @@ public interface UserDao {
 
     /** Sets last_login_at to now. */
     void recordLogin(long userId);
+
+    /** Changes the display name. */
+    void updateDisplayName(long userId, String displayName);
+
+    /** Replaces the stored password hash. */
+    void updatePasswordHash(long userId, String passwordHash);
+
+    /** Closes the account (is_active = false). The row is kept, so feedback the user sent stays linked to it. */
+    void deactivate(long userId);
 }

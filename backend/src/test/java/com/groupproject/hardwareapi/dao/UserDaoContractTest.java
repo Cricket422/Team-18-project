@@ -66,4 +66,34 @@ abstract class UserDaoContractTest {
         assertThat(after.lastLoginAt()).isNotNull().isAfterOrEqualTo(sam.createdAt());
         assertThat(after.email()).isEqualTo(sam.email());   // nothing else changes
     }
+
+    @Test
+    void updateDisplayName_changesOnlyTheName() {
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        dao().updateDisplayName(sam.userId(), "Samuel");
+        UserAccount after = dao().findById(sam.userId()).orElseThrow();
+        assertThat(after.displayName()).isEqualTo("Samuel");
+        assertThat(after).usingRecursiveComparison().ignoringFields("displayName").isEqualTo(sam);
+    }
+
+    @Test
+    void updatePasswordHash_changesOnlyTheHash() {
+        UserAccount sam = dao().create("sam@example.com", "old-hash", "Sam");
+        dao().updatePasswordHash(sam.userId(), "new-hash");
+        UserAccount after = dao().findById(sam.userId()).orElseThrow();
+        assertThat(after.passwordHash()).isEqualTo("new-hash");
+        assertThat(after).usingRecursiveComparison().ignoringFields("passwordHash").isEqualTo(sam);
+    }
+
+    @Test
+    void deactivate_closesTheAccount_butKeepsIt() {
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        dao().deactivate(sam.userId());
+        UserAccount after = dao().findByEmail("sam@example.com").orElseThrow();
+        assertThat(after.active()).isFalse();
+        assertThat(after.email()).isEqualTo("sam@example.com");
+        // the email stays taken, so nobody can register as the closed account
+        assertThatThrownBy(() -> dao().create("sam@example.com", "h", "New Sam"))
+                .isInstanceOf(EmailAlreadyUsedException.class);
+    }
 }

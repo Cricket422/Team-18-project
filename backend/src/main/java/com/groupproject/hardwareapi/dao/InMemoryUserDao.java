@@ -50,6 +50,24 @@ public class InMemoryUserDao implements UserDao {
                 a.displayName(), a.role(), a.active(), a.createdAt(), now()));
     }
 
+    @Override
+    public void updateDisplayName(long userId, String displayName) {
+        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), a.passwordHash(),
+                displayName, a.role(), a.active(), a.createdAt(), a.lastLoginAt()));
+    }
+
+    @Override
+    public void updatePasswordHash(long userId, String passwordHash) {
+        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), passwordHash,
+                a.displayName(), a.role(), a.active(), a.createdAt(), a.lastLoginAt()));
+    }
+
+    @Override
+    public void deactivate(long userId) {
+        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), a.passwordHash(),
+                a.displayName(), a.role(), false, a.createdAt(), a.lastLoginAt()));
+    }
+
     /** Only for the demo accounts: makes an existing account an admin. */
     synchronized void makeAdmin(long userId) {
         accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), a.passwordHash(),

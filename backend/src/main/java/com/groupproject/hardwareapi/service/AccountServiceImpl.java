@@ -28,10 +28,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public UserAccount register(RegisterRequest request) {
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            // "72 characters" can be more than 72 bytes with accented letters or emoji
-            throw new InvalidFieldException("password", "is too long (at most 72 bytes)");
-        }
+        checkLength("password", request.password());
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         String name = request.displayName().trim();
         return users.create(email, passwordEncoder.encode(request.password()), name);
@@ -45,6 +42,46 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public UserAccount recordLogin(long userId) {
         users.recordLogin(userId);
+        return load(userId);
+    }
+
+    @Override
+    public UserAccount updateDisplayName(long userId, String displayName) {
+        users.updateDisplayName(userId, displayName);
+        return load(userId);
+    }
+
+    @Override
+    public void changePassword(long userId, String currentPassword, String newPassword) {
+        UserAccount account = load(userId);
+        checkPassword(account, "currentPassword", currentPassword);
+        checkLength("newPassword", newPassword);
+        if (newPassword.equals(currentPassword)) {
+            throw new InvalidFieldException("newPassword", "must be different from the current password");
+        }
+        users.updatePasswordHash(userId, passwordEncoder.encode(newPassword));
+    }
+
+    @Override
+    public void closeAccount(long userId, String password) {
+        checkPassword(load(userId), "password", password);
+        users.deactivate(userId);
+    }
+
+    private UserAccount load(long userId) {
         return users.findById(userId).orElseThrow(() -> new NotFoundException("No account with id " + userId));
+    }
+
+    private void checkPassword(UserAccount account, String field, String password) {
+        if (!passwordEncoder.matches(password, account.passwordHash())) {
+            throw new InvalidFieldException(field, "is incorrect");
+        }
+    }
+
+    /** "72 characters" can be more than 72 bytes with accented letters or emoji. */
+    private static void checkLength(String field, String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new InvalidFieldException(field, "is too long (at most 72 bytes)");
+        }
     }
 }

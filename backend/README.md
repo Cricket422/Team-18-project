@@ -54,7 +54,9 @@ If `docker compose up` says port 5432 is already in use, another PostgreSQL is r
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters, results, computer details, a **CPU & GPU** tab and upgrade suggestions. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters, results, computer details, a **CPU & GPU** tab and upgrade suggestions. It shows every request and response (with passwords hidden), so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+  - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
+  - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE to `/api/auth` or `/api/me`.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
 
 ## Endpoints

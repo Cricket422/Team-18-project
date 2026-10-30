@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -52,6 +54,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail databaseUnavailable(DataAccessResourceFailureException ex) {
         log.error("Database unavailable", ex);
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "The catalogue database is unavailable");
+    }
+
+    /** Not logged in (thrown from inside a controller or service rather than by the security filter). */
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail notLoggedIn(AuthenticationException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "You need to log in to do that");
+    }
+
+    /** Logged in, but not allowed. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail forbidden(AccessDeniedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "You don't have permission to do that");
     }
 
     /** Anything unexpected: log the details, but don't send internals to the client. */

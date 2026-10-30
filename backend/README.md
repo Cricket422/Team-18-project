@@ -161,6 +161,24 @@ A part on its own can't show everything. AVX2, clock speed, DirectX or OpenGL le
 
 If the app has no version for the computer's OS, or only runs in a browser, `message` explains this and `parts` is empty.
 
+## Security and logins
+
+Spring Security sits in front of every request (`config/SecurityConfig`):
+
+| Path | Who can call it |
+|---|---|
+| `/api/admin/**` | Admins only (`role = 'admin'` in `app.user_account`) |
+| `/api/me/**` | Anyone logged in |
+| Everything else (catalogue, recommendations, parts, `/api/auth/**`, Swagger, test page) | Anyone |
+
+- **Logins use a session.** After logging in, the browser holds only a random session ID in the `JSESSIONID` cookie. It's `HttpOnly` (page scripts can't read it) and `SameSite=Lax` (not sent on requests other websites start). Set `SESSION_COOKIE_SECURE=true` once the site uses HTTPS.
+- **Passwords are hashed with BCrypt** (salted and deliberately slow), so the database never holds a password.
+- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PATCH or DELETE to `/api/auth` and `/api/me`. The read-only recommendation POSTs don't need it.
+- **Frontends on another address** (e.g. `localhost:5173`) must call `fetch(url, { credentials: "include" })` so the cookie is sent, and be listed in `api.cors.allowed-origins`.
+- **Security errors are JSON** like every other error: **401** = not logged in, **403** = not allowed, or the CSRF token is missing or wrong.
+
+`POST /api/auth/logout` (with the CSRF token) ends the session and returns **204**.
+
 ## How it's organised
 
 Requests flow controller → service → DAO. The services and DAOs are interfaces, so Spring injects whichever implementation is active.
@@ -253,6 +271,7 @@ classDiagram
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
 | `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`); never returned as-is |
 | `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
+| `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
 
 **How the SQL differs from `05_queries.sql`:** queries use `:named` JDBC parameters, and lists are sent as real `text[]` arrays. "No filter" is an empty list instead of NULL. `LIMIT` is a parameter, and `computer_id` is an extra sort key so that ties always come back in the same order.
 
@@ -264,6 +283,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
+- **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
 To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.

@@ -3,12 +3,25 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
-const { GoogleGenAI, ThinkingLevel } = require('@google/genai');
+const { GoogleGenAI } = require('@google/genai');
 
 const app = express();
 const PORT = 8080;
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+// Models are tried in order: attempt 1 uses the first, attempt 2 the second, and so on.
+// Override in .env with:  GEMINI_MODELS=model-one,model-two
+const MODELS = (process.env.GEMINI_MODELS || 'gemini-flash-lite-latest,gemini-3-flash-preview')
+    .split(',').map(s => s.trim()).filter(Boolean);
+const modelFor = attempt => MODELS[(attempt - 1) % MODELS.length];
+
+function isRetryable(error) {
+    const msg = String(error.message || '').toLowerCase();
+    return error.status === 503 || error.status === 504 || error.status === 429 ||
+        error.name === 'AbortError' ||
+        msg.includes('deadline') || msg.includes('timeout') || msg.includes('timed out');
+}
 
 app.use(express.json());
 app.use(express.static('public'));
@@ -20,7 +33,7 @@ if (!fs.existsSync(dbPath)) {
     process.exit(1);
 }
 const db = new Database(dbPath, { readonly: true });
-console.log("Database opened.");
+console.log("Database opened. Models:", MODELS.join(' -> '));
 
 const searchStmt = db.prepare(`
     SELECT p.category AS category, p.name AS fullName, p.specs AS specs
@@ -156,30 +169,95 @@ app.post('/api/ask-hardware', async (req, res) => {
     const config = {
         systemInstruction: "You are an expert PC hardware assistant inside a website. You answer using the provided BuildCores OpenDB dataset entries and Steam system requirements. Only use facts present in the entries; if they don't contain the answer, say so. Keep answers concise.",
         temperature: 0.1,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },   // less "thinking" = much faster
-        httpOptions: { timeout: 30000 }                          // give up on any single call after 30s
+        httpOptions: { timeout: 30000 }   // give up on any single call after 30s
     };
 
     for (let attempt = 1; attempt <= 4; attempt++) {
+        const model = modelFor(attempt);
         try {
-            const response = await ai.models.generateContent({
-                model: 'gemini-3.8-flash',
-                contents,
-                config
-            });
+            const response = await ai.models.generateContent({ model, contents, config });
             const t3 = Date.now();
-            console.log(`Timing: search ${t1 - t0}ms, steam ${t2 - t1}ms, gemini ${t3 - t2}ms (attempt ${attempt})`);
+            console.log(`Timing: search ${t1 - t0}ms, steam ${t2 - t1}ms, gemini ${t3 - t2}ms (attempt ${attempt}, ${model})`);
 
             if (answerCache.size > 200) answerCache.delete(answerCache.keys().next().value);
             answerCache.set(key, response.text);
             return res.json({ answer: response.text });
         } catch (error) {
-            const retryable = error.status === 503 || error.status === 429;
-            console.error(`Gemini API Error (attempt ${attempt}):`, error.status || error.name, error.message?.slice(0, 200));
-            if (!retryable || attempt === 4) {
+            console.error(`Gemini API Error (attempt ${attempt}, ${model}):`, error.status || error.name, error.message?.slice(0, 200));
+            if (!isRetryable(error) || attempt === 4) {
                 return res.status(500).json({ error: "The AI agent is busy right now. Please try again in a moment." });
             }
-            await new Promise(r => setTimeout(r, attempt * 2000));
+            await new Promise(r => setTimeout(r, attempt * 1000));
+        }
+    }
+});
+
+// ---------- Streaming version of the AI route ----------
+app.post('/api/ask-hardware-stream', async (req, res) => {
+    const { query } = req.body;
+    if (!query) return res.status(400).json({ error: "Query is required" });
+
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+
+    const key = query.toLowerCase().trim().replace(/\s+/g, ' ');
+    if (answerCache.has(key)) {
+        console.log('Cache hit');
+        return res.end(answerCache.get(key));
+    }
+
+    const matches = findRelevant(query, 10);
+    const wantsSteam = /\b(steam|game|games|run|play|fps|requirements?)\b/i.test(query);
+    const steamInfo = wantsSteam ? await steamLookupCached(query) : null;
+
+    if (!matches.length && !steamInfo) {
+        return res.end("I couldn't find any matching products in the database. Try including a part name or model number.");
+    }
+
+    const context = [
+        ...matches.map(r => `[${r.category}] ${r.fullName}\n${r.specs}`),
+        ...(steamInfo ? [steamInfo] : [])
+    ].join('\n\n');
+
+    const contents = `Here are the most relevant entries from the local hardware dataset and Steam:\n\n${context}\n\nQuestion: ${query}`;
+    const config = {
+        systemInstruction: "You are an expert PC hardware assistant inside a website. You answer using the provided BuildCores OpenDB dataset entries and Steam system requirements. Only use facts present in the entries; if they don't contain the answer, say so. Keep answers concise.",
+        temperature: 0.1,
+        httpOptions: { timeout: 45000 }
+    };
+
+    const t0 = Date.now();
+    let started = false;
+    let full = '';
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        const model = modelFor(attempt);
+        try {
+            const stream = await ai.models.generateContentStream({ model, contents, config });
+            for await (const chunk of stream) {
+                const text = chunk.text;
+                if (text) {
+                    if (!started) console.log(`First text after ${Date.now() - t0}ms (${model})`);
+                    started = true;
+                    full += text;
+                    res.write(text);
+                }
+            }
+            console.log(`Stream finished in ${Date.now() - t0}ms`);
+            if (full) {
+                if (answerCache.size > 200) answerCache.delete(answerCache.keys().next().value);
+                answerCache.set(key, full);
+            }
+            return res.end();
+        } catch (error) {
+            console.error(`Gemini stream error (attempt ${attempt}, ${model}):`, error.status || error.name, error.message?.slice(0, 200));
+            if (!isRetryable(error) || started || attempt === 3) {
+                res.write(started
+                    ? "\n\n[The answer was cut off. Please try again.]"
+                    : "The AI agent is busy right now. Please try again in a moment.");
+                return res.end();
+            }
+            await new Promise(r => setTimeout(r, attempt * 1000));
         }
     }
 });
@@ -223,6 +301,134 @@ app.get('/api/parts/:category', (req, res) => {
         console.error('Suggestion error:', e.message);
         res.json({ results: [] });
     }
+});
+
+// ---------- Build advice: simple new build + upgrade path (streamed) ----------
+const exactStmt = db.prepare(`
+    SELECT p.category AS category, p.name AS fullName, p.specs AS specs
+    FROM products_fts
+    JOIN products p ON p.id = products_fts.rowid
+    WHERE products_fts MATCH ? AND p.category = ?
+    ORDER BY bm25(products_fts, 10.0, 2.0, 1.0)
+    LIMIT 1
+`);
+
+function lookupPart(partKey, name) {
+    if (!Object.hasOwn(CATEGORY_MAP, partKey)) return null;
+    const category = CATEGORY_MAP[partKey];
+    const terms = (String(name || '').toLowerCase().match(/[a-z0-9]+/g) || []).slice(0, 14);
+    if (!terms.length) return null;
+    const match = terms.map(t => `name:"${t}"`).join(' AND ');
+    try {
+        return exactStmt.get(match, category) || null;
+    } catch (e) {
+        console.error('Part lookup error:', e.message);
+        return null;
+    }
+}
+
+async function streamAnswer(res, contents, systemInstruction) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+
+    const config = {
+        systemInstruction,
+        temperature: 0.2,
+        httpOptions: { timeout: 45000 }
+    };
+
+    const t0 = Date.now();
+    let started = false;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        const model = modelFor(attempt);
+        try {
+            const stream = await ai.models.generateContentStream({ model, contents, config });
+            for await (const chunk of stream) {
+                const text = chunk.text;
+                if (text) {
+                    if (!started) console.log(`Advice: first text after ${Date.now() - t0}ms (${model})`);
+                    started = true;
+                    res.write(text);
+                }
+            }
+            console.log(`Advice: finished in ${Date.now() - t0}ms`);
+            return res.end();
+        } catch (error) {
+            console.error(`Advice stream error (attempt ${attempt}, ${model}):`, error.status || error.name, error.message?.slice(0, 200));
+            if (!isRetryable(error) || started || attempt === 3) {
+                res.write(started
+                    ? "\n\n[The answer was cut off. Please try again.]"
+                    : "The AI agent is busy right now. Please try again in a moment.");
+                return res.end();
+            }
+            await new Promise(r => setTimeout(r, attempt * 1000));
+        }
+    }
+}
+
+const PLAIN_TEXT_RULE = "Write plain text only: no markdown symbols (no asterisks, hashes or backticks). Use numbered lines and short paragraphs.";
+
+app.post('/api/build-advice', async (req, res) => {
+    const { mode, purpose, budget, details, parts } = req.body || {};
+    if (!['simple', 'upgrade'].includes(mode) || !purpose) {
+        return res.status(400).json({ error: 'Invalid request' });
+    }
+    const clip = (s, n = 500) => String(s || '').slice(0, n);
+
+    // Steam requirements only for gaming (otherwise a search could match an unrelated game)
+    let steamText = '';
+    if (purpose === 'Gaming' && details) {
+        const games = clip(details).split(/[,\n;]+/).map(s => s.trim()).filter(s => s && s.length <= 60).slice(0, 3);
+        const found = await Promise.all(games.map(g => steamLookupCached('run ' + g)));
+        steamText = found.filter(Boolean).join('\n\n');
+    }
+    const steamBlock = steamText ? `\nSteam system requirements for the games mentioned:\n${steamText}\n` : '';
+
+    if (mode === 'upgrade') {
+        const entries = Object.entries(parts && typeof parts === 'object' ? parts : {})
+            .filter(([k, v]) => Object.hasOwn(CATEGORY_MAP, k) && v)
+            .slice(0, 8);
+        if (!entries.length) return res.status(400).json({ error: 'No saved parts' });
+
+        const partLines = entries.map(([key, name]) => {
+            const rec = lookupPart(key, clip(name, 200));
+            return rec
+                ? `[${rec.category}] ${rec.fullName}\n${rec.specs}`
+                : `[${CATEGORY_MAP[key]}] ${clip(name, 200)}\n(No specs found in the database for this part.)`;
+        });
+
+        const contents =
+            `Current build (specs from the local hardware database):
+
+${partLines.join('\n\n')}
+
+Primary use: ${clip(purpose, 100)}
+What they want to run: ${clip(details)}
+Budget for upgrades: ${clip(budget, 100) || 'not specified'}
+${steamBlock}
+Give an upgrade path for this build.`;
+
+        const system = "You are a PC upgrade advisor inside a website. You are given the user's current parts with real specs from a hardware database, the software or games they want to run, and optionally a budget. " +
+            "Work out which part limits them most for that software, then give an ordered upgrade path: what to upgrade first and why, what specs to aim for, and compatibility warnings (for example a new CPU may need a different socket, motherboard or RAM type). " +
+            "Use only the provided specs for facts about their current parts. Software or game requirements that are not provided come from general knowledge, so say they should be double-checked. " +
+            "The database has no prices, so never invent prices; if a budget is given, use it only to decide what order and how much to upgrade. If a part has no specs in the database, say so. Keep it concise. " + PLAIN_TEXT_RULE;
+
+        return streamAnswer(res, contents, system);
+    }
+
+    // mode === 'simple': recommend a new build
+    const contents =
+        `Primary use: ${clip(purpose, 100)}
+Specifics (games or software): ${clip(details)}
+Budget: ${clip(budget, 100)}
+${steamBlock}
+Suggest a complete new PC build.`;
+
+    const system = "You are a PC build advisor inside a website. Suggest a balanced new build for the person's use and budget: CPU, motherboard, GPU, memory, storage, power supply, case and cooler, with one line explaining each choice, and a short note on what to upgrade first if they later have more money. " +
+        "Check that the CPU socket and motherboard match and that the memory type fits. Name real, current, commonly sold parts, but remember the part names come from your general knowledge and are not checked against a database, so end with a short reminder to confirm availability and compatibility. " +
+        "The database has no prices, so do not quote prices; use the budget only to decide what tier of parts to pick. Keep it concise. " + PLAIN_TEXT_RULE;
+
+    return streamAnswer(res, contents, system);
 });
 
 app.listen(PORT, () => {

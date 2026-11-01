@@ -8,3 +8,6 @@ body {
  .footer{
     text-align: center;
  }
+
+ .table_custom { --bs-table-bg: transparent !important;
+--bs-table-border-color: transparent !important; }

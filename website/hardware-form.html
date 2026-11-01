@@ -1,17 +1,159 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hardware Check | Hardware E-Waste</title>
+
+    <!-- Bootstrap -->
     <link rel="stylesheet" href="CSS/bootstrap.min.css">
-    <script src="js/bootstrap.min.js"></script>
-  </head>
+
+    <!-- Team styling -->
+    <link rel="stylesheet" href="CSS/style.css">
+
+    <!-- Hardware validation styling -->
+    <link rel="stylesheet" href="CSS/validation.css">
+
+    <!-- Bootstrap JavaScript -->
+    <script src="js/bootstrap.bundle.min.js" defer></script>
+
+    <!-- Shared navigation and footer -->
+    <script src="js/script.js" defer></script>
+
+    <!-- Hardware validation -->
+    <script src="js/validation.js" defer></script>
+</head>
+
 <body>
 
-<h1>Hardware Form</h1>
-<p>Please fill out the form with your hardware details.</p>
-<p>please also include what applications you need it for</p>
+    <!-- Shared navigation -->
+    <div id="nav"></div>
+
+    <main class="container my-5">
+
+        <h1 class="mb-3">Enter Your PC Specifications</h1>
+
+        <p class="text-muted">
+            Enter your computer specifications to help us
+            identify suitable hardware upgrades.
+        </p>
+
+        <form id="hardwareForm" novalidate>
+
+            <!-- CPU -->
+            <div class="mb-3">
+
+                <label for="cpu" class="form-label">
+                    Processor (CPU)
+                </label>
+
+                <a href="hardware-guide.html#cpuInstructions"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="d-block small mb-2">
+                    How do I find my CPU?
+                </a>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="cpu"
+                    name="cpu"
+                    placeholder="e.g. Intel Core i5-12400"
+                    required
+                    aria-describedby="cpuError"
+                >
+
+                <div class="invalid-feedback" id="cpuError">
+                    Please enter your processor model.
+                </div>
+
+            </div>
+
+            <!-- RAM -->
+            <div class="mb-3">
+
+                <label for="ram" class="form-label">
+                    Memory (RAM) in GB
+                </label>
+
+                <a href="hardware-guide.html#ramInstructions"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="d-block small mb-2">
+                    How do I find my RAM?
+                </a>
+
+                <input
+                    type="number"
+                    class="form-control"
+                    id="ram"
+                    name="ram"
+                    min="1"
+                    step="1"
+                    placeholder="e.g. 16"
+                    required
+                    aria-describedby="ramError"
+                >
+
+                <div class="invalid-feedback" id="ramError">
+                    Please enter a valid RAM amount greater than zero.
+                </div>
+
+            </div>
+
+            <!-- Motherboard -->
+            <div class="mb-3">
+
+                <label for="motherboard" class="form-label">
+                    Motherboard model
+                </label>
+
+                <a href="hardware-guide.html#motherboardInstructions"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="d-block small mb-2">
+                    How do I find my motherboard model?
+                </a>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="motherboard"
+                    name="motherboard"
+                    placeholder="e.g. ASUS PRIME B660M-A"
+                    required
+                    aria-describedby="motherboardError"
+                >
+
+                <div class="invalid-feedback" id="motherboardError">
+                    Please enter your motherboard model.
+                </div>
+
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-success">
+                Check Specifications
+            </button>
+
+            <!-- Success message -->
+            <div
+                id="formSuccess"
+                class="alert alert-success mt-4 d-none"
+                role="status"
+            >
+                All required fields are valid.
+            </div>
+
+        </form>
+
+    </main>
+
+    <!-- Shared footer -->
+    <div id="footer"></div>
 
 </body>
 </html>

@@ -54,8 +54,8 @@ public interface CatalogueDao {
     boolean computerExists(String computerId);
 
     /**
-     * One computer with its storage and features (screen, battery, ports, wireless), including retired ones.
-     * Empty if it doesn't exist.
+     * One computer with its storage and features (screen, battery, ports, wireless), including retired ones
+     * (users may have saved them). Empty if it doesn't exist.
      */
     Optional<ComputerSummary> findComputer(String computerId);
 }

@@ -33,7 +33,7 @@
   .pill { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--line); color: var(--muted); }
   .pill.ok { background: var(--ok-soft); color: var(--ok); }
   .pill.bad { background: var(--bad-soft); color: var(--bad); }
-  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 16px; padding: 8px 24px 24px; }
+  main { display: grid; grid-template-columns: minmax(300px, 490px) 1fr; gap: 16px; padding: 8px 24px 24px; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 8px 16px 16px; } header { padding: 16px 16px 8px; } }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
   .tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
@@ -90,12 +90,23 @@
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 12px; font-size: 14px; }
   .kv dt { color: var(--muted); }
   .kv dd { margin: 0; }
+  button.pill { border: 0; cursor: pointer; font: inherit; font-size: 12px; }
+  .acct-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 14px; }
+  .acct-item .actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+  .acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .inline-form { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; }
+  .inline-form select, .inline-form input { flex: 1; min-width: 0; }
+  details.settings { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+  details.settings summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .notice { background: var(--ok-soft); color: var(--ok); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+  .tab { padding: 8px 6px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Hardware API test page</h1>
   <span id="status" class="pill">Checking API…</span>
+  <button type="button" id="account-status" class="pill" title="Log in or manage your account">Not logged in</button>
   <span class="sub">Developer tool, not the real website. Every request and response is shown at the bottom.</span>
 </header>
 
@@ -107,6 +118,7 @@
       <button class="tab" role="tab" id="tab-hardware" aria-selected="false">Hardware</button>
       <button class="tab" role="tab" id="tab-compat" aria-selected="false">Compatibility</button>
       <button class="tab" role="tab" id="tab-parts" aria-selected="false">CPU &amp; GPU</button>
+      <button class="tab" role="tab" id="tab-account" aria-selected="false">Account</button>
     </div>
 
     <form id="form-software">
@@ -243,6 +255,81 @@
       </form>
       <p class="muted" style="font-size:13px;margin:12px 0 0">Pick a part to see how it does with every app. Upgrade suggestions are on the <b>Compatibility</b> tab and in the computer details on the other tabs.</p>
     </div>
+
+    <!-- Accounts: /api/auth/*, /api/me, /api/me/computers, /api/me/apps, /api/me/check -->
+    <div id="form-account" class="hidden">
+      <div id="acct-out">
+        <form id="login-form">
+          <h3 style="margin-top:0">Log in</h3>
+          <label class="field">Email <input type="email" id="login-email" autocomplete="username" required></label>
+          <label class="field">Password <input type="password" id="login-password" autocomplete="current-password" required></label>
+          <div class="row"><button class="primary" type="submit">Log in</button>
+            <button type="button" class="link" id="use-demo">Fill in demo user Sam</button></div>
+          <p class="muted" style="font-size:13px">Demo accounts: <code>sam@example.com</code>, <code>priya@example.com</code> and <code>admin@example.ac.uk</code>, password <code>demo-password</code>.</p>
+        </form>
+        <form id="register-form">
+          <h3>Or create an account</h3>
+          <label class="field">Display name <input type="text" id="reg-name" maxlength="60" autocomplete="nickname" required></label>
+          <label class="field">Email <input type="email" id="reg-email" autocomplete="email" required></label>
+          <label class="field">Password (at least 10 characters) <input type="password" id="reg-password" autocomplete="new-password" minlength="10" required></label>
+          <div class="row"><button class="primary" type="submit">Create account</button></div>
+        </form>
+        <div id="acct-out-msg"></div>
+      </div>
+
+      <div id="acct-in" class="hidden">
+        <div class="row" style="margin-top:0;justify-content:space-between">
+          <div><b id="acct-name"></b> <span id="acct-role"></span><br><span class="muted" id="acct-email" style="font-size:13px"></span></div>
+          <button type="button" class="secondary" id="logout">Log out</button>
+        </div>
+        <div id="acct-msg"></div>
+
+        <h3>My computers</h3>
+        <div id="my-computers"><div class="empty">Loading…</div></div>
+        <form id="add-computer">
+          <div class="acct-grid">
+            <label class="field">Computer ID <input type="text" id="mc-id" placeholder="e.g. C063" required></label>
+            <label class="field">Nickname <input type="text" id="mc-nick" maxlength="60" placeholder="optional"></label>
+            <label class="field">RAM now (GB) <input type="number" id="mc-ram" min="1" step="any" placeholder="if upgraded"></label>
+            <label class="field">Storage now (GB) <input type="number" id="mc-storage" min="1" step="any" placeholder="if upgraded"></label>
+          </div>
+          <div class="row" style="margin-top:4px"><button class="secondary" type="submit">Add computer</button>
+            <span class="muted" style="font-size:13px">Find IDs on the Software or Hardware tab.</span></div>
+        </form>
+
+        <h3>My software</h3>
+        <div class="chips" id="my-apps"></div>
+        <form id="add-app" class="inline-form" style="margin-top:8px">
+          <select id="ma-app" aria-label="App to add"></select>
+          <button class="secondary" type="submit">Add</button>
+        </form>
+
+        <div class="row">
+          <button class="primary" type="button" id="check-mine">Check my apps</button>
+          <select id="check-computer" aria-label="Computer to check"></select>
+        </div>
+
+        <details class="settings">
+          <summary>Account settings</summary>
+          <form id="rename" class="inline-form" style="margin-top:8px">
+            <label class="field" style="flex:1;margin:0">Display name <input type="text" id="new-name" maxlength="60" required></label>
+            <button class="secondary" type="submit">Save</button>
+          </form>
+          <form id="change-password">
+            <h3>Change password</h3>
+            <label class="field">Current password <input type="password" id="pw-current" autocomplete="current-password" required></label>
+            <label class="field">New password (at least 10 characters) <input type="password" id="pw-new" autocomplete="new-password" minlength="10" required></label>
+            <button class="secondary" type="submit">Change password</button>
+          </form>
+          <form id="close-account">
+            <h3>Close account</h3>
+            <p class="muted" style="font-size:13px;margin:0">You won't be able to log in again. Enter your password to confirm.</p>
+            <label class="field">Password <input type="password" id="close-password" autocomplete="current-password" required></label>
+            <button class="secondary" type="submit" style="color:var(--bad);border-color:var(--bad)">Close my account</button>
+          </form>
+        </details>
+      </div>
+    </div>
   </section>
 
   <!-- ======================= results ======================= -->
@@ -265,13 +352,33 @@ const state = { apps: [], selected: new Set(), lastSoftwareApps: [] };
 const $ = id => document.getElementById(id);
 
 // ---------------------------------------------------------------- talking to the API
-async function api(method, url, body) {
+// Requests that change data on /api/auth and /api/me need the CSRF token. The API keeps it in the XSRF-TOKEN
+// cookie (and changes it when you log in or out), so read it from there just before each request.
+function csrfCookie() {
+  const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+async function csrfToken() {
+  if (!csrfCookie()) await fetch("/api/auth/csrf");   // sets the cookie
+  return csrfCookie();
+}
+// Passwords are never shown in the request log
+const hidePasswords = body => JSON.stringify(body, (k, v) => /password/i.test(k) ? "••••••••" : v, 2);
+
+async function api(method, url, body, { quiet = false } = {}) {
   const options = { method, headers: { Accept: "application/json" } };
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  $("log-request").textContent = method + " " + url + (body !== undefined ? "\n\n" + JSON.stringify(body, null, 2) : "");
+  if (method !== "GET" && /^\/api\/(auth|me)\b/.test(url)) {
+    options.headers["X-XSRF-TOKEN"] = await csrfToken();
+  }
+  if (quiet) {
+    const response = await fetch(url, options);
+    return response.ok ? (response.status === 204 ? null : response.json()) : Promise.reject(Object.assign(new Error(), { status: response.status }));
+  }
+  $("log-request").textContent = method + " " + url + (body !== undefined ? "\n\n" + hidePasswords(body) : "");
   $("log-response").textContent = "…waiting";
   let response, data;
   try {
@@ -351,7 +458,7 @@ function table(columns, rows, onRowClick) {
 
 // ---------------------------------------------------------------- tabs
 function selectTab(name) {
-  for (const t of ["software", "hardware", "compat", "parts"]) {
+  for (const t of ["software", "hardware", "compat", "parts", "account"]) {
     $("tab-" + t).setAttribute("aria-selected", String(t === name));
     $("form-" + t).classList.toggle("hidden", t !== name);
   }
@@ -360,6 +467,8 @@ $("tab-software").addEventListener("click", () => selectTab("software"));
 $("tab-hardware").addEventListener("click", () => selectTab("hardware"));
 $("tab-compat").addEventListener("click", () => selectTab("compat"));
 $("tab-parts").addEventListener("click", () => selectTab("parts"));
+$("tab-account").addEventListener("click", () => selectTab("account"));
+$("account-status").addEventListener("click", () => selectTab("account"));
 
 // ---------------------------------------------------------------- app picker (GET /api/applications)
 function renderAppList() {
@@ -500,8 +609,12 @@ function showComputer(computer) {
   const checkBox = el("div");
   const specsBox = el("div", {}, el("div", { class: "empty" }, "Loading…"));
 
+  const saveBtn = account.me
+      ? el("button", { class: "secondary", type: "button", onclick: () => saveComputer(computer, saveBtn) }, "Save to My computers")
+      : null;
   box.replaceChildren(
       el("h2", { style: "margin-top:8px" }, computer.brand + " " + computer.model),
+      ...(saveBtn ? [saveBtn] : []),
       el("h3", {}, "Specs"),
       specsBox,
       el("h3", {}, "Apps that run on it (top 20)"),
@@ -938,7 +1051,216 @@ function showPart(part) {
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-loadApps();
+// ---------------------------------------------------------------- accounts
+const account = { me: null, computers: [], apps: [] };
+
+function notice(target, text) { target.replaceChildren(el("div", { class: "notice" }, text)); }
+
+function showAccount(me) {
+  account.me = me;
+  $("acct-out").classList.toggle("hidden", !!me);
+  $("acct-in").classList.toggle("hidden", !me);
+  const pill = $("account-status");
+  if (!me) {
+    pill.textContent = "Not logged in";
+    pill.className = "pill";
+    return;
+  }
+  pill.textContent = "Logged in: " + me.displayName;
+  pill.className = "pill ok";
+  $("acct-name").textContent = me.displayName;
+  $("acct-email").textContent = me.email + (me.lastLoginAt ? " · last login " + new Date(me.lastLoginAt).toLocaleString() : "");
+  $("acct-role").replaceChildren(me.role === "admin" ? el("span", { class: "pill" }, "admin") : "");
+  $("new-name").value = me.displayName;
+  loadMyStuff();
+}
+
+async function checkLogin() {
+  try { showAccount(await api("GET", "/api/me", undefined, { quiet: true })); }
+  catch { showAccount(null); }
+}
+
+// ---- log in / register / log out
+$("use-demo").addEventListener("click", () => {
+  $("login-email").value = "sam@example.com";
+  $("login-password").value = "demo-password";
+});
+
+$("login-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const me = await api("POST", "/api/auth/login", { email: $("login-email").value, password: $("login-password").value });
+    $("login-password").value = "";
+    $("acct-out-msg").replaceChildren();
+    showAccount(me);
+    notice($("acct-msg"), "Welcome back, " + me.displayName + ".");
+  } catch (e) { showError($("acct-out-msg"), e.message); }
+});
+
+$("register-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const me = await api("POST", "/api/auth/register",
+        { email: $("reg-email").value, password: $("reg-password").value, displayName: $("reg-name").value });
+    $("reg-password").value = "";
+    $("acct-out-msg").replaceChildren();
+    showAccount(me);
+    notice($("acct-msg"), "Account created. You're logged in.");
+  } catch (e) { showError($("acct-out-msg"), e.message); }
+});
+
+$("logout").addEventListener("click", async () => {
+  try { await api("POST", "/api/auth/logout"); } catch (e) { /* already logged out */ }
+  showAccount(null);
+  notice($("acct-out-msg"), "You've logged out.");
+});
+
+// Any /api/me call can find the session has ended (e.g. the account was closed elsewhere)
+function loggedOutCheck(e) {
+  if (e.status === 401) { showAccount(null); showError($("acct-out-msg"), "Your session has ended. Please log in again."); }
+  return e.message;
+}
+
+// ---- my computers and apps
+async function loadMyStuff() {
+  try {
+    [account.computers, account.apps] = await Promise.all([
+      api("GET", "/api/me/computers", undefined, { quiet: true }),
+      api("GET", "/api/me/apps", undefined, { quiet: true })]);
+    renderMyStuff();
+  } catch (e) { showError($("my-computers"), loggedOutCheck(e) || "Couldn't load your computers"); }
+}
+
+function renderMyStuff() {
+  const list = $("my-computers");
+  if (!account.computers.length) {
+    list.replaceChildren(el("div", { class: "empty" }, "No computers yet. Add one below, or use \u201cSave to My computers\u201d on a computer's details."));
+  } else {
+    list.replaceChildren(...account.computers.map(c => {
+      const upgraded = Number(c.ramGb) !== Number(c.stockRamGb);
+      return el("div", { class: "acct-item" },
+          el("b", {}, c.nickname || c.brand + " " + c.model), " ",
+          c.primary ? el("span", { class: "pill ok" }, "primary") : null,
+          el("div", { class: "muted", style: "font-size:13px" },
+              (c.nickname ? c.brand + " " + c.model + " · " : "") + c.computerId + " · " + c.os + " · RAM " + c.ramGb + " GB"
+              + (upgraded ? " (upgraded from " + c.stockRamGb + ")" : "") + (c.storageGb ? " · storage " + c.storageGb + " GB" : "")),
+          el("div", { class: "actions" },
+              c.primary ? null : el("button", { class: "link", type: "button", onclick: () => myComputerAction("POST", `/api/me/computers/${c.userComputerId}/primary`) }, "Make primary"),
+              el("button", { class: "link", type: "button", onclick: () => editRam(c) }, "Change RAM"),
+              el("button", { class: "link", type: "button", style: "color:var(--bad)", onclick: () => myComputerAction("DELETE", `/api/me/computers/${c.userComputerId}`) }, "Remove")));
+    }));
+  }
+  $("check-computer").replaceChildren(...account.computers.map(c =>
+      el("option", { value: c.userComputerId }, (c.nickname || c.computerId) + (c.primary ? " (primary)" : ""))));
+  $("check-computer").classList.toggle("hidden", account.computers.length < 2);
+
+  const chips = $("my-apps");
+  chips.replaceChildren(...account.apps.map(a => el("span", { class: "chip" }, a.appName + " ",
+      el("button", { class: "link", type: "button", title: "Remove", "aria-label": "Remove " + a.appName,
+          onclick: () => myComputerAction("DELETE", `/api/me/apps/${a.appId}`) }, "✕"))));
+  if (!account.apps.length) chips.append(el("span", { class: "muted", style: "font-size:13px" }, "No apps yet."));
+  const saved = new Set(account.apps.map(a => a.appName));
+  $("ma-app").replaceChildren(el("option", { value: "" }, "Choose an app…"),
+      ...state.apps.filter(a => !saved.has(a.appName)).map(a => el("option", { value: a.appName }, a.appName)));
+}
+
+async function myComputerAction(method, url, body) {
+  try { await api(method, url, body); await loadMyStuff(); }
+  catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+}
+
+function editRam(c) {
+  const answer = prompt("RAM in " + (c.nickname || c.computerId) + " now, in GB (leave empty for as shipped: " + c.stockRamGb + " GB)",
+      Number(c.ramGb) !== Number(c.stockRamGb) ? c.ramGb : "");
+  if (answer === null) return;
+  myComputerAction("PUT", `/api/me/computers/${c.userComputerId}`,
+      { nickname: c.nickname, ramGb: answer.trim() ? Number(answer) : null, storageGb: c.storageGb });
+}
+
+$("add-computer").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const body = { computerId: $("mc-id").value };
+  if ($("mc-nick").value.trim()) body.nickname = $("mc-nick").value;
+  if ($("mc-ram").value) body.ramGb = Number($("mc-ram").value);
+  if ($("mc-storage").value) body.storageGb = Number($("mc-storage").value);
+  try {
+    await api("POST", "/api/me/computers", body);
+    ev.target.reset();
+    $("acct-msg").replaceChildren();
+    await loadMyStuff();
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+async function saveComputer(computer, button) {
+  try {
+    await api("POST", "/api/me/computers", { computerId: computer.computerId });
+    button.textContent = "Saved ✓";
+    button.disabled = true;
+    await loadMyStuff();
+  } catch (e) { button.replaceWith(el("div", { class: "error" }, loggedOutCheck(e))); }
+}
+
+$("add-app").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (!$("ma-app").value) return;
+  await myComputerAction("POST", "/api/me/apps", { appName: $("ma-app").value });
+});
+
+// ---- check my apps (GET /api/me/check)
+$("check-mine").addEventListener("click", async () => {
+  const chosen = $("check-computer").value;
+  const url = "/api/me/check" + (chosen && account.computers.length > 1 ? "?computer=" + chosen : "");
+  $("results-title").textContent = "My apps on my computer";
+  $("details").replaceChildren();
+  $("results").replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  try {
+    const r = await api("GET", url);
+    const c = r.computer;
+    $("results-title").textContent = "My apps on " + (c.nickname || c.brand + " " + c.model);
+    $("results").replaceChildren(
+        el("p", { class: "muted" }, c.brand + " " + c.model + " · RAM " + c.ramGb + " GB"
+            + (Number(c.ramGb) !== Number(c.stockRamGb) ? " (shipped with " + c.stockRamGb + " GB)" : "")),
+        el("div", { class: "chips-row" }, ...Object.entries(r.summary).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n))),
+        r.apps.length ? table([
+          { label: "App", key: "appName" },
+          { label: "As shipped", render: a => verdictBadge(a.stockVerdict) },
+          { label: "With your upgrades", render: a => verdictBadge(a.verdict) },
+          { label: "Fixed by your upgrades", render: a => a.fixedByUpgrades.map(i => i.component.toUpperCase() + " (needs " + i.required + ")").join(", ") },
+          { label: "Still failing", render: a => a.issues.map(i => i.component.toUpperCase() + ": needs " + i.required + ", has " + i.computerHas).join("; ") },
+        ], r.apps) : el("div", { class: "empty" }, "You haven't saved any apps yet. Add some under My software."));
+  } catch (e) { showError($("results"), loggedOutCheck(e)); }
+});
+
+// ---- account settings
+$("rename").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    showAccount(await api("PATCH", "/api/me", { displayName: $("new-name").value }));
+    notice($("acct-msg"), "Name saved.");
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+$("change-password").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    await api("POST", "/api/me/password", { currentPassword: $("pw-current").value, newPassword: $("pw-new").value });
+    ev.target.reset();
+    notice($("acct-msg"), "Password changed.");
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+$("close-account").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (!confirm("Close your account? You won't be able to log in again.")) return;
+  try {
+    await api("DELETE", "/api/me", { password: $("close-password").value });
+    ev.target.reset();
+    showAccount(null);
+    notice($("acct-out-msg"), "Your account has been closed.");
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+loadApps().then(checkLogin);
 </script>
 </body>
 </html>

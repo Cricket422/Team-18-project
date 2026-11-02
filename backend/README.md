@@ -55,6 +55,8 @@ If `docker compose up` says port 5432 is already in use, another PostgreSQL is r
 When it's running:
 
 - **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab and upgrade suggestions. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+  - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
+  - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE to `/api/auth` or `/api/me`.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
 
 ## Endpoints
@@ -184,6 +186,74 @@ A part on its own can't show everything. AVX2, clock speed, DirectX or OpenGL le
 
 If the app has no version for the computer's OS, or only runs in a browser, `message` explains this and `parts` is empty.
 
+## Security and logins
+
+Spring Security sits in front of every request (`config/SecurityConfig`):
+
+| Path | Who can call it |
+|---|---|
+| `/api/admin/**` | Admins only (`role = 'admin'` in `app.user_account`) |
+| `/api/me/**` | Anyone logged in |
+| Everything else (catalogue, recommendations, parts, `/api/auth/**`, Swagger, test page) | Anyone |
+
+- **Logins use a session.** After logging in, the browser holds only a random session ID in the `JSESSIONID` cookie. It's `HttpOnly` (page scripts can't read it) and `SameSite=Lax` (not sent on requests other websites start). Set `SESSION_COOKIE_SECURE=true` once the site uses HTTPS.
+- **Passwords are hashed with BCrypt** (salted and deliberately slow), so the database never holds a password.
+- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PATCH or DELETE to `/api/auth` and `/api/me`. The read-only recommendation POSTs don't need it.
+- **Frontends on another address** (e.g. `localhost:5173`) must call `fetch(url, { credentials: "include" })` so the cookie is sent, and be listed in `api.cors.allowed-origins`.
+- **Security errors are JSON** like every other error: **401** = not logged in, **403** = not allowed, or the CSRF token is missing or wrong.
+
+### Accounts
+
+| Request | What it does |
+|---|---|
+| `GET /api/auth/csrf` | A CSRF token (see above). |
+| `POST /api/auth/register` | Body `{"email", "password", "displayName"}`. Creates the account and logs in: **201** with the account. **400** lists every invalid field; **409** if the email already has an account (any upper/lower case). |
+| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
+| `GET /api/me` | The logged-in account, or **401**. |
+| `PATCH /api/me` | Body `{"displayName"}`. **200** with the updated account. |
+| `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token. |
+| `DELETE /api/me` | Body `{"password"}`. Closes the account and logs out: **204**; **400** if the password is wrong. |
+| `POST /api/auth/logout` | Ends the session: **204**. |
+
+Every POST here needs the CSRF token. An account looks like this (never the password or its hash):
+
+```json
+{"userId": 2, "email": "sam@example.com", "displayName": "Sam", "role": "user",
+ "createdAt": "2026-10-30T11:26:28.588785Z", "lastLoginAt": "2026-10-30T11:26:35.499343Z"}
+```
+
+- **Passwords:** 10 to 72 characters (and at most 72 bytes, BCrypt's limit). Length beats complexity rules, so there are no "must contain a symbol" rules.
+- **Emails** are stored in lower case, with spaces around them removed.
+- **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
+- **Closing an account** sets `is_active = false` instead of deleting the row, so feedback it sent stays intact and the email can't be re-registered by someone else. It can't log in again, and any other browser still logged in to it gets **401** on its next request.
+- **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
+- **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
+
+### My computers and my software
+
+Saved items for the logged-in user (`app.user_computer` and `app.user_app`). All need a login, and changes need the CSRF token.
+
+| Request | What it does |
+|---|---|
+| `GET /api/me/computers` | Your computers, the primary one first. |
+| `POST /api/me/computers` | Body `{"computerId": "C063", "nickname": "Study PC", "ramGb": 16, "storageGb": 512, "primary": true}` (only `computerId` is required). **201**. Your first computer is always primary. **400** for an unknown computer or more than 20. |
+| `GET /api/me/computers/{id}` | One of your computers. |
+| `PUT /api/me/computers/{id}` | Body `{"nickname", "ramGb", "storageGb"}`: replaces all three (leave one out to clear it). |
+| `POST /api/me/computers/{id}/primary` | Makes it your primary computer. |
+| `DELETE /api/me/computers/{id}` | **204**. If it was primary, your oldest remaining computer becomes primary. |
+| `GET /api/me/apps` | Your apps. |
+| `POST /api/me/apps` | Body `{"appName": "Blender"}` (exact name from `/api/applications`). **201**, or **200** if already saved; **400** for an unknown name. |
+| `DELETE /api/me/apps/{appId}` | **204**, or **404** if you hadn't saved it. |
+| `GET /api/me/check?computer={id}` | Checks every saved app against your primary computer (or the one given). **404** if you haven't saved a computer. |
+
+A saved computer comes back with its catalogue details. `ramGb` is the RAM it has now: your upgrade if you recorded one, otherwise `stockRamGb`.
+
+**`/api/me/check` takes your upgrades into account.** The catalogue's verdicts are for each computer as shipped. If you've recorded 16 GB of RAM in a computer that shipped with 8 GB, a "needs 16 GB" failure no longer applies. Each app shows the `stockVerdict`, the `verdict` with your upgrades, what still fails (`issues`), and what your upgrades fixed (`fixedByUpgrades`). The rules are deliberately cautious (`UpgradeAdjustments`):
+- Only RAM and storage failures with a size in GB can be fixed. A requirement for an SSD can't be, because the drive type isn't recorded.
+- If every failure is fixed, the verdict becomes "Meets minimum", never "Meets recommended", because the catalogue doesn't record recommended RAM and storage amounts.
+
+**Users only ever see their own items.** The user always comes from the session, and every SQL statement filters on `user_id`, so another user's computer ID gives **404**, the same as one that doesn't exist. The demo user Sam has the same saved computers and apps as in `06_test_data.sql`.
+
 ## Screen, battery, ports and wireless data
 
 These come from `catalogue.computer_feature`, one row per computer, kept separate so the `computer` table and everything that reads it are unchanged. The values were researched per computer from manufacturer spec sheets (Apple Tech Specs, HP QuickSpecs, Lenovo PSREF, Dell spec sheets…) and notebookcheck reviews, and a sample was then checked independently. Each row keeps its sources (`spec_source`), any caveats (`spec_notes`) and a `spec_confidence`:
@@ -284,8 +354,10 @@ classDiagram
 | `service` | Rules, for example removing duplicate app names, rejecting unknown ones, and returning 404 for missing computers |
 | `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
-| `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`); never returned as-is |
+| `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`, `UserAccount`); never returned as-is |
+| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session) and `CurrentUser` (checks the account is still open on every `/api/me` request) |
 | `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
+| `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
 
 **How the SQL differs from `05_queries.sql`:** queries use `:named` JDBC parameters, and lists are sent as real `text[]` arrays. "No filter" is an empty list instead of NULL. `LIMIT` is a parameter, and `computer_id` is an extra sort key so that ties always come back in the same order.
 
@@ -297,6 +369,9 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
+- **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
+- **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
+- **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
@@ -304,4 +379,4 @@ To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_s
 
 ## Not built yet
 
-These need user login first: the user dashboard (U1), saved computers and apps, feedback, and the admin queue (A1–A3). Login can be added with Spring Security, and those features then follow the same controller → service → DAO pattern, using the `app` schema.
+Feedback and the admin queue (A1–A3). They follow the same controller → service → DAO pattern, using the `app` schema.

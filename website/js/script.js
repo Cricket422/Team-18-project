@@ -38,3 +38,72 @@ document.getElementById("footer").innerHTML = `
 
     </div>`;
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const usersModal = document.getElementById('usersModal');
+  if (usersModal) {
+    usersModal.addEventListener('show.bs.modal', event => {
+      // Button that triggered the modal
+      const button = event.relatedTarget;
+      
+      // Extract info from data-bs-* attributes
+      const recipient = button.getAttribute('data-bs-whatever');
+      
+      // Update the modal's content
+      const modalTitle = usersModal.querySelector('.modal-title');
+      modalTitle.textContent = `User Actions for ${recipient}`;
+    });
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const hardwareModal = document.getElementById('hardwareModal');
+  if (hardwareModal) {
+    hardwareModal.addEventListener('show.bs.modal', event => {
+      // Button that triggered the modal
+      const button = event.relatedTarget;
+      
+      // Extract info from data-bs-* attributes
+      const recipient = button.getAttribute('data-bs-whatever');
+      
+      // Update the modal's content
+      const modalTitle = hardwareModal.querySelector('.modal-title');
+      modalTitle.textContent = `Hardware Actions for ${recipient}`;
+    });
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const softwareModal = document.getElementById('softwareModal');
+  if (softwareModal) {
+    softwareModal.addEventListener('show.bs.modal', event => {
+      // Button that triggered the modal
+      const button = event.relatedTarget;
+      
+      // Extract info from data-bs-* attributes
+      const recipient = button.getAttribute('data-bs-whatever');
+      
+      // Update the modal's content
+      const modalTitle = softwareModal.querySelector('.modal-title');
+      modalTitle.textContent = `Software Actions for ${recipient}`;
+    });
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const feedbackModal = document.getElementById('feedbackModal');
+  if (feedbackModal) {
+    feedbackModal.addEventListener('show.bs.modal', event => {
+      // Button that triggered the modal
+      const button = event.relatedTarget;
+      
+      // Extract info from data-bs-* attributes
+      const recipient = button.getAttribute('data-bs-whatever');
+      
+      // Update the modal's content
+      const modalTitle = feedbackModal.querySelector('.modal-title');
+      modalTitle.textContent = `this is the feedback submission no # ${recipient}`;
+    });
+  }
+});
+

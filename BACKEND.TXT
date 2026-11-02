@@ -1,0 +1,30 @@
+what needs done with backend
+
+#ENTIRE WEBSITE
+
+Admin linked is in nav is locked unless admin is logged in
+Register and Login is replaced with Logout button when logged in
+
+# Register
+email, Username, Password are sent into database to create account
+
+#Login
+user logs in with Username and Password
+
+#Hardware Form
+parts can be chosen with names from FB
+submit button adds their PC into a table
+
+#Feedback
+feedback is added into a feedback table
+
+#account
+pull from hardware table to display user specs
+pull from wishlist to display wishlist
+pull from software to display software
+
+#Admin
+temp data in users, hardware, and feedback is replaced with real data
+allow for data to be deleted from delete buttons
+allow forms to be auto filled with data and be edited
+Feedback modal should display feedback

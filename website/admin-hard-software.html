@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="js/script.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home</title>
+    <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/style.css">
+          <script src="js/JQuery.js"></script>
+      <script src="js/bootstrap.min.js"></script>
+  </head>
+<body>
+  <p id="nav"></p>
+<br><br><br><br><br><br>
+
+<div class ="container">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-6">
+    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); 
+    background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+  <h2>Admin Nav</h2>
+
+
+  <hr class="my-4" />
+<a href="admin-users.html" type="button" class="btn btn-info" style="color: white;">Manage Users</a><br><br>
+<a href="admin-hard-software.html" type="button" class="btn btn-info" style="color: white;">Manage Hardware and Software</a><br><br>
+<a href="admin-feedback.html" type="button" class="btn btn-info" style="color: white;">View Feedback</a><br>
+
+  </div>
+  </div>
+    <div class="col-md-6">
+    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);
+    background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+<h2>Welcome to Hardware Management</h2>
+
+  <hr class="my-4" />
+
+  <p>
+the admin panel is where you can manage users, hardware and view feedback from users. 
+please use the navigation on the left to access the different sections of the admin panel. 
+please be careful when deleting users or hardware as this action is permanent and cannot be undone. 
+if you have any questions or concerns please contact the site administrator.
+  </p>
+  </div>
+  </div>
+  </div>
+
+  <br><br><br>
+    <div class="col-md-12">
+    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);
+    background-color: rgb(247, 247, 247);">
+    <input class="form-control" id="HardInput" type="text" placeholder="Search..">
+    <br>
+    <table class="table table-sm table_custom">
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">Type</th>
+      <th scope="col">Name</th>
+      <th scope="col">Company</th>
+      <th scope="col">Action</th>
+    </tr>
+  </thead>
+  <tbody id="HardwareTable">
+    <tr>
+      <th scope="row">1</th>
+      <td>GPU</td>
+      <td>RTX 3080</td>
+      <td>NVIDIA</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="RTX 3080">#</button></td>
+    </tr>
+    <tr>
+      <th scope="row">2</th>
+      <td>CPU</td>
+      <td>i9-12900K</td>
+      <td>Intel</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="I9-12900K">#</button></td>
+    </tr>
+    <tr>
+      <th scope="row">3</th>
+      <td>Motherboard</td>
+      <td>Z690</td>
+      <td>ASUS</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="Z690">#</button></td>
+
+    </tr>
+  </tbody>
+</table>
+    </div>
+</div>
+
+<div class="modal fade" id="hardwareModal" tabindex="-1" aria-labelledby="hardwareModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="hardwareModalLabel">Hardware Actions</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body"><form>
+              <div class="mb-3">
+              <label for="HardwareName" class="form-label">Hardware Name</label>
+              <input type="text" class="form-control" id="HardwareName">
+            </div>
+      <div class="mb-3">
+        <label for="CompanyName" class="form-label">Company</label>
+        <input type="text" class="form-control" id="CompanyName">
+      </div>
+      </form>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <button type="button" class="btn btn-danger">Delete Hardware</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--SOFTWARE TABLE-->
+
+  <br><br><br>
+    <div class="col-md-12">
+    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);
+    background-color: rgb(247, 247, 247);">
+    <input class="form-control" id="SoftInput" type="text" placeholder="Search..">
+    <br>
+    <table class="table table-sm table_custom">
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">Category</th>
+      <th scope="col">Name</th>
+      <th scope="col">Company</th>
+      <th scope="col">Action</th>
+    </tr>
+  </thead>
+  <tbody id="SoftwareTable">
+    <tr>
+      <th scope="row">1</th>
+      <td>Video Software</td>
+      <td>DaVinci Resolve</td>
+      <td>Blackmagic Design</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="DaVinci Resolve">#</button></td>
+    </tr>
+    <tr>
+      <th scope="row">2</th>
+      <td>Photo Editing</td>
+      <td>Photoshop</td>
+      <td>Adobe</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="Photoshop">#</button></td>
+    </tr>
+    <tr>
+      <th scope="row">3</th>
+      <td>3D Modeling</td>
+      <td>Blender</td>
+      <td>Blender Foundation</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="Blender">#</button></td>
+
+    </tr>
+  </tbody>
+</table>
+    </div>
+</div>
+
+<div class="modal fade" id="softwareModal" tabindex="-1" aria-labelledby="softwareModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="softwareModalLabel">Software Actions</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body"><form>
+              <div class="mb-3">
+              <label for="SoftwareName" class="form-label">Software Name</label>
+              <input type="text" class="form-control" id="SoftwareName">
+            </div>
+      <div class="mb-3">
+        <label for="CompanyName" class="form-label">Company</label>
+        <input type="text" class="form-control" id="CompanyName">
+      </div>
+      </form>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <button type="button" class="btn btn-danger">Delete Software</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+  </div>
+
+  <script>
+$(document).ready(function(){
+  $("#HardInput").on("keyup", function() {
+    var value = $(this).val().toLowerCase();
+    $("#HardwareTable tr").filter(function() {
+      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+    });
+  });
+});
+
+$(document).ready(function(){
+  $("#SoftInput").on("keyup", function() {
+    var value = $(this).val().toLowerCase();
+    $("#SoftwareTable tr").filter(function() {
+      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+    });
+  });
+});
+</script>
+
+<p id="footer"></p>
+</body>
+</html>

@@ -7,12 +7,12 @@
     <title>Home</title>
     <link rel="stylesheet" href="CSS/bootstrap.min.css">
     <link rel="stylesheet" href="CSS/style.css">
+          <script src="js/JQuery.js"></script>
       <script src="js/bootstrap.min.js"></script>
   </head>
 <body>
   <p id="nav"></p>
-<h1>Admin Users</h1>
-<p>you can delete a users account from here</p>
+<br><br><br><br><br><br>
 
 <div class ="container">
   <div class="row px-1 gx-5 gy-5">
@@ -24,7 +24,7 @@
 
   <hr class="my-4" />
 <a href="admin-users.html" type="button" class="btn btn-info" style="color: white;">Manage Users</a><br><br>
-<a href="admin-hardware.html" type="button" class="btn btn-info" style="color: white;">Manage Hardware</a><br><br>
+<a href="admin-hard-software.html" type="button" class="btn btn-info" style="color: white;">Manage Hardware and Software</a><br><br>
 <a href="admin-feedback.html" type="button" class="btn btn-info" style="color: white;">View Feedback</a><br>
 
   </div>
@@ -50,6 +50,8 @@ if you have any questions or concerns please contact the site administrator.
     <div class="col-md-12">
     <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);">
     <p>DEV NOTE: action button should lead to small window that takes you to delete user</p>
+    <input class="form-control" id="myInput" type="text" placeholder="Search..">
+    <br>
     <table class="table table-sm table_custom">
   <thead>
     <tr>
@@ -60,35 +62,63 @@ if you have any questions or concerns please contact the site administrator.
       <th scope="col">Action</th>
     </tr>
   </thead>
-  <tbody>
+  <tbody id="UsersTable">
     <tr>
       <th scope="row">1</th>
       <td>Mark</td>
       <td>Otto</td>
       <td>@mdo</td>
-      <td><button type="button" class="btn btn-warning">#</button></td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@mdo">#</button></td>
     </tr>
     <tr>
       <th scope="row">2</th>
       <td>Jacob</td>
       <td>Thornton</td>
       <td>@fat</td>
-      <td><button type="button" class="btn btn-warning">#</button></td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@fat">#</button></td>
     </tr>
     <tr>
       <th scope="row">3</th>
       <td>John</td>
       <td>Doe</td>
       <td>@social</td>
-      <td><button type="button" class="btn btn-warning">#</button></td>
-
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@social">#</button></td>
     </tr>
   </tbody>
 </table>
     </div>
 </div>
 
+<div class="modal fade" id="usersModal" tabindex="-1" aria-labelledby="usersModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="usersModalLabel">User Actions</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>What would you like to do with this user?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger">Delete User</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
   </div>
+</div>
+
+  </div>
+
+    <script>
+$(document).ready(function(){
+  $("#myInput").on("keyup", function() {
+    var value = $(this).val().toLowerCase();
+    $("#UsersTable tr").filter(function() {
+      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+    });
+  });
+});
+</script>
 
 <p id="footer"></p>
 </body>

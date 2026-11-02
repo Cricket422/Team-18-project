@@ -2,7 +2,13 @@ package com.groupproject.hardwareapi.dao;
 
 import com.groupproject.hardwareapi.exception.EmailAlreadyUsedException;
 import com.groupproject.hardwareapi.model.UserAccount;
+import com.groupproject.hardwareapi.model.UserFilter;
 import org.junit.jupiter.api.Test;
+
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -26,6 +32,8 @@ abstract class UserDaoContractTest {
         assertThat(sam.active()).isTrue();
         assertThat(sam.createdAt()).isNotNull();
         assertThat(sam.lastLoginAt()).isNull();
+        assertThat(sam.mustChangePassword()).isFalse();
+        assertThat(sam.sessionsValidFrom()).isNull();
     }
 
     @Test
@@ -77,12 +85,103 @@ abstract class UserDaoContractTest {
     }
 
     @Test
-    void updatePasswordHash_changesOnlyTheHash() {
+    void updatePasswordHash_changesTheHashAndFlags_only() {
         UserAccount sam = dao().create("sam@example.com", "old-hash", "Sam");
-        dao().updatePasswordHash(sam.userId(), "new-hash");
+        OffsetDateTime now = now();
+        dao().updatePasswordHash(sam.userId(), "temp-hash", true, now);
         UserAccount after = dao().findById(sam.userId()).orElseThrow();
-        assertThat(after.passwordHash()).isEqualTo("new-hash");
-        assertThat(after).usingRecursiveComparison().ignoringFields("passwordHash").isEqualTo(sam);
+        assertThat(after.passwordHash()).isEqualTo("temp-hash");
+        assertThat(after.mustChangePassword()).isTrue();
+        assertThat(after.sessionsValidFrom()).isAtSameInstantAs(now);
+        assertThat(after).usingRecursiveComparison()
+                .ignoringFields("passwordHash", "mustChangePassword", "sessionsValidFrom").isEqualTo(sam);
+
+        dao().updatePasswordHash(sam.userId(), "new-hash", false, now);
+        assertThat(dao().findById(sam.userId()).orElseThrow().mustChangePassword()).isFalse();
+    }
+
+    private static OffsetDateTime now() {
+        return OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+    }
+
+    // ------------------------------------------------------------------ for admins
+
+    private static UserFilter filter(String q, String role, Boolean active) {
+        return new UserFilter(q, role, active, 50, 0);
+    }
+
+    private static List<String> emails(List<UserAccount> accounts) {
+        return accounts.stream().map(UserAccount::email).toList();
+    }
+
+    @Test
+    void search_byTextRoleAndStatus_oldestFirst() {
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam Smith");
+        UserAccount priya = dao().create("priya@example.org", "h", "Priya");
+        UserAccount boss = dao().create("boss@example.ac.uk", "h", "The Boss");
+        dao().setRole(boss.userId(), "admin", null);
+        dao().setActive(priya.userId(), false, now());
+
+        assertThat(emails(dao().search(filter(null, null, null))))
+                .containsExactly("sam@example.com", "priya@example.org", "boss@example.ac.uk");
+        assertThat(emails(dao().search(filter("SMITH", null, null)))).containsExactly("sam@example.com");   // name
+        assertThat(emails(dao().search(filter(".org", null, null)))).containsExactly("priya@example.org");  // email
+        assertThat(emails(dao().search(filter(null, "admin", null)))).containsExactly("boss@example.ac.uk");
+        assertThat(emails(dao().search(filter(null, null, false)))).containsExactly("priya@example.org");
+        assertThat(emails(dao().search(filter(null, "user", true)))).containsExactly("sam@example.com");
+        assertThat(dao().search(filter("%", null, null))).isEmpty();          // % is matched literally
+        assertThat(dao().search(filter("_", null, null))).isEmpty();
+
+        UserFilter page = new UserFilter(null, null, null, 1, 1);
+        assertThat(emails(dao().search(page))).containsExactly("priya@example.org");
+        assertThat(dao().count(page)).isEqualTo(3);
+        assertThat(sam.userId()).isPositive();
+    }
+
+    @Test
+    void countActiveAdmins_ignoresUsersAndInactiveAdmins() {
+        UserAccount a = dao().create("a@example.com", "h", "A");
+        UserAccount b = dao().create("b@example.com", "h", "B");
+        dao().create("c@example.com", "h", "C");
+        assertThat(dao().countActiveAdmins()).isZero();
+        dao().setRole(a.userId(), "admin", null);
+        dao().setRole(b.userId(), "admin", null);
+        assertThat(dao().countActiveAdmins()).isEqualTo(2);
+        dao().setActive(b.userId(), false, null);
+        assertThat(dao().countActiveAdmins()).isEqualTo(1);
+    }
+
+    @Test
+    void setActive_setRole_updateEmail_recordTheCutOff() {
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        OffsetDateTime t1 = now();
+        dao().setActive(sam.userId(), false, t1);
+        UserAccount after = dao().findById(sam.userId()).orElseThrow();
+        assertThat(after.active()).isFalse();
+        assertThat(after.sessionsValidFrom()).isAtSameInstantAs(t1);
+
+        dao().setActive(sam.userId(), true, t1);
+        dao().setRole(sam.userId(), "admin", t1.plusSeconds(1));
+        after = dao().findById(sam.userId()).orElseThrow();
+        assertThat(after.active()).isTrue();
+        assertThat(after.role()).isEqualTo("admin");
+        assertThat(after.sessionsValidFrom()).isAtSameInstantAs(t1.plusSeconds(1));
+
+        dao().updateEmail(sam.userId(), "sam.smith@example.com", t1.plusSeconds(2));
+        after = dao().findById(sam.userId()).orElseThrow();
+        assertThat(after.email()).isEqualTo("sam.smith@example.com");
+        assertThat(after.sessionsValidFrom()).isAtSameInstantAs(t1.plusSeconds(2));
+        assertThat(dao().findByEmail("sam@example.com")).isEmpty();
+    }
+
+    @Test
+    void updateEmail_toAnotherAccountsEmail_isRefused_ignoringCase() {
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        dao().create("priya@example.com", "h", "Priya");
+        assertThatThrownBy(() -> dao().updateEmail(sam.userId(), "PRIYA@example.com", now()))
+                .isInstanceOf(EmailAlreadyUsedException.class);
+        assertThat(dao().findById(sam.userId()).orElseThrow().email()).isEqualTo("sam@example.com");
+        dao().updateEmail(sam.userId(), "SAM@example.com", now());   // their own email in other case is fine
     }
 
     @Test

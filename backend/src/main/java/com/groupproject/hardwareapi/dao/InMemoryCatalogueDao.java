@@ -276,6 +276,12 @@ public class InMemoryCatalogueDao implements CatalogueDao {
     }
 
     @Override
+    public Optional<String> findComputerIdByModel(String model) {
+        return computers.stream().filter(c -> c.model().equalsIgnoreCase(model)).map(ComputerRow::computerId)
+                .sorted().findFirst();
+    }
+
+    @Override
     public Optional<ComputerSummary> findComputer(String computerId) {
         return computers.stream().filter(c -> c.computerId().equals(computerId)).findFirst().map(this::summary);
     }

@@ -6,6 +6,7 @@
 /*.xlsx
 /computers/*.csv
 /computers/*.xlsx
+/computers/accepted_submissions.json
 /database/hardware.db
 /database/postgres/load/
 __pycache__/

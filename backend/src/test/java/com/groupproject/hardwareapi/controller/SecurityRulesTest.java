@@ -87,7 +87,7 @@ class SecurityRulesTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void admin_asAdmin_getsPastSecurity() throws Exception {
-        mvc.perform(get("/api/admin/feedback")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/admin/no-such-page")).andExpect(status().isNotFound());   // allowed through, then 404
     }
 
     // ------------------------------------------------------------ CSRF

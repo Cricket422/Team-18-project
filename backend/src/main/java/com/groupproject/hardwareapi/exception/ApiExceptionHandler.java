@@ -49,6 +49,36 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(EntryNotReadyException.class)
+    public ProblemDetail entryNotReady(EntryNotReadyException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+        problem.setProperty("issues", ex.getIssues());
+        return problem;
+    }
+
+    @ExceptionHandler(DuplicateModelException.class)
+    public ProblemDetail duplicateModel(DuplicateModelException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail conflict(ConflictException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /** Has a temporary password: the frontend should send the user to "choose a new password". */
+    @ExceptionHandler(PasswordChangeRequiredException.class)
+    public ProblemDetail passwordChangeRequired(PasswordChangeRequiredException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        problem.setProperty("passwordChangeRequired", true);
+        return problem;
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ProblemDetail tooMany(TooManyRequestsException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
     /** The database is down or unreachable. */
     @ExceptionHandler(DataAccessResourceFailureException.class)
     public ProblemDetail databaseUnavailable(DataAccessResourceFailureException ex) {

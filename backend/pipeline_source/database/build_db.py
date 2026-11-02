@@ -60,6 +60,21 @@ PORT_COLUMNS = {"usb_c": "usb_c_ports", "thunderbolt": "thunderbolt_ports", "usb
                 "sd_card": "sd_card_slots", "headphone": "headphone_jacks"}
 with open(os.path.join(ROOT, "computers", "computer_features.json"), encoding="utf-8") as f:
     feats = json.load(f)
+# computers added by admins bring their own (import_submissions.py checked them); IDs come from the ID registry
+accepted_path = os.path.join(ROOT, "computers", "accepted_submissions.json")
+if os.path.exists(accepted_path):
+    ids = dict(pd.read_csv(os.path.join(ROOT, "ids", "computer_ids.csv"))[["model", "computer_id"]].values)
+    with open(accepted_path, encoding="utf-8") as f:
+        for s in json.load(f):
+            e, ft = s["entry"], s["entry"]["features"]
+            p = ft["ports"]
+            feats.append({"computer_id": ids[e["model"]], "display_in": ft.get("displayIn"),
+                          "battery_wh": ft.get("batteryWh"), "battery_claimed_hours": ft.get("batteryClaimedHours"),
+                          "wifi": ft.get("wifi"), "bluetooth": ft.get("bluetooth"), "confidence": ft["confidence"],
+                          "sources": ft["sources"], "notes": ft.get("notes") or f"From admin submission #{s['submissionId']}",
+                          "ports": {"usb_c": p["usbC"], "thunderbolt": p["thunderbolt"], "usb_a": p["usbA"],
+                                    "hdmi": p["hdmi"], "displayport": p["displayPort"], "ethernet": p["ethernet"],
+                                    "sd_card": p["sdCard"], "headphone": p["headphone"]}})
 feat_rows = []
 for r in feats:
     row = {"computer_id": r["computer_id"], "display_in": r["display_in"], "battery_wh": r["battery_wh"],

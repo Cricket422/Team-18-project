@@ -22,28 +22,30 @@ public class InMemoryAuditDao implements AuditDao {
     private long nextId = 1;
 
     @Override
-    public synchronized AuditRow record(long adminId, String action, Long targetUserId, String details) {
-        AuditRow row = new AuditRow(nextId++, adminId, action, targetUserId, details,
+    public synchronized AuditRow record(long adminId, String action, Long targetUserId, Long submissionId,
+                                        String details) {
+        AuditRow row = new AuditRow(nextId++, adminId, action, targetUserId, submissionId, details,
                 OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS));
         rows.add(row);
         return row;
     }
 
-    private Stream<AuditRow> matching(Long targetUserId, Long adminId) {
+    private Stream<AuditRow> matching(Long targetUserId, Long submissionId, Long adminId) {
         return rows.stream()
                 .filter(r -> targetUserId == null || Objects.equals(r.targetUserId(), targetUserId))
+                .filter(r -> submissionId == null || Objects.equals(r.submissionId(), submissionId))
                 .filter(r -> adminId == null || r.adminId() == adminId);
     }
 
     @Override
-    public synchronized List<AuditRow> find(Long targetUserId, Long adminId, int limit, int offset) {
-        return matching(targetUserId, adminId)
+    public synchronized List<AuditRow> find(Long targetUserId, Long submissionId, Long adminId, int limit, int offset) {
+        return matching(targetUserId, submissionId, adminId)
                 .sorted(Comparator.comparing(AuditRow::createdAt).thenComparingLong(AuditRow::auditId).reversed())
                 .skip(offset).limit(limit).toList();
     }
 
     @Override
-    public synchronized int count(Long targetUserId, Long adminId) {
-        return (int) matching(targetUserId, adminId).count();
+    public synchronized int count(Long targetUserId, Long submissionId, Long adminId) {
+        return (int) matching(targetUserId, submissionId, adminId).count();
     }
 }

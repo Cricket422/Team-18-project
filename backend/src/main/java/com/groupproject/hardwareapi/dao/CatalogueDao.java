@@ -53,6 +53,9 @@ public interface CatalogueDao {
     /** True if the computer exists, including retired ones (users may have saved them). */
     boolean computerExists(String computerId);
 
+    /** The ID of the catalogue computer with this model name (ignoring case), including retired ones. */
+    Optional<String> findComputerIdByModel(String model);
+
     /**
      * One computer with its storage and features (screen, battery, ports, wireless), including retired ones
      * (users may have saved them). Empty if it doesn't exist.

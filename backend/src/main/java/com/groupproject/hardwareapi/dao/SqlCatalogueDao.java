@@ -136,6 +136,10 @@ public class SqlCatalogueDao implements CatalogueDao {
             SELECT app_name FROM catalogue.application WHERE is_active AND app_name = ANY (:names)
             """;
 
+    private static final String COMPUTER_BY_MODEL = """
+            SELECT computer_id FROM catalogue.computer WHERE lower(model) = lower(:model) ORDER BY computer_id LIMIT 1
+            """;
+
     private static final String COMPUTER_EXISTS = """
             SELECT EXISTS (SELECT 1 FROM catalogue.computer WHERE computer_id = :computerId)
             """;
@@ -255,6 +259,12 @@ public class SqlCatalogueDao implements CatalogueDao {
     public boolean computerExists(String computerId) {
         var params = new MapSqlParameterSource().addValue("computerId", computerId);
         return Boolean.TRUE.equals(jdbc.queryForObject(COMPUTER_EXISTS, params, Boolean.class));
+    }
+
+    @Override
+    public Optional<String> findComputerIdByModel(String model) {
+        var params = new MapSqlParameterSource().addValue("model", model);
+        return jdbc.queryForList(COMPUTER_BY_MODEL, params, String.class).stream().findFirst();
     }
 
     @Override

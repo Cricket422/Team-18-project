@@ -11,6 +11,7 @@ STEPS = [
     ("split_os.py", True),                 # True = hide the step's own output, as run_all.sh does
     ("merge_reverify.py", True),
     ("add_benchmarks.py", False),
+    ("computers/import_submissions.py", False),   # hardware approved by admins on the website
     ("computers/build_computers.py", False),
     ("computers/make_workbook.py", False),
     ("database/build_db.py", False),

@@ -128,12 +128,13 @@ public class AdminUserController {
     }
 
     /**
-     * What admins have done, newest first. Example: GET /api/admin/audit?userId=2 (actions on account 2) or
-     * ?adminId=1 (actions by admin 1).
+     * What admins have done, newest first. Example: GET /api/admin/audit?userId=2 (actions on account 2),
+     * ?submissionId=5 (actions on hardware submission 5) or ?adminId=1 (actions by admin 1).
      */
     @GetMapping("/api/admin/audit")
     public AuditPage audit(@AuthenticationPrincipal AccountPrincipal me,
                            @RequestParam(name = "userId", required = false) Long userId,
+                           @RequestParam(name = "submissionId", required = false) Long submissionId,
                            @RequestParam(name = "adminId", required = false) Long adminId,
                            @RequestParam(name = "limit", defaultValue = "50")
                            @Min(value = 1, message = "limit must be 1 to 100")
@@ -142,6 +143,6 @@ public class AdminUserController {
                            @Min(value = 0, message = "offset must be 0 or more") int offset,
                            HttpServletRequest req, HttpServletResponse res) {
         adminId(me, req, res);
-        return admin.audit(userId, adminId, limit, offset);
+        return admin.audit(userId, submissionId, adminId, limit, offset);
     }
 }

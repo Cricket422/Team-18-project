@@ -70,13 +70,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         UserAccount account = find(userId);
         return new AdminUserDetail(AdminUserSummary.of(account), saved.findComputers(userId).size(),
                 saved.findApps(userId).size(), feedback.findByUser(userId).size(),
-                entries(audit.find(userId, null, 20, 0)));
+                entries(audit.find(userId, null, null, 20, 0)));
     }
 
     @Override
-    public AuditPage audit(Long targetUserId, Long byAdminId, int limit, int offset) {
-        return new AuditPage(audit.count(targetUserId, byAdminId), limit, offset,
-                entries(audit.find(targetUserId, byAdminId, limit, offset)));
+    public AuditPage audit(Long targetUserId, Long submissionId, Long byAdminId, int limit, int offset) {
+        return new AuditPage(audit.count(targetUserId, submissionId, byAdminId), limit, offset,
+                entries(audit.find(targetUserId, submissionId, byAdminId, limit, offset)));
     }
 
     // ------------------------------------------------------------------ changes
@@ -87,7 +87,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (target.active()) {
             transactions.run(() -> {
                 users.setActive(userId, false, Clocks.now());
-                return audit.record(adminId, SUSPEND, userId, reason == null ? null : "reason: " + reason);
+                return audit.record(adminId, SUSPEND, userId, null, reason == null ? null : "reason: " + reason);
             });
         }
         return user(userId);
@@ -99,7 +99,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (!target.active()) {
             transactions.run(() -> {
                 users.setActive(userId, true, target.sessionsValidFrom());   // old logins stay ended
-                return audit.record(adminId, REACTIVATE, userId, null);
+                return audit.record(adminId, REACTIVATE, userId, null, null);
             });
         }
         return user(userId);
@@ -119,7 +119,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
         transactions.run(() -> {
             users.setRole(userId, role, Clocks.now());        // ends their logins, so the new role applies cleanly
-            return audit.record(adminId, ROLE_CHANGE, userId, "role " + target.role() + " -> " + role);
+            return audit.record(adminId, ROLE_CHANGE, userId, null, "role " + target.role() + " -> " + role);
         });
         return user(userId);
     }
@@ -130,7 +130,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         String temporary = temporaryPassword();
         transactions.run(() -> {
             users.updatePasswordHash(userId, passwordEncoder.encode(temporary), true, Clocks.now());
-            return audit.record(adminId, PASSWORD_RESET, userId, "temporary password set");   // never the password
+            return audit.record(adminId, PASSWORD_RESET, userId, null, "temporary password set");   // never the password
         });
         return new PasswordResetResponse(userId, temporary, true);
     }
@@ -155,7 +155,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                 if (newEmail) {
                     users.updateEmail(userId, request.email(), Clocks.now());   // throws 409 if the email is taken
                 }
-                return audit.record(adminId, ACCOUNT_EDIT, userId, String.join("; ", changes));
+                return audit.record(adminId, ACCOUNT_EDIT, userId, null, String.join("; ", changes));
             });
         }
         return user(userId);
@@ -198,7 +198,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                         .orElse(new PersonRef(k, null, null)));
         return rows.stream()
                 .map(r -> new AuditEntry(r.auditId(), r.action(), person.apply(r.adminId()),
-                        person.apply(r.targetUserId()), r.details(), r.createdAt()))
+                        person.apply(r.targetUserId()), r.submissionId(), r.details(), r.createdAt()))
                 .toList();
     }
 }

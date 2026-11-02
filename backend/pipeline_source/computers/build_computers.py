@@ -65,6 +65,24 @@ for (brand, model, year, form, os_name, edition, os_ver, cpu, boost, gpu, vram, 
     rows.append(dict(brand=brand, model=model, year=year, form=form, os=os_name, windows_edition=edition, os_version_max=os_ver,
                      cpu=cpu, boost=boost, gpu=gpu, vram=vram, ram=ram, storage=sto, stype=stype, source=src, notes=notes, arch=arch))
 
+# ---------- computers added by admins (approved on the website, checked again by import_submissions.py) ----------
+import json
+SUBMITTED = []
+_accepted = os.path.join(ROOT, "computers", "accepted_submissions.json")
+if os.path.exists(_accepted):
+    with open(_accepted, encoding="utf-8") as fh:
+        SUBMITTED = json.load(fh)
+for s in SUBMITTED:
+    e, cpu = s["entry"], s["cpuName"]
+    assert cpu in CPU.index, cpu
+    arch = "apple" if cpu.startswith("Apple") else ("arm64" if "Snapdragon" in cpu else "x86")
+    gpu = s["gpuName"] or (cpu + " GPU" if arch == "apple" else None)      # Apple: a label, as for the other Macs
+    src = f"Admin submission #{s['submissionId']} (approved by {s['approvedBy']}): {e['source']}"
+    rows.append(dict(brand=e["brand"], model=e["model"], year=e["year"], form=e["formFactor"], os=e["os"],
+                     windows_edition=e.get("windowsEdition"), os_version_max=float(e["osVersionMax"]), cpu=cpu,
+                     boost=e["boostGhz"], gpu=gpu, vram=e.get("vramGb") if s["gpuName"] else None, ram=e["ramGb"],
+                     storage=e["storageGb"], stype=e["storageType"], source=src, notes=e.get("notes") or "", arch=arch))
+
 # Intel Macs stop at a major version but keep getting point releases: latest are 14.8.9, 15.7.9 and 26.6.1
 # (https://eclecticlight.co/2026/08/06/apple-has-just-released-security-updates-for-26-6-1-15-7-9-and-14-8-9/)
 LAST_POINT = {14.0: 14.8, 15.0: 15.7, 26.0: 26.6}
@@ -190,6 +208,11 @@ STORAGE_TYPES = {"SSD": "SSD", "NVMe SSD": "NVMe SSD", "UFS": "SSD"}   # UFS fla
 
 # ---------- upgradeability ----------
 from upgrade_data import U as UPG, APPLE_SILICON, VERIFIED_UPGRADE
+for s in SUBMITTED:                                   # admin-added computers bring their own upgrade data
+    u = s["entry"].get("upgrades")
+    if u:
+        UPG[s["entry"]["model"]] = (u["ram"], u.get("ramMaxGb"), u["storage"], u["gpu"], u["cpu"])
+        VERIFIED_UPGRADE[s["entry"]["model"]] = f"Admin submission #{s['submissionId']}: {s['entry']['source']}"
 RAM_LABEL = {"S": "Soldered (not upgradeable)", "2": "2 SO-DIMM slots", "M": "Part soldered + 1 SO-DIMM slot",
              "1": "1 SO-DIMM slot", "2D": "2 DIMM slots", "4D": "4 DIMM slots",
              "T": "Slots inside the case (service job)", "U": "Unknown"}

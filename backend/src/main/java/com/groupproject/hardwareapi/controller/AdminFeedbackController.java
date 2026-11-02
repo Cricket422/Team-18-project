@@ -85,7 +85,7 @@ public class AdminFeedbackController {
             }
         }
         Long assigneeId = assignee == null || assignee.equals("none") ? null
-                : assignee.equals("me") ? adminId : Long.valueOf(assignee);
+                : assignee.equals("me") ? adminId : Long.parseLong(assignee);
         return feedback.queue(new FeedbackFilter(statuses, priority, category, assigneeId, "none".equals(assignee),
                 limit, offset));
     }

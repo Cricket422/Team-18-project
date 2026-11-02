@@ -15,16 +15,17 @@ import java.util.List;
 @Profile("!in-memory")
 public class SqlAuditDao implements AuditDao {
 
-    private static final String COLUMNS = "audit_id, admin_id, action, target_user_id, details, created_at";
+    private static final String COLUMNS = "audit_id, admin_id, action, target_user_id, submission_id, details, created_at";
 
     private static final String INSERT = """
-            INSERT INTO app.admin_audit_log (admin_id, action, target_user_id, details)
-            VALUES (:adminId, :action, :targetUserId, :details)
+            INSERT INTO app.admin_audit_log (admin_id, action, target_user_id, submission_id, details)
+            VALUES (:adminId, :action, :targetUserId, :submissionId, :details)
             RETURNING %s
             """.formatted(COLUMNS);
 
     private static final String FILTER = """
             WHERE (CAST(:targetUserId AS bigint) IS NULL OR target_user_id = :targetUserId)
+              AND (CAST(:submissionId AS bigint) IS NULL OR submission_id = :submissionId)
               AND (CAST(:adminId AS bigint) IS NULL OR admin_id = :adminId)
             """;
 
@@ -35,7 +36,7 @@ public class SqlAuditDao implements AuditDao {
 
     private static final RowMapper<AuditRow> ROW = (rs, n) -> new AuditRow(
             rs.getLong("audit_id"), rs.getLong("admin_id"), rs.getString("action"),
-            rs.getObject("target_user_id", Long.class), rs.getString("details"),
+            rs.getObject("target_user_id", Long.class), rs.getObject("submission_id", Long.class), rs.getString("details"),
             rs.getObject("created_at", OffsetDateTime.class));
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -45,26 +46,29 @@ public class SqlAuditDao implements AuditDao {
     }
 
     @Override
-    public AuditRow record(long adminId, String action, Long targetUserId, String details) {
+    public AuditRow record(long adminId, String action, Long targetUserId, Long submissionId, String details) {
         var params = new MapSqlParameterSource("adminId", adminId)
                 .addValue("action", action)
                 .addValue("targetUserId", targetUserId)
+                .addValue("submissionId", submissionId)
                 .addValue("details", details);
         return jdbc.queryForObject(INSERT, params, ROW);
     }
 
-    private static MapSqlParameterSource filter(Long targetUserId, Long adminId) {
-        return new MapSqlParameterSource("targetUserId", targetUserId).addValue("adminId", adminId);
+    private static MapSqlParameterSource filter(Long targetUserId, Long submissionId, Long adminId) {
+        return new MapSqlParameterSource("targetUserId", targetUserId).addValue("submissionId", submissionId)
+                .addValue("adminId", adminId);
     }
 
     @Override
-    public List<AuditRow> find(Long targetUserId, Long adminId, int limit, int offset) {
-        return jdbc.query(FIND, filter(targetUserId, adminId).addValue("limit", limit).addValue("offset", offset), ROW);
+    public List<AuditRow> find(Long targetUserId, Long submissionId, Long adminId, int limit, int offset) {
+        return jdbc.query(FIND, filter(targetUserId, submissionId, adminId).addValue("limit", limit)
+                .addValue("offset", offset), ROW);
     }
 
     @Override
-    public int count(Long targetUserId, Long adminId) {
-        Integer n = jdbc.queryForObject(COUNT, filter(targetUserId, adminId), Integer.class);
+    public int count(Long targetUserId, Long submissionId, Long adminId) {
+        Integer n = jdbc.queryForObject(COUNT, filter(targetUserId, submissionId, adminId), Integer.class);
         return n == null ? 0 : n;
     }
 }

@@ -118,15 +118,45 @@ CREATE TRIGGER trg_feedback_admin BEFORE INSERT OR UPDATE OF assigned_admin_id O
 CREATE TRIGGER trg_comment_admin BEFORE INSERT ON app.feedback_comment
     FOR EACH ROW EXECUTE FUNCTION app.require_admin();
 
+-- ============================================================ hardware submissions
+-- Computers admins want added to the catalogue. The website can't write the catalogue (only the data pipeline can,
+-- because the pipeline also works out which apps each computer runs), so entries wait here:
+--   draft     being written; may be incomplete
+--   approved  passed every check (HardwareEntryValidator); edit it and it goes back to draft
+--   imported  the pipeline has added it: computer_id is the catalogue computer it became
+-- Approved entries go to the pipeline as an export file (GET /api/admin/hardware/export), and the pipeline checks
+-- them again before importing (pipeline_source/computers/import_submissions.py).
+CREATE TABLE app.hardware_submission (
+    submission_id  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    model          text   NOT NULL CHECK (length(model) BETWEEN 1 AND 150),
+    entry          jsonb  NOT NULL,          -- the computer's specs, in the shape of the API's HardwareEntry
+    status         text   NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'approved', 'imported')),
+    created_by     bigint NOT NULL REFERENCES app.user_account(user_id),
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_by     bigint NOT NULL REFERENCES app.user_account(user_id),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    approved_by    bigint REFERENCES app.user_account(user_id),
+    approved_at    timestamptz,
+    computer_id    text   REFERENCES catalogue.computer(computer_id),
+    imported_at    timestamptz,
+    CHECK ((status IN ('approved', 'imported')) = (approved_by IS NOT NULL AND approved_at IS NOT NULL)),
+    CHECK ((status = 'imported') = (computer_id IS NOT NULL AND imported_at IS NOT NULL))
+);
+CREATE UNIQUE INDEX ux_submission_model ON app.hardware_submission (lower(model));
+CREATE INDEX ix_submission_status ON app.hardware_submission (status, updated_at);
+
 -- ============================================================ admin audit log
--- One row per admin action on an account (and, later, on hardware entries). Append-only: 04_roles.sql lets the
+-- One row per admin action on an account or a hardware submission. Append-only: 04_roles.sql lets the
 -- website add rows but not change or delete them, so the history can't be quietly rewritten.
 CREATE TABLE app.admin_audit_log (
     audit_id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     admin_id        bigint NOT NULL REFERENCES app.user_account(user_id),
     action          text   NOT NULL CHECK (action IN ('suspend', 'reactivate', 'role_change', 'password_reset',
-                                                      'account_edit')),
+                                                      'account_edit', 'hardware_create', 'hardware_update',
+                                                      'hardware_approve', 'hardware_delete', 'hardware_export')),
     target_user_id  bigint REFERENCES app.user_account(user_id),
+    submission_id   bigint,                  -- a hardware submission; no foreign key, so deleting a draft never
+                                             -- changes the log
     details         text   CHECK (length(details) <= 2000),
     created_at      timestamptz NOT NULL DEFAULT now()
 );

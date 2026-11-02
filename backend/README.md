@@ -30,7 +30,8 @@ This starts PostgreSQL 16 and, on the first start only, loads the full catalogue
 |---|---|
 | `docker compose down` | Stop the database. The data is kept. |
 | `docker compose down -v` | Stop it and delete the data. The next `up` loads everything again. |
-| `python3 tools/export_load_csvs.py path/to/hardware.db` (on Windows, `python` instead of `python3`) | Refresh `docker/initdb/load/*.csv` after the pipeline produces a new `hardware.db`. Run `down -v` and then `up -d` afterwards. |
+| `python3 tools/export_load_csvs.py path/to/hardware.db` (on Windows, `python` instead of `python3`) | Refresh `docker/initdb/load/*.csv` after the pipeline produces a new `hardware.db`. Then either run `down -v` and `up -d` (which also resets accounts and feedback), or the next command. |
+| `docker compose exec db sh /docker-entrypoint-initdb.d/03a_run_load.sh` | Load the refreshed catalogue into the running database, keeping accounts, saved items, feedback and hardware submissions. |
 
 The database is at `localhost:5432`, in a database called `hardware`. The admin login is `postgres` / `postgres`, which works in tools like pgAdmin or IntelliJ's Database panel. The API uses the read-only `web_app` login.
 
@@ -317,7 +318,36 @@ Admins only; changes need the CSRF token.
 - **Never the last admin.** The last active admin can't be demoted or suspended.
 - Changes that change nothing (suspending a suspended account, say) are accepted and not logged.
 
-**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password) and `account_edit` ("email old -> new"). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten.
+**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password) and `account_edit` ("email old -> new"), plus the hardware actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten.
+
+### Admin: adding hardware
+
+The website can't write to the catalogue: only the data pipeline can, because it also works out which apps each computer runs. So admins propose computers here, and the pipeline adds them. An entry moves **draft → approved → imported**:
+
+1. **Draft:** `POST /api/admin/hardware` with a `HardwareEntry` (see `dto/HardwareEntry.java` for every field). Only `model` is needed to save a draft; the response lists every `issue` that would stop it being approved, e.g. `{"field": "features.batteryWh", "message": "is required"}`.
+2. **Approved:** `POST /api/admin/hardware/{id}/approve` only works with **no issues** (otherwise **422** with the list). Editing an approved entry puts it back to draft, so it has to pass again.
+3. **Export:** `GET /api/admin/hardware/export` gives a file of every approved entry that still passes. Save it in `pipeline_source/computers/submissions/` and run `python run_all.py`.
+4. **Imported:** the pipeline checks every entry again (`computers/import_submissions.py`), adds the ones that pass with new computer IDs and verdicts, and lists any it skipped with the reasons. Refresh the Docker data (see *Running it*). The website then shows those entries as `imported`, with the `computerId` each became. From then on they can't be edited or deleted; changes go through the pipeline's data.
+
+| Request | What it does |
+|---|---|
+| `GET /api/admin/hardware?status=draft` | Submissions (`draft`, `approved`, `imported` or `all`, the default), most recently changed first, each with its `issueCount`. |
+| `GET /api/admin/hardware/{id}` | One submission: the entry, its issues, who created and approved it, and `computerId` once imported. |
+| `POST /api/admin/hardware` | Save a new draft. **201**; **409** if another submission has the same model name. |
+| `PUT /api/admin/hardware/{id}` | Replace the entry (an approved one goes back to draft). **409** once imported. |
+| `POST /api/admin/hardware/{id}/approve` | Approve it. **422** with the issues if it isn't ready. |
+| `DELETE /api/admin/hardware/{id}` | Delete a draft or approved entry. **409** once imported. |
+| `GET /api/admin/hardware/export` | The file for the pipeline (`approved-YYYY-MM-DD.json`). |
+| `GET /api/admin/hardware/options` | The allowed values for the coded fields (form factors, Windows editions, upgrade codes, Wi-Fi standards...), for building a form. |
+
+**What "compliant" means** (`HardwareEntryValidator`, repeated in Python by `import_submissions.py`):
+- **Everything required is there and in range:** brand, model, year, form factor, OS (with a Windows edition and version 10 or 11, or a macOS version), CPU, boost clock, RAM, storage and its type, and a source link.
+- **The parts exist and fit together:** the CPU and GPU are in the parts database. Apple silicon only goes in Apple Macs, and Snapdragon chips only with Windows. A CPU without built-in graphics needs a separate GPU, and a separate GPU needs its memory size.
+- **Upgrades suit the form factor:** a laptop can't have a socketed CPU, a GPU slot or desktop DIMM slots. Maximum RAM can't be below the RAM fitted.
+- **Features:** laptops need a screen size, a battery and Wi-Fi; desktops have no battery. Port counts run from 0 to 20, with no more Thunderbolt ports than USB-C. There's a confidence level, and at least one source link.
+- **Nothing is duplicated:** the model isn't already in the catalogue or in another submission.
+
+Every create, edit, approval, deletion and export goes in the audit log (`GET /api/admin/audit?submissionId=…`).
 
 ## Screen, battery, ports and wireless data
 
@@ -439,6 +469,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.
 - **`AdminUserEndpointsTest`**, **`UserDaoContractTest`** and **`AuditDaoContractTest`** (each run in memory and against PostgreSQL) cover managing users: every rule, logins ending after suspension, role changes and password resets, the temporary-password flow, unique emails and the audit log.
+- **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
@@ -447,4 +478,4 @@ To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_s
 
 ## Not built yet
 
-The admin side: the feedback queue, user management and hardware submissions (in progress on the `admin-features` branch).
+The Admin tab on the test page (in progress on the `admin-features` branch).

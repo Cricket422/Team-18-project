@@ -36,6 +36,6 @@ public interface AdminUserService {
 
     AdminUserDetail edit(long adminId, long userId, AdminEditUserRequest request);
 
-    /** The audit log, newest first, optionally only about one account or by one admin. */
-    AuditPage audit(Long targetUserId, Long byAdminId, int limit, int offset);
+    /** The audit log, newest first, optionally only about one account, one hardware submission or by one admin. */
+    AuditPage audit(Long targetUserId, Long submissionId, Long byAdminId, int limit, int offset);
 }

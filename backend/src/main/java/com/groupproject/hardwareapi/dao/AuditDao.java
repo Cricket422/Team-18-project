@@ -11,13 +11,14 @@ import java.util.List;
  */
 public interface AuditDao {
 
-    AuditRow record(long adminId, String action, Long targetUserId, String details);
+    /** Records an action on an account ({@code targetUserId}) or a hardware submission ({@code submissionId}). */
+    AuditRow record(long adminId, String action, Long targetUserId, Long submissionId, String details);
 
     /**
-     * Entries newest first, optionally only about one account and/or by one admin (null = any).
+     * Entries newest first, optionally only about one account, one submission and/or by one admin (null = any).
      */
-    List<AuditRow> find(Long targetUserId, Long adminId, int limit, int offset);
+    List<AuditRow> find(Long targetUserId, Long submissionId, Long adminId, int limit, int offset);
 
     /** How many entries match (ignoring limit and offset). */
-    int count(Long targetUserId, Long adminId);
+    int count(Long targetUserId, Long submissionId, Long adminId);
 }

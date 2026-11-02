@@ -69,7 +69,7 @@ class SqlAuditDaoTest extends AuditDaoContractTest {
     @Test
     void unknownActions_areRefusedByTheDatabase() {
         long admin = newAdmin();
-        assertThatThrownBy(() -> dao.record(admin, "delete_everything", null, null))
+        assertThatThrownBy(() -> dao.record(admin, "delete_everything", null, null, null))
                 .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
 }

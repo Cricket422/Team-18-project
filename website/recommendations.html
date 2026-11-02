@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hardware E-waste - Recommendations</title>
+    <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="js/script.js" defer></script>
+    <style>
+        :root {
+            --navy: #12243a;
+            --blue: #2864da;
+            --green: #168568;
+            --bg: #f5f7fa;
+            --border: #dfe6ee;
+            --muted: #627287;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--navy);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            background: #fff;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .nav {
+            max-width: 1180px;
+            margin: auto;
+            padding: 22px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: var(--green);
+            font-size: 22px;
+            font-weight: 800
+        }
+
+        .links {
+            display: flex;
+            gap: 26px;
+            font-size: 13px
+        }
+
+        .links span {
+            color: #44546a
+        }
+
+        main {
+            max-width: 1180px;
+            margin: auto;
+            padding: 38px 26px
+        }
+
+        h1 {
+            font-size: 36px;
+            margin: 8px 0 12px
+        }
+
+        h2 {
+            font-size: 23px;
+            margin: 0 0 12px
+        }
+
+        h3 {
+            font-size: 17px;
+            margin: 0 0 12px
+        }
+
+        p {
+            line-height: 1.6
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .demo {
+            display: inline-block;
+            background: #fff3d7;
+            color: #805c17;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 12px 0 24px;
+        }
+
+        .steps {
+            display: flex;
+            gap: 10px;
+            margin: 22px 0 30px
+        }
+
+        .step {
+            background: #e5eaf1;
+            padding: 10px 17px;
+            border-radius: 25px;
+            font-size: 13px;
+        }
+
+        .step.active {
+            background: #dbe9ff;
+            color: #174eac;
+            font-weight: 700
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 3px 12px #132b4510;
+        }
+
+        .summary {
+            background: linear-gradient(120deg, #12243a, #245276);
+            color: #fff;
+            border-radius: 18px;
+            padding: 34px;
+            margin-bottom: 26px;
+        }
+
+        .summary h2 {
+            font-size: 29px
+        }
+
+        .summary p {
+            color: #dce8f5;
+            max-width: 780px
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #e8f0ff;
+            color: #2256a8;
+        }
+
+        .pill.green {
+            background: #e4f5ed;
+            color: #116b4f
+        }
+
+        .pill.amber {
+            background: #fff3d7;
+            color: #805c17
+        }
+
+        .pill.red {
+            background: #ffe8e7;
+            color: #a33333
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px
+        }
+
+        .section {
+            margin: 32px 0
+        }
+
+        .section-heading {
+            margin-bottom: 18px
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 20px;
+            font-size: 14px;
+        }
+
+        .spec-row:last-child {
+            border: 0
+        }
+
+        .reason {
+            background: #f2f7fd;
+            padding: 17px;
+            border-radius: 10px;
+            margin-top: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: flex;
+            gap: 13px;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .status:last-child {
+            border: 0
+        }
+
+        .status-icon {
+            font-size: 24px
+        }
+
+        .status strong {
+            display: block;
+            margin-bottom: 6px
+        }
+
+        .status p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px
+        }
+
+        .compare .card {
+            padding: 30px
+        }
+
+        .compare ul {
+            padding-left: 20px;
+            line-height: 2;
+            color: #44546a
+        }
+
+        .recommended {
+            border: 2px solid var(--green)
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--blue);
+            color: #fff;
+            border: 0;
+            border-radius: 9px;
+            padding: 14px 22px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn.green {
+            background: var(--green)
+        }
+
+        .btn.secondary {
+            background: #edf2f7;
+            color: var(--navy)
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px
+        }
+
+        .disclaimer {
+            background: #fff;
+            border-left: 4px solid #d8a442;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            color: #5b6472;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media(max-width:800px) {
+
+            .grid,
+            .compare {
+                grid-template-columns: 1fr
+            }
+
+            .nav {
+                flex-direction: column;
+                gap: 15px
+            }
+
+            .links {
+                flex-wrap: wrap;
+                justify-content: center
+            }
+
+            h1 {
+                font-size: 28px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div id="nav"></div>
+    </header>
+
+    <main>
+        <h1>Your PC Recommendations</h1>
+        <p class="muted">
+            Review your computer's potential upgrade options,
+            compatibility considerations and sustainability choices.
+        </p>
+        <div class="steps">
+            <div class="step">1. PC Details</div>
+            <div class="step">2. Your Requirements</div>
+            <div class="step active">3. Recommendations</div>
+        </div>
+
+        <div class="summary">
+
+            <h2>Upgrading May Be Better Than Replacing</h2>
+
+        </div>
+
+        <section class="section">
+            <h2 class="section-heading">Your PC Overview</h2>
+            <div class="card">
+                <div class="grid">
+                    <div>
+                        <div class="spec-row">
+                            <span>CPU</span>
+                            <strong id="displayCPU">Not provided</strong>
+                        </div>
+
+                        <div class="spec-row">
+                            <span>Motherboard</span>
+                            <strong id="displayMotherboard">Not provided</strong>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="spec-row">
+                            <span>RAM</span>
+                            <strong id="displayRAM">Not provided</strong>
+                        </div>
+
+                        <div class="spec-row">
+                            <span>GPU</span>
+                            <strong id="displayGPU">Not provided</strong>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="spec-row">
+                            <span>Storage</span>
+                            <strong id="displayStorage">Not provided</strong>
+                        </div>
+
+                        <div class="spec-row">
+                            <span>Main Use</span>
+                            <strong id="displayPurpose">Not provided</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Recommended Upgrade Options</h2>
+            <div id="recommendationsContainer" class="grid">
+    <div class="card">
+        <span class="pill amber">Awaiting Assessment</span>
+
+        <h3 style="margin-top:20px">
+            Recommendations not available yet
+        </h3>
+
+        <p class="muted">
+            Your PC configuration has been received.
+            Upgrade recommendations will appear here
+            once the recommendation service is connected.
+        </p>
+    </div>
+</div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Compatibility Check</h2>
+            <p class="muted">
+                The final system should verify compatibility before
+                presenting any component as a confirmed upgrade.
+            </p>
+
+            <div class="card">
+                <div class="status">
+                    <div class="status-icon">✓</div>
+                    <div>
+                        <strong>Compatible — example status</strong>
+                        <p>
+                            This is how a verified compatible component
+                            would be displayed after checking relevant specifications.
+                        </p>
+                        <span class="pill green">Compatible</span>
+                    </div>
+                </div>
+
+                <div class="status">
+                    <div class="status-icon">?</div>
+                    <div>
+                        <strong>RAM Upgrade — verification required</strong>
+                        <p>
+                            Check motherboard model, memory generation,
+                            available slots and maximum supported capacity.
+                        </p>
+                        <span class="pill amber">Not Yet Verified</span>
+                    </div>
+                </div>
+
+                <div class="status">
+                    <div class="status-icon">!</div>
+                    <div>
+                        <strong>Not Compatible — example status</strong>
+                        <p>
+                            A proposed component would be flagged here if
+                            a confirmed hardware constraint prevented installation.
+                        </p>
+                        <span class="pill red">Not Compatible</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Upgrade vs Replace</h2>
+            <p class="muted">
+                Compare the practical options before making a purchase.
+            </p>
+
+            <div class="compare">
+                <div class="card recommended">
+                    <span class="pill green">Option A</span>
+                    <h2 style="margin-top:18px">Upgrade Your Current PC</h2>
+                    <ul>
+                        <li>Keep functioning hardware</li>
+                        <li>Investigate RAM and SSD upgrades</li>
+                        <li>Check compatibility first</li>
+                        <li>Consider refurbished components</li>
+                        <li>Potentially extend the PC's useful life</li>
+                    </ul>
+                    <p class="muted">
+                        Possible benefit: fewer components need to be replaced.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <span class="pill">Option B</span>
+                    <h2 style="margin-top:18px">Replace Your Computer</h2>
+                    <ul>
+                        <li>Consider only if upgrades are unsuitable</li>
+                        <li>Compare requirements and total cost</li>
+                        <li>Explore refurbished PCs</li>
+                        <li>Plan reuse or responsible recycling</li>
+                        <li>Check warranty and condition</li>
+                    </ul>
+                    <p class="muted">
+                        Replacement may be justified if the existing
+                        system cannot meet essential requirements.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <div class="disclaimer">
+            <strong>Important:</strong> This page is a UI mock-up,
+            not a working diagnostic tool. Recommendations,
+            compatibility statuses and the upgrade-versus-replace
+            comparison are illustrative. No live hardware database,
+            retailer prices or environmental-impact calculation
+            is connected.
+        </div>
+
+        <div class="actions">
+            <button class="btn green">Explore Compatible Upgrades</button>
+            <a href="hardware-form.html" class="btn secondary">
+                Edit My PC Details
+            </a>
+            <button class="btn secondary">Start Again</button>
+        </div>
+    </main>
+
+    <footer>
+        <div id="footer"></div>
+    </footer>
+
+    <script>
+        const storedData = sessionStorage.getItem('pcConfiguration');
+
+        if (storedData) {
+            const pcData = JSON.parse(storedData);
+            // T010: Basic RAM recommendation logic
+                const fields = {
+                displayCPU: pcData.cpu,
+                displayMotherboard: pcData.motherboard,
+                displayRAM: pcData.ram,
+                displayGPU: pcData.gpu,
+                displayStorage: pcData.storage,
+                displayPurpose: pcData.purpose
+            };
+
+            Object.entries(fields).forEach(([elementId, value]) => {
+                const element = document.getElementById(elementId);
+
+                if (element) {
+                    element.textContent = value || 'Not provided';
+                }
+
+            });
+        }
+    </script>
+    <script>
+    // T010: Display recommendations received from the backend
+    function displayRecommendations(recommendations) {
+
+        const container = document.getElementById('recommendationsContainer');
+
+        if (!container) return;
+
+        // Clear previous recommendations
+        container.innerHTML = '';
+
+        // Handle empty results
+        if (!Array.isArray(recommendations) || recommendations.length === 0) {
+            container.innerHTML = `
+                <div class="card">
+                    <span class="pill amber">Awaiting Assessment</span>
+                    <h3>Recommendations not available yet</h3>
+                    <p class="muted">
+                        No verified upgrade recommendations are available.
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
+        // Create a card for each recommendation
+        recommendations.forEach(item => {
+
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const status = document.createElement('span');
+            status.className = 'pill amber';
+            status.textContent = item.compatibilityStatus || 'Not Yet Verified';
+
+            const title = document.createElement('h3');
+            title.style.marginTop = '20px';
+            title.textContent = item.name || 'Unnamed component';
+
+            const description = document.createElement('p');
+            description.className = 'muted';
+            description.textContent = item.description || '';
+
+            const reason = document.createElement('div');
+            reason.className = 'reason';
+
+            const reasonTitle = document.createElement('strong');
+            reasonTitle.textContent = 'Why we recommend this';
+
+            const reasonText = document.createElement('p');
+            reasonText.textContent = item.reason || 'No explanation provided.';
+
+            reason.append(reasonTitle, reasonText);
+            card.append(status, title, description, reason);
+            container.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+
+</html>

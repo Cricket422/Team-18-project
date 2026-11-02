@@ -77,6 +77,7 @@
   details.log summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   pre { font: 12px/1.45 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; max-height: 320px; margin: 6px 0; }
   .hidden { display: none !important; }
+  .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 8px; }
   label.field { display: block; margin: 8px 0; font-size: 13px; color: var(--muted); }
   label.field input, label.field select { display: block; width: 100%; margin-top: 4px; font: inherit; color: var(--text); background: var(--panel);
     border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
@@ -148,12 +149,55 @@
         <label class="check"><input type="checkbox" name="ff" value="laptop"> Laptop</label>
         <label class="check"><input type="checkbox" name="ff" value="desktop"> Desktop</label>
       </div>
-      <h3>Minimum RAM</h3>
-      <select id="hw-ram" aria-label="Minimum RAM">
-        <option value="">No preference</option>
-        <option>8</option><option>16</option><option>24</option><option>32</option><option>64</option>
-      </select>
-      <p class="muted" style="font-size:13px;margin:12px 0 0">Leave anything unticked for "no preference".</p>
+      <div class="hw-grid">
+        <label class="field">Minimum RAM
+          <select id="hw-ram">
+            <option value="">No preference</option>
+            <option>8</option><option>16</option><option>24</option><option>32</option><option>64</option>
+          </select></label>
+        <label class="field">Minimum storage
+          <select id="hw-storage">
+            <option value="">No preference</option>
+            <option value="256">256 GB</option><option value="512">512 GB</option><option value="1000">1 TB</option><option value="2000">2 TB</option>
+          </select></label>
+        <label class="field">Screen at least (inches)
+          <input type="number" id="hw-disp-min" min="1" step="0.1" placeholder="any"></label>
+        <label class="field">Screen at most (inches)
+          <input type="number" id="hw-disp-max" min="1" step="0.1" placeholder="any"></label>
+        <label class="field">Battery at least (Wh)
+          <select id="hw-battery">
+            <option value="">No preference</option>
+            <option>40</option><option>50</option><option>60</option><option>70</option><option>90</option>
+          </select></label>
+        <label class="field">Wi-Fi at least
+          <select id="hw-wifi">
+            <option value="">No preference</option>
+            <option>Wi-Fi 5</option><option>Wi-Fi 6</option><option>Wi-Fi 6E</option><option>Wi-Fi 7</option>
+          </select></label>
+        <label class="field">Bluetooth at least
+          <select id="hw-bt">
+            <option value="">No preference</option>
+            <option>4.2</option><option>5.0</option><option>5.1</option><option>5.2</option><option>5.3</option>
+          </select></label>
+      </div>
+      <h3>Storage type</h3>
+      <div class="group">
+        <label class="check"><input type="checkbox" name="st" value="SSD"> SSD</label>
+        <label class="check"><input type="checkbox" name="st" value="NVMe SSD"> NVMe SSD</label>
+        <label class="check"><input type="checkbox" name="st" value="eMMC"> eMMC</label>
+      </div>
+      <h3>Must have these ports</h3>
+      <div class="group">
+        <label class="check"><input type="checkbox" name="port" value="usb-c"> USB-C</label>
+        <label class="check"><input type="checkbox" name="port" value="thunderbolt"> Thunderbolt/USB4</label>
+        <label class="check"><input type="checkbox" name="port" value="usb-a"> USB-A</label>
+        <label class="check"><input type="checkbox" name="port" value="hdmi"> HDMI</label>
+        <label class="check"><input type="checkbox" name="port" value="displayport"> DisplayPort</label>
+        <label class="check"><input type="checkbox" name="port" value="ethernet"> Ethernet</label>
+        <label class="check"><input type="checkbox" name="port" value="sd-card"> SD card</label>
+        <label class="check"><input type="checkbox" name="port" value="headphone"> Headphone</label>
+      </div>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Leave anything blank for "no preference". Screen and battery filters leave out desktops (except all-in-ones for the screen).</p>
       <div class="row">
         <label>Limit <input type="number" id="hw-limit" value="10" min="1" max="50"></label>
         <button class="primary" type="submit">Find computers</button>
@@ -511,6 +555,14 @@ $("form-hardware").addEventListener("submit", async ev => {
   if (ticked("os").length) body.oses = ticked("os");
   if (ticked("ff").length) body.formFactors = ticked("ff");
   if ($("hw-ram").value) body.minRamGb = Number($("hw-ram").value);
+  if ($("hw-storage").value) body.minStorageGb = Number($("hw-storage").value);
+  if (ticked("st").length) body.storageTypes = ticked("st");
+  if ($("hw-disp-min").value) body.minDisplayIn = Number($("hw-disp-min").value);
+  if ($("hw-disp-max").value) body.maxDisplayIn = Number($("hw-disp-max").value);
+  if ($("hw-battery").value) body.minBatteryWh = Number($("hw-battery").value);
+  if (ticked("port").length) body.ports = ticked("port");
+  if ($("hw-wifi").value) body.minWifi = $("hw-wifi").value;
+  if ($("hw-bt").value) body.minBluetooth = Number($("hw-bt").value);
   if ($("hw-limit").value) body.limit = Number($("hw-limit").value);
   $("results-title").textContent = "Computers matching your filters";
   $("details").replaceChildren();
@@ -525,7 +577,10 @@ $("form-hardware").addEventListener("submit", async ev => {
       { label: "Type", key: "formFactor" },
       { label: "OS", key: "os" },
       { label: "RAM", render: r => r.ramGb + " GB" },
-      { label: "RAM upgrade", key: "ramUpgrade" },
+      { label: "Storage", render: r => r.storageGb == null ? "" : sizeText(r.storageGb) + " " + r.storageType },
+      { label: "Screen", render: r => r.features?.displayIn ? r.features.displayIn + "\u2033" : "" },
+      { label: "Battery", render: r => r.features?.batteryWh ? r.features.batteryWh + " Wh" : "" },
+      { label: "Wireless", render: r => r.features ? [r.features.wifi, r.features.bluetooth ? "BT " + r.features.bluetooth : null].filter(Boolean).join(", ") : "" },
     ], rows, showComputer));
   } catch (e) {
     showError($("results"), e.message);
@@ -533,6 +588,17 @@ $("form-hardware").addEventListener("submit", async ev => {
 });
 
 // ---------------------------------------------------------------- one computer (GET /api/computers/{id}/...)
+const sizeText = gb => gb >= 1000 ? (gb / 1000) + " TB" : gb + " GB";
+// {"usbC": 2, "thunderbolt": 2, "usbA": 1, ...} -> "2× USB-C (2 Thunderbolt/USB4), 1× USB-A, ..."
+function portsText(p) {
+  const names = [["usbA", "USB-A"], ["hdmi", "HDMI"], ["displayPort", "DisplayPort"], ["ethernet", "Ethernet"],
+                 ["sdCard", "SD card"], ["headphone", "headphone"]];
+  const parts = [];
+  if (p.usbC) parts.push(p.usbC + "× USB-C" + (p.thunderbolt ? " (" + p.thunderbolt + " Thunderbolt/USB4)" : ""));
+  for (const [k, label] of names) if (p[k]) parts.push(p[k] + "× " + label);
+  return parts.join(", ");
+}
+
 function showComputer(computer) {
   const box = $("details");
   const appsBox = el("div", {}, el("div", { class: "empty" }, "Loading…"));
@@ -541,13 +607,16 @@ function showComputer(computer) {
       el("option", { value: "" }, "Choose an app…"),
       ...state.apps.map(a => el("option", { value: a.appName }, a.appName)));
   const checkBox = el("div");
+  const specsBox = el("div", {}, el("div", { class: "empty" }, "Loading…"));
 
   const saveBtn = account.me
       ? el("button", { class: "secondary", type: "button", onclick: () => saveComputer(computer, saveBtn) }, "Save to My computers")
       : null;
   box.replaceChildren(
       el("h2", { style: "margin-top:8px" }, computer.brand + " " + computer.model),
-      saveBtn,
+      ...(saveBtn ? [saveBtn] : []),
+      el("h3", {}, "Specs"),
+      specsBox,
       el("h3", {}, "Apps that run on it (top 20)"),
       el("label", { class: "check" }, linux, "Include Linux verdicts"),
       appsBox,
@@ -590,9 +659,27 @@ function showComputer(computer) {
     } catch (e) { showError(checkBox, e.message); }
   }
 
+  // GET /api/computers/{id}: RAM, storage, screen, battery, ports and wireless
+  async function loadSpecs() {
+    try {
+      const c = await api("GET", `/api/computers/${encodeURIComponent(computer.computerId)}`);
+      const f = c.features;
+      const items = [["RAM", c.ramGb + " GB (" + c.ramUpgrade + ")"],
+                     ["Storage", sizeText(c.storageGb) + " " + c.storageType]];
+      if (f) {
+        if (f.displayIn) items.push(["Screen", f.displayIn + " inches"]);
+        if (f.batteryWh) items.push(["Battery", f.batteryWh + " Wh" + (f.batteryClaimedHours ? " (maker claims up to " + f.batteryClaimedHours + " hours)" : "")]);
+        items.push(["Ports", portsText(f.ports) || "none recorded"]);
+        items.push(["Wireless", [f.wifi || "no Wi-Fi", f.bluetooth ? "Bluetooth " + f.bluetooth : "no Bluetooth"].join(", ")]);
+        items.push(["Data confidence", f.confidence]);
+      }
+      specsBox.replaceChildren(el("dl", { class: "kv" }, ...items.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])));
+    } catch (e) { showError(specsBox, e.message); }
+  }
+
   linux.addEventListener("change", loadApps);
   checkSelect.addEventListener("change", () => check(checkSelect.value));
-  loadApps();
+  loadSpecs().then(loadApps);
   // Coming from a software search: check the first chosen app straight away
   if (state.lastSoftwareApps.length) {
     checkSelect.value = state.lastSoftwareApps[0];

@@ -12,6 +12,7 @@ CREATE TEMP TABLE s_compatibility   (LIKE compatibility)        ON COMMIT DROP;
 CREATE TEMP TABLE s_issue           (LIKE compatibility_issue)  ON COMMIT DROP;
 CREATE TEMP TABLE s_part_requirement (LIKE part_requirement)    ON COMMIT DROP;
 CREATE TEMP TABLE s_component       (LIKE component)            ON COMMIT DROP;
+CREATE TEMP TABLE s_computer_feature (LIKE computer_feature)    ON COMMIT DROP;
 ALTER TABLE s_application DROP COLUMN is_active;
 ALTER TABLE s_computer    DROP COLUMN is_active;
 ALTER TABLE s_component   DROP COLUMN is_active;
@@ -23,6 +24,7 @@ ALTER TABLE s_component   DROP COLUMN is_active;
 \copy s_issue           FROM 'compatibility_issue.csv' CSV HEADER
 \copy s_part_requirement FROM 'part_requirement.csv'   CSV HEADER
 \copy s_component       FROM 'component.csv'          CSV HEADER
+\copy s_computer_feature FROM 'computer_feature.csv'  CSV HEADER
 
 -- apps and computers: update in place (IDs are stable); anything no longer in the dataset is retired, not deleted
 INSERT INTO application SELECT *, true FROM s_application
@@ -51,6 +53,7 @@ ON CONFLICT (component_id) DO UPDATE SET
 UPDATE component SET is_active = false WHERE component_id NOT IN (SELECT component_id FROM s_component);
 
 -- derived tables: nothing in the app schema points at these, so replace them wholesale
+DELETE FROM computer_feature;
 DELETE FROM compatibility_issue;
 DELETE FROM compatibility;
 DELETE FROM part_requirement;
@@ -59,6 +62,7 @@ INSERT INTO app_requirement     SELECT * FROM s_app_requirement;
 INSERT INTO part_requirement    SELECT * FROM s_part_requirement;
 INSERT INTO compatibility       SELECT * FROM s_compatibility;
 INSERT INTO compatibility_issue SELECT * FROM s_issue;
+INSERT INTO computer_feature    SELECT * FROM s_computer_feature;
 
 SELECT (SELECT count(*) FROM application WHERE is_active) AS active_apps,
        (SELECT count(*) FROM computer WHERE is_active)    AS active_computers,

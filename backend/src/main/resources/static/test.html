@@ -283,7 +283,7 @@
           <label class="field">Email <input type="email" id="login-email" autocomplete="username" required></label>
           <label class="field">Password <input type="password" id="login-password" autocomplete="current-password" required></label>
           <div class="row"><button class="primary" type="submit">Log in</button>
-            <button type="button" class="link" id="use-demo">Fill in demo user Sam</button></div>
+            <button type="button" class="link" id="use-demo">Fill in demo user Sam</button> · <button type="button" class="link" id="use-demo-admin">Fill in demo admin</button></div>
           <p class="muted" style="font-size:13px">Demo accounts: <code>sam@example.com</code>, <code>priya@example.com</code> and <code>admin@example.ac.uk</code>, password <code>demo-password</code>.</p>
         </form>
         <form id="register-form">
@@ -1196,6 +1196,10 @@ async function checkLogin() {
 }
 
 // ---- log in / register / log out
+$("use-demo-admin").addEventListener("click", () => {
+  $("login-email").value = "admin@example.ac.uk";
+  $("login-password").value = "demo-password";
+});
 $("use-demo").addEventListener("click", () => {
   $("login-email").value = "sam@example.com";
   $("login-password").value = "demo-password";

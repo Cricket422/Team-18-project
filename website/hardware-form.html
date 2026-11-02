@@ -1,17 +1,729 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Build Specs</title>
     <link rel="stylesheet" href="CSS/bootstrap.min.css">
-    <script src="js/bootstrap.min.js"></script>
-  </head>
-<body>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="js/script.js" defer></script>
+</head>
 
-<h1>Hardware Form</h1>
-<p>Please fill out the form with your hardware details.</p>
-<p>please also include what applications you need it for</p>
+<body class="bg-light">
+    <div id="nav"></div>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4 p-md-5">
+                        <h2 class="card-title mb-1">PC build specifications</h2>
+                        <p class="text-secondary mb-4">
+                            Enter your parts below. Matching components are suggested as you type.
+                        </p>
 
+                        <form class="row g-3 needs-validation" novalidate>
+
+                            <!-- ===== CPU ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="cpu" class="form-label">CPU</label>
+                                <a href="hardware-guide.html#cpuInstructions" target="_blank" rel="noopener noreferrer"
+                                    class="d-block small mb-2">
+                                    How do I find my CPU?
+                                </a>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="cpuSpinner" role="status" aria-hidden="true"></span>
+                                        <span id="cpuIcon">🧠</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="cpu" placeholder="e.g. Ryzen 7 7800X3D"
+                                        autocomplete="off" role="combobox" aria-autocomplete="list"
+                                        aria-expanded="false" aria-controls="cpuSuggestions" required>
+                                    <div class="invalid-feedback">Please enter a CPU.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="cpuSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="cpuStatus" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ===== Motherboard ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="mobo" class="form-label">Motherboard</label>
+                                <a href="hardware-guide.html#motherboardInstructions" target="_blank"
+                                    rel="noopener noreferrer" class="d-block small mb-2">
+                                    How do I find my motherboard?
+                                </a>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="moboSpinner" role="status" aria-hidden="true"></span>
+                                        <span>🔌</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="mobo" placeholder="e.g. B650 Tomahawk"
+                                        autocomplete="off" role="combobox" aria-autocomplete="list"
+                                        aria-expanded="false" aria-controls="moboSuggestions" required>
+                                    <div class="invalid-feedback">Please enter a motherboard.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="moboSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="moboStatus" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ===== GPU ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="gpu" class="form-label">GPU</label>
+                                <a href="hardware-guide.html#gpuInstructions" target="_blank" rel="noopener noreferrer"
+                                    class="d-block small mb-2">
+                                    How do I find my GPU?
+                                </a>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="gpuSpinner" role="status" aria-hidden="true"></span>
+                                        <span>🎮</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="gpu"
+                                        placeholder="e.g. RTX 4070 Ti Super" autocomplete="off" role="combobox"
+                                        aria-autocomplete="list" aria-expanded="false" aria-controls="gpuSuggestions"
+                                        required>
+                                    <div class="invalid-feedback">Please enter a GPU.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="gpuSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="gpuStatus" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ===== RAM ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="ram" class="form-label">Memory (RAM)</label>
+                                <a href="hardware-guide.html#ramInstructions" target="_blank" rel="noopener noreferrer"
+                                    class="d-block small mb-2">
+                                    How do I find my RAM?
+                                </a>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="ramSpinner" role="status" aria-hidden="true"></span>
+                                        <span>💾</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="ram"
+                                        placeholder="e.g. 32GB DDR5-6000 CL30" autocomplete="off" role="combobox"
+                                        aria-autocomplete="list" aria-expanded="false" aria-controls="ramSuggestions"
+                                        required>
+                                    <div class="invalid-feedback">Please enter your RAM kit.</div>
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="ramSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="ramStatus" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ===== Storage ===== -->
+                            <div class="col-md-6 position-relative">
+                                <label for="storage" class="form-label">Storage</label>
+                                <a href="hardware-guide.html#storageInstructions" target="_blank"
+                                    rel="noopener noreferrer" class="d-block small mb-2">
+                                    How do I find my storage?
+                                </a>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                            id="storageSpinner" role="status" aria-hidden="true"></span>
+                                        <span>🗄️</span>
+                                    </span>
+                                    <input type="text" class="form-control" id="storage"
+                                        placeholder="e.g. 2TB NVMe Gen4" autocomplete="off" role="combobox"
+                                        aria-autocomplete="list" aria-expanded="false"
+                                        aria-controls="storageSuggestions">
+                                </div>
+                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="storageSuggestions"
+                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                <div class="form-text" id="storageStatus" aria-live="polite"></div>
+                            </div>
+
+
+
+                            <!-- ===== Build purpose ===== -->
+                            <div class="col-md-6">
+                                <label for="purpose" class="form-label">Primary use</label>
+                                <select class="form-select" id="purpose" required>
+                                    <option selected disabled value="">Choose…</option>
+                                    <option>Gaming</option>
+                                    <option>Workstation / productivity</option>
+                                    <option>Content creation</option>
+                                    <option>Home server / NAS</option>
+                                    <option>General office</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a use case.</div>
+                            </div>
+
+
+
+                            <!-- Buttons -->
+                            <div class="col-12 d-flex gap-2 pt-2">
+                                <button type="submit" class="btn btn-primary px-4">Save build</button>
+                                <button type="reset" class="btn btn-outline-secondary" id="resetBtn">Reset</button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (() => {
+            'use strict';
+
+            /* =========================================================
+               LOCAL PART LISTS
+               Replace these with a fetch later — see the seam in
+               fetchSuggestions() below.
+               ========================================================= */
+            const PART_DB = {
+                cpu: [
+                    "AMD Ryzen 5 7600", "AMD Ryzen 5 7600X", "AMD Ryzen 7 7700X",
+                    "AMD Ryzen 7 7800X3D", "AMD Ryzen 7 9700X", "AMD Ryzen 9 7900X",
+                    "AMD Ryzen 9 7950X3D", "AMD Ryzen 9 9950X",
+                    "Intel Core i5-12400F", "Intel Core i5-13400F", "Intel Core i5-14600K",
+                    "Intel Core i7-12700K", "Intel Core i7-13700K", "Intel Core i7-14700K",
+                    "Intel Core i9-13900K", "Intel Core i9-14900K",
+                    "Intel Core Ultra 5 245K", "Intel Core Ultra 7 265K", "Intel Core Ultra 9 285K"
+                ],
+                mobo: [
+                    "ASUS ROG Strix B650E-F Gaming", "MSI MAG B650 Tomahawk WiFi",
+                    "Gigabyte B650 Aorus Elite AX", "ASRock B650M Pro RS",
+                    "ASUS TUF Gaming X670E-Plus", "MSI MPG X670E Carbon WiFi",
+                    "ASUS ROG Strix Z790-A Gaming", "MSI MAG Z790 Tomahawk WiFi",
+                    "Gigabyte Z790 Aorus Elite AX", "ASRock Z790 Steel Legend",
+                    "ASUS Prime B760M-A", "MSI PRO B760M-A WiFi",
+                    "ASUS ROG Strix X870E-E Gaming", "MSI MPG X870E Carbon WiFi"
+                ],
+                gpu: [
+                    "NVIDIA RTX 4060", "NVIDIA RTX 4060 Ti 8GB", "NVIDIA RTX 4060 Ti 16GB",
+                    "NVIDIA RTX 4070", "NVIDIA RTX 4070 Super", "NVIDIA RTX 4070 Ti Super",
+                    "NVIDIA RTX 4080 Super", "NVIDIA RTX 4090",
+                    "NVIDIA RTX 5060 Ti", "NVIDIA RTX 5070", "NVIDIA RTX 5070 Ti",
+                    "NVIDIA RTX 5080", "NVIDIA RTX 5090",
+                    "AMD Radeon RX 7600", "AMD Radeon RX 7700 XT", "AMD Radeon RX 7800 XT",
+                    "AMD Radeon RX 7900 GRE", "AMD Radeon RX 7900 XTX",
+                    "AMD Radeon RX 9070", "AMD Radeon RX 9070 XT",
+                    "Intel Arc B580", "Intel Arc A770"
+                ],
+                ram: [
+                    "16GB (2x8GB) DDR4-3200 CL16", "32GB (2x16GB) DDR4-3600 CL18",
+                    "16GB (2x8GB) DDR5-5600 CL36", "32GB (2x16GB) DDR5-6000 CL30",
+                    "32GB (2x16GB) DDR5-6400 CL32", "64GB (2x32GB) DDR5-6000 CL30",
+                    "64GB (2x32GB) DDR5-5600 CL36", "128GB (4x32GB) DDR5-5200 CL40",
+                    "48GB (2x24GB) DDR5-7200 CL36"
+                ],
+                storage: [
+                    "500GB NVMe Gen3", "1TB NVMe Gen3", "1TB NVMe Gen4",
+                    "2TB NVMe Gen4", "4TB NVMe Gen4", "2TB NVMe Gen5",
+                    "1TB SATA SSD", "2TB SATA SSD", "4TB SATA SSD",
+                    "2TB HDD 7200rpm", "4TB HDD 7200rpm", "8TB HDD 7200rpm"
+                ],
+                psu: [
+                    "550W 80+ Bronze", "650W 80+ Bronze", "650W 80+ Gold",
+                    "750W 80+ Gold", "850W 80+ Gold", "1000W 80+ Gold",
+                    "850W 80+ Platinum", "1000W 80+ Platinum", "1200W 80+ Platinum",
+                    "1000W 80+ Titanium", "1200W 80+ Titanium"
+                ],
+                pcCase: [
+                    "Fractal Design North", "Fractal Design Meshify 2",
+                    "Fractal Design Torrent", "NZXT H5 Flow", "NZXT H7 Flow",
+                    "Lian Li Lancool 216", "Lian Li O11 Dynamic EVO",
+                    "Corsair 4000D Airflow", "Corsair 5000D Airflow",
+                    "be quiet! Pure Base 500DX", "Cooler Master NR200P",
+                    "Phanteks Eclipse G360A", "Thermaltake Tower 200"
+                ],
+                cooler: [
+                    "Thermalright Peerless Assassin 120 SE",
+                    "Thermalright Phantom Spirit 120 SE",
+                    "be quiet! Dark Rock Pro 5", "Noctua NH-D15",
+                    "Noctua NH-U12S", "DeepCool AK620",
+                    "Cooler Master Hyper 212", "Arctic Freezer 36",
+                    "Arctic Liquid Freezer III 240", "Arctic Liquid Freezer III 360",
+                    "NZXT Kraken Elite 240", "NZXT Kraken Elite 360",
+                    "Corsair iCUE H150i Elite", "Lian Li Galahad II 360"
+                ]
+            };
+
+            /* =========================================================
+               SEAM: swap this for a real API call later.
+               Right now it just filters PART_DB locally.
+               ========================================================= */
+            // T009: Validate a component against the local catalogue
+            function isKnownComponent(category, value) {
+                const list = PART_DB[category] || [];
+
+                return list.some(
+                    item => item.toLowerCase() === value.trim().toLowerCase()
+                );
+            }
+
+            async function fetchSuggestions(category, query) {
+
+                // T009: Search CPU and GPU using the Java backend
+                if (category === 'cpu' || category === 'gpu') {
+
+                    const url = `/api/components?q=${encodeURIComponent(query)}&type=${category}&limit=8`;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.status}`);
+                    }
+
+                    const components = await response.json();
+
+                    return components.map(component => ({
+                        label: component.name,
+                        value: component.name,
+                        raw: component
+                    }));
+                }
+
+                // Other components still use the local catalogue
+                const list = PART_DB[category] || [];
+
+                return list
+                    .filter(item => item.toLowerCase().includes(query.toLowerCase()))
+                    .slice(0, 8)
+                    .map(label => ({
+                        label,
+                        value: label,
+                        raw: null
+                    }));
+            }
+
+            /* =========================================================
+               Generic autocomplete factory (unchanged from API version)
+               ========================================================= */
+            // T009: Store CPU/GPU components selected from the Java API
+            const selectedApiParts = new Map();
+            function attachAutocomplete(inputEl, listEl, opts) {
+                const {
+                    category,
+                    minChars = 1,
+                    debounceMs = 180,
+                    cacheTtlMs = 60000,
+                    statusEl = null,
+                    spinnerEl = null
+                } = opts;
+
+                let activeIndex = -1;
+                let currentItems = [];
+                let debounceTimer = null;
+                const cache = new Map();
+
+                const setStatus = msg => { if (statusEl) statusEl.textContent = msg; };
+                const setLoading = on => { if (spinnerEl) spinnerEl.classList.toggle('d-none', !on); };
+
+                function close() {
+                    listEl.classList.add('d-none');
+                    inputEl.setAttribute('aria-expanded', 'false');
+                    activeIndex = -1;
+                }
+                function open() {
+                    listEl.classList.remove('d-none');
+                    inputEl.setAttribute('aria-expanded', 'true');
+                }
+                function highlight(index) {
+                    const items = listEl.querySelectorAll('.list-group-item');
+                    items.forEach((el, i) => {
+                        const active = i === index;
+                        el.classList.toggle('active', active);
+                        el.setAttribute('aria-selected', active ? 'true' : 'false');
+                    });
+                    if (items[index]) items[index].scrollIntoView({ block: 'nearest' });
+                }
+                function escapeHtml(s) {
+                    return s.replace(/[&<>"']/g, c => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                    }[c]));
+                }
+
+                function render(items) {
+                    currentItems = items;
+                    activeIndex = -1;
+                    listEl.innerHTML = '';
+                    if (!items.length) { close(); return; }
+
+                    const query = inputEl.value.trim();
+                    items.forEach((item, i) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'list-group-item list-group-item-action';
+                        btn.setAttribute('role', 'option');
+                        btn.id = `${inputEl.id}-opt-${i}`;
+                        btn.setAttribute('aria-selected', 'false');
+
+                        const idx = item.label.toLowerCase().indexOf(query.toLowerCase());
+                        if (idx > -1 && query.length) {
+                            btn.innerHTML =
+                                escapeHtml(item.label.slice(0, idx)) +
+                                '<strong>' + escapeHtml(item.label.slice(idx, idx + query.length)) + '</strong>' +
+                                escapeHtml(item.label.slice(idx + query.length));
+                        } else {
+                            btn.innerHTML = escapeHtml(item.label);
+                        }
+
+                        btn.addEventListener('mousedown', e => { e.preventDefault(); select(i); });
+                        listEl.appendChild(btn);
+                    });
+                    open();
+                }
+
+                function select(index) {
+                    if (index < 0 || index >= currentItems.length) return;
+
+                    const selectedItem = currentItems[index];
+
+                    inputEl.value = selectedItem.label;
+
+                    // Remember the selected CPU/GPU from the Java API
+                    if (category === 'cpu' || category === 'gpu') {
+                        selectedApiParts.set(category, selectedItem.raw);
+                    }
+
+                    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+
+                    setStatus('');
+                    close();
+                }
+
+                inputEl.addEventListener('input', () => {
+
+                    // Clear the previous selection when the user edits the field
+                    if (category === 'cpu' || category === 'gpu') {
+                        selectedApiParts.delete(category);
+                    }
+
+                    const query = inputEl.value.trim();
+                    clearTimeout(debounceTimer);
+
+                    if (query.length < minChars) {
+                        close(); setStatus(''); return;
+                    }
+
+                    debounceTimer = setTimeout(async () => {
+                        const key = `${category}:${query.toLowerCase()}`;
+                        const hit = cache.get(key);
+                        if (hit && Date.now() - hit.ts < cacheTtlMs) {
+                            render(hit.items);
+                            return;
+                        }
+
+                        setLoading(true);
+                        setStatus('Searching…');
+                        try {
+                            const items = await fetchSuggestions(category, query);
+                            cache.set(key, { ts: Date.now(), items });
+                            render(items);
+                            setStatus(items.length ? '' : 'No matching parts found.');
+                        } catch (err) {
+                            console.error(`Suggestion fetch failed for ${category}:`, err);
+                            close();
+                            setStatus('Could not load suggestions.');
+                        } finally {
+                            setLoading(false);
+                        }
+                    }, debounceMs);
+                });
+
+                inputEl.addEventListener('keydown', e => {
+                    const isOpen = !listEl.classList.contains('d-none');
+                    if (!isOpen) {
+                        if (e.key === 'ArrowDown' && currentItems.length) render(currentItems);
+                        return;
+                    }
+                    const total = currentItems.length;
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        activeIndex = (activeIndex + 1) % total;
+                        highlight(activeIndex);
+                        inputEl.setAttribute('aria-activedescendant', `${inputEl.id}-opt-${activeIndex}`);
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        activeIndex = (activeIndex - 1 + total) % total;
+                        highlight(activeIndex);
+                        inputEl.setAttribute('aria-activedescendant', `${inputEl.id}-opt-${activeIndex}`);
+                    } else if (e.key === 'Enter') {
+                        if (activeIndex > -1) { e.preventDefault(); select(activeIndex); }
+                    } else if (e.key === 'Escape') {
+                        close();
+                    }
+                });
+
+                inputEl.addEventListener('blur', () => setTimeout(close, 150));
+            }
+
+            /* =========================================================
+               Wire up every part field
+               ========================================================= */
+            const fields = [
+                { id: 'cpu', category: 'cpu', status: 'cpuStatus', spinner: 'cpuSpinner' },
+                { id: 'mobo', category: 'mobo', status: 'moboStatus', spinner: 'moboSpinner' },
+                { id: 'gpu', category: 'gpu', status: 'gpuStatus', spinner: 'gpuSpinner' },
+                { id: 'ram', category: 'ram', status: 'ramStatus', spinner: 'ramSpinner' },
+                { id: 'storage', category: 'storage', status: 'storageStatus', spinner: 'storageSpinner' },
+                { id: 'psu', category: 'psu', status: 'psuStatus', spinner: 'psuSpinner' },
+                { id: 'pcCase', category: 'pcCase', status: 'caseStatus', spinner: 'caseSpinner' },
+                { id: 'cooler', category: 'cooler', status: 'coolerStatus', spinner: 'coolerSpinner' }
+            ];
+
+            fields.forEach(f => {
+                const input = document.getElementById(f.id);
+                const suggestions = document.getElementById(f.id + 'Suggestions');
+
+                // Skip fields that are not present in the HTML
+                if (!input || !suggestions) {
+                    return;
+                }
+
+                attachAutocomplete(input, suggestions, {
+                    category: f.category,
+                    statusEl: document.getElementById(f.status),
+                    spinnerEl: document.getElementById(f.spinner)
+                });
+            });
+
+            /* ---------- T009: Reset form and validation ---------- */
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                // Remove previously saved PC configuration
+                sessionStorage.removeItem('pcConfiguration');
+                const form = document.querySelector('.needs-validation');
+
+                // Remove Bootstrap validation state
+                form.classList.remove('was-validated');
+
+                // Reset validation for all fields
+                form.querySelectorAll('input, select').forEach(input => {
+
+                    // Clear custom validation errors
+                    input.setCustomValidity('');
+
+                    // Remove validation classes
+                    input.classList.remove('is-valid', 'is-invalid');
+
+                    // Reset accessibility state
+                    input.removeAttribute('aria-invalid');
+
+                });
+
+                // Close autocomplete lists and clear status messages
+                fields.forEach(f => {
+
+                    const suggestions = document.getElementById(f.id + 'Suggestions');
+
+                    if (suggestions) {
+                        suggestions.classList.add('d-none');
+                    }
+
+                    const status = document.getElementById(f.status);
+
+                    if (status) {
+                        status.textContent = '';
+                    }
+
+                });
+
+            });
+
+            /* ---------- T009: Hardware input validation ---------- */
+
+            // Validate one hardware component
+            function validateComponent(f) {
+                const input = document.getElementById(f.id);
+
+                // Skip fields that are not present in the HTML
+                if (!input) return true;
+
+                const value = input.value.trim();
+
+                const feedback = input.closest('.input-group')
+                    ?.querySelector('.invalid-feedback');
+
+                let errorMessage = '';
+
+                // Required field is empty
+                if (value === '' && input.required) {
+                    errorMessage = `Please enter a ${f.category.toUpperCase()}.`;
+
+                    // Component is not in the local catalogue
+                } else if (value !== '') {
+
+                    if (f.category === 'cpu' || f.category === 'gpu') {
+                        // Validate the component selected from the Java API
+                        const selected = selectedApiParts.get(f.category);
+
+                        if (!selected || selected.name.toLowerCase() !== value.toLowerCase()) {
+                            errorMessage = 'Please select a valid component from the suggestions.';
+                        }
+
+                    } else if (!isKnownComponent(f.category, value)) {
+                        // Other components still use the local catalogue
+                        errorMessage = 'Please select a valid component from the suggestions.';
+                    }
+                }
+                // Set or clear custom validation error
+                input.setCustomValidity(errorMessage);
+
+                // Check whether the field is valid
+                const isValid = input.checkValidity();
+
+                // Update Bootstrap validation classes
+                input.classList.toggle('is-valid', isValid);
+                input.classList.toggle('is-invalid', !isValid);
+
+                // Update accessibility state
+                input.setAttribute('aria-invalid', String(!isValid));
+
+                // Update the error message
+                if (feedback && errorMessage) {
+                    feedback.textContent = errorMessage;
+                }
+
+                return isValid;
+            }
+            document.querySelectorAll('.needs-validation').forEach(form => {
+
+                // Validate all components when submitting
+                form.addEventListener('submit', event => {
+                    event.preventDefault();
+
+                    fields.forEach(f => {
+                        validateComponent(f);
+                    });
+
+                    form.classList.add('was-validated');
+
+                    if (!form.checkValidity()) {
+                        event.stopPropagation();
+                        return;
+                    }
+
+                    console.log('Hardware input validation passed.');
+                    // Collect validated hardware information
+                    const pcData = {
+                        cpu: document.getElementById('cpu').value.trim(),
+                        motherboard: document.getElementById('mobo').value.trim(),
+                        gpu: document.getElementById('gpu').value.trim(),
+                        ram: document.getElementById('ram').value.trim(),
+                        storage: document.getElementById('storage').value.trim(),
+                        purpose: document.getElementById('purpose').value,
+                        cpuId: selectedApiParts.get('cpu')?.componentId ?? null,
+                        gpuId: selectedApiParts.get('gpu')?.componentId ?? null
+                    };
+
+                    // Store the configuration for the recommendations page
+                    sessionStorage.setItem('pcConfiguration', JSON.stringify(pcData));
+
+                    // Redirect to the recommendations page
+                    window.location.href = 'recommendations.html';
+                });
+
+                // Live validation when the user changes a component
+                fields.forEach(f => {
+                    const input = document.getElementById(f.id);
+
+                    if (!input) return;
+
+                    input.addEventListener('input', () => {
+                        validateComponent(f);
+                    });
+
+                    // Also validate after selecting an autocomplete suggestion
+                    input.addEventListener('change', () => {
+                        validateComponent(f);
+                    });
+                });
+
+            });
+            // T009: Restore validated CPU/GPU selections from the Java API
+            document.addEventListener('DOMContentLoaded', async () => {
+                const saved = sessionStorage.getItem('pcConfiguration');
+                if (!saved) return;
+
+                let pcData;
+
+                try {
+                    pcData = JSON.parse(saved);
+                } catch (error) {
+                    console.error('Invalid saved configuration:', error);
+                    return;
+                }
+
+                for (const category of ['cpu', 'gpu']) {
+                    const componentId = pcData[`${category}Id`];
+                    const input = document.getElementById(category);
+
+                    if (!componentId || !input?.value.trim()) continue;
+
+                    try {
+                        const response = await fetch(
+                            `/api/components/${encodeURIComponent(componentId)}`
+                        );
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+
+                        const component = await response.json();
+
+                        // Restore only if the API confirms the saved component
+                        if (
+                            component.componentType === category &&
+                            component.componentId === componentId &&
+                            component.name.toLowerCase() === input.value.trim().toLowerCase()
+                        ) {
+                            selectedApiParts.set(category, component);
+                            console.log(`${category.toUpperCase()} restored successfully`);
+                        }
+
+                    } catch (error) {
+                        console.error(`Could not restore ${category}:`, error);
+                    }
+                }
+            });
+        })();
+    </script>
+    <script>
+        // Restore saved PC configuration
+        const savedConfiguration = sessionStorage.getItem('pcConfiguration');
+
+        if (savedConfiguration) {
+            try {
+                const pcData = JSON.parse(savedConfiguration);
+
+                const savedFields = {
+                    cpu: pcData.cpu,
+                    mobo: pcData.motherboard,
+                    gpu: pcData.gpu,
+                    ram: pcData.ram,
+                    storage: pcData.storage,
+                    purpose: pcData.purpose
+                };
+
+                Object.entries(savedFields).forEach(([id, value]) => {
+                    const input = document.getElementById(id);
+
+                    if (input && value != null) {
+                        input.value = value;
+                    }
+                });
+
+                console.log('PC configuration restored successfully');
+
+            } catch (error) {
+                console.error('Could not restore PC configuration:', error);
+            }
+        }
+    </script>
+    <div id="footer"></div>
 </body>
+
 </html>

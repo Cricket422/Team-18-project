@@ -4,6 +4,7 @@ import com.groupproject.hardwareapi.model.UserAccount;
 import com.groupproject.hardwareapi.service.AccountService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.stereotype.Component;
 
@@ -31,5 +32,19 @@ public class CurrentUser {
             sessionLogin.logOut(request, response);
             return new InsufficientAuthenticationException("Account no longer active");
         });
+    }
+
+    /**
+     * Like {@link #require}, and the account must be an admin right now. The role is read from the database on every
+     * request, so an admin who is demoted loses access at once, not just at their next login.
+     *
+     * @throws AccessDeniedException (403) if the account is no longer an admin
+     */
+    public UserAccount requireAdmin(AccountPrincipal me, HttpServletRequest request, HttpServletResponse response) {
+        UserAccount account = require(me, request, response);
+        if (!UserAccount.ROLE_ADMIN.equals(account.role())) {
+            throw new AccessDeniedException("Not an admin");
+        }
+        return account;
     }
 }

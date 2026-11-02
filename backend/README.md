@@ -276,6 +276,23 @@ Anyone can send feedback; logged-in users can follow up on theirs (`app.feedback
 - **Flood protection:** at most 10 reports an hour per account, or per network address when logged out (**429** after that). Change it with `FEEDBACK_MAX_PER_HOUR`. The count is kept in memory, so it resets when the app restarts.
 - The demo user Sam has the same example report (with one admin reply and one internal note) as `06_test_data.sql`.
 
+### Admin: the feedback queue
+
+Admins only (anyone else gets **401** or **403**). The role is re-checked against the database on every request, so an admin who is demoted loses access straight away. Changes need the CSRF token.
+
+| Request | What it does |
+|---|---|
+| `GET /api/admin/feedback` | The queue, most urgent first (high priority, then oldest). Filters below. Returns `{"total", "limit", "offset", "items": [...]}`. |
+| `GET /api/admin/feedback/{id}` | One report with everything: the sender's email (or the contact email they left), the page they were on, replies and internal notes. |
+| `PATCH /api/admin/feedback/{id}` | Body `{"status": "resolved"}`, `{"priority": "high"}` or both. Resolving or dismissing records `resolvedAt`; reopening clears it. |
+| `PUT /api/admin/feedback/{id}/assignee` | Body `{"adminId": 1}`. **400** unless that account is an active admin. |
+| `DELETE /api/admin/feedback/{id}/assignee` | Leaves it with nobody. |
+| `POST /api/admin/feedback/{id}/comments` | Body `{"body": "Thanks, fixed.", "internal": false}`. A reply (the sender sees it) or, with `"internal": true`, a note only admins see. **201** with the whole report. |
+
+Queue filters (all optional): `status` (repeatable: `new`, `in_review`, `resolved`, `dismissed`, or `open` = new + in_review, the default, or `all`), `priority`, `category`, `assignee` (`me`, `none` or a user ID), `limit` (1 to 100, default 50) and `offset`.
+
+Each item has `feedbackId, category, subject, status, priority, sender, assignedTo, computerId, appName, os, commentCount, createdAt, updatedAt`. `sender` and `assignedTo` are `{"userId", "displayName", "email"}`; for a logged-out sender only `email` is set (and only if they left one).
+
 ## Screen, battery, ports and wireless data
 
 These come from `catalogue.computer_feature`, one row per computer, kept separate so the `computer` table and everything that reads it are unchanged. The values were researched per computer from manufacturer spec sheets (Apple Tech Specs, HP QuickSpecs, Lenovo PSREF, Dell spec sheets…) and notebookcheck reviews, and a sample was then checked independently. Each row keeps its sources (`spec_source`), any caveats (`spec_notes`) and a `spec_confidence`:
@@ -377,7 +394,7 @@ classDiagram
 | `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
 | `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`, `UserAccount`); never returned as-is |
-| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session), `CurrentUser` (checks the account is still open on every `/api/me` request) and `RateLimiter` (the hourly feedback limit) |
+| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session), `CurrentUser` (checks on every request that the account is still open, and for admin pages that it's still an admin) and `RateLimiter` (the hourly feedback limit) |
 | `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
 | `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
 
@@ -394,6 +411,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
+- **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.

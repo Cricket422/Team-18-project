@@ -1,9 +1,13 @@
 package com.groupproject.hardwareapi.dao;
 
 import com.groupproject.hardwareapi.model.FeedbackCommentRow;
+import com.groupproject.hardwareapi.model.FeedbackFilter;
 import com.groupproject.hardwareapi.model.FeedbackRow;
 import com.groupproject.hardwareapi.model.NewFeedback;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -95,5 +99,89 @@ abstract class FeedbackDaoContractTest {
         assertThat(dao().findComments(report.feedbackId(), true)).containsExactly(note, reply);
         assertThat(dao().findComments(report.feedbackId(), false)).containsExactly(reply);
         assertThat(dao().findComments(999_999, true)).isEmpty();
+    }
+
+    // ------------------------------------------------------------------ the admin queue
+
+    private static FeedbackFilter filter(Set<String> statuses, String priority, String category, Long assignee,
+                                         boolean unassigned) {
+        return new FeedbackFilter(statuses, priority, category, assignee, unassigned, 50, 0);
+    }
+
+    private static List<Long> ids(List<FeedbackRow> rows) {
+        return rows.stream().map(FeedbackRow::feedbackId).toList();
+    }
+
+    @Test
+    void search_mostUrgentFirst_thenOldest() {
+        FeedbackRow a = send(null, "Report A");
+        FeedbackRow b = send(null, "Report B");
+        FeedbackRow c = send(null, "Report C");
+        FeedbackRow d = send(null, "Report D");
+        dao().updateStatusAndPriority(c.feedbackId(), "new", "high");
+        dao().updateStatusAndPriority(a.feedbackId(), "new", "low");
+        assertThat(ids(dao().search(filter(Set.of(), null, null, null, false))))
+                .containsExactly(c.feedbackId(), b.feedbackId(), d.feedbackId(), a.feedbackId());
+    }
+
+    @Test
+    void search_filters_andCountIgnoresPaging() {
+        long admin = newAdmin();
+        FeedbackRow open = send(null, "Open");
+        FeedbackRow mine = dao().create(new NewFeedback(null, null, "website_bug", null, null, null, "Bug", "x", null));
+        FeedbackRow done = send(null, "Done");
+        dao().setAssignee(mine.feedbackId(), admin);
+        dao().updateStatusAndPriority(mine.feedbackId(), "in_review", "high");
+        dao().updateStatusAndPriority(done.feedbackId(), "resolved", "normal");
+
+        assertThat(ids(dao().search(filter(FeedbackFilter.OPEN_STATUSES, null, null, null, false))))
+                .containsExactly(mine.feedbackId(), open.feedbackId());
+        assertThat(ids(dao().search(filter(Set.of("resolved"), null, null, null, false)))).containsExactly(done.feedbackId());
+        assertThat(ids(dao().search(filter(Set.of(), "high", null, null, false)))).containsExactly(mine.feedbackId());
+        assertThat(ids(dao().search(filter(Set.of(), null, "website_bug", null, false)))).containsExactly(mine.feedbackId());
+        assertThat(ids(dao().search(filter(Set.of(), null, null, admin, false)))).containsExactly(mine.feedbackId());
+        assertThat(ids(dao().search(filter(Set.of(), null, null, null, true))))
+                .containsExactly(open.feedbackId(), done.feedbackId());
+
+        FeedbackFilter page = new FeedbackFilter(Set.of(), null, null, null, false, 1, 1);
+        assertThat(ids(dao().search(page))).containsExactly(open.feedbackId());   // second of three
+        assertThat(dao().count(page)).isEqualTo(3);
+        assertThat(dao().count(filter(Set.of("dismissed"), null, null, null, false))).isZero();
+    }
+
+    @Test
+    void updateStatusAndPriority_setsAndClearsResolvedAt() {
+        FeedbackRow row = send(null, "Report");
+        FeedbackRow resolved = dao().updateStatusAndPriority(row.feedbackId(), "resolved", "high").orElseThrow();
+        assertThat(resolved.status()).isEqualTo("resolved");
+        assertThat(resolved.priority()).isEqualTo("high");
+        assertThat(resolved.resolvedAt()).isNotNull();
+
+        FeedbackRow dismissed = dao().updateStatusAndPriority(row.feedbackId(), "dismissed", "high").orElseThrow();
+        assertThat(dismissed.resolvedAt()).isEqualTo(resolved.resolvedAt());     // still closed: time kept
+
+        FeedbackRow reopened = dao().updateStatusAndPriority(row.feedbackId(), "in_review", "low").orElseThrow();
+        assertThat(reopened.resolvedAt()).isNull();
+        assertThat(dao().find(row.feedbackId())).contains(reopened);
+        assertThat(dao().updateStatusAndPriority(999_999, "new", "normal")).isEmpty();
+    }
+
+    @Test
+    void setAssignee_andBackToNobody() {
+        long admin = newAdmin();
+        FeedbackRow row = send(null, "Report");
+        assertThat(dao().setAssignee(row.feedbackId(), admin).orElseThrow().assignedAdminId()).isEqualTo(admin);
+        assertThat(dao().setAssignee(row.feedbackId(), null).orElseThrow().assignedAdminId()).isNull();
+        assertThat(dao().setAssignee(999_999, admin)).isEmpty();
+    }
+
+    @Test
+    void countComments_includesInternalNotes() {
+        long admin = newAdmin();
+        FeedbackRow row = send(null, "Report");
+        assertThat(dao().countComments(row.feedbackId())).isZero();
+        dao().addComment(row.feedbackId(), admin, "Note", true);
+        dao().addComment(row.feedbackId(), admin, "Reply", false);
+        assertThat(dao().countComments(row.feedbackId())).isEqualTo(2);
     }
 }

@@ -37,6 +37,8 @@ class DemoAccounts {
                 "Flight Simulator verdict looks wrong", "I added a low-profile GPU and it runs fine.", null));
         feedback.create(new NewFeedback(null, "visitor@example.org", "missing_computer", null, null, null,
                 "Please add the Dell Latitude 7490", "Very common refurbished model.", null));
+        feedback.updateStatusAndPriority(report.feedbackId(), "in_review", "high");
+        feedback.setAssignee(report.feedbackId(), admin.userId());
         feedback.addComment(report.feedbackId(), admin.userId(),
                 "Verdict is for the stock configuration. Consider letting users record a GPU upgrade.", true);
         feedback.addComment(report.feedbackId(), admin.userId(),

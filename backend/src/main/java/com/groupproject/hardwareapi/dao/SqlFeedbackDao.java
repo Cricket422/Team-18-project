@@ -1,6 +1,7 @@
 package com.groupproject.hardwareapi.dao;
 
 import com.groupproject.hardwareapi.model.FeedbackCommentRow;
+import com.groupproject.hardwareapi.model.FeedbackFilter;
 import com.groupproject.hardwareapi.model.FeedbackRow;
 import com.groupproject.hardwareapi.model.NewFeedback;
 import org.springframework.context.annotation.Profile;
@@ -10,6 +11,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,6 +50,39 @@ public class SqlFeedbackDao implements FeedbackDao {
             VALUES (:id, :authorId, :body, :internal)
             RETURNING %s
             """.formatted(COMMENT_COLUMNS);
+
+    // The queue filter. Status uses IN (:statuses), which Spring expands into one parameter per value.
+    private static final String FILTER = """
+            WHERE status IN (:statuses)
+              AND (CAST(:priority AS text) IS NULL OR priority = :priority)
+              AND (CAST(:category AS text) IS NULL OR category = :category)
+              AND (CAST(:assigneeId AS bigint) IS NULL OR assigned_admin_id = :assigneeId)
+              AND (NOT :unassignedOnly OR assigned_admin_id IS NULL)
+            """;
+
+    private static final String SEARCH = """
+            SELECT %s FROM app.feedback
+            %s
+            ORDER BY CASE priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END, created_at, feedback_id
+            LIMIT :limit OFFSET :offset
+            """.formatted(FEEDBACK_COLUMNS, FILTER);
+
+    private static final String COUNT = "SELECT count(*) FROM app.feedback " + FILTER;
+
+    private static final String COUNT_COMMENTS =
+            "SELECT count(*) FROM app.feedback_comment WHERE feedback_id = :id";
+
+    private static final String UPDATE_STATUS = """
+            UPDATE app.feedback
+            SET status = :status, priority = :priority,
+                resolved_at = CASE WHEN :status IN ('resolved', 'dismissed') THEN coalesce(resolved_at, now()) END
+            WHERE feedback_id = :id
+            RETURNING %s
+            """.formatted(FEEDBACK_COLUMNS);
+
+    private static final String SET_ASSIGNEE = """
+            UPDATE app.feedback SET assigned_admin_id = :adminId WHERE feedback_id = :id RETURNING %s
+            """.formatted(FEEDBACK_COLUMNS);
 
     static final RowMapper<FeedbackRow> FEEDBACK = (rs, n) -> new FeedbackRow(
             rs.getLong("feedback_id"), rs.getObject("user_id", Long.class), rs.getString("contact_email"),
@@ -105,5 +140,46 @@ public class SqlFeedbackDao implements FeedbackDao {
                 .addValue("body", body)
                 .addValue("internal", internal);
         return jdbc.queryForObject(INSERT_COMMENT, params, COMMENT);
+    }
+
+    private static MapSqlParameterSource filterParams(FeedbackFilter f) {
+        var statuses = f.statuses() == null || f.statuses().isEmpty() ? FeedbackFilter.ALL_STATUSES : f.statuses();
+        return new MapSqlParameterSource()
+                .addValue("statuses", new ArrayList<>(statuses))
+                .addValue("priority", f.priority())
+                .addValue("category", f.category())
+                .addValue("assigneeId", f.assigneeId())
+                .addValue("unassignedOnly", f.unassignedOnly())
+                .addValue("limit", f.limit())
+                .addValue("offset", f.offset());
+    }
+
+    @Override
+    public List<FeedbackRow> search(FeedbackFilter filter) {
+        return jdbc.query(SEARCH, filterParams(filter), FEEDBACK);
+    }
+
+    @Override
+    public int count(FeedbackFilter filter) {
+        Integer n = jdbc.queryForObject(COUNT, filterParams(filter), Integer.class);
+        return n == null ? 0 : n;
+    }
+
+    @Override
+    public int countComments(long feedbackId) {
+        Integer n = jdbc.queryForObject(COUNT_COMMENTS, new MapSqlParameterSource("id", feedbackId), Integer.class);
+        return n == null ? 0 : n;
+    }
+
+    @Override
+    public Optional<FeedbackRow> updateStatusAndPriority(long feedbackId, String status, String priority) {
+        var params = new MapSqlParameterSource("id", feedbackId).addValue("status", status).addValue("priority", priority);
+        return jdbc.query(UPDATE_STATUS, params, FEEDBACK).stream().findFirst();
+    }
+
+    @Override
+    public Optional<FeedbackRow> setAssignee(long feedbackId, Long adminId) {
+        var params = new MapSqlParameterSource("id", feedbackId).addValue("adminId", adminId);
+        return jdbc.query(SET_ASSIGNEE, params, FEEDBACK).stream().findFirst();
     }
 }

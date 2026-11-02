@@ -49,6 +49,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ProblemDetail tooMany(TooManyRequestsException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
     /** The database is down or unreachable. */
     @ExceptionHandler(DataAccessResourceFailureException.class)
     public ProblemDetail databaseUnavailable(DataAccessResourceFailureException ex) {

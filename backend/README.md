@@ -254,6 +254,28 @@ A saved computer comes back with its catalogue details. `ramGb` is the RAM it ha
 
 **Users only ever see their own items.** The user always comes from the session, and every SQL statement filters on `user_id`, so another user's computer ID gives **404**, the same as one that doesn't exist. The demo user Sam has the same saved computers and apps as in `06_test_data.sql`.
 
+### Feedback
+
+Anyone can send feedback; logged-in users can follow up on theirs (`app.feedback` and `app.feedback_comment`).
+
+| Request | What it does |
+|---|---|
+| `POST /api/feedback` | Body below. **201** with the stored report. Works logged in or out; needs the CSRF token either way. |
+| `GET /api/me/feedback` | Everything you've sent, newest first, with the admins' replies. Needs a login. |
+| `GET /api/me/feedback/{id}` | One report you sent, or **404** (also for someone else's). |
+
+```json
+{"category": "incorrect_result", "subject": "Flight Simulator verdict looks wrong",
+ "message": "I upgraded the GPU and it runs fine.", "computerId": "C063",
+ "appName": "Microsoft Flight Simulator 2024", "os": "Windows", "pageUrl": "http://localhost:5173/computer/C063"}
+```
+
+- **Required:** `category` (`incorrect_result`, `missing_software`, `missing_computer`, `data_error`, `website_bug`, `suggestion` or `other`), `subject` (3 to 200 characters) and `message` (up to 5000).
+- **Optional:** `computerId` and `appName` (must exist, else **400**), `os` (only with `appName`, because a verdict is for one app on one OS), `pageUrl`, and `contactEmail` for someone who isn't logged in (ignored when logged in, since the account has an email).
+- **Replies, not notes:** a report comes back with `status` (`new`, `in_review`, `resolved`, `dismissed`) and the admins' `replies`. Admins' internal notes, the priority and who it's assigned to are never sent to the sender.
+- **Flood protection:** at most 10 reports an hour per account, or per network address when logged out (**429** after that). Change it with `FEEDBACK_MAX_PER_HOUR`. The count is kept in memory, so it resets when the app restarts.
+- The demo user Sam has the same example report (with one admin reply and one internal note) as `06_test_data.sql`.
+
 ## Screen, battery, ports and wireless data
 
 These come from `catalogue.computer_feature`, one row per computer, kept separate so the `computer` table and everything that reads it are unchanged. The values were researched per computer from manufacturer spec sheets (Apple Tech Specs, HP QuickSpecs, Lenovo PSREF, Dell spec sheets…) and notebookcheck reviews, and a sample was then checked independently. Each row keeps its sources (`spec_source`), any caveats (`spec_notes`) and a `spec_confidence`:
@@ -355,7 +377,7 @@ classDiagram
 | `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
 | `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`, `UserAccount`); never returned as-is |
-| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session) and `CurrentUser` (checks the account is still open on every `/api/me` request) |
+| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session), `CurrentUser` (checks the account is still open on every `/api/me` request) and `RateLimiter` (the hourly feedback limit) |
 | `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
 | `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
 
@@ -371,6 +393,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
+- **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
@@ -379,4 +402,4 @@ To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_s
 
 ## Not built yet
 
-Feedback and the admin queue (A1–A3). They follow the same controller → service → DAO pattern, using the `app` schema.
+The admin side: the feedback queue, user management and hardware submissions (in progress on the `admin-features` branch).

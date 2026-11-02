@@ -59,7 +59,8 @@ public class AccountServiceImpl implements AccountService {
         if (newPassword.equals(currentPassword)) {
             throw new InvalidFieldException("newPassword", "must be different from the current password");
         }
-        users.updatePasswordHash(userId, passwordEncoder.encode(newPassword));
+        // also ends this account's logins in other browsers (this one is renewed by the controller)
+        users.updatePasswordHash(userId, passwordEncoder.encode(newPassword), false, Clocks.now());
     }
 
     @Override

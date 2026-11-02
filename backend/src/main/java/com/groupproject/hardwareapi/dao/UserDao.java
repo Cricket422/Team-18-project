@@ -2,7 +2,10 @@ package com.groupproject.hardwareapi.dao;
 
 import com.groupproject.hardwareapi.exception.EmailAlreadyUsedException;
 import com.groupproject.hardwareapi.model.UserAccount;
+import com.groupproject.hardwareapi.model.UserFilter;
 
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -30,9 +33,39 @@ public interface UserDao {
     /** Changes the display name. */
     void updateDisplayName(long userId, String displayName);
 
-    /** Replaces the stored password hash. */
-    void updatePasswordHash(long userId, String passwordHash);
+    /**
+     * Replaces the stored password hash.
+     *
+     * @param mustChangePassword true when an admin set a temporary password
+     * @param sessionsValidFrom  logins from before this are ended
+     */
+    void updatePasswordHash(long userId, String passwordHash, boolean mustChangePassword,
+                            OffsetDateTime sessionsValidFrom);
 
     /** Closes the account (is_active = false). The row is kept, so feedback the user sent stays linked to it. */
     void deactivate(long userId);
+
+    // ------------------------------------------------------------------ for admins
+
+    /** Accounts matching the filter, oldest first. Applies the filter's limit and offset. */
+    List<UserAccount> search(UserFilter filter);
+
+    /** How many accounts match the filter in total (ignoring limit and offset). */
+    int count(UserFilter filter);
+
+    /** How many active admins there are. */
+    int countActiveAdmins();
+
+    /** Suspends or reactivates an account; logins from before {@code sessionsValidFrom} are ended. */
+    void setActive(long userId, boolean active, OffsetDateTime sessionsValidFrom);
+
+    /** Makes the account a "user" or an "admin"; logins from before {@code sessionsValidFrom} are ended. */
+    void setRole(long userId, String role, OffsetDateTime sessionsValidFrom);
+
+    /**
+     * Changes the email (and marks it unverified); logins from before {@code sessionsValidFrom} are ended.
+     *
+     * @throws EmailAlreadyUsedException if another account has this email, ignoring case
+     */
+    void updateEmail(long userId, String email, OffsetDateTime sessionsValidFrom);
 }

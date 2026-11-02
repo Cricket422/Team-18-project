@@ -2,15 +2,21 @@ package com.groupproject.hardwareapi.dao;
 
 import com.groupproject.hardwareapi.exception.EmailAlreadyUsedException;
 import com.groupproject.hardwareapi.model.UserAccount;
+import com.groupproject.hardwareapi.model.UserFilter;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 /**
  * Accounts kept in a map, for the "in-memory" profile. Everything is lost when the app stops.
@@ -39,39 +45,90 @@ public class InMemoryUserDao implements UserDao {
             throw new EmailAlreadyUsedException(email);
         }
         UserAccount account = new UserAccount(nextId++, email, passwordHash, displayName, UserAccount.ROLE_USER,
-                true, now(), null);
+                true, now(), null, false, null);
         accounts.put(account.userId(), account);
         return account;
     }
 
+    /** Builds a changed copy of an account; {@code change} receives the current one. */
+    private void change(long userId, UnaryOperator<UserAccount> change) {
+        accounts.computeIfPresent(userId, (id, a) -> change.apply(a));
+    }
+
     @Override
     public void recordLogin(long userId) {
-        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), a.passwordHash(),
-                a.displayName(), a.role(), a.active(), a.createdAt(), now()));
+        change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
+                a.active(), a.createdAt(), now(), a.mustChangePassword(), a.sessionsValidFrom()));
     }
 
     @Override
     public void updateDisplayName(long userId, String displayName) {
-        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), a.passwordHash(),
-                displayName, a.role(), a.active(), a.createdAt(), a.lastLoginAt()));
+        change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), displayName, a.role(),
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom()));
     }
 
     @Override
-    public void updatePasswordHash(long userId, String passwordHash) {
-        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), passwordHash,
-                a.displayName(), a.role(), a.active(), a.createdAt(), a.lastLoginAt()));
+    public void updatePasswordHash(long userId, String passwordHash, boolean mustChangePassword,
+                                   OffsetDateTime sessionsValidFrom) {
+        change(userId, a -> new UserAccount(a.userId(), a.email(), passwordHash, a.displayName(), a.role(),
+                a.active(), a.createdAt(), a.lastLoginAt(), mustChangePassword, sessionsValidFrom));
     }
 
     @Override
     public void deactivate(long userId) {
-        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), a.passwordHash(),
-                a.displayName(), a.role(), false, a.createdAt(), a.lastLoginAt()));
+        change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
+                false, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom()));
+    }
+
+    private Stream<UserAccount> matching(UserFilter f) {
+        String q = f.query() == null || f.query().isBlank() ? null : f.query().trim().toLowerCase(Locale.ROOT);
+        return accounts.values().stream()
+                .filter(a -> q == null || a.email().toLowerCase(Locale.ROOT).contains(q)
+                        || a.displayName().toLowerCase(Locale.ROOT).contains(q))
+                .filter(a -> f.role() == null || f.role().equals(a.role()))
+                .filter(a -> f.active() == null || f.active() == a.active());
+    }
+
+    @Override
+    public List<UserAccount> search(UserFilter filter) {
+        return matching(filter).sorted(Comparator.comparingLong(UserAccount::userId))
+                .skip(filter.offset()).limit(filter.limit()).toList();
+    }
+
+    @Override
+    public int count(UserFilter filter) {
+        return (int) matching(filter).count();
+    }
+
+    @Override
+    public int countActiveAdmins() {
+        return (int) accounts.values().stream().filter(a -> a.isAdmin() && a.active()).count();
+    }
+
+    @Override
+    public void setActive(long userId, boolean active, OffsetDateTime sessionsValidFrom) {
+        change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
+                active, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+    }
+
+    @Override
+    public void setRole(long userId, String role, OffsetDateTime sessionsValidFrom) {
+        change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), role,
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+    }
+
+    @Override
+    public synchronized void updateEmail(long userId, String email, OffsetDateTime sessionsValidFrom) {
+        if (findByEmail(email).filter(other -> other.userId() != userId).isPresent()) {
+            throw new EmailAlreadyUsedException(email);
+        }
+        change(userId, a -> new UserAccount(a.userId(), email, a.passwordHash(), a.displayName(), a.role(),
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
     }
 
     /** Only for the demo accounts: makes an existing account an admin. */
     synchronized void makeAdmin(long userId) {
-        accounts.computeIfPresent(userId, (id, a) -> new UserAccount(a.userId(), a.email(), a.passwordHash(),
-                a.displayName(), UserAccount.ROLE_ADMIN, a.active(), a.createdAt(), a.lastLoginAt()));
+        setRole(userId, UserAccount.ROLE_ADMIN, null);
     }
 
     // PostgreSQL keeps microseconds, so do the same

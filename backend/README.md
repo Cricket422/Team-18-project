@@ -211,7 +211,7 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 | `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
 | `GET /api/me` | The logged-in account, or **401**. |
 | `PATCH /api/me` | Body `{"displayName"}`. **200** with the updated account. |
-| `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token. |
+| `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token, and the account is logged out in every other browser. |
 | `DELETE /api/me` | Body `{"password"}`. Closes the account and logs out: **204**; **400** if the password is wrong. |
 | `POST /api/auth/logout` | Ends the session: **204**. |
 
@@ -219,12 +219,15 @@ Every POST here needs the CSRF token. An account looks like this (never the pass
 
 ```json
 {"userId": 2, "email": "sam@example.com", "displayName": "Sam", "role": "user",
- "createdAt": "2026-10-30T11:26:28.588785Z", "lastLoginAt": "2026-10-30T11:26:35.499343Z"}
+ "createdAt": "2026-10-30T11:26:28.588785Z", "lastLoginAt": "2026-10-30T11:26:35.499343Z",
+ "mustChangePassword": false}
 ```
 
 - **Passwords:** 10 to 72 characters (and at most 72 bytes, BCrypt's limit). Length beats complexity rules, so there are no "must contain a symbol" rules.
 - **Emails** are stored in lower case, with spaces around them removed.
 - **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
+- **Temporary passwords:** after an admin resets a password, logging in returns `"mustChangePassword": true`. Until the user chooses a new password (`POST /api/me/password`, with the temporary one as `currentPassword`), every other `/api/me` request gets **403** with `"passwordChangeRequired": true`, so the frontend can send them to a "choose a new password" page.
+- **Logins can be ended from elsewhere:** changing your password, or an admin suspending you, resetting your password, or changing your role or email, ends your other logins (their next request gets **401**). Each account records a `sessions_valid_from` time, and every `/api/me` and `/api/admin` request checks its login started after it.
 - **Closing an account** sets `is_active = false` instead of deleting the row, so feedback it sent stays intact and the email can't be re-registered by someone else. It can't log in again, and any other browser still logged in to it gets **401** on its next request.
 - **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
 - **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
@@ -292,6 +295,29 @@ Admins only (anyone else gets **401** or **403**). The role is re-checked agains
 Queue filters (all optional): `status` (repeatable: `new`, `in_review`, `resolved`, `dismissed`, or `open` = new + in_review, the default, or `all`), `priority`, `category`, `assignee` (`me`, `none` or a user ID), `limit` (1 to 100, default 50) and `offset`.
 
 Each item has `feedbackId, category, subject, status, priority, sender, assignedTo, computerId, appName, os, commentCount, createdAt, updatedAt`. `sender` and `assignedTo` are `{"userId", "displayName", "email"}`; for a logged-out sender only `email` is set (and only if they left one).
+
+### Admin: users and the audit log
+
+Admins only; changes need the CSRF token.
+
+| Request | What it does |
+|---|---|
+| `GET /api/admin/users` | Accounts, oldest first. Filters: `q` (part of an email or name), `role` (`user`, `admin`), `status` (`active`, `inactive`, `all`, the default), `limit`, `offset`. Never includes password hashes. |
+| `GET /api/admin/users/{id}` | One account, how many computers and apps it has saved and feedback it has sent, and the 20 latest admin actions on it (`history`). |
+| `POST /api/admin/users/{id}/suspend` | Optional body `{"reason": "..."}`. Blocks logging in and ends their current logins. |
+| `POST /api/admin/users/{id}/reactivate` | Lets a suspended (or self-closed) account log in again. |
+| `PUT /api/admin/users/{id}/role` | Body `{"role": "admin"}` or `{"role": "user"}`. Ends their current logins, so the new role applies straight away. |
+| `POST /api/admin/users/{id}/password-reset` | Sets a random temporary password (e.g. `k7Qm-3xTa-Rp9w-Hs2E`) and returns it **once**; only its hash is stored. Ends their logins; they must choose a new password when they next log in. |
+| `PATCH /api/admin/users/{id}` | Body `{"displayName", "email"}` (either or both). **409** if the email belongs to another account. Changing the email ends their logins. |
+| `GET /api/admin/audit` | Every admin action, newest first. Filters: `userId` (actions on that account), `adminId` (actions by that admin), `limit`, `offset`. |
+
+**Rules** (breaking one gives **409** with the reason):
+- **Not on yourself.** Use your own account settings instead.
+- **Other admins can only be demoted.** Suspending, resetting the password of, or editing another admin needs their admin role removed first, so one admin can't quietly take over another's account. That step is logged too.
+- **Never the last admin.** The last active admin can't be demoted or suspended.
+- Changes that change nothing (suspending a suspended account, say) are accepted and not logged.
+
+**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password) and `account_edit` ("email old -> new"). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten.
 
 ## Screen, battery, ports and wireless data
 
@@ -412,6 +438,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.
+- **`AdminUserEndpointsTest`**, **`UserDaoContractTest`** and **`AuditDaoContractTest`** (each run in memory and against PostgreSQL) cover managing users: every rule, logins ending after suspension, role changes and password resets, the temporary-password flow, unique emails and the audit log.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.

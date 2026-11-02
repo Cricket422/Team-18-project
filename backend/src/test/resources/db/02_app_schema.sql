@@ -19,7 +19,11 @@ CREATE TABLE app.user_account (
     email_verified_at  timestamptz,
     created_at         timestamptz NOT NULL DEFAULT now(),
     updated_at         timestamptz NOT NULL DEFAULT now(),
-    last_login_at      timestamptz
+    last_login_at      timestamptz,
+    must_change_password boolean NOT NULL DEFAULT false,      -- true after an admin resets the password
+    sessions_valid_from  timestamptz                         -- logins from before this are ended (password change
+                                                              -- or reset, suspension, role or email change). Set by
+                                                              -- the app with its own clock; NULL = no cut-off.
 );
 CREATE UNIQUE INDEX ux_user_email ON app.user_account (lower(email));
 CREATE TRIGGER trg_user_updated BEFORE UPDATE ON app.user_account FOR EACH ROW EXECUTE FUNCTION app.set_updated_at();
@@ -113,3 +117,18 @@ CREATE TRIGGER trg_feedback_admin BEFORE INSERT OR UPDATE OF assigned_admin_id O
     FOR EACH ROW EXECUTE FUNCTION app.require_admin();
 CREATE TRIGGER trg_comment_admin BEFORE INSERT ON app.feedback_comment
     FOR EACH ROW EXECUTE FUNCTION app.require_admin();
+
+-- ============================================================ admin audit log
+-- One row per admin action on an account (and, later, on hardware entries). Append-only: 04_roles.sql lets the
+-- website add rows but not change or delete them, so the history can't be quietly rewritten.
+CREATE TABLE app.admin_audit_log (
+    audit_id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    admin_id        bigint NOT NULL REFERENCES app.user_account(user_id),
+    action          text   NOT NULL CHECK (action IN ('suspend', 'reactivate', 'role_change', 'password_reset',
+                                                      'account_edit')),
+    target_user_id  bigint REFERENCES app.user_account(user_id),
+    details         text   CHECK (length(details) <= 2000),
+    created_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_audit_target ON app.admin_audit_log (target_user_id, created_at);
+CREATE INDEX ix_audit_time   ON app.admin_audit_log (created_at);

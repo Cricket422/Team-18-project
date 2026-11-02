@@ -49,6 +49,19 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail conflict(ConflictException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /** Has a temporary password: the frontend should send the user to "choose a new password". */
+    @ExceptionHandler(PasswordChangeRequiredException.class)
+    public ProblemDetail passwordChangeRequired(PasswordChangeRequiredException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        problem.setProperty("passwordChangeRequired", true);
+        return problem;
+    }
+
     @ExceptionHandler(TooManyRequestsException.class)
     public ProblemDetail tooMany(TooManyRequestsException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());

@@ -6,6 +6,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
@@ -22,6 +23,8 @@ public class AccountPrincipal implements UserDetails, CredentialsContainer {
     private final String role;
     private final boolean active;
     private String passwordHash;
+    /** When this login happened: an admin action on the account after this time ends it (see CurrentUser). */
+    private final Instant loggedInAt = Instant.now();
 
     public AccountPrincipal(UserAccount account) {
         this.userId = account.userId();
@@ -42,6 +45,10 @@ public class AccountPrincipal implements UserDetails, CredentialsContainer {
 
     public String role() {
         return role;
+    }
+
+    public Instant loggedInAt() {
+        return loggedInAt;
     }
 
     /** "user" -> ROLE_USER, "admin" -> ROLE_ADMIN (what hasRole("ADMIN") checks). */

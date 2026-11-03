@@ -4,6 +4,7 @@ import com.groupproject.hardwareapi.dto.AppOnComputer;
 import com.groupproject.hardwareapi.dto.ApplicationSummary;
 import com.groupproject.hardwareapi.dto.CompatibilityIssue;
 import com.groupproject.hardwareapi.dto.CompatibilityResult;
+import com.groupproject.hardwareapi.dto.ComputerFeatures;
 import com.groupproject.hardwareapi.dto.ComputerRecommendation;
 import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.dto.HardwareSearchRequest;
@@ -53,17 +54,53 @@ public class SqlCatalogueDao implements CatalogueDao {
             LIMIT :limit
             """;
 
-    private static final String Q4_FIND_COMPUTERS = """
-            SELECT computer_id, brand, model, year, form_factor, os, ram_gb, ram_upgrade
-            FROM catalogue.computer
-            WHERE is_active
-              AND (cardinality(:brands) = 0       OR brand       = ANY (:brands))
-              AND (cardinality(:oses) = 0         OR os          = ANY (:oses))
-              AND (cardinality(:formFactors) = 0  OR form_factor = ANY (:formFactors))
-              AND (CAST(:minRamGb AS numeric) IS NULL OR ram_gb >= :minRamGb)
-            ORDER BY year DESC, brand, computer_id
-            LIMIT :limit
+    // Columns for one computer with its features (screen, battery, ports, wireless). LEFT JOIN: a computer with no
+    // feature row still appears (with features null) unless a feature filter is set.
+    private static final String COMPUTER_COLUMNS = """
+            c.computer_id, c.brand, c.model, c.year, c.form_factor, c.os, c.ram_gb, c.ram_upgrade,
+            c.storage_gb, c.storage_type, f.computer_id AS feature_id, f.display_in, f.battery_wh,
+            f.battery_claimed_hours, f.usb_c_ports, f.thunderbolt_ports, f.usb_a_ports, f.hdmi_ports,
+            f.displayport_ports, f.ethernet_ports, f.sd_card_slots, f.headphone_jacks, f.wifi_standard,
+            f.bluetooth_version, f.spec_confidence
             """;
+
+    // A port filter is "must have at least one"; Wi-Fi is compared by its position in the list oldest-to-newest.
+    private static final String Q4_FIND_COMPUTERS = """
+            SELECT %s
+            FROM catalogue.computer c
+            LEFT JOIN catalogue.computer_feature f ON f.computer_id = c.computer_id
+            WHERE c.is_active
+              AND (cardinality(:brands) = 0       OR c.brand       = ANY (:brands))
+              AND (cardinality(:oses) = 0         OR c.os          = ANY (:oses))
+              AND (cardinality(:formFactors) = 0  OR c.form_factor = ANY (:formFactors))
+              AND (CAST(:minRamGb AS numeric) IS NULL OR c.ram_gb >= :minRamGb)
+              AND (CAST(:minStorageGb AS numeric) IS NULL OR c.storage_gb >= :minStorageGb)
+              AND (cardinality(:storageTypes) = 0 OR c.storage_type = ANY (:storageTypes))
+              AND (CAST(:minDisplayIn AS numeric) IS NULL OR f.display_in >= :minDisplayIn)
+              AND (CAST(:maxDisplayIn AS numeric) IS NULL OR f.display_in <= :maxDisplayIn)
+              AND (CAST(:minBatteryWh AS numeric) IS NULL OR f.battery_wh >= :minBatteryWh)
+              AND (NOT 'usb-c'       = ANY (:ports) OR f.usb_c_ports > 0)
+              AND (NOT 'thunderbolt' = ANY (:ports) OR f.thunderbolt_ports > 0)
+              AND (NOT 'usb-a'       = ANY (:ports) OR f.usb_a_ports > 0)
+              AND (NOT 'hdmi'        = ANY (:ports) OR f.hdmi_ports > 0)
+              AND (NOT 'displayport' = ANY (:ports) OR f.displayport_ports > 0)
+              AND (NOT 'ethernet'    = ANY (:ports) OR f.ethernet_ports > 0)
+              AND (NOT 'sd-card'     = ANY (:ports) OR f.sd_card_slots > 0)
+              AND (NOT 'headphone'   = ANY (:ports) OR f.headphone_jacks > 0)
+              AND (CAST(:minWifiRank AS integer) IS NULL
+                   OR array_position(ARRAY['Wi-Fi 4', 'Wi-Fi 5', 'Wi-Fi 6', 'Wi-Fi 6E', 'Wi-Fi 7'], f.wifi_standard)
+                      >= :minWifiRank)
+              AND (CAST(:minBluetooth AS numeric) IS NULL OR f.bluetooth_version >= :minBluetooth)
+            ORDER BY c.year DESC, c.brand, c.computer_id
+            LIMIT :limit
+            """.formatted(COMPUTER_COLUMNS);
+
+    private static final String ONE_COMPUTER = """
+            SELECT %s
+            FROM catalogue.computer c
+            LEFT JOIN catalogue.computer_feature f ON f.computer_id = c.computer_id
+            WHERE c.computer_id = :computerId
+            """.formatted(COMPUTER_COLUMNS);
 
     private static final String Q2_APPS_FOR_COMPUTER = """
             SELECT a.app_name, a.category, x.os, x.verdict, x.caveats
@@ -99,6 +136,10 @@ public class SqlCatalogueDao implements CatalogueDao {
             SELECT app_name FROM catalogue.application WHERE is_active AND app_name = ANY (:names)
             """;
 
+    private static final String COMPUTER_BY_MODEL = """
+            SELECT computer_id FROM catalogue.computer WHERE lower(model) = lower(:model) ORDER BY computer_id LIMIT 1
+            """;
+
     private static final String COMPUTER_EXISTS = """
             SELECT EXISTS (SELECT 1 FROM catalogue.computer WHERE computer_id = :computerId)
             """;
@@ -111,7 +152,16 @@ public class SqlCatalogueDao implements CatalogueDao {
 
     private static final RowMapper<ComputerSummary> SUMMARY = (rs, i) -> new ComputerSummary(
             rs.getString("computer_id"), rs.getString("brand"), rs.getString("model"), rs.getInt("year"),
-            rs.getString("form_factor"), rs.getString("os"), rs.getBigDecimal("ram_gb"), rs.getString("ram_upgrade"));
+            rs.getString("form_factor"), rs.getString("os"), rs.getBigDecimal("ram_gb"), rs.getString("ram_upgrade"),
+            rs.getBigDecimal("storage_gb"), rs.getString("storage_type"),
+            rs.getString("feature_id") == null ? null : new ComputerFeatures(
+                    rs.getBigDecimal("display_in"), rs.getBigDecimal("battery_wh"),
+                    rs.getBigDecimal("battery_claimed_hours"),
+                    new ComputerFeatures.Ports(rs.getInt("usb_c_ports"), rs.getInt("thunderbolt_ports"),
+                            rs.getInt("usb_a_ports"), rs.getInt("hdmi_ports"), rs.getInt("displayport_ports"),
+                            rs.getInt("ethernet_ports"), rs.getInt("sd_card_slots"), rs.getInt("headphone_jacks")),
+                    rs.getString("wifi_standard"), rs.getBigDecimal("bluetooth_version"),
+                    rs.getString("spec_confidence")));
 
     private static final RowMapper<AppOnComputer> APP_ON_COMPUTER = (rs, i) -> new AppOnComputer(
             rs.getString("app_name"), rs.getString("category"), rs.getString("os"),
@@ -144,6 +194,14 @@ public class SqlCatalogueDao implements CatalogueDao {
                 .addValue("oses", textArray(criteria.oses()))
                 .addValue("formFactors", textArray(criteria.formFactors()))
                 .addValue("minRamGb", criteria.minRamGb(), Types.NUMERIC)
+                .addValue("minStorageGb", criteria.minStorageGb(), Types.NUMERIC)
+                .addValue("storageTypes", textArray(criteria.storageTypes()))
+                .addValue("minDisplayIn", criteria.minDisplayIn(), Types.NUMERIC)
+                .addValue("maxDisplayIn", criteria.maxDisplayIn(), Types.NUMERIC)
+                .addValue("minBatteryWh", criteria.minBatteryWh(), Types.NUMERIC)
+                .addValue("ports", textArray(criteria.ports()))
+                .addValue("minWifiRank", criteria.minWifiRank(), Types.INTEGER)
+                .addValue("minBluetooth", criteria.minBluetooth(), Types.NUMERIC)
                 .addValue("limit", limit);
         return jdbc.query(Q4_FIND_COMPUTERS, params, SUMMARY);
     }
@@ -201,6 +259,18 @@ public class SqlCatalogueDao implements CatalogueDao {
     public boolean computerExists(String computerId) {
         var params = new MapSqlParameterSource().addValue("computerId", computerId);
         return Boolean.TRUE.equals(jdbc.queryForObject(COMPUTER_EXISTS, params, Boolean.class));
+    }
+
+    @Override
+    public Optional<String> findComputerIdByModel(String model) {
+        var params = new MapSqlParameterSource().addValue("model", model);
+        return jdbc.queryForList(COMPUTER_BY_MODEL, params, String.class).stream().findFirst();
+    }
+
+    @Override
+    public Optional<ComputerSummary> findComputer(String computerId) {
+        var params = new MapSqlParameterSource().addValue("computerId", computerId);
+        return jdbc.query(ONE_COMPUTER, params, SUMMARY).stream().findFirst();
     }
 
     /**

@@ -9,6 +9,7 @@ import com.groupproject.hardwareapi.dto.ApplicationSummary;
 import com.groupproject.hardwareapi.dto.CompatibilityIssue;
 import com.groupproject.hardwareapi.dto.CompatibilityResult;
 import com.groupproject.hardwareapi.dto.ComputerRecommendation;
+import com.groupproject.hardwareapi.dto.ComputerFeatures;
 import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.dto.HardwareSearchRequest;
 import org.springframework.context.annotation.Profile;
@@ -47,7 +48,38 @@ public class InMemoryCatalogueDao implements CatalogueDao {
     record AppRow(int appId, String appName, String category, @JsonProperty("is_active") boolean active) { }
 
     record ComputerRow(String computerId, String brand, String model, int year, String formFactor, String os,
-                       BigDecimal ramGb, String ramUpgrade, @JsonProperty("is_active") boolean active) { }
+                       BigDecimal ramGb, String ramUpgrade, BigDecimal storageGb, String storageType,
+                       @JsonProperty("is_active") boolean active) { }
+
+    record FeatureRow(String computerId, BigDecimal displayIn, BigDecimal batteryWh, BigDecimal batteryClaimedHours,
+                      // explicit names: Jackson would read "usbCPorts" as "usb_cports"
+                      @JsonProperty("usb_c_ports") int usbCPorts, int thunderboltPorts,
+                      @JsonProperty("usb_a_ports") int usbAPorts, int hdmiPorts, int displayportPorts,
+                      int ethernetPorts, int sdCardSlots, int headphoneJacks, String wifiStandard,
+                      BigDecimal bluetoothVersion, String specConfidence) {
+
+        ComputerFeatures toFeatures() {
+            return new ComputerFeatures(displayIn, batteryWh, batteryClaimedHours,
+                    new ComputerFeatures.Ports(usbCPorts, thunderboltPorts, usbAPorts, hdmiPorts, displayportPorts,
+                            ethernetPorts, sdCardSlots, headphoneJacks),
+                    wifiStandard, bluetoothVersion, specConfidence);
+        }
+
+        /** True if it has at least one of this port ("usb-c", "hdmi", ...). */
+        boolean has(String port) {
+            return switch (port) {
+                case "usb-c" -> usbCPorts > 0;
+                case "thunderbolt" -> thunderboltPorts > 0;
+                case "usb-a" -> usbAPorts > 0;
+                case "hdmi" -> hdmiPorts > 0;
+                case "displayport" -> displayportPorts > 0;
+                case "ethernet" -> ethernetPorts > 0;
+                case "sd-card" -> sdCardSlots > 0;
+                case "headphone" -> headphoneJacks > 0;
+                default -> false;
+            };
+        }
+    }
 
     record CompatRow(String computerId, int appId, String os, @JsonProperty("is_native_os") boolean nativeOs,
                      String verdict, String detail, String caveats, String upgradePath) { }
@@ -56,12 +88,14 @@ public class InMemoryCatalogueDao implements CatalogueDao {
                     String problem, String required, String computerHas, String upgradePossible, String upgradeNote) { }
 
     record SampleCatalogue(List<VerdictRow> verdictType, List<AppRow> application, List<ComputerRow> computer,
+                           List<FeatureRow> computerFeature,
                            List<CompatRow> compatibility, List<IssueRow> compatibilityIssue) { }
 
     private final Map<String, VerdictRow> verdicts;
     private final Map<Integer, AppRow> appsById;
     private final List<AppRow> apps;
     private final List<ComputerRow> computers;
+    private final Map<String, FeatureRow> features;   // by computer_id
     private final List<CompatRow> compatibility;
     private final List<IssueRow> issues;
 
@@ -75,6 +109,8 @@ public class InMemoryCatalogueDao implements CatalogueDao {
         apps = data.application();
         appsById = apps.stream().collect(Collectors.toMap(AppRow::appId, Function.identity()));
         computers = data.computer();
+        features = (data.computerFeature() == null ? List.<FeatureRow>of() : data.computerFeature()).stream()
+                .collect(Collectors.toMap(FeatureRow::computerId, Function.identity()));
         compatibility = data.compatibility();
         issues = data.compatibilityIssue();
     }
@@ -132,13 +168,47 @@ public class InMemoryCatalogueDao implements CatalogueDao {
                 .filter(c -> criteria.oses().isEmpty() || criteria.oses().contains(c.os()))
                 .filter(c -> criteria.formFactors().isEmpty() || criteria.formFactors().contains(c.formFactor()))
                 .filter(c -> criteria.minRamGb() == null || c.ramGb().compareTo(criteria.minRamGb()) >= 0)
+                .filter(c -> atLeast(c.storageGb(), criteria.minStorageGb()))
+                .filter(c -> criteria.storageTypes().isEmpty() || criteria.storageTypes().contains(c.storageType()))
+                .filter(c -> matchesFeatures(features.get(c.computerId()), criteria))
                 .sorted(Comparator.comparingInt(ComputerRow::year).reversed()
                         .thenComparing(ComputerRow::brand)
                         .thenComparing(ComputerRow::computerId))
                 .limit(limit)
-                .map(c -> new ComputerSummary(c.computerId(), c.brand(), c.model(), c.year(), c.formFactor(),
-                        c.os(), c.ramGb(), c.ramUpgrade()))
+                .map(this::summary)
                 .toList();
+    }
+
+    /** Same rules as the SQL: a feature filter needs that feature recorded (null never matches). */
+    private static boolean matchesFeatures(FeatureRow f, HardwareSearchRequest c) {
+        boolean anyFeatureFilter = c.minDisplayIn() != null || c.maxDisplayIn() != null || c.minBatteryWh() != null
+                || !c.ports().isEmpty() || c.minWifi() != null || c.minBluetooth() != null;
+        if (f == null) {
+            return !anyFeatureFilter;
+        }
+        Integer wifiRank = f.wifiStandard() == null ? null : HardwareSearchRequest.WIFI_ORDER.indexOf(f.wifiStandard()) + 1;
+        Integer minWifiRank = c.minWifiRank();
+        return atLeast(f.displayIn(), c.minDisplayIn())
+                && atMost(f.displayIn(), c.maxDisplayIn())
+                && atLeast(f.batteryWh(), c.minBatteryWh())
+                && c.ports().stream().allMatch(f::has)
+                && (minWifiRank == null || (wifiRank != null && wifiRank >= minWifiRank))
+                && atLeast(f.bluetoothVersion(), c.minBluetooth());
+    }
+
+    /** True if there's no minimum, or the value is known and at least the minimum. */
+    private static boolean atLeast(BigDecimal value, BigDecimal minimum) {
+        return minimum == null || (value != null && value.compareTo(minimum) >= 0);
+    }
+
+    private static boolean atMost(BigDecimal value, BigDecimal maximum) {
+        return maximum == null || (value != null && value.compareTo(maximum) <= 0);
+    }
+
+    private ComputerSummary summary(ComputerRow c) {
+        FeatureRow f = features.get(c.computerId());
+        return new ComputerSummary(c.computerId(), c.brand(), c.model(), c.year(), c.formFactor(), c.os(), c.ramGb(),
+                c.ramUpgrade(), c.storageGb(), c.storageType(), f == null ? null : f.toFeatures());
     }
 
     @Override
@@ -203,5 +273,16 @@ public class InMemoryCatalogueDao implements CatalogueDao {
     @Override
     public boolean computerExists(String computerId) {
         return computers.stream().anyMatch(c -> c.computerId().equals(computerId));
+    }
+
+    @Override
+    public Optional<String> findComputerIdByModel(String model) {
+        return computers.stream().filter(c -> c.model().equalsIgnoreCase(model)).map(ComputerRow::computerId)
+                .sorted().findFirst();
+    }
+
+    @Override
+    public Optional<ComputerSummary> findComputer(String computerId) {
+        return computers.stream().filter(c -> c.computerId().equals(computerId)).findFirst().map(this::summary);
     }
 }

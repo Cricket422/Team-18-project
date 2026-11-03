@@ -1,0 +1,327 @@
+{
+ "windows_arm": {
+  "SketchUp": [
+   "Unknown",
+   "Page lists recommended specs only. Vendor also states 32 GB VRAM for PBR textures/ambient occlusion/image-based lighting materials. Read from the Japanese help page (English page unreadable); SketchUp 2026.",
+   "https://help.sketchup.com/ja/sketchup/system-requirements"
+  ],
+  "Autodesk Fusion": [
+   "Emulated",
+   "ARM64 devices run Fusion on Windows 11 via XtaJIT64/Prism emulation; not yet certified by Autodesk. Rec storage is SSD, 15 GB+ incl. cached data. 32-bit CPUs unsupported.",
+   "https://www.autodesk.com/products/fusion-360/product-details"
+  ],
+  "ZBrush": [
+   "Native",
+   "OS and ARM from CGChannel's ZBrush 2026.2 report (April 2026). Hardware from a Maxon mirror page (nextwww.dev.maxon.net/en/requirements/zbrush-requirements) that predates 2026 (it lists macOS 11.5), so hardware figures may be outdated. SSD highly recommended.",
+   "https://www.cgchannel.com/?p=175400"
+  ],
+  "ChatGPT": [
+   "Native",
+   "Windows requirement from help.openai.com/en/articles/9982051 (ChatGPT Windows app FAQ). No RAM/storage stated.",
+   "https://help.openai.com/en/articles/9275200-using-chatgpt-on-your-desktop"
+  ],
+  "Claude": [
+   "Native",
+   "x64 and arm64 installers plus Microsoft Store. OS floor from support.claude.com/en/articles/10065433.",
+   "https://claude.com/download"
+  ],
+  "Ableton Live": [
+   "Emulated",
+   "Live 12: about 6 GB for basic install (up to 76 GB with optional content). Windows ARM supported via Prism emulation.",
+   "https://help.ableton.com/hc/articles/115001663530"
+  ],
+  "Adobe Audition": [
+   "Native",
+   "16 GB for HD media, 32 GB+ for 4K. Fast internal SSD recommended; will not install on removable flash storage. Windows on Arm needs build 26100.2033+ (Snapdragon X).",
+   "https://helpx.adobe.com/audition/system-requirements.html"
+  ],
+  "REAPER": [
+   "Native",
+   "Windows 11 arm64ec build is a beta. No CPU/RAM/disk requirement stated.",
+   "https://www.reaper.fm/download.php"
+  ],
+  "Steinberg Cubase": [
+   "Native",
+   "Cubase Pro 15. Steinberg's own page could not be read.",
+   "https://www.pluginboutique.com/product/3-Studio-Tools/23-DAW/16169-Cubase-Pro-15"
+  ],
+  "Google Chrome": [
+   "Native",
+   null,
+   "https://support.google.com/chrome/a/answer/7100626"
+  ],
+  "Brave": [
+   "Native",
+   null,
+   "https://support.brave.app/hc/en-us/articles/360021357112-What-are-the-system-requirements-to-install-Brave"
+  ],
+  "Google Drive for desktop": [
+   "Native",
+   "Requires Microsoft WebView2. Disk space not stated.",
+   "https://support.google.com/drive/answer/2375082"
+  ],
+  "Dropbox": [
+   "Native",
+   "Vendor lists older Windows too (7 needs a security update). RAM/disk not stated.",
+   "https://help.dropbox.com/installs/system-requirements"
+  ],
+  "Cisco Webex": [
+   "Native",
+   "4 GB is a recommended minimum; 8 GB+ for virtual backgrounds. Needs Edge WebView2. Arm64: Snapdragon X Elite/X Plus or SQ1+.",
+   "https://help.webex.com/en-us/article/nk90t65/Webex-App-|-System-Requirements-and-Support-Policy"
+  ],
+  "Adobe Lightroom Classic": [
+   "Emulated",
+   "SSD recommended (not required). Page date as shown: Oct 27, 2025 (v15.0+).",
+   "https://helpx.adobe.com/lightroom-classic/system-requirements.html"
+  ],
+  "Paint.NET": [
+   "Native",
+   "Non-AVX2 CPUs work but untested. HDD runs but is 'not supported'.",
+   "https://paint.net/doc/latest/SystemRequirements.html"
+  ],
+  "Clip Studio Paint": [
+   "Emulated",
+   "Arm runs as x64 app. Display XGA 1024x768 min.",
+   "https://www.clipstudio.net/en/dl/system/"
+  ],
+  "Shotcut": [
+   "Native",
+   "Windows 7/8 only through 22.12.21.",
+   "https://mltframework.github.io/shotcut_web/download/"
+  ],
+  "Power BI Desktop": [
+   "Unknown",
+   "Windows on ARM needs 2025-09 cumulative update (KB5065789). Display 1440x900+. Needs .NET 4.7.2+, Edge.",
+   "https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-get-the-desktop"
+  ],
+  "Visual Studio": [
+   "Native",
+   "Disk 2.5-210 GB depending on workloads; 20-50 GB typical; SSD recommended. Some workloads unsupported on ARM64 (Python, Azure, data science).",
+   "https://learn.microsoft.com/en-us/visualstudio/releases/2026/vs-system-requirements"
+  ],
+  "IntelliJ IDEA": [
+   "Native",
+   "3 GB RAM must be available to IDE; display 1280x720. Separate ARM64 installer. SSD not stated by this page.",
+   "https://www.jetbrains.com/help/idea/installation-guide.html"
+  ],
+  "PyCharm": [
+   "Native",
+   "8 GB total RAM with 3 GB available for IDE; single figure on page. Display 1280x720. Separate ARM64 installer.",
+   "https://www.jetbrains.com/help/pycharm/installation-guide.html"
+  ],
+  "Docker Desktop": [
+   "Native",
+   "WSL 2.1.5+ for WSL backend or Hyper-V backend. Server editions unsupported. Arm WSL 2 backend is Early Access with separate installer. Disk not stated (page last 604 chars unread).",
+   "https://docs.docker.com/desktop/setup/install/windows-install/"
+  ],
+  "Notepad++": [
+   "Native",
+   "Downloads: x64, x86 and ARM64 installers/portables (v8.9.8.1). No requirements page. Windows-only per official downloads; macOS/Linux not offered.",
+   "https://notepad-plus-plus.org/downloads/v8.9.8.1/"
+  ],
+  "Postman": [
+   "Native",
+   "Intel 64-bit or ARM 64-bit. RAM/CPU/disk not stated.",
+   "https://learning.postman.com/docs/getting-started/installation/system-requirements"
+  ],
+  "Python": [
+   "Native",
+   "Python 3.15; Win 8.1 needs 3.12, Win 7 needs 3.8. ARM64 runtimes available. macOS info from https://docs.python.org/3/using/mac.html",
+   "https://docs.python.org/3/using/windows.html"
+  ],
+  "Node.js": [
+   "Native",
+   "Current v26, LTS v24/v22. 8 GB RAM mentioned only for compiling from source.",
+   "https://raw.githubusercontent.com/nodejs/node/main/BUILDING.md"
+  ],
+  "Eclipse IDE": [
+   "Native",
+   "Eclipse IDE 2026-09 R. Installer bundles a JRE. No requirements published.",
+   "https://www.eclipse.org/downloads/packages/"
+  ],
+  "Sublime Text": [
+   "Native",
+   "ARM64 installer inferred from changelog entry, not an explicit download list.",
+   "https://www.sublimetext.com/download"
+  ],
+  "Anaconda / Jupyter": [
+   "Unknown",
+   "Support for 23H2 and older ends 10 Nov 2026. 5 GB to download and install.",
+   "https://www.anaconda.com/docs/getting-started/anaconda/system-requirements"
+  ],
+  "MATLAB": [
+   "Emulated",
+   "4.6 GB MATLAB only, 5-8 GB typical, 25 GB all products; SSD strongly recommended. AVX2 required in future. Arm: Snapdragon X via Prism.",
+   "https://www.mathworks.com/support/requirements/matlab-system-requirements.html"
+  ],
+  "Oracle VirtualBox": [
+   "Native",
+   "No numeric hardware requirements; specific Windows versions not stated on current manual page. Version 7.2.20 current.",
+   "https://www.virtualbox.org/manual/topics/Introduction.html"
+  ],
+  "VMware Workstation Pro": [
+   "Unknown",
+   "Doc is the v17 host requirements page; current 25H2/26H1 pages unreachable. Host OS list not given.",
+   "https://docs.vmware.com/en/VMware-Workstation-Pro/17/com.vmware.ws.using.doc/GUID-BBD199AA-C346-4334-9F56-5A42F7328594.html"
+  ],
+  "Razer Synapse": [
+   "Unknown",
+   "Page says x86-64; Arm not mentioned. Razer ID and internet connection needed.",
+   "https://www.razer.com/synapse-4"
+  ],
+  "HWiNFO": [
+   "Native",
+   "No RAM/CPU/storage requirements published. min_os_version left null because the minimum is Windows 7, below the 10/11 scale. A DOS version exists.",
+   "https://www.hwinfo.com/download/"
+  ],
+  "ComfyUI": [
+   "Native",
+   "Desktop app. ~4.85 GB per installation plus models. Portable build: NVIDIA GPU or CPU only.",
+   "https://docs.comfy.org/installation/desktop/windows"
+  ],
+  "VLC Media Player": [
+   "Native",
+   "Version 3.0.24; 43 MB download. ARM64 builds available.",
+   "https://www.videolan.org/vlc/download-windows.html"
+  ],
+  "Audacity": [
+   "Native",
+   "ARM64 build requires Windows 11 and has no plugin support. Needs fast, uninterrupted access to HDD/SSD.",
+   "https://www.audacityteam.org/download/windows/"
+  ],
+  "HandBrake": [
+   "Not supported",
+   "RAM: 16 GB for SD/HD (480p-1080p), 32 GB for 4K. Needs .NET Desktop Runtime 10. Page lists only Apple silicon as supported ARM.",
+   "https://handbrake.fr/docs/en/latest/technical/system-requirements.html"
+  ],
+  "Plex Media Server": [
+   "Not supported",
+   "'4GB is typically sufficient'; some Linux installs can run on less. Needs grow with transcoding and users.",
+   "https://support.plex.tv/articles/200375666-plex-media-server-requirements/"
+  ],
+  "LibreOffice": [
+   "Native",
+   "Download page offers Windows Aarch64 build. Version shown 25.8.3 (page may lag latest). 1280x800 display.",
+   "https://www.libreoffice.org/download/download-libreoffice/"
+  ],
+  "Notion": [
+   "Native",
+   "notion.com/desktop offers x64 and ARM64 installers.",
+   "https://www.notion.com/help/system-requirements-for-notion"
+  ],
+  "Evernote": [
+   "Not supported",
+   "Desktop app not built for ARM; not officially supported though may work.",
+   "https://help.evernote.com/hc/articles/115012107027"
+  ],
+  "Obsidian": [
+   "Native",
+   "Vendor states no system requirements. Third-party summary of vendor repo lists x64 and ARM64 builds.",
+   "https://obsidian.md/download"
+  ],
+  "Malwarebytes": [
+   "Native",
+   "Windows 11 on ARM supported.",
+   "https://help.malwarebytes.com/hc/en-us/articles/31589243089307"
+  ],
+  "Norton Antivirus": [
+   "Native",
+   "Windows 8/7 also listed on page. Page fetched was a Slovak-locale copy.",
+   "https://support.norton.com/sp/sk/sk/norton-360/current/solutions/v133891548"
+  ],
+  "McAfee": [
+   "Native",
+   "Virus Removal / Pledge services need 4 GB RAM.",
+   "https://www.mcafee.com/en-ie/consumer-support/help/system-requirement.html"
+  ],
+  "ExpressVPN": [
+   "Native",
+   "Separate ARM64 app.",
+   "https://www.expressvpn.com/vpn-download"
+  ],
+  "Proton VPN": [
+   "Native",
+   "x64 and ARM64 builds (ARM per download page).",
+   "https://protonvpn.com/support/product-lifecycle"
+  ],
+  "7-Zip": [
+   "Native",
+   "v26.04: x64, x86, arm64 installers.",
+   "https://www.7-zip.org/download.html"
+  ],
+  "WinRAR": [
+   "Emulated",
+   "WinRAR 7.23 download is x64 only; ARM status inferred from x64-only build (runs under emulation). Disk/CPU not stated.",
+   "https://www.rarlab.com/download.htm"
+  ],
+  "Microsoft PowerToys": [
+   "Native",
+   "Needs WebView2 runtime (installed by setup).",
+   "https://learn.microsoft.com/en-us/windows/powertoys/install"
+  ]
+ },
+ "mac_intel": {
+  "SketchUp": true,
+  "Autodesk Fusion": true,
+  "Autodesk Maya": true,
+  "ChatGPT": true,
+  "Claude": true,
+  "Microsoft Copilot": false,
+  "Ableton Live": true,
+  "FL Studio": true,
+  "Logic Pro": false,
+  "Adobe Audition": true,
+  "REAPER": true,
+  "Steinberg Cubase": true,
+  "Mozilla Firefox": true,
+  "AutoCAD": true,
+  "Zoom": true,
+  "Mozilla Thunderbird": true,
+  "Cisco Webex": true,
+  "Adobe Lightroom Classic": true,
+  "Adobe InDesign": true,
+  "Final Cut Pro": true,
+  "Clip Studio Paint": true,
+  "Adobe Lightroom (desktop)": true,
+  "Kdenlive": true,
+  "Tableau Desktop": true,
+  "IntelliJ IDEA": true,
+  "PyCharm": true,
+  "Docker Desktop": true,
+  "Postman": true,
+  "Cursor": true,
+  "Python": true,
+  "Node.js": true,
+  "Eclipse IDE": true,
+  "Sublime Text": true,
+  "Anaconda / Jupyter": false,
+  "MATLAB": false,
+  "Oracle VirtualBox": true,
+  "Dota 2": true,
+  "The Sims 4": true,
+  "Stardew Valley": true,
+  "Razer Synapse": false,
+  "Ollama": true,
+  "ComfyUI": false,
+  "VLC Media Player": true,
+  "Audacity": true,
+  "OBS Studio": true,
+  "HandBrake": true,
+  "Plex Media Server": true,
+  "Kodi": true,
+  "LibreOffice": true,
+  "Apple iWork (Pages, Numbers, Keynote)": false,
+  "Notion": true,
+  "Evernote": true,
+  "Adobe Acrobat Reader": true,
+  "Grammarly": true,
+  "Obsidian": true,
+  "Zotero": true,
+  "Norton Antivirus": true,
+  "ExpressVPN": true,
+  "KeePassXC": true,
+  "7-Zip": true,
+  "WinRAR": true
+ }
+}

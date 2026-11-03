@@ -17,7 +17,8 @@ import java.util.Map;
 final class SampleCatalogueSeeder {
 
     private static final List<String> TABLES_IN_FK_ORDER =
-            List.of("application", "app_requirement", "computer", "compatibility", "compatibility_issue");
+            List.of("application", "app_requirement", "part_requirement", "component", "computer", "computer_feature",
+                    "compatibility", "compatibility_issue");
 
     private SampleCatalogueSeeder() {
     }

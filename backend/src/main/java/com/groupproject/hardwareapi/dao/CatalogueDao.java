@@ -32,7 +32,10 @@ public interface CatalogueDao {
      */
     List<ComputerRecommendation> findComputersRunningAll(List<String> appNames, int limit);
 
-    /** Q4: active computers matching every filter that is set. Newest first. */
+    /**
+     * Q4: active computers matching every filter that is set, with their storage and features. Newest first.
+     * Screen, battery, port, Wi-Fi and Bluetooth filters only match computers that have that feature recorded.
+     */
     List<ComputerSummary> searchComputers(HardwareSearchRequest criteria, int limit);
 
     /** Q2: apps that run on a computer, best verdicts first. Linux verdicts only when {@code includeLinux}. */
@@ -49,4 +52,13 @@ public interface CatalogueDao {
 
     /** True if the computer exists, including retired ones (users may have saved them). */
     boolean computerExists(String computerId);
+
+    /** The ID of the catalogue computer with this model name (ignoring case), including retired ones. */
+    Optional<String> findComputerIdByModel(String model);
+
+    /**
+     * One computer with its storage and features (screen, battery, ports, wireless), including retired ones
+     * (users may have saved them). Empty if it doesn't exist.
+     */
+    Optional<ComputerSummary> findComputer(String computerId);
 }

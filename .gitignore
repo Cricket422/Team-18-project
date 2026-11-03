@@ -5,3 +5,7 @@ out/
 
 # macOS Finder files
 .DS_Store
+
+# Python virtual environments (each person makes their own)
+.venv/
+venv/

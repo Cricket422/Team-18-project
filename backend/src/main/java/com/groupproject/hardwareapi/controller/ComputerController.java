@@ -2,6 +2,7 @@ package com.groupproject.hardwareapi.controller;
 
 import com.groupproject.hardwareapi.dto.AppOnComputer;
 import com.groupproject.hardwareapi.dto.CompatibilityResult;
+import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.service.ComputerService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -23,6 +24,15 @@ public class ComputerController {
 
     public ComputerController(ComputerService computerService) {
         this.computerService = computerService;
+    }
+
+    /**
+     * One computer with its full specs: RAM, storage, screen, battery, ports and wireless. 404 if unknown.
+     * Example: GET /api/computers/C063
+     */
+    @GetMapping("/{computerId}")
+    public ComputerSummary computer(@PathVariable("computerId") String computerId) {
+        return computerService.computer(computerId);
     }
 
     /**

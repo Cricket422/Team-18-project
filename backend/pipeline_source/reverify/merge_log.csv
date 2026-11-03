@@ -1,0 +1,149 @@
+app_name,result,differences
+SketchUp,Corrected,"macOS minimum is macOS 13 (Ventura) or later, not 14 (SketchUp 2026 does not run on earlier than 13); macOS Intel CPUs are listed (2.1+ GHz), so Intel Macs supported; Windows: 'ARM64 machines running x64 emulation in a VM' not supported (no native ARM statement); VRAM line also says 32 GB VRAM for PBR/AO/IBL materials"
+Autodesk Fusion,Corrected,"Windows min RAM 8 GB (not 4 GB); recommended 32 GB+; Windows: min Windows 10 22H2, recommended Windows 11 22H2; ARM64 only via emulation (Prism), not yet certified; Recommended GPU 8 GB+ memory, recommended storage 15 GB+ SSD; macOS: minimum macOS 14 Sonoma (recommended 15.7 or 26+), Intel i5 and Apple silicon M1 supported; CPU/GPU wording was DirectX 11 (Windows only); macOS RAM: Intel Mac 4 GB min / 16 GB+ rec; no figure for Apple silicon"
+Autodesk Revit,Corrected,"Revit 2027 is Windows 11 only (dataset said Windows 10/11); Recommended storage: 100 GB free for temp files recommended (not just SSD); macOS: no native version, but Autodesk documents running Revit in a Windows 11 VM via Parallels on Mac"
+Autodesk Maya,Corrected,"Windows is Windows 11 only (Maya 2027); macOS: macOS 26/15/14; Intel x86 and Apple silicon supported; Linux: RHEL 8.10/9.7 WS and Rocky Linux 8.10/9.7; 'Or Apple silicon' wrongly appears in Windows/Linux CPU; GPU/VRAM: vendor gives no VRAM figure (points to Certified Hardware list), so recommended 4 GB VRAM unverified"
+Autodesk 3ds Max,Corrected,"3ds Max 2027 supports Windows 11 only (dataset: Windows 10/11); Hardware figures (CPU/RAM/GPU/storage) not readable for 2027; dataset's 4 GB/8 GB RAM, 9 GB disk match only the old 2023 page (third-party), so left null"
+Cinema 4D,Corrected,"Min RAM 16 GB, recommended 24 GB+ (dataset 8/16) per Maxon 2025 requirements page; Windows: Windows 10 22H2 or later / Windows 11; macOS 14.0 or later for 2026.0; GPU wording: DirectX 12 (FL 11.0) class GPU; recommended dedicated GPU with 4 GB+ VRAM (8 GB+ preferred); Linux is command-line rendering only (glibc 2.28+)"
+ZBrush,Corrected,"Windows: native ARM (Snapdragon) support added in ZBrush 2026.2; macOS: macOS 14.0 or later for 2026 releases; Min RAM 4 GB (6 GB+ strongly recommended), rec 16 GB (32 GB+ preferred); min storage 20 GB, rec 100 GB SSD; GPU OpenGL 3.3+/Vulkan 1.1+ (from older Maxon mirror page)"
+ChatGPT,Corrected,"macOS app requires macOS 14 or later and supports both Apple silicon (M1+) and Intel (dataset said Apple silicon only); Windows app: Windows 10 build 17763+ (x64 and arm64), so ARM native"
+Claude,Corrected,"Linux: desktop app now offered natively in beta (Ubuntu and Debian, x64 and arm64), dataset said browser only; macOS 11 (Big Sur) or higher, Windows 10 or higher per help article; macOS app is a universal build; Windows offers x64 and arm64 installers"
+Microsoft Copilot,Corrected,"macOS app requires macOS 14.0+ and an Apple M1 or later (Intel not supported), per TechCrunch Feb 2025; Windows OS floor not stated on the Microsoft page that was readable (kept dataset value)"
+Perplexity,Confirmed,
+GitHub Copilot,Confirmed,
+Ableton Live,Corrected,"Disk space note wrong: vendor says about 6 GB (Windows), 8 GB (Intel Mac) or 10 GB (Apple silicon) for basic install, up to 76 GB with optional content (dataset note said ~3 GB); Windows on Arm is supported via Prism emulation"
+FL Studio,Corrected,"macOS minimum is 10.15 or later, on Apple silicon or Intel; Windows CPU is 2 GHz with SSE2 (Apple silicon wording was wrong for Windows); recommended quad-core CPU, 8 GB RAM, SSD"
+Logic Pro,Corrected,Minimum macOS: support.apple.com/125029 says macOS 26.6 or later (apple.com/logic-pro/specs still says 15.6); Storage 6 GB not stated on the Apple pages read
+GarageBand,Corrected,Apple states macOS Monterey (12) or later required; Storage figure (2 GB) not stated on the page read
+Pro Tools,Unverifiable,"Avid's official requirements page could not be read. Third-party audeobox lists 8 GB min RAM (not 16 GB), 15 GB disk, Windows 10/11, macOS 12+, Intel i5 or Apple M1, but it did not appear to quote Avid reliably; Production Expert (Jun 2025, Pro Tools 2025.6): Windows 10 22H2 / 11 24H2; macOS Ventura 13.7, Sonoma 14.7 or Sequoia 15.4; some Intel Macs dropped"
+Adobe Audition,Corrected,"Min storage 8 GB (not 4 GB); macOS minimum is macOS 14 (Sonoma), not 15; Intel Macs (6th gen+, AVX2) are supported at the minimum level; Windows requires 11 24H2; Windows on Arm (Snapdragon X, build 26100.2033+) supported; GPU: 2 GB min / 8 GB rec (Intel Mac) memory; CPU specifics differ"
+REAPER,Corrected,Vendor gives OS ranges: Windows XP to Windows 11; macOS 10.5 to macOS 26 (universal build optimised for 10.15/11+); Linux on Intel and ARM; No disk-space or CPU requirement is stated (dataset 98 MB and 'any modern CPU' unverified); Windows 11 arm64ec beta installer available
+Steinberg Cubase,Corrected,"Min storage 84 GB (not 100 GB); macOS: Sonoma 14, Sequoia 15 or Tahoe 26 (min 14); Intel Core i5 (late 2018+) or Apple silicon; Windows: Windows 11 24H2 or Windows 10 22H2; Windows on Arm supported; Recommended RAM 16 GB and SSD not stated on the page read"
+Google Chrome,Corrected,"macOS minimum is macOS 13 (Ventura), not 12; Windows on ARM requires Windows 11 (native); x86 needs Windows 10 or later; Linux distros: Ubuntu 18.04+, Debian 10+, openSUSE 15.5+, Fedora 39+; ARM processors also supported on Linux; CPU requirement (SSE3) is given for Windows/Linux only"
+Microsoft Edge,Corrected,"macOS 13 (Ventura) or later is required from Edge 151 (macOS 12 supported through Edge 150); Windows: Windows 10 1709+/11; Linux distros listed (Ubuntu 18.04+, Debian 10+, openSUSE 15.5+, Fedora 39+), 64-bit only"
+Mozilla Firefox,Corrected,"Windows: 1 GB RAM (32-bit) / 2 GB (64-bit), 500 MB disk (dataset 195 MB); macOS: 512 MB RAM, 200 MB disk, Intel and Apple silicon supported (dataset used 2 GB / 195 MB and Pentium 4 CPU); Linux: no CPU/RAM/disk figures; requires glibc 2.17+, GTK+ 3.14+ etc."
+Opera,Corrected,"macOS minimum is macOS 12 or later (dataset had none); Linux distros: Ubuntu 18.04+, Debian 10+, openSUSE 15.2+, Fedora 32+; CPU Pentium 4+ with SSE2 (Windows) / SSE3 (Linux); RAM and disk not stated"
+Brave,Corrected,"macOS minimum is macOS 13 (Ventura), not 12; Windows/Linux support ARM64 CPUs or 64-bit Intel/AMD with SSE3; Linux distro list added"
+AutoCAD,Corrected,"macOS is not the same as Windows: macOS Ventura 13, Sonoma 14 or Sequoia 15; Intel and Apple M-series; RAM 8 GB min / 16 GB+ rec; 8 GB free disk; no GPU minimum (dataset copied Windows figures); SSD is 'suggested', not required; Windows storage: 10 GB (suggested SSD)"
+QuickBooks,Confirmed,
+Google Drive for desktop,Corrected,macOS minimum is macOS Ventura 13.0 or higher; Windows ARM64 supported (Windows 11 and up); x64 Windows 10 and up (Server 2016+); needs WebView2; Disk space not stated
+Dropbox,Corrected,"macOS minimum is macOS 11 Big Sur (10.13-10.15 only get a simplified app); Windows ARM supported; Linux: Ubuntu 18.04+ and Fedora 28+ (64-bit), no ARM on Linux; Windows page also lists 7/8/8.1; NTFS required"
+iCloud,Corrected,iCloud for Windows: Windows 11 or later (with Outlook 2021+) for the latest version; Windows 10 only for older app versions/features
+Zoom,Corrected,"Windows/macOS/Linux min CPU is dual-core 2 GHz (not single-core 1 GHz); rec CPU quad-core 2.5 GHz; Min RAM 4 GB and rec RAM 16 GB (dataset: min null, rec 4); macOS minimum is 10.15 (dataset: 'recent macOS', null); Linux distros: Ubuntu 20.04+, RHEL 9+, Fedora 32+, Arch 64-bit"
+Microsoft Teams,Corrected,"Rec RAM 8 GB not stated by Microsoft (null); macOS CPU is 'dual core processor' (no 1.1 GHz); Linux has no native desktop client; Teams for Web / PWA only (Browser, not Not available); Windows 11 not named on page; Windows 10 10.0.19041+ excluding LTSC"
+Slack,Corrected,Windows requires Windows 11 23H2+ (or Windows Server 2016) for Slack 4.44+; dataset said Windows 10+; macOS requires macOS 13+; Linux: Ubuntu LTS 22.04+ and RHEL 9+
+Discord,Corrected,"macOS minimum is macOS 12 (Monterey)+; Linux: Ubuntu 20.04+, Debian 11+, openSUSE 16.2+, Fedora 32+"
+WhatsApp Desktop,Corrected,"Linux: no native app but WhatsApp Web in browser (Browser, not Not available); Windows wording is 'Windows 10.1 64-bit 1903 or later' (dataset 'Windows 10+'), trivial"
+Telegram Desktop,Corrected,"Windows: README lists Windows 7 and later (dataset 'Windows'); macOS: 10.13 and later; Linux: 64-bit static build, Snap, Flatpak"
+Mozilla Thunderbird,Corrected,"Windows CPU: Intel/AMD 1 GHz or faster (not Pentium 4 SSE2); RAM 1 GB (32-bit) / 2 GB (64-bit); disk ~500 MB (dataset 0.195); macOS: Intel x86 or Apple silicon, RAM 512 MB (dataset 2 GB), disk ~200 MB; Linux: 64-bit only; page gives no CPU/RAM/disk figures (dataset had Pentium 4/2 GB/0.195 GB)"
+Signal Desktop,Unverifiable,"Vendor pages (signal.org/download, support.signal.org, GitHub README) state no OS versions or hardware requirements; only that Linux packages are 64-bit Debian-based"
+Cisco Webex,Corrected,"macOS requires macOS 13 and later (dataset null); Linux: Webex App has a Linux desktop client (X11/Wayland), not 'Not available'; Windows 4 GB is 'minimum recommended'; 8 GB for virtual/blurred backgrounds; Windows ARM64 supported (Snapdragon X Elite/X Plus, SQ1 or newer)"
+Adobe Illustrator,Unverifiable,Adobe requirements page (helpx.adobe.com/illustrator/...technical-requirements.html) is JS-rendered; body not retrievable. Only third-party 2023 article (outdated) found
+Adobe Lightroom Classic,Corrected,"Windows min storage 8 GB (dataset 4 GB); CPU Intel/AMD 2 GHz+ SSE 4.2 with AVX2, or ARM via emulation; macOS requires macOS 14 (Sonoma) or later; Intel multicore 2 GHz+ or Apple silicon; storage 8 GB; Win 10 22H2 / Win 11 23H2+; Windows ARM emulated; Rec VRAM 4 GB for 4K; 8 GB dedicated (16 GB shared) for AI features"
+Adobe InDesign,Corrected,"macOS requires macOS 13 (Ventura)+ (listed 13, 14, 15, 26); macOS storage 4.5 GB (dataset 3.6); GPU: min 1024 MB VRAM, 2 GB recommended, OpenGL 4.4 / Metal (dataset null); AVX2 required on Intel/AMD CPUs"
+GIMP,Unverifiable,"Downloads page fetched shows stale content (current stable 2.10.38) while GIMP 3.2.x is current; 3.x minimum OS not stated on any page read. Stale page said Windows 10+, macOS 10.13+"
+Final Cut Pro,Confirmed,
+CapCut,Corrected,"Windows: min CPU Intel Core i3+, RAM 4 GB, GPU Intel HD Graphics 4000+, storage 2 GB (dataset null); macOS requirements not on a vendor page I could read; third-party sources conflict (10.14 vs 10.15); Linux: not verified (no native app known)"
+Paint.NET,Corrected,"Windows: Windows 11, Windows 10 v21H2, or Server 2022 (dataset 1809+); CPU: 64-bit x64 with AVX2 or ARM64; ARM64 supported natively; RAM 2 GB and 1 GB storage not stated by vendor; SSD listed as requirement (HDD not supported)"
+Affinity,Unverifiable,"Vendor pages give no requirements (affinity.studio) or only fragments (affinity.help: .NET 4.7.2, no case-sensitive volumes). Only a third-party blog (Sept 2026) gives figures: Win 10 build 19041+/11, ARM64, 8 GB RAM recommended, 1 GB disk; macOS 10.15+, 2.8 GB disk"
+Krita,Corrected,"Windows minimum is Windows 8.1 or higher (dataset Windows 10+); macOS minimum 10.15; RAM 4 GB min, 16 GB recommended (dataset null); GPU: OpenGL 3.0+ or Direct3D 11"
+Inkscape,Unverifiable,"No system requirements found on inkscape.org pages that could be read (release page, wiki release notes)"
+Clip Studio Paint,Corrected,"Min RAM 2 GB (dataset 4); GPU OpenGL 3.3 (dataset 2.1); macOS 14, 15, 26; Apple silicon or Intel; Arm Windows CPUs supported (as x64 app)"
+Adobe Lightroom (desktop),Corrected,macOS requires macOS 14+; Storage 10 GB (dataset null); CPU: 2 GHz Intel/AMD with SSE 4.2 (no AVX2 stated); Windows 10 22H2 / 11 23H2+; Rec VRAM 4 GB for 4K; 8 GB dedicated for AI features
+Shotcut,Corrected,"Vendor lists no CPU, RAM or GPU figures (dataset had 64-bit multicore, OpenGL 2.0/DX11, 8 GB rec); Windows 10 build 1809+ (ARM build available); macOS 12+ (macOS 12 through 27); Linux: Mint 21+, Ubuntu/Pop!_OS 22.04+, Debian 12+, Fedora 36+, Manjaro 21.3+, MX 23+, elementary 7+"
+Kdenlive,Corrected,"Min CPU: x86 Intel/AMD with 2 GHz core (SD), 4 cores (HD), 8 cores (4K); RAM: 4 GB SD / 8 GB HD / 16 GB 4K (dataset min null); Windows 10 1809+ 64-bit; macOS 13+ Apple silicon (Intel macOS 12+, docs inconsistent); Linux 64-bit"
+Tableau Desktop,Corrected,"Windows min RAM 4 GB (dataset 2), disk 2 GB (dataset 1.5); rec RAM 16 GB (dataset 8), rec CPU i7/Ryzen 7 quad, rec disk 2 GB SSD; macOS: Ventura, Sonoma, Sequoia, Tahoe (2026.1+); Intel and Apple silicon; Vendor lists Windows 8/8.1 as well as 10 (x64) and 11"
+Power BI Desktop,Confirmed,
+IBM SPSS Statistics,Unverifiable,"IBM platform support article is login-gated; only a reseller page (SPSS 32: 4 GB disk, 4 GB RAM min/8 GB rec, 1.6 GHz) found. Windows/macOS versions not verifiable. IBM page confirms no Linux desktop client"
+Visual Studio Code,Corrected,"Vendor lists 1.6 GHz and 1 GB RAM as recommended, not minimum; Disk footprint < 500 MB; Windows: supported 64-bit client Windows (no specific version); macOS: latest plus two previous (15 used); Linux: Ubuntu 20.04, Debian 10, RHEL 8, Fedora 36, glibc 2.28+"
+Visual Studio,Corrected,"Current version is Visual Studio 2026 (dataset cites 2022 page); VS 2026: Windows 11 only (Windows 10 not listed as supported), Server 2019/2022/2025; Min disk 2.5 GB (dataset 0.83); rec CPU quad-core, works best 16+ cores; 'works best' with 64 GB RAM; No Windows 10 ARM64"
+Git / GitHub Desktop,Corrected,macOS requires macOS 12.0 or later (dataset null); Windows 10 64-bit or later confirmed; Linux officially not supported
+IntelliJ IDEA,Corrected,"Min RAM 8 GB total (3 GB available to IDE), not 2 GB; Disk 10 GB (dataset 3.5 min / 5 rec); CPU x86_64 or arm64 with 4 cores; macOS 15, 26; Windows 10, 11; Linux Ubuntu 24.04/26.04 etc."
+PyCharm,Corrected,"Min RAM is 8 GB total (3 GB available to IDE), not 2 GB; vendor gives a single figure, no separate recommended; Disk is 10 GB, not 3.5 GB min / 5 GB rec; macOS: 15 or 26 (min 15); Linux: Ubuntu 24.04/26.04, Fedora 43/44, Debian 13, Amazon Linux 2023; CPU x86_64 or arm64 with 4 cores"
+Xcode,Corrected,Vendor page does not state rec RAM (16 GB) or min storage (40 GB); set to null; Vendor does not state Apple silicon vs Intel generally (only visionOS needs Apple silicon); mac_intel_supported null
+Docker Desktop,Corrected,"Windows OS wording: Win 10 22H2 (19045) or Win 11 23H2 (22631)+, Pro/Enterprise/Education; Home only for Linux containers; Rec RAM (8 GB) not stated by vendor; macOS/Linux min CPU text was copied from Windows and is not vendor-stated for those OSes; macOS supports both Apple silicon and Intel; Linux: Ubuntu/Debian/RHEL/Fedora (current and previous LTS plus latest), KVM required, QEMU 5.2+, systemd; Windows Arm (WSL 2) is Early Access"
+Notepad++,Corrected,"Vendor states no system requirements: min CPU and 15 MB storage not vendor-stated, set to null; Official builds include ARM64 and x86 as well as x64"
+Postman,Corrected,"macOS minimum is macOS 11 (Big Sur)+; Linux: Ubuntu 18.04+, Fedora 32+, Debian 10+; Linux arm64 available; Windows supports Intel 64-bit and ARM 64-bit; macOS Intel and Apple silicon"
+Cursor,Corrected,"Vendor states Windows 10+ and macOS 12+ (dataset had no versions); Apple silicon and Intel supported; Linux via apt/dnf/AppImage, no minimum distro stated"
+Python,Corrected,"macOS: universal2 installer, typically macOS 10.15 Catalina and later (exact in installer Read Me); Vendor does not state min CPU ('Any 64-bit CPU') or 98 MB storage; set to null; Windows ARM64 builds exist"
+Node.js,Corrected,"Windows 10 min (x64 Tier 1, arm64 Tier 2); macOS 13.5+ (arm64 Tier 1, x64 Tier 2); Linux kernel 4.18+/glibc 2.28+; Vendor does not state min CPU or 98 MB storage; set to null"
+Eclipse IDE,Corrected,"Vendor publishes no system requirements; rec RAM 4 GB and 'Any 64-bit CPU' are not vendor-stated; set to null; Downloads: Windows/macOS AArch64 + x86_64; Linux AArch64, x86_64, riscv64"
+Sublime Text,Corrected,macOS minimum is 10.13; Vendor does not state min CPU or 49 MB storage; set to null; Linux ARM64 packages offered
+Anaconda / Jupyter,Corrected,"Windows requires Windows 11 23H2+ (x86-64); Windows 10 not listed; macOS requires 12.1+ and Apple silicon only (Intel not supported); RAM not stated (rec 8 GB not vendor); Linux: Ubuntu 20.04, RHEL/Alma/Rocky 8+, glibc 2.28+, x86-64 or aarch64"
+RStudio,Corrected,"Windows: Windows 11 only listed (not Windows 10); macOS: 14 or later; Linux: Ubuntu 22/24/26, Debian 13, RHEL 9/10, Fedora; No hardware requirements published; '64-bit CPU' not vendor-stated"
+MATLAB,Corrected,"Windows: 11 (24H2/25H2) and 10 22H2 (+Server); min storage 4.6 GB, no vendor 32 GB; rec GPU is WebGL 2.0 with 2 GB; macOS: Sequoia 15, Tahoe 26, 27; Apple silicon only, Intel not supported; Linux: Ubuntu 24.04/22.04, Debian 13/12, RHEL 8-10, SLED 15; x86-64 only; Windows Arm (Snapdragon X) supported under Prism emulation"
+Oracle VirtualBox,Corrected,"macOS hosts: both Intel (x86_64) and Apple silicon (Arm64), not Apple silicon only; Windows on Arm host support (experimental) added in 7.2; Vendor does not state min CPU wording or 16 GB rec RAM; set to null"
+VMware Workstation Pro,Corrected,"Vendor doc quotes 64-bit x86 CPU launched 2011 or later; min RAM 4 GB, rec RAM 8 GB, 1.2 GB storage not found on vendor pages; set to null; Product is now free for all use (25H2/26H1)"
+Steam,Confirmed,
+Epic Games Launcher,Corrected,"macOS minimum is 13.5; Min hardware stated: Intel Core i3 / AMD FX, 4 GB RAM, DirectX 9.0c GPU, 3 GB storage"
+Xbox app,Corrected,Vendor: Windows 10/11 version 22H2 or higher; about 150 MB storage; 720p display
+Battle.net,Unverifiable,
+EA app,Corrected,Vendor pages state a macOS version (macOS 10.15.8+/Catalina or newer) and say the app replaced Origin on Windows and Mac; dataset says macOS not available. Wording looks possibly legacy-Origin; re-check; Windows: 64-bit Windows 10 and 11 only
+Roblox,Corrected,"macOS: 10.13 (High Sierra) and higher; Storage 300 MB; Windows requires 64-bit Win 10 or 11; Vendor figures are recommendations, not hard minimums"
+Dota 2,Corrected,"Windows OS is Windows 7 or newer, not Windows 10+; macOS min 10.15, dual-core Intel, Metal GPU; Linux: Ubuntu 12.04 or newer; dual-core 2.8 GHz; AMD GCN+/NVIDIA Kepler+/Intel HD 5000+; DirectX 11 required; min only (no recommended)"
+Apex Legends,Corrected,Min GPU is Radeon HD 7790 / GTX 950 (not GT 640 / HD 7730); no VRAM figure stated; Rec CPU is Ryzen 5 equivalent; rec GPU R9 290 / GTX 970 with no VRAM figure; OS is 64-bit Windows 10
+Call of Duty (Black Ops 7 / Warzone),Corrected,Storage: SSD with 161 GB free required (dataset had none); Min GPU: RX 470 / GTX 970 / GTX 1060 / Arc A580; rec RTX 3060 / RX 6600 XT / Arc B580; Rec OS is Windows 11; TPM 2.0 and Secure Boot required
+Rocket League,Corrected,"OS is Windows 7 (64-bit) or newer per Steam listing, not 10/11"
+Overwatch 2,Confirmed,Rec GPU also lists RX 6400 and Arc A770 (trivial)
+Elden Ring,Confirmed,
+The Sims 4,Corrected,"Min CPU is Core i3-3220 / Ryzen 3 1200; rec CPU i5 / Ryzen 5; rec GPU GTX 650 / HD 7750; Storage 25 GB min / 50 GB rec (not 26/51); VRAM 128 MB min, 1 GB rec; Mac: macOS 10.15 min, Intel Core i3-3225, Metal GPU, 256 MB VRAM; no Apple silicon mention"
+World of Warcraft,Unverifiable,
+EA Sports FC 26,Confirmed,
+PUBG: Battlegrounds,Confirmed,
+Marvel Rivals,Confirmed,
+Helldivers 2,Corrected,"Windows min storage 135 GB (dataset blank); Windows rec storage 40 GB, SSD recommended (dataset blank)"
+Genshin Impact,Corrected,"Windows min GPU GTX 1050, not GT 1030; Windows min storage 110 GB, rec 150 GB (dataset blank); Windows rec CPU 7th Gen Core i7 or Ryzen 5000; macOS and Linux: Epic listing shows Windows only and no web version was found; dataset's 'Browser' appears wrong"
+Stardew Valley,Confirmed,OS wording more specific: Windows Vista or greater; Mac OS X 10.10+; Ubuntu 12.04 LTS
+Rainbow Six Siege X,Corrected,"Min CPU Ryzen 3 3100 / Core i3-8100, not i3-6100 / Ryzen 3 1200; Min GPU GTX 1650 4GB / RX 5500 XT 4GB / Arc A380 6GB, not GTX 960 / RX 470; Storage 65 GB, not 61 GB; Rec RAM 8 GB, not 16 GB; Rec CPU Ryzen 5 3600 / i5-10400 and rec GPU RTX 2060 6GB / RX 6600 8GB (dataset blank)"
+Microsoft Flight Simulator 2024,Corrected,"Min GPU Radeon RX 5700 / GeForce GTX 970, not RX 5500 XT 8GB; Rec GPU RX 5700 XT / RTX 2080 (dataset had it right bar the VRAM text); SSD requirement not stated on Steam listing (dataset says SSD required); VRAM 4 GB min / 8 GB rec comes from the game's official account as quoted by Neowin, not the store listing"
+GOG Galaxy,Unverifiable,"Availability confirmed (Windows and Mac, no Linux mentioned) but no OS version requirements could be read"
+NVIDIA App,Corrected,"GPU must be GeForce RTX 20/30/40/50 series, not any GeForce; Min RAM 2 GB and 600 MB disk (dataset blank); CPU: Intel Pentium G / Core i3+ or AMD FX / Ryzen+, driver 551.52 or later"
+AMD Software: Adrenalin Edition,Corrected,"Supported GPUs are Radeon RX 5000 series and newer (plus Ryzen with Radeon graphics), not any Radeon; Windows 10 version 1809+ or Windows 11 21H2+"
+MSI Afterburner,Confirmed,
+Logitech G HUB,Corrected,"macOS: Monterey (12) support dropped, so macOS 13+ implied (inferred from release notes, not a stated minimum); Windows 10 build 1803 or older needs G HUB 2023.1"
+Razer Synapse,Confirmed,
+CPU-Z,Corrected,Vendor page names Windows only (no Android CPU-Z) and states no storage figure; Windows 11 explicitly supported
+HWiNFO,Corrected,Installer needs Windows 7 64-bit or later on x64 or ARM64 (native ARM64 build); portable runs on Windows 95+; No storage figure published
+Ollama,Corrected,No RAM figures published in current docs (dataset 8/16 GB unsupported); Windows needs Windows 10 22H2 or newer; NVIDIA driver 551.61+; 4 GB disk for the binary; macOS needs Sonoma (14) or newer
+ComfyUI,Corrected,Docs publish no RAM or VRAM figures (dataset 16 GB RAM / 8 GB VRAM unsupported); Desktop: ~4.85 GB per installation; Windows 10+ x64/ARM64; macOS 13+ Apple silicon (M1+); Ubuntu 22.04+ x64
+Spotify,Corrected,"macOS needs 'OS X 13.0 or above', not just 'recent'; Windows: 10 (64-bit) or 11; No storage figure published (dataset 250 MB unsupported)"
+VLC Media Player,Corrected,"Windows: XP SP3 through Windows 11 (incl. ARM64 builds); no CPU/storage figures published; macOS: 10.7.5 or later, Intel 64-bit and Apple silicon; Dataset CPU/storage figures not on vendor pages"
+Apple Music / iTunes,Unverifiable,"Apple Music app for Windows requirements not found; iTunes for Windows page lists Windows 10, 512 MB RAM, 400 MB disk"
+Netflix,Corrected,"macOS: browser only, Safari 14+ / Chrome 117+ etc., macOS 10.15.5 or later; Windows: help page lists browsers (Chrome 117+, Edge 118+, Firefox 129+) on Windows 10/11; native app not covered on that page; Linux: browser, compatibility not guaranteed"
+Audacity,Corrected,"No minimum CPU/RAM published (dataset 2 GHz, 4/8 GB unsupported); Tested on Windows 10 & 11, macOS 14 & 15, Ubuntu 22.04; ARM64 builds exist; Windows ARM64 needs Windows 11"
+OBS Studio,Corrected,"macOS needs 13 or newer (download page); GPU on macOS/Linux is OpenGL 3.3, not DirectX 11; Windows GPU: DirectX 10.1 per KB page; No CPU or RAM figures published"
+HandBrake,Corrected,"RAM now 16 GB for SD/HD, 32 GB for 4K (dataset 0.5 / 4 GB); CPU: Ryzen/Threadripper/Epyc, Intel Core 9th gen or newer, or Apple M1+ (dataset i3); Storage 150 MB (dataset 98 MB); Windows 11 supported, Windows 10 (1909+) deprecated; macOS 14+ supported (13 and older deprecated)"
+Plex Media Server,Corrected,"Windows: 10 version 1607 or later; ARM not supported; macOS 10.13 High Sierra or later; Linux: CentOS 7+, Debian 8+, Fedora 27+, SUSE 15+, Ubuntu 16.04+; RAM: 4 GB typically sufficient (dataset 2 GB); no storage or GPU figure published"
+Kodi,Corrected,"Windows: 10 minimum, 11 recommended; x86/x64 with SSE2; storage 4-8 GB min, 16 GB rec; RAM 1-2 GB rec; macOS: 10.13 or higher (Intel Mac per this wiki page, which may be dated); Linux: OpenGL 2.0+, Mesa 11.3 min / 17.1 rec"
+LibreOffice,Corrected,macOS minimum is 10.15 for the x86_64 build (dataset 11); Apple silicon build lists no minimum; Windows ARM64 (Aarch64) and Linux Aarch64 builds exist; macOS disk 800 MB (dataset 1.5 GB); Linux 1.55 GB; CPU is Pentium-compatible (dataset 'x86-64 or Apple silicon'); RAM 256 MB min / 512 MB rec confirmed
+"Apple iWork (Pages, Numbers, Keynote)",Corrected,"Mac App Store listings require macOS 26.0 or later (Pages says Apple silicon Macs); Windows (and any browser) can use iWork for iCloud per apple.com, so not 'Not available'"
+Notion,Corrected,Windows: 10 version 21H2 or later (dataset only '10+'); macOS: 12 (Monterey) or later; Windows ARM64 native build; macOS Intel build available
+Evernote,Corrected,"macOS needs 11 and newer (dataset 'recent macOS'); Windows 10 and newer, 32-bit and 64-bit; app not built for ARM"
+Adobe Acrobat Reader,Corrected,"macOS OS versions: vendor lists macOS 12-15 (min 12), not just 'recent macOS'; macOS min storage 0.38 GB (380 MB), not 1 GB; Windows: vendor lists 64-bit Reader needs Windows 10 1809+/11; storage 0.9 GB English (1 GB other languages); 32-bit Reader 4.5 GB"
+Grammarly,Corrected,"Windows: 4 GB RAM min (8 GB recommended), Windows 10 build 1903+, .NET 4.7.2+; macOS: macOS 11 or newer; Apple Silicon or Intel Mac from 2018 or newer; 4 GB RAM not stated for Mac"
+Obsidian,Confirmed,
+Microsoft Visio,Corrected,"Windows OS: vendor page lists Windows 11 / Server 2025 / Server 2022 only (no Windows 10); dataset says Windows 10 or 11; Windows RAM: 4 GB (2 GB for 32-bit); display 1280x768 min; page does not give app-specific Windows requirements; Platform availability on macOS/Linux is not stated on this page (kept from dataset, unverified)"
+Microsoft Access,Corrected,"Windows OS: vendor page lists Windows 11 / Server 2025 / Server 2022 only (no Windows 10); dataset says Windows 10 or 11; Windows RAM: 4 GB (2 GB for 32-bit); display 1280x768 min; page does not give app-specific Windows requirements; Platform availability on macOS/Linux is not stated on this page (kept from dataset, unverified)"
+Microsoft Project,Corrected,"Windows OS: vendor page lists Windows 11 / Server 2025 / Server 2022 only (no Windows 10); dataset says Windows 10 or 11; Windows RAM: 4 GB (2 GB for 32-bit); display 1280x768 min; page does not give app-specific Windows requirements; Platform availability on macOS/Linux is not stated on this page (kept from dataset, unverified)"
+Zotero,Corrected,macOS minimum is 10.15 (Catalina)
+Calibre,Corrected,"Windows: 10 version 1809+ 64-bit only; macOS: 14.0 (Sonoma) or later; Linux: glibc 2.34+, libstdc++ 6.0.30+, 64-bit Intel or ARM"
+Malwarebytes,Corrected,"Windows min RAM 4 GB (8 GB recommended), not 2 GB; Windows storage 1 GB free, not 0.244 GB; macOS min is macOS 11 (Big Sur) onward; vendor states no Mac RAM/storage minimum"
+Norton Antivirus,Confirmed,Trivial: storage 300 MB (dataset 0.293 GB); Windows 11 on ARM supported (Snapdragon X etc.)
+1Password,Corrected,"macOS min is macOS 12 (Monterey) for 1Password 8; Windows: 64-bit Windows 10+; Linux: 64-bit x86 or ARM, glibc 2.31+; Ubuntu 20.04+ (package), Debian 11+, Fedora 32+, RHEL 9+"
+Bitwarden,Unverifiable,
+NordVPN,Corrected,"Windows: 10 64-bit version 1607+ or 11; macOS: 14 (Sonoma) or newer; Linux: Debian 12+, Ubuntu 22.04+, Mint 21+, Fedora 43+, Raspberry Pi OS"
+Bitdefender,Corrected,"Windows: vendor lists Windows 7 SP1, 8.1, 10, 11 (not only 10/11); macOS: Bitdefender Antivirus for Mac page lists macOS 10.10 (Yosemite)+, 1 GB free disk, no RAM stated (dataset: 2 GB RAM, 2.5 GB disk)"
+Avast,Unverifiable,
+McAfee,Corrected,"Windows storage 1.3 GB, not 1 GB; CPU 1 GHz; Windows 10 RS5+ / 11; macOS: build 4.23+ requires macOS 13 or later; Windows 11 ARM64 supported"
+ExpressVPN,Corrected,"macOS: 11 (Big Sur)+; Mac App Store version needs 15+; Linux: Ubuntu 24.04+, Debian 12+, Fedora 39+, Mint 22+, Arch, Raspberry Pi OS Bookworm+ (64-bit); Windows 10/11 64-bit; separate ARM64 app"
+Proton VPN,Corrected,Windows: 10 64-bit build 19045 fully supported (19041-19044 deprecated); macOS: Sequoia (15) oldest fully supported; Sonoma maintained; Ventura deprecated (EOL end 2026); Windows ARM64 build exists
+KeePassXC,Corrected,Windows: 64-bit Windows 10/11 (legacy build for 7/8/8.1); 32-bit dropped after 2.6.6; macOS: Apple Silicon build targets macOS 12+; separate Intel build; Storage 0.049 GB not stated by vendor
+7-Zip,Corrected,"macOS/Linux have official console-only builds (availability shown as Native, console only); Vendor states no CPU or disk requirement (dataset 'Any CPU', 5 MB); Windows ARM64 build available"
+WinRAR,Corrected,"macOS and Linux: vendor ships command-line-only RAR (macOS ARM+x64, Linux x64), not 'Not available'; Windows: x64 only download for WinRAR 7.23; vendor states Windows 10/11 support; no CPU/disk figures"
+CCleaner,Unverifiable,
+TeamViewer,Corrected,"Windows: Windows 10 22H2 and 11 (and Server 2016/2019/2022); macOS: macOS 12 (Monterey) through 15 listed; 11 and earlier legacy; Linux: Classic only; Ubuntu 22.04, Debian 12, Fedora 38, Mint 21, SUSE 15"
+AnyDesk,Corrected,"macOS: 11 (Big Sur) and later; Linux: Ubuntu 18.04+, Debian 10+, RHEL 8+, openSUSE 15, Mint 21+; Windows: XP SP2 and later; 5 MB storage not stated by vendor"
+Microsoft PowerToys,Corrected,"Windows 10 minimum is version 2004 (build 19041), not 22H2; ARM64 supported natively"
+ShareX,Unverifiable,
+Macrium Reflect,Corrected,"Vendor lists Windows XP SP3+ (workstation) / Server 2003 SP2+, not Windows 10/11 only; No RAM/CPU/disk figures on the page; 'Backup drive space' is not a number"
+Everything (voidtools),Corrected,"Vendor states no CPU or disk minimum (dataset 'Any CPU', 5 MB); memory/DB size scale with file count; Windows XP through 11 supported"

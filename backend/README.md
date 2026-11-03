@@ -28,7 +28,9 @@ With Docker Desktop running, open a terminal in this folder. In IntelliJ that's 
 docker compose up -d db
 ```
 
-This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, and 35,150 verdicts, plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
+This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, 35,150 verdicts and 11,428 PC parts for "build your own PC" (see `pipeline_source/parts/README.md`), plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
+
+**Already had the database before the PC parts were added?** The new tables are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
 
 | Command | What it does |
 |---|---|

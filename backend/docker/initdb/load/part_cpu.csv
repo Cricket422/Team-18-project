@@ -1,0 +1,143 @@
+part_id,socket,component_id,tdp_w,microarchitecture,core_family,integrated_graphics
+b627dda3-f372-4f5d-9a39-e5127bcce49e,FM2+,cpu-a10-7850k,95,Steamroller,Kaveri,AMD Radeon R7 Graphics
+4508f2bd-cda9-4017-9b43-bb44847d7c32,FM2+,cpu-athlon-x4-860k,95,Steamroller,Kaveri,
+a1272cd8-f01a-47d7-b41b-0381c2fd4ece,AM3+,cpu-fx-8350,125,Vishera,Piledriver,
+accc32b4-39ce-4bdb-9d71-680dfe3c14f8,AM3+,cpu-fx-9590,220,Piledriver,Vishera,
+3843f3bc-8a31-4e15-bad7-8de023327f7e,AM3+,cpu-fx-9590,220,Piledriver,Vishera,
+d0417de1-fcf0-4a60-b8e6-a4406159e80a,AM4,cpu-ryzen-3-1200,65,Zen,Summit Ridge,
+d86a9762-f320-42c7-bfa0-dd92f41d286c,AM4,cpu-ryzen-3-1200,65,Zen,Summit Ridge,
+c009a13a-76ea-47e3-b908-89c690705b20,AM4,cpu-ryzen-3-2200g,65,Zen,Raven Ridge,AMD Radeon Vega 8 Graphics
+7a9c7440-6aca-4f8e-a6a1-9ae438789cd9,AM4,cpu-ryzen-3-3100,65,Zen 2,Matisse,
+dd073712-0a1f-4e7f-a7e0-40f40aea600c,AM4,cpu-ryzen-3-3300x,65,Zen 2,Matisse,
+b5af1355-01e2-44a3-8708-5f488001b29e,AM4,cpu-ryzen-5-1400,65,Zen,Summit Ridge,
+a9fc2c82-bbfc-4267-bcd6-2bcefbd5a033,AM4,cpu-ryzen-5-1500x,65,Zen,Summit Ridge,
+d9ec7e79-51e4-4763-8f51-d72ecd8feba0,AM4,cpu-ryzen-5-1600,65,Zen+,Pinnacle Ridge,
+4380faca-acb9-48dd-b1cd-9c6bafcc77c1,AM4,cpu-ryzen-5-1600x,95,Zen,Summit Ridge,
+e2bee5b7-77a4-40d8-8477-44d0cd0aceec,AM4,cpu-ryzen-5-2400g,65,Zen,Raven Ridge,AMD Radeon Vega 11
+18a5a222-98ff-417a-9e2e-1dbecb75ae2a,AM4,cpu-ryzen-5-2400g,65,Zen,Raven Ridge,AMD Radeon Vega 11 Graphics
+d4f192f2-115a-4821-9510-369615c4b0a4,AM4,cpu-ryzen-5-2600,65,Zen+,Pinnacle Ridge,
+fd74557a-9f22-4a60-b4b6-2dee85f759d4,AM4,cpu-ryzen-5-2600,65,Zen+,Pinnacle Ridge,
+2b6e8f53-c9c6-4a64-a9fd-75d40fa7150a,AM4,cpu-ryzen-5-2600x,95,Zen+,Pinnacle Ridge,
+40bb090d-7f4e-451e-99e5-fd9299a4aad7,AM4,cpu-ryzen-5-3600,65,Zen 2,Matisse,
+8bff3723-fbb9-4ad3-b97c-4750c1c37dc9,AM4,cpu-ryzen-5-3600,65,Zen 2,Matisse,
+0f8f2a55-de64-490d-8f62-a11398b6f8f8,AM4,cpu-ryzen-5-3600x,95,Zen 2,Matisse,
+ebda4b33-5256-4f3a-9c7f-b2701c84da71,AM4,cpu-ryzen-5-3600x,95,Zen 2,Matisse,
+bf36a706-491a-45e8-ba4a-8529d3ef91e9,AM4,cpu-ryzen-5-5500,65,Zen 3,Cezanne,
+04984638-674b-4384-8866-a7b20d55f8b4,AM4,cpu-ryzen-5-5600,65,Zen 3,Vermeer,
+7564da71-725e-4a56-9d79-d80377b7a92f,AM4,cpu-ryzen-5-5600g,65,Zen 3,Cezanne,AMD Radeon Vega 7
+3796bb7f-b124-4628-9592-cb2b3bf47e08,AM4,cpu-ryzen-5-5600x,65,Zen 3,Vermeer,
+ea28e46f-dc70-4547-9701-eca335890462,AM5,cpu-ryzen-5-7500f,65,Zen 4,Raphael,0
+115d2821-5d45-41b8-b4c9-aa3f95215fab,AM5,cpu-ryzen-5-7500f,65,Zen 4,Raphael,
+6b03b443-7b22-491c-b301-7e2a285359df,AM5,cpu-ryzen-5-7600,65,Zen 4,Raphael,AMD Radeon Graphics
+fe2cf1aa-c66e-43ec-a55b-997584228dd1,AM5,cpu-ryzen-5-7600x,105,Zen 4,Raphael,AMD Radeon Graphics
+cc0a0e08-bc25-4539-af92-952cced58623,AM5,cpu-ryzen-5-9600x,65,Zen 5,Granite Ridge,AMD Radeon Graphics
+cc3a29bc-0e7a-4351-9a87-f56eba3a0d75,AM4,cpu-ryzen-7-1700,65,Zen,Summit Ridge,
+d795c07c-c7fe-487f-ac3f-e57ff35d572d,AM4,cpu-ryzen-7-1700,65,Zen,Summit Ridge,
+bdacccac-3d03-4436-8ebe-3de176024c18,AM4,cpu-ryzen-7-1800x,95,Zen,Summit Ridge,
+7505f3bc-2762-4f9d-ac53-7877a4a4f9b5,AM4,cpu-ryzen-7-2700x,105,Zen+,Pinnacle Ridge,
+89eeefbe-a6d6-4f77-9c4d-025df2f10a3e,AM4,cpu-ryzen-7-3700x,65,Zen 2,Matisse,
+43597450-8c66-4f59-9ef5-c347c0a45fd4,AM4,cpu-ryzen-7-3800x,105,Zen 2,Matisse,
+3e839c22-2045-41b5-a687-e6d8036db649,AM4,cpu-ryzen-7-3800x,105,Zen 2,Matisse,
+8fc4b00d-bab9-40e6-b277-bc8d77bea153,AM4,cpu-ryzen-7-5700g,65,Zen 3,Cezanne,AMD Radeon Vega 8
+e88d12fe-6384-4d97-befc-3a0ec16a9e5b,AM4,cpu-ryzen-7-5700x,65,Zen 3,Vermeer,
+e11970e8-4f2c-426d-872c-92c0f4160ec4,AM4,cpu-ryzen-7-5700x3d,105,Zen 3,Vermeer,
+8f4be642-fc35-4ec2-aa3d-e06c5eb21b10,AM4,cpu-ryzen-7-5800x,105,Zen 3,Vermeer,
+6c0ac2b9-20b2-40f8-b206-06877dc8f047,AM4,cpu-ryzen-7-5800x3d,105,Zen 3,Vermeer-X,
+ab4fadad-e3a1-41ff-82fd-e16e5af8a324,AM5,cpu-ryzen-7-7700,65,Zen 4,Raphael,AMD Radeon Graphics
+60a8ba0d-d6a5-4e84-89df-a5ca2a8915c9,AM5,cpu-ryzen-7-7700x,105,Zen 4,Raphael,AMD Radeon Graphics
+4dcfffec-423b-4052-8aca-db6c0f84bb43,AM5,cpu-ryzen-7-7800x3d,120,Zen 4,Raphael,AMD Radeon Graphics
+d17da031-a70f-4dce-91bf-1b29d8aca3a8,AM5,cpu-ryzen-7-7800x3d,120,Zen 4,Raphael,AMD Radeon Graphics
+09086e21-4979-41ba-a451-3f8bb1c9cc55,AM5,cpu-ryzen-7-9700x,65,Zen 5,Granite Ridge,AMD Radeon Graphics
+7ab840c3-8c52-4ced-a65c-7b0922ca479e,AM5,cpu-ryzen-7-9800x3d,120,Zen 5,Granite Ridge,AMD Radeon Graphics
+70bae351-5e16-46d2-ac14-821d393b6244,AM4,cpu-ryzen-9-3900x,105,Zen 2,Matisse,
+f2f956e6-c0df-4c3e-b2ad-5c3c57e2e13b,AM4,cpu-ryzen-9-3900x,105,Zen 2,Matisse,
+88335ff6-ffb7-4410-87d0-2b28cf7b1008,AM4,cpu-ryzen-9-5900x,105,Zen 3,Vermeer,
+d47b30db-de48-4806-95bb-f3ee27d254bf,AM4,cpu-ryzen-9-5950x,105,Zen 3,Vermeer,
+eda463d1-d4b6-4f1a-96dd-0416efe84381,AM5,cpu-ryzen-9-7900x,170,Zen 4,Raphael,AMD Radeon Graphics
+63f23f26-d52c-4e3c-be6e-0d25163cff59,AM5,cpu-ryzen-9-7950x,170,Zen 4,Raphael,AMD Radeon Graphics
+b6f5b046-0856-4ef3-9689-5d75ddc92608,AM5,cpu-ryzen-9-9900x,120,Zen 5,Granite Ridge,AMD Radeon Graphics
+ee2ac384-a2d9-4324-88af-d4765e604bcf,AM5,cpu-ryzen-9-9950x,170,Zen 5,Granite Ridge,AMD Radeon Graphics
+cf33502b-5930-4faa-b387-835d0c65efc1,AM5,cpu-ryzen-9-9950x3d,170,Zen 5,Granite Ridge,AMD Radeon Graphics
+7cbf59b4-fe0b-4941-8d69-51bb87d8fe51,LGA 1851,cpu-ultra-5-245k,125,Arrow Lake,Lion Cove / Skymont,Intel Xe-LPG Graphics
+4d8d9d6b-723c-40ee-b1e9-e6665c58ae75,LGA 1851,cpu-ultra-7-265k,125,Arrow Lake,Lion Cove / Skymont,Intel Graphics
+e2cf2532-8c57-4ec2-96fb-4aaa846c8ca6,LGA 1851,cpu-ultra-9-285k,125,Arrow Lake,Lion Cove / Skymont,Intel Graphics
+f165b2c9-fa32-4bfd-8ebe-2a0606dec25e,LGA 1200,cpu-i3-10100,65,Comet Lake,Comet Lake,Intel UHD Graphics 630
+63e78ef0-3723-44e2-b64d-ae7ef297cc46,LGA 1700,cpu-i3-12100,60,Alder Lake,Alder Lake-S,Intel UHD Graphics 730
+11c8a8b2-048a-4492-ba06-f2b5c8c1de60,LGA 1700,cpu-i3-12100f,58,Alder Lake,Golden Cove,
+414404ea-be98-44a0-80bc-13298538b955,LGA 1151,cpu-i3-6100,51,Skylake,Skylake-S,Intel HD Graphics 530
+4e595e68-eb83-4cc3-9118-653b05747d5a,LGA 1151,cpu-i3-8100,65,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+8d8fc082-483c-4e5a-980f-d6191a73f946,LGA 1200,cpu-i5-10400,65,Comet Lake,Comet Lake,Intel UHD Graphics 630
+766557bd-4a3c-4fb1-93e4-2e12c0264a74,LGA 1200,cpu-i5-10400f,65,Comet Lake,Comet Lake,
+e2b2709c-9788-4eb9-a25f-9092cb59f3d9,LGA 1200,cpu-i5-10500,65,Comet Lake,Comet Lake,Intel UHD Graphics 630
+48ac4925-1fce-4bf9-8002-a3bb6c0afe4f,LGA 1200,cpu-i5-10500,65,Comet Lake,Comet Lake,Intel UHD Graphics 630
+31606fb8-29d9-43fc-bc34-7a7f7ec309c3,LGA 1200,cpu-i5-11400,65,Rocket Lake,Rocket Lake,Intel UHD Graphics 730
+efca94bc-ba7e-4149-a633-7d3f548f7ed8,LGA 1200,cpu-i5-11400f,65,Rocket Lake,Rocket Lake-S,
+ff4b4766-4f58-4c17-915e-9881c50ed032,LGA 1700,cpu-i5-12400,65,Alder Lake,Golden Cove,Intel UHD Graphics 730
+19fbd8f2-a226-4b83-9e5d-683db638d337,LGA 1700,cpu-i5-12400f,65,Alder Lake,Golden Cove,
+34711b7b-a952-4b0d-a251-3774b3406e3d,LGA 1700,cpu-i5-12500,65,Alder Lake,Golden Cove,Intel UHD Graphics 770
+c14d84a3-7c13-4611-a367-7e034693266f,LGA 1700,cpu-i5-12600k,125,Alder Lake,Golden Cove / Gracemont,Intel UHD Graphics 770
+ed3c1bda-9520-40b5-bb05-e7e44ae7bfc1,LGA 1700,cpu-i5-13600k,125,Raptor Lake Refresh,Raptor Cove / Gracemont,Intel UHD Graphics 770
+0240f7db-68e5-4aac-9438-41d2f12ec15a,LGA 1700,cpu-i5-14400f,65,Raptor Lake Refresh,Raptor Cove / Gracemont,
+61524df0-3c26-49c3-b7db-b056ad3d3028,LGA 1700,cpu-i5-14600k,125,Raptor Lake Refresh,Raptor Cove / Gracemont,Intel UHD Graphics 770
+e1349e21-4451-45b8-ac9b-f1b44457fb97,LGA 1150,cpu-i5-4460,84,Haswell,Haswell,Intel HD Graphics 4600
+a35f20cb-82a9-49e3-b4a1-00ae22467f64,LGA 1150,cpu-i5-4590,84,Haswell Refresh,Haswell Refresh,Intel HD Graphics 4600
+c10315ba-abf2-4d45-98b7-43b321f9861c,LGA 1150,cpu-i5-4690,84,Haswell Refresh,Haswell,Intel HD Graphics 4600
+fbdbb84d-28f7-4e7e-afca-a24a848ee5c7,LGA 1150,cpu-i5-4690,84,Haswell,Haswell,Intel HD Graphics 4600
+1caf4db8-ecaf-4067-b567-8aa0ad133980,LGA 1150,cpu-i5-4690k,88,Haswell Refresh,Haswell,Intel HD Graphics 4600
+8b3369aa-e320-4777-ba00-61cc17ec5bac,LGA 1151,cpu-i5-6400,65,Skylake,Skylake,Intel HD Graphics 530
+f3142c81-331a-4117-b394-6206e39d789e,LGA 1151,cpu-i5-6500,65,Skylake,Skylake,Intel HD Graphics 530
+f1c3343b-8ea7-4a0c-9166-eaee8fc8d313,LGA 1151,cpu-i5-6600,65,Skylake,Skylake,Intel HD Graphics 530
+688d44d2-2880-4470-94b3-48a3adb70dcf,LGA 1151,cpu-i5-6600k,91,Skylake,Skylake,Intel HD Graphics 530
+222d95ca-323a-424a-8851-458549bf8771,LGA 1151,cpu-i5-7400,65,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+aae12377-27f2-4a1d-89fc-c86e3556e79e,LGA 1151,cpu-i5-7500,65,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+1c972ff9-5284-4a30-b90c-cc51c9e1bce6,LGA 1151,cpu-i5-7500,65,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+bba255ea-d82d-4cfd-a74b-fbce700520ba,LGA 1151,cpu-i5-7600,65,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+b118e697-2205-4c0c-b124-5aa24e9adc33,LGA 1151,cpu-i5-7600,65,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+65d71712-5992-4183-8801-83ea0853e677,LGA 1151,cpu-i5-7600k,91,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+04ee90ac-3af8-453e-afcb-1e0172871e42,LGA 1151,cpu-i5-8400,65,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+3a6ddea6-2e33-4eb9-9154-b0f5f93ac3aa,LGA 1151,cpu-i5-8500,65,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+acea06d7-82cb-496f-9ee6-172c9105d86a,LGA 1151,cpu-i5-8500,65,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+dd189a32-3a7b-4c4f-b1e5-2790593ce27f,LGA 1151,cpu-i5-8500t,35,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+f6b68476-baa6-4789-ba01-e34cb34567b3,LGA 1151,cpu-i5-9400f,65,Coffee Lake Refresh,Coffee Lake Refresh,
+abbabb54-67d1-46f3-b43e-6ca80c844001,LGA 1151,cpu-i5-9400f,65,Coffee Lake,Coffee Lake Refresh,
+270489aa-e7db-49f2-bfbe-0e122b4fb093,LGA 1151,cpu-i5-9600k,95,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+cef1cc38-a03c-4e5c-8222-6d103934e291,LGA 1151,cpu-i5-9600k,95,Coffee Lake,Coffee Lake Refresh,Intel UHD Graphics 630
+c3be1736-fa24-4af3-9c56-3c6fb9761fef,LGA 1151,cpu-i5-8400t,35,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+ec460ae9-d125-4d92-ac76-87645aedf616,LGA 1200,cpu-i7-10700,65,Comet Lake,Comet Lake,Intel UHD Graphics 630
+6233c260-d628-42bf-922b-fdfec2f22938,LGA 1200,cpu-i7-10700k,125,Comet Lake,Comet Lake,Intel UHD Graphics 630
+8d8b2fcb-8a7b-4355-9235-b90ee7d0416d,LGA 1200,cpu-i7-11700k,125,Rocket Lake,Cypress Cove,Intel UHD Graphics 750
+868feebe-9c5d-47c2-b0e9-4aa78708b574,LGA 1700,cpu-i7-12700,65,Alder Lake,Alder Lake-S,Intel UHD Graphics 770
+41a8238b-049f-46db-a304-0c8ece1a8d73,LGA 1700,cpu-i7-12700k,125,Alder Lake,Golden Cove / Gracemont,Intel UHD 770
+ef051311-c91d-425d-a91c-585ea31b63fd,LGA 1700,cpu-i7-12700kf,125,Alder Lake,Golden Cove / Gracemont,
+28155df9-8c91-4150-8786-96b8c54c309c,LGA 1700,cpu-i7-13700k,125,Raptor Lake Refresh,Raptor Cove / Gracemont,Intel UHD Graphics 770
+622e7110-ebf4-4040-93f6-5b37e82ff02e,LGA 1700,cpu-i7-14700k,125,Raptor Lake Refresh,Raptor Cove / Gracemont,Intel UHD 770
+402c2508-a75c-4f4d-9d09-778349ae72bb,LGA 1700,cpu-i7-14700kf,125,Raptor Lake Refresh,Raptor Cove / Gracemont,
+789b238e-e475-43ec-b19f-e983837788c9,LGA 1150,cpu-i7-4770,84,Haswell,Haswell,Intel HD Graphics 4600
+7272e5f1-7e89-41a9-a45d-d4ff55e48d1e,LGA 1150,cpu-i7-4770k,84,Haswell,Haswell,Intel HD Graphics 4600
+571a3898-fab2-4596-83fc-c37d0c7257de,LGA 1150,cpu-i7-4770k,84,Haswell,Haswell,Intel HD Graphics 4600
+38950b3d-4b1e-4d07-a3dc-105c256d5327,LGA 1150,cpu-i7-4790,84,Haswell,Haswell,Intel HD Graphics 4600
+216c864a-93a8-4834-8c02-00768e900109,LGA 1150,cpu-i7-4790k,88,Haswell Refresh,Haswell,Intel HD Graphics 4600
+69d0fa11-ceff-43ac-9e1f-611b9e9286b0,LGA 2011-3,cpu-i7-5820k,140,Haswell E,Haswell-E,
+c2933afd-f5c7-4c46-aab4-37da272972e0,LGA 1151,cpu-i7-6700,65,Skylake,Skylake,Intel HD Graphics 530
+2c54d002-b785-4e74-943d-e7288d840108,LGA 1151,cpu-i7-6700,65,Skylake,Skylake,Intel HD Graphics 530
+15af1312-b8a1-4790-bda1-06a408ffa51a,LGA 1151,cpu-i7-6700k,91,Skylake,Skylake-S,Intel HD Graphics 530
+d879b11a-cc6c-488e-bfa8-9bab0eb1959d,LGA 1151,cpu-i7-6700k,91,Skylake,Skylake,Intel HD Graphics 530
+5d09089e-4e1d-4498-9b3f-e4f67f752aa7,LGA 2011-3,cpu-i7-6800k,140,Broadwell E,Broadwell-E,
+abb105be-38f4-44d8-a670-c6e93935b938,LGA 2011-3,cpu-i7-6800k,140,Broadwell E,Broadwell-E,
+4e6f82c0-c099-4640-95b3-9d3266e9886a,LGA 1151,cpu-i7-7700,65,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+31a90a7c-fc8f-4317-a617-806bd1f55b7c,LGA 1151,cpu-i7-7700,65,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+324e7435-69f1-4a38-81b0-e671b83b3707,LGA 1151,cpu-i7-7700k,91,Kaby Lake,Kaby Lake,Intel HD Graphics 630
+31fc5960-2957-41b4-b592-3565bc9b5aea,LGA 1151,cpu-i7-8700,65,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+e4385f8f-8c55-4b4d-a10d-d457897d2062,LGA 1151,cpu-i7-8700k,95,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+8f887239-9d8c-4991-ab07-f9d7dda9cf81,LGA 1151,cpu-i7-8700k,95,Coffee Lake,Coffee Lake,Intel UHD Graphics 630
+56d6e30f-ad21-4435-a1e6-9cc613083c37,LGA 1151,cpu-i7-9700,65,Coffee Lake Refresh,Coffee Lake Refresh,Intel HD Graphics 630
+d991d8bb-9681-4308-8c42-efdc003a84cd,LGA 1151,cpu-i7-9700k,95,Coffee Lake,Coffee Lake Refresh,Intel UHD Graphics 630
+3e340505-fece-4bef-9762-866805e51037,LGA 1151,cpu-i7-9700k,95,Coffee Lake,Coffee Lake Refresh,Intel UHD Graphics 630
+a0535313-5457-4b3a-8ff3-a7550e458406,LGA 1700,cpu-i9-12900k,125,Alder Lake,Golden Cove / Gracemont,Intel UHD 770
+045802be-240a-4bce-9e67-2722f885e671,LGA 1700,cpu-i9-13900k,125,Raptor Lake Refresh,Raptor Cove / Gracemont,Intel UHD Graphics 770
+77b34328-7f21-480e-8293-c9f24b25564c,LGA 1151,cpu-i9-9900k,95,Coffee Lake Refresh,Coffee Lake Refresh,Intel UHD Graphics 630
+e80823a0-6dd5-47d0-b69b-852e92acf964,LGA 1700,cpu-i9-14900k,125,Raptor Lake Refresh,Raptor Cove / Gracemont,Intel UHD Graphics 770
+536e31d4-f1a4-4936-897a-8866bcfb01e6,LGA 1700,cpu-i9-14900kf,125,Raptor Lake Refresh,Raptor Cove / Gracemont,
+f8dce6ce-17aa-426d-a513-3d4c0136f180,LGA 1151,cpu-i9-9900k,95,Coffee Lake,Coffee Lake Refresh,Intel UHD Graphics 630
+d57ff10c-517c-4e94-acba-36b52dae0898,LGA 1150,cpu-xeon-e3-1230-v3,80,Haswell,Haswell-WS,
+94839eda-ee77-49d2-897c-c216fcc87911,LGA 1150,cpu-xeon-e3-1230-v3,80,Haswell,Haswell-WS,

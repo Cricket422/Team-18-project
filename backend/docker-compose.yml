@@ -1,0 +1,48 @@
+# The database and the backend, for running the site on your own computer.
+#
+#   docker compose up -d --build   start both (the first start builds the app and loads the data: a few minutes)
+#   docker compose up -d db        start only the database (when you run the backend from IntelliJ instead)
+#   docker compose down            stop them (data is kept)
+#   docker compose down -v         stop them and delete the data (next "up" reloads from docker/initdb)
+#
+# Then open http://localhost:8080/index.html. The backend also serves the website/ folder,
+# so changes to the website show after a browser refresh (no rebuild needed).
+# The API's defaults in application.properties already match this database (user web_app, password change-me).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hardware-db
+    environment:
+      POSTGRES_DB: hardware
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+      - hardware-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d hardware"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    container_name: hardware-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/hardware
+      DB_USER: web_app
+      DB_PASSWORD: change-me
+      WEBSITE_DIR: /website/
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../website:/website:ro
+    restart: on-failure
+
+volumes:
+  hardware-db-data:

@@ -1,16 +1,124 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
-    <link rel="stylesheet" href="CSS/bootstrap.min.css">
-    <script src="js/bootstrap.min.js"></script>
-  </head>
+<head>
+<script src="js/script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Users</title>
+<link rel="stylesheet" href="CSS/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+<script src="js/JQuery.js"></script>
+<script src="js/bootstrap.min.js"></script>
+</head>
+
 <body>
+<p id="nav"></p>
+<br><br><br><br><br><br>
 
-<h1>this is the super scary admin page!</h1>
-<p>you will delete someones account for fun here</p>
+<div class ="container">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+        <h2>Admin Nav</h2>
+        <hr class="my-4" />
+        <a href="admin-users.html" type="button" class="btn btn-info" style="color: white;">Manage Users</a><br><br>
+        <a href="admin-hard-software.html" type="button" class="btn btn-info" style="color: white;">Manage Hardware and Software</a><br><br>
+        <a href="admin-feedback.html" type="button" class="btn btn-info" style="color: white;">View Feedback</a><br>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+        <h2>Welcome to User Management</h2>
+        <hr class="my-4" />
+        <p>
+        the admin panel is where you can manage users, hardware and view feedback from users. 
+        please use the navigation on the left to access the different sections of the admin panel. 
+        please be careful when deleting users or hardware as this action is permanent and cannot be undone. 
+        if you have any questions or concerns please contact the site administrator.
+        </p>
+      </div>
+    </div>
+  </div>
 
+  <br><br><br>
+
+  <div class="col-md-12">
+    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);">
+      <p>DEV NOTE: action button should lead to small window that takes you to delete user</p>
+      <input class="form-control" id="myInput" type="text" placeholder="Search..">
+      <br>
+
+      <table class="table table-sm table_custom">
+      <thead>
+      <tr>
+      <th scope="col">#</th>
+      <th scope="col">First</th>
+      <th scope="col">Last</th>
+      <th scope="col">Handle</th>
+      <th scope="col">Action</th>
+      </tr>
+      </thead>
+
+      <tbody id="UsersTable">
+      <tr>
+      <th scope="row">1</th>
+      <td>Mark</td>
+      <td>Otto</td>
+      <td>@mdo</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@mdo">#</button></td>
+      </tr>
+
+      <tr>
+      <th scope="row">2</th>
+      <td>Jacob</td>
+      <td>Thornton</td>
+      <td>@fat</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@fat">#</button></td>
+      </tr>
+
+      <tr>
+      <th scope="row">3</th>
+      <td>John</td>
+      <td>Doe</td>
+      <td>@social</td>
+      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@social">#</button></td>
+      </tr>
+
+      </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="usersModal" tabindex="-1" aria-labelledby="usersModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="usersModalLabel">User Actions</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>What would you like to do with this user?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger">Delete User</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <script>
+$(document).ready(function(){
+  $("#myInput").on("keyup", function() {
+    var value = $(this).val().toLowerCase();
+    $("#UsersTable tr").filter(function() {
+      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+    });
+  });
+});
+</script>
+
+<p id="footer"></p>
 </body>
 </html>

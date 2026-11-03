@@ -1,0 +1,30 @@
+package com.groupproject.hardwareapi.dao;
+
+import org.junit.jupiter.api.BeforeEach;
+
+/** Runs the shared audit-log checks against {@link InMemoryAuditDao}. */
+class InMemoryAuditDaoTest extends AuditDaoContractTest {
+
+    private AuditDao dao;
+    private long nextUser = 1;
+
+    @BeforeEach
+    void setUp() {
+        dao = new InMemoryAuditDao();
+    }
+
+    @Override
+    protected AuditDao dao() {
+        return dao;
+    }
+
+    @Override
+    protected long newAdmin() {
+        return nextUser++;
+    }
+
+    @Override
+    protected long newUser() {
+        return nextUser++;
+    }
+}

@@ -1,0 +1,186 @@
+app_name,app_id
+Google Chrome,1
+Microsoft Edge,2
+Mozilla Firefox,3
+Safari,4
+Opera,5
+Brave,6
+Microsoft Word,7
+Microsoft Excel,8
+Microsoft PowerPoint,9
+Microsoft Outlook,10
+Microsoft OneNote,11
+Google Docs,12
+Google Sheets,13
+Google Slides,14
+LibreOffice,15
+"Apple iWork (Pages, Numbers, Keynote)",16
+Notion,17
+Evernote,18
+Adobe Acrobat Reader,19
+Grammarly,20
+Zoom,21
+Microsoft Teams,22
+Slack,23
+Discord,24
+WhatsApp Desktop,25
+Telegram Desktop,26
+Google Meet,27
+Mozilla Thunderbird,28
+Cisco Webex,29
+Microsoft OneDrive,30
+Google Drive for desktop,31
+Dropbox,32
+iCloud,33
+ChatGPT,34
+Claude,35
+Microsoft Copilot,36
+Google Gemini,37
+Perplexity,38
+Spotify,39
+VLC Media Player,40
+Netflix,41
+Windows Media Player,42
+Audacity,43
+OBS Studio,44
+HandBrake,45
+Adobe Photoshop,46
+Adobe Premiere Pro,47
+Adobe After Effects,48
+Adobe Lightroom Classic,49
+Adobe InDesign,50
+Canva,51
+Figma,52
+Blender,53
+DaVinci Resolve,54
+Final Cut Pro,55
+CapCut,56
+Paint.NET,57
+Visual Studio Code,58
+Visual Studio,59
+Git / GitHub Desktop,60
+IntelliJ IDEA,61
+PyCharm,62
+Xcode,63
+Android Studio,64
+Docker Desktop,65
+Notepad++,66
+Postman,67
+Cursor,68
+Steam,69
+Epic Games Launcher,70
+Xbox app,71
+EA app,72
+Minecraft (Java Edition),73
+Roblox,74
+Fortnite,75
+League of Legends,76
+Counter-Strike 2,77
+7-Zip,78
+WinRAR,79
+Malwarebytes,80
+Microsoft Defender,81
+Norton Antivirus,82
+1Password,83
+TeamViewer,84
+AnyDesk,85
+NordVPN,86
+Microsoft PowerToys,87
+AutoCAD,88
+Salesforce,89
+QuickBooks,90
+Trello,91
+Asana,92
+Valorant,93
+Grand Theft Auto V (Enhanced),94
+Cyberpunk 2077,95
+Baldur's Gate 3,96
+Dota 2,97
+Apex Legends,98
+Call of Duty (Black Ops 7 / Warzone),99
+Rocket League,100
+Overwatch 2,101
+Elden Ring,102
+The Sims 4,103
+EA Sports FC 26,104
+PUBG: Battlegrounds,105
+Marvel Rivals,106
+Helldivers 2,107
+Genshin Impact,108
+Stardew Valley,109
+Rainbow Six Siege X,110
+Microsoft Flight Simulator 2024,111
+NVIDIA App,112
+AMD Software: Adrenalin Edition,113
+MSI Afterburner,114
+Logitech G HUB,115
+Razer Synapse,116
+CPU-Z,117
+HWiNFO,118
+Unreal Engine 5,119
+Unity,120
+Autodesk Maya,121
+Autodesk 3ds Max,122
+Cinema 4D,123
+ZBrush,124
+SketchUp,125
+Autodesk Fusion,126
+SOLIDWORKS,127
+Autodesk Revit,128
+Krita,129
+Clip Studio Paint,130
+Adobe Express,131
+Adobe Lightroom (desktop),132
+Shotcut,133
+Kdenlive,134
+Ableton Live,135
+FL Studio,136
+Logic Pro,137
+GarageBand,138
+Adobe Audition,139
+REAPER,140
+Steinberg Cubase,141
+LM Studio,142
+Ollama,143
+ComfyUI,144
+GitHub Copilot,145
+Python,146
+Node.js,147
+Eclipse IDE,148
+Sublime Text,149
+Anaconda / Jupyter,150
+RStudio,151
+MATLAB,152
+Windows Subsystem for Linux (WSL),153
+Oracle VirtualBox,154
+VMware Workstation Pro,155
+Windows Terminal,156
+Tableau Desktop,157
+Power BI Desktop,158
+Obsidian,159
+Todoist,160
+Microsoft To Do,161
+Microsoft Visio,162
+Microsoft Access,163
+Microsoft Project,164
+Miro,165
+Airtable,166
+monday.com,167
+ClickUp,168
+Zotero,169
+Calibre,170
+YouTube,171
+Plex Media Server,172
+Kodi,173
+Amazon Prime Video,174
+Disney+,175
+Audible,176
+Facebook Messenger,177
+Proton Mail,178
+Bitdefender,179
+McAfee,180
+ExpressVPN,181
+Proton VPN,182
+KeePassXC,183
+Macrium Reflect,184
+Everything (voidtools),185

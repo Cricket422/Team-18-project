@@ -1,0 +1,505 @@
+# Hardware recommendation API
+
+Spring Boot REST API for the website. It reads the `catalogue` schema built by the data pipeline and answers the group's queries Q1–Q4 over HTTP. It also lets users look up a stand-alone CPU or graphics card, check it against software, and get upgrade suggestions for a computer.
+
+## Running it
+
+**Only working on the website?** Use [Option D](#option-d-everything-in-docker-no-java-or-ide): it needs only Docker Desktop, no Java or IDE.
+
+To work on the backend itself you need Java 17 or newer. Open the folder in IntelliJ using **File → Open**, then select `pom.xml` and choose **Open as Project**. IntelliJ downloads the dependencies itself.
+
+Whichever option you use, the backend also serves the group's `website/` folder, so the site is at **http://localhost:8080/index.html**. Open the pages there (not as files), so they share an address with the API and logins work. Edits to the website show after a browser refresh. The folder is set by `spring.web.resources.static-locations` in `application.properties`.
+
+### Option A: no database (sample data)
+
+The `in-memory` profile serves 8 real computers, 8 real apps and every CPU and GPU (430 parts) from `src/main/resources/sample-catalogue.json`. It's useful for frontend work.
+
+In IntelliJ, open the run configuration for `HardwareApiApplication` and set **Active profiles** to `in-memory`. Or from a terminal:
+
+```sh
+mvn spring-boot:run -Dspring-boot.run.profiles=in-memory
+```
+
+### Option B: real data in Docker (recommended)
+
+With Docker Desktop running, open a terminal in this folder. In IntelliJ that's the **Terminal** tab at the bottom. Then run:
+
+```sh
+docker compose up -d db
+```
+
+This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, and 35,150 verdicts, plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
+
+| Command | What it does |
+|---|---|
+| `docker compose down` | Stop the database (and the backend, if it's running in Docker). The data is kept. |
+| `docker compose down -v` | Stop it and delete the data. The next `up` loads everything again. |
+| `python3 tools/export_load_csvs.py path/to/hardware.db` (on Windows, `python` instead of `python3`) | Refresh `docker/initdb/load/*.csv` after the pipeline produces a new `hardware.db`. Then either run `down -v` and `up -d` (which also resets accounts and feedback), or the next command. |
+| `docker compose exec db sh /docker-entrypoint-initdb.d/03a_run_load.sh` | Load the refreshed catalogue into the running database, keeping accounts, saved items, feedback and hardware submissions. |
+
+The database is at `localhost:5432`, in a database called `hardware`. The admin login is `postgres` / `postgres`, which works in tools like pgAdmin or IntelliJ's Database panel. The API uses the read-only `web_app` login.
+
+If the database doesn't load, run `docker compose logs db` to see why. If the log says "permission denied" (Mac or Linux), run `chmod -R a+rX docker`. Then run `docker compose down -v`, followed by `docker compose up -d db`.
+
+**On Windows:** run commands one at a time rather than joining them with `&&`, because Windows PowerShell 5.1 (the default in IntelliJ's Terminal) doesn't support it. Docker Desktop needs WSL 2, which its installer sets up.
+
+If `docker compose up` says port 5432 is already in use, another PostgreSQL is running on your computer. Stop it, or change the left-hand port in `docker-compose.yml` (for example `"5433:5432"`) and set `DB_URL` to match.
+
+### Option C: your own PostgreSQL
+
+1. Set up the database with the group's `database/` scripts (see that folder's README). The API connects as the read-only `web_app` login.
+2. Run the app with these environment variables set. In IntelliJ, put them in the run configuration under **Environment variables**.
+
+| Variable | Default |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/hardware` |
+| `DB_USER` | `web_app` |
+| `DB_PASSWORD` | `change-me` |
+| `CORS_ORIGINS` | `http://localhost:3000,http://localhost:5173` (the website's address) |
+
+### Option D: everything in Docker (no Java or IDE)
+
+For working on the website: Docker builds and runs the backend as well as the database, so the only thing to install is [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+1. Install Docker Desktop and start it.
+2. Get the project from GitHub (GitHub Desktop, or `git clone`), on the `main` branch.
+3. Open a terminal in the `backend` folder (Mac: Terminal; Windows: PowerShell) and run:
+
+```sh
+docker compose up -d --build
+```
+
+The first time takes a few minutes: it downloads Java and the libraries, builds the backend and loads the data. After that it starts in seconds. When `docker compose ps` shows both `hardware-db` and `hardware-api` running, open **http://localhost:8080/index.html**.
+
+| Command | What it does |
+|---|---|
+| `docker compose up -d --build` | Start both. Run it again after pulling backend changes, to rebuild the backend. |
+| `docker compose logs app` | The backend's log, if a page shows errors or nothing loads. |
+| `docker compose down` | Stop both. The data is kept. |
+
+- **Website changes need no rebuild**: the `website/` folder is shared with the container, so save and refresh.
+- **Port 8080 or 5432 in use?** Something else (often another copy of the backend, or IntelliJ running it) is using it. Stop that first.
+- **Backend developers** running the app from IntelliJ start only the database with `docker compose up -d db`, so the two don't fight over port 8080.
+
+When it's running:
+
+- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+  - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
+  - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
+- **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
+
+## Endpoints
+
+Errors use the standard "problem details" JSON, with `status`, `detail` and, for validation errors, an `errors` list. An empty array `[]` is a normal answer that means nothing matched.
+
+### `POST /api/recommendations/by-software`: computers that run all of these apps (Q1)
+
+```json
+{ "apps": ["Microsoft Flight Simulator 2024", "DaVinci Resolve"], "limit": 5 }
+```
+```json
+[
+  { "computerId": "C022", "brand": "Alienware", "model": "m18 R2 (i9-14900HX, RTX 4090 Laptop 16 GB, 32 GB, 2 TB)",
+    "year": 2024, "formFactor": "laptop", "os": "Windows", "appsAtRecommended": 1 }
+]
+```
+
+The real response lists up to `limit` computers; one is shown here.
+
+- App names must match `GET /api/applications` exactly. Unknown names give a **400** that lists them in `unknownApps`.
+- Duplicate names and extra spaces are removed before searching.
+- Results are sorted with the most apps at the recommended spec first, then the newest. `limit` is 1–50 and defaults to 5.
+
+### `POST /api/recommendations/by-hardware`: computers matching filters (Q4)
+
+```json
+{ "brands": ["Dell", "HP"], "oses": ["Windows"], "formFactors": ["laptop"], "minRamGb": 16,
+  "minStorageGb": 512, "storageTypes": ["SSD", "NVMe SSD"], "minDisplayIn": 13, "maxDisplayIn": 14.5,
+  "minBatteryWh": 50, "ports": ["usb-c", "hdmi"], "minWifi": "Wi-Fi 6", "minBluetooth": 5.0, "limit": 5 }
+```
+
+Every field is optional. Leaving a field out means "no preference", so `{}` returns the newest computers, and a request with only the original four filters works exactly as before.
+
+| Filter | Accepts | Notes |
+|---|---|---|
+| `oses` | `Windows`, `macOS` | |
+| `formFactors` | `laptop`, `desktop` | |
+| `minRamGb`, `minStorageGb` | a number of GB | |
+| `storageTypes` | `SSD`, `NVMe SSD`, `eMMC`, `UFS`, `HDD`, `Fusion Drive` | matches any of them |
+| `minDisplayIn`, `maxDisplayIn` | inches | **400** if min is more than max. Leaves out desktops with no screen (all-in-ones like the iMac stay in). |
+| `minBatteryWh` | watt-hours | Battery **capacity**, which every maker states the same way. The makers' "up to N hours" claims are measured differently, so they're returned for display but not filtered on. Leaves out desktops. |
+| `ports` | `usb-c`, `thunderbolt`, `usb-a`, `hdmi`, `displayport`, `ethernet`, `sd-card`, `headphone` | "Must have": every port listed must be there at least once. `thunderbolt` means Thunderbolt or USB4. |
+| `minWifi` | `Wi-Fi 4`, `Wi-Fi 5`, `Wi-Fi 6`, `Wi-Fi 6E`, `Wi-Fi 7` | "At least": `Wi-Fi 6` also matches 6E and 7. Computers without Wi-Fi are left out. |
+| `minBluetooth` | a version, e.g. `5.0` | "At least". |
+
+Each result has `computerId, brand, model, year, formFactor, os, ramGb, ramUpgrade, storageGb, storageType` and `features`:
+
+```json
+{ "features": { "displayIn": 14.2, "batteryWh": 72.4, "batteryClaimedHours": 24,
+    "ports": { "usbC": 3, "thunderbolt": 3, "usbA": 0, "hdmi": 1, "displayPort": 0, "ethernet": 0, "sdCard": 1, "headphone": 1 },
+    "wifi": "Wi-Fi 6E", "bluetooth": 5.3, "confidence": "high" } }
+```
+
+`displayIn`, `batteryWh`, `batteryClaimedHours`, `wifi` and `bluetooth` are `null` when the computer doesn't have that (or the maker publishes no battery claim). `confidence` says how sure the data is (see *Screen, battery, ports and wireless data* below).
+
+### `GET /api/computers/{id}`: one computer's full specs
+
+The same fields as a search result, for one computer (including retired ones). An unknown id gives **404**.
+
+### `GET /api/computers/{id}/apps?includeLinux=false&limit=5`: apps that run on a computer (Q2)
+
+Returns the best verdicts first. With `includeLinux=true`, Linux verdicts are added after the native ones. An unknown id gives **404**.
+
+### `GET /api/computers/{id}/compatibility?app=Blender`: does this app run, and what fails if not (Q3)
+
+```json
+{ "computerId": "C063", "appName": "Microsoft Flight Simulator 2024", "verdict": "Fails minimum",
+  "detail": "RAM 8 GB < 16 GB; CPU score 9500 < 10689; GPU score 1224 < 9636", "upgradePath": "Possibly",
+  "issues": [ { "issueType": "fail", "component": "ram", "problem": "RAM 8 GB < 16 GB",
+                "required": "16 GB", "computerHas": "8 GB", "upgradePossible": "Yes",
+                "upgradeNote": "Add RAM to reach 16 GB (4 DIMM slots, max 64 GB)" } ] }
+```
+
+The real response has one entry in `issues` for each failing part (here also `cpu` and `gpu`); one is shown.
+
+### `GET /api/applications?category=Gaming`: apps for the software picker
+
+Returns `[ { "appId": 69, "appName": "Steam", "category": "Gaming" }, ... ]`, sorted by category and then name. Leave out `category` to get all apps.
+
+### CPUs and GPUs on their own
+
+These use two tables the pipeline adds: `component` (499 CPUs and GPUs with PassMark scores, including popular older parts back to about 2011) and `part_requirement` (each app's CPU and GPU requirements as numbers, per OS). Part IDs are built from the name, such as `gpu-rtx-3060` or `cpu-i5-8500`, so they stay the same when the data is rebuilt.
+
+### `GET /api/components?q=rtx 3060&type=gpu&limit=10`: find a part
+
+Every word must appear in the part's name, so `rtx 3060`, `i5 8500` and `ryzen 5 3600` all work. Exact matches come first, then shorter names. `type` (`cpu` or `gpu`) is optional, and `limit` is 1–50.
+
+```json
+[ { "componentId": "gpu-rtx-3060", "componentType": "gpu", "name": "GeForce RTX 3060", "brand": "NVIDIA",
+    "segment": "Discrete", "score": 16886, "cores": null, "threads": null, "vramGb": 12.0, "integratedGpu": null } ]
+```
+
+`GET /api/components/{id}` returns one part, or **404**.
+
+`GET /api/components/all?type=cpu` returns every part (about 500, so there's no paging) for a pick-from-a-list menu: CPUs before GPUs, then by brand, then by name. `type` is optional (`cpu` or `gpu`); anything else is a **400**.
+
+### `GET /api/components/{id}/software?os=Windows&app=Blender&app=Steam`: how a part does with software
+
+Leave out `app` to check every app. `os` is `Windows` (the default), `macOS` or `Linux`. The response has the part, a `summary` count for each verdict, and one entry for each app:
+
+```json
+{ "appName": "Microsoft Flight Simulator 2024", "verdict": "Below minimum",
+  "minimum": "Radeon RX 5700 or GeForce GTX 970", "minScore": 9636, "minVramGb": 4.0,
+  "reasons": ["G3D Mark 1224 is below the minimum of 9636 (Radeon RX 5700 or GeForce GTX 970)"],
+  "caveats": [], "notChecked": [] }
+```
+
+| Verdict | Meaning |
+|---|---|
+| Meets recommended / Meets minimum | Compared against the vendor's numbers |
+| Below minimum | `reasons` says why: score, cores, video memory or Apple silicon |
+| No specific requirement | The vendor gives nothing scoreable for this part (e.g. "Pentium 4 or newer") |
+| Can't tell | The minimum names a family ("Core i5"), not a model |
+| Runs in browser / Not available on this OS | From the app's availability on that OS |
+
+A part on its own can't show everything. AVX2, clock speed, DirectX or OpenGL level, RAM and storage are listed under `notChecked` instead of being guessed. The rules are the pipeline's own (`validation/run_verdicts_v2.py`), limited to one part. Across the full data, they agree with the pipeline's computer verdicts on every CPU and GPU score failure.
+
+### `GET /api/computers/{id}/upgrades?app=…&target=minimum&limit=5`: what to upgrade
+
+`target` is `minimum` (just run it) or `recommended` (run it well). For the CPU and the GPU separately, the response says whether the part falls short, whether it can be swapped (`Yes`, `Possibly`, `No` or `Not needed`), the computer's own upgrade note, and `suggestions`:
+
+- **Least powerful part that's enough first,** so users don't overbuy.
+- **GPUs:** desktop graphics cards only, with enough video memory. There are none when graphics are built in (all laptops). A note like "Low-profile PCIe cards only" is passed on, because size can't be checked.
+- **CPUs:** none when soldered. For socketed Intel desktops, only the generations the socket takes, read from notes like "Socketed: LGA1151 (Intel 8th–9th gen)".
+- **`otherIssues`** lists anything else that fails today (RAM, storage, OS version), with its own upgrade note.
+
+If the app has no version for the computer's OS, or only runs in a browser, `message` explains this and `parts` is empty.
+
+## Security and logins
+
+Spring Security sits in front of every request (`config/SecurityConfig`):
+
+| Path | Who can call it |
+|---|---|
+| `/api/admin/**` | Admins only (`role = 'admin'` in `app.user_account`) |
+| `/api/me/**` | Anyone logged in |
+| Everything else (catalogue, recommendations, parts, `/api/auth/**`, Swagger, test page) | Anyone |
+
+- **Logins use a session.** After logging in, the browser holds only a random session ID in the `JSESSIONID` cookie. It's `HttpOnly` (page scripts can't read it) and `SameSite=Lax` (not sent on requests other websites start). Set `SESSION_COOKIE_SECURE=true` once the site uses HTTPS.
+- **Passwords are hashed with BCrypt** (salted and deliberately slow), so the database never holds a password.
+- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE. The read-only recommendation POSTs don't need it.
+- **Frontends on another address** (e.g. `localhost:5173`) must call `fetch(url, { credentials: "include" })` so the cookie is sent, and be listed in `api.cors.allowed-origins`.
+- **Security errors are JSON** like every other error: **401** = not logged in, **403** = not allowed, or the CSRF token is missing or wrong.
+
+### Accounts
+
+| Request | What it does |
+|---|---|
+| `GET /api/auth/csrf` | A CSRF token (see above). |
+| `POST /api/auth/register` | Body `{"email", "password", "displayName"}`. Creates the account and logs in: **201** with the account. **400** lists every invalid field; **409** if the email already has an account (any upper/lower case). |
+| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
+| `GET /api/me` | The logged-in account, or **401**. |
+| `PATCH /api/me` | Body `{"displayName"}`. **200** with the updated account. |
+| `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token, and the account is logged out in every other browser. |
+| `DELETE /api/me` | Body `{"password"}`. Closes the account and logs out: **204**; **400** if the password is wrong. |
+| `POST /api/auth/logout` | Ends the session: **204**. |
+
+Every POST here needs the CSRF token. An account looks like this (never the password or its hash):
+
+```json
+{"userId": 2, "email": "sam@example.com", "displayName": "Sam", "role": "user",
+ "createdAt": "2026-10-30T11:26:28.588785Z", "lastLoginAt": "2026-10-30T11:26:35.499343Z",
+ "mustChangePassword": false}
+```
+
+- **Passwords:** 10 to 72 characters (and at most 72 bytes, BCrypt's limit). Length beats complexity rules, so there are no "must contain a symbol" rules.
+- **Emails** are stored in lower case, with spaces around them removed.
+- **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
+- **Temporary passwords:** after an admin resets a password, logging in returns `"mustChangePassword": true`. Until the user chooses a new password (`POST /api/me/password`, with the temporary one as `currentPassword`), every other `/api/me` request gets **403** with `"passwordChangeRequired": true`, so the frontend can send them to a "choose a new password" page.
+- **Logins can be ended from elsewhere:** changing your password, or an admin suspending you, resetting your password, or changing your role or email, ends your other logins (their next request gets **401**). Each account records a `sessions_valid_from` time, and every `/api/me` and `/api/admin` request checks its login started after it.
+- **Closing an account** sets `is_active = false` instead of deleting the row, so feedback it sent stays intact and the email can't be re-registered by someone else. It can't log in again, and any other browser still logged in to it gets **401** on its next request.
+- **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
+- **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
+
+### My computers and my software
+
+Saved items for the logged-in user (`app.user_computer` and `app.user_app`). All need a login, and changes need the CSRF token.
+
+| Request | What it does |
+|---|---|
+| `GET /api/me/computers` | Your computers, the primary one first. |
+| `POST /api/me/computers` | Body `{"computerId": "C063", "nickname": "Study PC", "ramGb": 16, "storageGb": 512, "primary": true}` (only `computerId` is required). **201**. Your first computer is always primary. **400** for an unknown computer or more than 20. |
+| `GET /api/me/computers/{id}` | One of your computers. |
+| `PUT /api/me/computers/{id}` | Body `{"nickname", "ramGb", "storageGb"}`: replaces all three (leave one out to clear it). |
+| `POST /api/me/computers/{id}/primary` | Makes it your primary computer. |
+| `DELETE /api/me/computers/{id}` | **204**. If it was primary, your oldest remaining computer becomes primary. |
+| `GET /api/me/apps` | Your apps. |
+| `POST /api/me/apps` | Body `{"appName": "Blender"}` (exact name from `/api/applications`). **201**, or **200** if already saved; **400** for an unknown name. |
+| `DELETE /api/me/apps/{appId}` | **204**, or **404** if you hadn't saved it. |
+| `GET /api/me/check?computer={id}` | Checks every saved app against your primary computer (or the one given). **404** if you haven't saved a computer. |
+
+A saved computer comes back with its catalogue details. `ramGb` is the RAM it has now: your upgrade if you recorded one, otherwise `stockRamGb`.
+
+**`/api/me/check` takes your upgrades into account.** The catalogue's verdicts are for each computer as shipped. If you've recorded 16 GB of RAM in a computer that shipped with 8 GB, a "needs 16 GB" failure no longer applies. Each app shows the `stockVerdict`, the `verdict` with your upgrades, what still fails (`issues`), and what your upgrades fixed (`fixedByUpgrades`). The rules are deliberately cautious (`UpgradeAdjustments`):
+- Only RAM and storage failures with a size in GB can be fixed. A requirement for an SSD can't be, because the drive type isn't recorded.
+- If every failure is fixed, the verdict becomes "Meets minimum", never "Meets recommended", because the catalogue doesn't record recommended RAM and storage amounts.
+
+**Users only ever see their own items.** The user always comes from the session, and every SQL statement filters on `user_id`, so another user's computer ID gives **404**, the same as one that doesn't exist. The demo user Sam has the same saved computers and apps as in `06_test_data.sql`.
+
+### Feedback
+
+Anyone can send feedback; logged-in users can follow up on theirs (`app.feedback` and `app.feedback_comment`).
+
+| Request | What it does |
+|---|---|
+| `POST /api/feedback` | Body below. **201** with the stored report. Works logged in or out; needs the CSRF token either way. |
+| `GET /api/me/feedback` | Everything you've sent, newest first, with the admins' replies. Needs a login. |
+| `GET /api/me/feedback/{id}` | One report you sent, or **404** (also for someone else's). |
+
+```json
+{"category": "incorrect_result", "subject": "Flight Simulator verdict looks wrong",
+ "message": "I upgraded the GPU and it runs fine.", "computerId": "C063",
+ "appName": "Microsoft Flight Simulator 2024", "os": "Windows", "pageUrl": "http://localhost:5173/computer/C063"}
+```
+
+- **Required:** `category` (`incorrect_result`, `missing_software`, `missing_computer`, `data_error`, `website_bug`, `suggestion` or `other`), `subject` (3 to 200 characters) and `message` (up to 5000).
+- **Optional:** `computerId` and `appName` (must exist, else **400**), `os` (only with `appName`, because a verdict is for one app on one OS), `pageUrl`, and `contactEmail` for someone who isn't logged in (ignored when logged in, since the account has an email).
+- **Replies, not notes:** a report comes back with `status` (`new`, `in_review`, `resolved`, `dismissed`) and the admins' `replies`. Admins' internal notes, the priority and who it's assigned to are never sent to the sender.
+- **Flood protection:** at most 10 reports an hour per account, or per network address when logged out (**429** after that). Change it with `FEEDBACK_MAX_PER_HOUR`. The count is kept in memory, so it resets when the app restarts.
+- The demo user Sam has the same example report (with one admin reply and one internal note) as `06_test_data.sql`.
+
+### Admin: the feedback queue
+
+Admins only (anyone else gets **401** or **403**). The role is re-checked against the database on every request, so an admin who is demoted loses access straight away. Changes need the CSRF token.
+
+| Request | What it does |
+|---|---|
+| `GET /api/admin/feedback` | The queue, most urgent first (high priority, then oldest). Filters below. Returns `{"total", "limit", "offset", "items": [...]}`. |
+| `GET /api/admin/feedback/{id}` | One report with everything: the sender's email (or the contact email they left), the page they were on, replies and internal notes. |
+| `PATCH /api/admin/feedback/{id}` | Body `{"status": "resolved"}`, `{"priority": "high"}` or both. Resolving or dismissing records `resolvedAt`; reopening clears it. |
+| `PUT /api/admin/feedback/{id}/assignee` | Body `{"adminId": 1}`. **400** unless that account is an active admin. |
+| `DELETE /api/admin/feedback/{id}/assignee` | Leaves it with nobody. |
+| `POST /api/admin/feedback/{id}/comments` | Body `{"body": "Thanks, fixed.", "internal": false}`. A reply (the sender sees it) or, with `"internal": true`, a note only admins see. **201** with the whole report. |
+
+Queue filters (all optional): `status` (repeatable: `new`, `in_review`, `resolved`, `dismissed`, or `open` = new + in_review, the default, or `all`), `priority`, `category`, `assignee` (`me`, `none` or a user ID), `limit` (1 to 100, default 50) and `offset`.
+
+Each item has `feedbackId, category, subject, status, priority, sender, assignedTo, computerId, appName, os, commentCount, createdAt, updatedAt`. `sender` and `assignedTo` are `{"userId", "displayName", "email"}`; for a logged-out sender only `email` is set (and only if they left one).
+
+### Admin: users and the audit log
+
+Admins only; changes need the CSRF token.
+
+| Request | What it does |
+|---|---|
+| `GET /api/admin/users` | Accounts, oldest first. Filters: `q` (part of an email or name), `role` (`user`, `admin`), `status` (`active`, `inactive`, `all`, the default), `limit`, `offset`. Never includes password hashes. |
+| `GET /api/admin/users/{id}` | One account, how many computers and apps it has saved and feedback it has sent, and the 20 latest admin actions on it (`history`). |
+| `POST /api/admin/users/{id}/suspend` | Optional body `{"reason": "..."}`. Blocks logging in and ends their current logins. |
+| `POST /api/admin/users/{id}/reactivate` | Lets a suspended (or self-closed) account log in again. |
+| `PUT /api/admin/users/{id}/role` | Body `{"role": "admin"}` or `{"role": "user"}`. Ends their current logins, so the new role applies straight away. |
+| `POST /api/admin/users/{id}/password-reset` | Sets a random temporary password (e.g. `k7Qm-3xTa-Rp9w-Hs2E`) and returns it **once**; only its hash is stored. Ends their logins; they must choose a new password when they next log in. |
+| `PATCH /api/admin/users/{id}` | Body `{"displayName", "email"}` (either or both). **409** if the email belongs to another account. Changing the email ends their logins. |
+| `GET /api/admin/audit` | Every admin action, newest first. Filters: `userId` (actions on that account), `adminId` (actions by that admin), `limit`, `offset`. |
+
+**Rules** (breaking one gives **409** with the reason):
+- **Not on yourself.** Use your own account settings instead.
+- **Other admins can only be demoted.** Suspending, resetting the password of, or editing another admin needs their admin role removed first, so one admin can't quietly take over another's account. That step is logged too.
+- **Never the last admin.** The last active admin can't be demoted or suspended.
+- Changes that change nothing (suspending a suspended account, say) are accepted and not logged.
+
+**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password) and `account_edit` ("email old -> new"), plus the hardware actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten.
+
+### Admin: adding hardware
+
+The website can't write to the catalogue: only the data pipeline can, because it also works out which apps each computer runs. So admins propose computers here, and the pipeline adds them. An entry moves **draft → approved → imported**:
+
+1. **Draft:** `POST /api/admin/hardware` with a `HardwareEntry` (see `dto/HardwareEntry.java` for every field). Only `model` is needed to save a draft; the response lists every `issue` that would stop it being approved, e.g. `{"field": "features.batteryWh", "message": "is required"}`.
+2. **Approved:** `POST /api/admin/hardware/{id}/approve` only works with **no issues** (otherwise **422** with the list). Editing an approved entry puts it back to draft, so it has to pass again.
+3. **Export:** `GET /api/admin/hardware/export` gives a file of every approved entry that still passes. Save it in `pipeline_source/computers/submissions/` and run `python run_all.py`.
+4. **Imported:** the pipeline checks every entry again (`computers/import_submissions.py`), adds the ones that pass with new computer IDs and verdicts, and lists any it skipped with the reasons. Refresh the Docker data (see *Running it*). The website then shows those entries as `imported`, with the `computerId` each became. From then on they can't be edited or deleted; changes go through the pipeline's data.
+
+| Request | What it does |
+|---|---|
+| `GET /api/admin/hardware?status=draft` | Submissions (`draft`, `approved`, `imported` or `all`, the default), most recently changed first, each with its `issueCount`. |
+| `GET /api/admin/hardware/{id}` | One submission: the entry, its issues, who created and approved it, and `computerId` once imported. |
+| `POST /api/admin/hardware` | Save a new draft. **201**; **409** if another submission has the same model name. |
+| `PUT /api/admin/hardware/{id}` | Replace the entry (an approved one goes back to draft). **409** once imported. |
+| `POST /api/admin/hardware/{id}/approve` | Approve it. **422** with the issues if it isn't ready. |
+| `DELETE /api/admin/hardware/{id}` | Delete a draft or approved entry. **409** once imported. |
+| `GET /api/admin/hardware/export` | The file for the pipeline (`approved-YYYY-MM-DD.json`). |
+| `GET /api/admin/hardware/options` | The allowed values for the coded fields (form factors, Windows editions, upgrade codes, Wi-Fi standards...), for building a form. |
+
+**What "compliant" means** (`HardwareEntryValidator`, repeated in Python by `import_submissions.py`):
+- **Everything required is there and in range:** brand, model, year, form factor, OS (with a Windows edition and version 10 or 11, or a macOS version), CPU, boost clock, RAM, storage and its type, and a source link.
+- **The parts exist and fit together:** the CPU and GPU are in the parts database. Apple silicon only goes in Apple Macs, and Snapdragon chips only with Windows. A CPU without built-in graphics needs a separate GPU, and a separate GPU needs its memory size.
+- **Upgrades suit the form factor:** a laptop can't have a socketed CPU, a GPU slot or desktop DIMM slots. Maximum RAM can't be below the RAM fitted.
+- **Features:** laptops need a screen size, a battery and Wi-Fi; desktops have no battery. Port counts run from 0 to 20, with no more Thunderbolt ports than USB-C. There's a confidence level, and at least one source link.
+- **Nothing is duplicated:** the model isn't already in the catalogue or in another submission.
+
+Every create, edit, approval, deletion and export goes in the audit log (`GET /api/admin/audit?submissionId=…`).
+
+## Screen, battery, ports and wireless data
+
+These come from `catalogue.computer_feature`, one row per computer, kept separate so the `computer` table and everything that reads it are unchanged. The values were researched per computer from manufacturer spec sheets (Apple Tech Specs, HP QuickSpecs, Lenovo PSREF, Dell spec sheets…) and notebookcheck reviews, and a sample was then checked independently. Each row keeps its sources (`spec_source`), any caveats (`spec_notes`) and a `spec_confidence`:
+
+- **high**: the manufacturer's spec for this exact model;
+- **medium**: a reliable review, or the model comes in variants (battery size, wireless card) and the most common one was used;
+- **low**: couldn't be confirmed.
+
+The data lives in the pipeline at `pipeline_source/computers/computer_features.json` and goes through the usual route (`build_db.py` → `export_load_csvs.py` → `docker/initdb/load/computer_feature.csv`).
+
+## How it's organised
+
+Requests flow controller → service → DAO. The services and DAOs are interfaces, so Spring injects whichever implementation is active.
+
+```mermaid
+classDiagram
+    direction TB
+    class RecommendationController {
+        +bySoftware(SoftwareRecommendationRequest) List~ComputerRecommendation~
+        +byHardware(HardwareSearchRequest) List~ComputerSummary~
+    }
+    class ComputerController {
+        +appsRunningOn(String computerId, boolean includeLinux, int limit) List~AppOnComputer~
+        +compatibility(String computerId, String app) CompatibilityResult
+    }
+    class ApplicationController {
+        +list(String category) List~ApplicationSummary~
+    }
+    class RecommendationService { <<interface>> }
+    class ComputerService { <<interface>> }
+    class ApplicationService { <<interface>> }
+    class CatalogueDao {
+        <<interface>>
+        +findComputersRunningAll(List~String~ appNames, int limit)
+        +searchComputers(HardwareSearchRequest, int limit)
+        +findAppsRunningOn(String computerId, boolean includeLinux, int limit)
+        +findCompatibility(String computerId, String appName)
+        +findActiveApplications(String category)
+        +findActiveAppNames(Collection~String~)
+        +computerExists(String computerId)
+    }
+    class SqlCatalogueDao { -NamedParameterJdbcTemplate jdbc }
+    class InMemoryCatalogueDao { -sample-catalogue.json }
+    RecommendationController --> RecommendationService
+    ComputerController --> ComputerService
+    ApplicationController --> ApplicationService
+    RecommendationService <|.. RecommendationServiceImpl
+    ComputerService <|.. ComputerServiceImpl
+    ApplicationService <|.. ApplicationServiceImpl
+    RecommendationServiceImpl --> CatalogueDao
+    ComputerServiceImpl --> CatalogueDao
+    ApplicationServiceImpl --> CatalogueDao
+    CatalogueDao <|.. SqlCatalogueDao : default profile
+    CatalogueDao <|.. InMemoryCatalogueDao : in-memory profile
+```
+
+The CPU/GPU features follow the same pattern, in their own classes so the classes above are unchanged:
+
+```mermaid
+classDiagram
+    direction TB
+    class ComponentController {
+        +search(String q, String type, int limit) List~ComponentSummary~
+        +listAll(String type) List~ComponentSummary~
+        +get(String componentId) ComponentSummary
+        +software(String componentId, String os, List~String~ apps) ComponentCheck
+    }
+    class UpgradeController {
+        +upgrades(String computerId, String app, String target, int limit) UpgradeAdvice
+    }
+    class ComponentService { <<interface>> }
+    class UpgradeService { <<interface>> }
+    class PartChecks { +check(ComponentSummary, PartRequirement) AppPartCheck }
+    class ComponentDao {
+        <<interface>>
+        +searchComponents(String type, List~String~ words, int limit)
+        +listComponents(String type)
+        +findComponent(String componentId)
+        +findPartRequirements(String os, List~String~ appNames)
+        +findComputerParts(String computerId)
+        +findUpgradeCandidates(String type, List~String~ segments, int minScore, BigDecimal minVramGb, String brand)
+    }
+    ComponentController --> ComponentService
+    UpgradeController --> UpgradeService
+    ComponentService <|.. ComponentServiceImpl
+    UpgradeService <|.. UpgradeServiceImpl
+    ComponentServiceImpl --> PartChecks
+    ComponentServiceImpl --> ComponentDao
+    UpgradeServiceImpl --> ComponentDao
+    UpgradeServiceImpl --> CatalogueDao : today's verdict and issues
+    ComponentDao <|.. SqlComponentDao : default profile
+    ComponentDao <|.. InMemoryComponentDao : in-memory profile
+```
+
+| Package | Contents |
+|---|---|
+| `controller` | HTTP only: reading the request, validation, and choosing the status code |
+| `service` | Rules, for example removing duplicate app names, rejecting unknown ones, and returning 404 for missing computers |
+| `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
+| `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
+| `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`, `UserAccount`); never returned as-is |
+| `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session), `CurrentUser` (checks on every request that the account is still open, and for admin pages that it's still an admin) and `RateLimiter` (the hourly feedback limit) |
+| `exception` | Custom exceptions and `ApiExceptionHandler`, which turns them into JSON errors |
+| `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
+
+**How the SQL differs from `05_queries.sql`:** queries use `:named` JDBC parameters, and lists are sent as real `text[]` arrays. "No filter" is an empty list instead of NULL. `LIMIT` is a parameter, and `computer_id` is an extra sort key so that ties always come back in the same order.
+
+## Tests
+
+Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All Tests'**.
+
+- **`ApiEndpointsTest`** sends HTTP requests through the whole app, with the in-memory DAO. It covers every endpoint, status code and error body.
+- **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
+  - **`InMemoryCatalogueDaoTest`**, which always runs;
+  - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
+- **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
+- **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
+- **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
+- **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.
+- **`AdminUserEndpointsTest`**, **`UserDaoContractTest`** and **`AuditDaoContractTest`** (each run in memory and against PostgreSQL) cover managing users: every rule, logins ending after suspension, role changes and password resets, the temporary-password flow, unique emails and the audit log.
+- **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
+- **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
+- **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
+- **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
+
+To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.

@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API test page</title>
+<!--
+  Developer test page for the hardware API. Not the real website.
+  Served by the API itself at http://localhost:8080/test.html (src/main/resources/static/test.html),
+  so requests go to the same origin and need no CORS set-up. Plain HTML + JavaScript, no libraries.
+-->
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+    --accent: #2457c5; --accent-soft: #e8eefb; --ok: #1f7a45; --ok-soft: #e5f4ea;
+    --warn: #9a5b00; --warn-soft: #fdf1dc; --bad: #b3261e; --bad-soft: #fbe9e7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1c2027; --text: #e6e9ef; --muted: #9aa3b2; --line: #2e343e;
+      --accent: #7aa2ff; --accent-soft: #1f2a44; --ok: #6fcf97; --ok-soft: #173024;
+      --warn: #f2b65a; --warn-soft: #3a2c14; --bad: #ff8a80; --bad-soft: #3d1c1a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 20px 24px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  h3 { font-size: 14px; margin: 16px 0 8px; color: var(--muted); font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .pill { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--line); color: var(--muted); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  main { display: grid; grid-template-columns: minmax(300px, 490px) 1fr; gap: 16px; padding: 8px 24px 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 8px 16px 16px; } header { padding: 16px 16px 8px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .tab { white-space: nowrap; border: 0; background: none; padding: 8px 8px; font-size: 14px; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  input[type="search"], input[type="number"], .inline-form input[type="text"], .inline-form input[type="email"], select {
+    font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  input[type="search"] { width: 100%; }
+  input[type="number"] { width: 72px; }
+  .applist { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; padding: 4px 10px; }
+  .applist h4 { margin: 10px 0 2px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  label.check { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+  .chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 10px; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+  .group { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  button.primary { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #10141b; } }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  button.link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover, tbody tr.selected { background: var(--accent-soft); }
+  .tablewrap { overflow-x: auto; }
+  .verdict { font-size: 12px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .v-good { background: var(--ok-soft); color: var(--ok); }
+  .v-mid { background: var(--warn-soft); color: var(--warn); }
+  .v-bad { background: var(--bad-soft); color: var(--bad); }
+  .v-neutral { background: var(--line); color: var(--muted); }
+  button.secondary { font: inherit; font-size: 14px; background: var(--panel); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .partcard { border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px 8px; margin: 10px 0; }
+  .chips-row { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; font-size: 13px; }
+  .tabs { flex-wrap: wrap; }
+  .empty { color: var(--muted); padding: 12px 0; }
+  .error { background: var(--bad-soft); color: var(--bad); border-radius: 6px; padding: 10px 12px; margin: 8px 0; }
+  .muted { color: var(--muted); }
+  #details { margin-top: 16px; }
+  details.log { margin-top: 16px; }
+  details.log summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  pre { font: 12px/1.45 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; max-height: 320px; margin: 6px 0; }
+  .hidden { display: none !important; }
+  .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 8px; }
+  label.field { display: block; margin: 8px 0; font-size: 13px; color: var(--muted); }
+  label.field input, label.field select { display: block; width: 100%; margin-top: 4px; font: inherit; color: var(--text); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  code { font: 12px var(--mono); }
+  ol.cases { margin: 0; padding-left: 22px; font-size: 13px; }
+  ol.cases li { margin: 4px 0; }
+  .result { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+  .pass { background: var(--ok-soft); color: var(--ok); }
+  .fail { background: var(--bad-soft); color: var(--bad); }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 12px; font-size: 14px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  button.pill { border: 0; cursor: pointer; font: inherit; font-size: 12px; }
+  .acct-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 14px; }
+  .acct-item .actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+  .acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .inline-form { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; }
+  .inline-form select, .inline-form input { flex: 1; min-width: 0; }
+  details.settings { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+  details.settings summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .notice { background: var(--ok-soft); color: var(--ok); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+  .tab { padding: 8px 6px; }
+  .info { margin: 6px 0 12px; font-size: 14px; }
+  .info > div { margin: 2px 0; }
+  #details .inline-form { margin: 8px 0; }
+  .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .subtabs button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+  .subtabs button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .comment { border-left: 3px solid var(--line); padding: 4px 10px; margin: 8px 0; font-size: 14px; }
+  .comment.internal { border-left-color: var(--warn); background: var(--warn-soft); }
+  .comment .meta { color: var(--muted); font-size: 12px; }
+  textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 8px; width: 100%; }
+  textarea.json { font: 12px/1.45 var(--mono); min-height: 320px; }
+  label.field textarea { display: block; margin-top: 4px; }
+  ul.issues { margin: 6px 0; padding-left: 20px; font-size: 13px; color: var(--bad); }
+  .secret { font: 600 16px var(--mono); background: var(--warn-soft); color: var(--warn); padding: 6px 10px; border-radius: 6px;
+    display: inline-block; user-select: all; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hardware API test page</h1>
+  <span id="status" class="pill">Checking API…</span>
+  <button type="button" id="account-status" class="pill" title="Log in or manage your account">Not logged in</button>
+  <span class="sub">Developer tool, not the real website. Every request and response is shown at the bottom.</span>
+</header>
+
+<main>
+  <!-- ======================= search form ======================= -->
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-software" aria-selected="true">Software</button>
+      <button class="tab" role="tab" id="tab-hardware" aria-selected="false">Hardware</button>
+      <button class="tab" role="tab" id="tab-compat" aria-selected="false">Compatibility</button>
+      <button class="tab" role="tab" id="tab-parts" aria-selected="false">CPU &amp; GPU</button>
+      <button class="tab" role="tab" id="tab-account" aria-selected="false">Account</button>
+      <button class="tab" role="tab" id="tab-feedback" aria-selected="false">Feedback</button>
+      <button class="tab hidden" role="tab" id="tab-admin" aria-selected="false">Admin</button>
+    </div>
+
+    <form id="form-software">
+      <input type="search" id="app-filter" placeholder="Filter apps…" aria-label="Filter apps">
+      <div class="applist" id="applist"><div class="empty">Loading apps…</div></div>
+      <div class="row" style="margin-top:4px">
+        <span class="muted" style="font-size:13px">Selected:</span>
+        <button type="button" class="link" id="clear-apps">clear</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <label>Limit <input type="number" id="sw-limit" value="10" min="1" max="50"></label>
+        <button class="primary" id="sw-go" type="submit" disabled>Find computers</button>
+      </div>
+    </form>
+
+    <form id="form-hardware" class="hidden">
+      <h3>Brand</h3>
+      <!-- No brands endpoint yet, so these are the brands currently in the catalogue -->
+      <div class="group" id="brands"></div>
+      <h3>Operating system</h3>
+      <div class="group">
+        <label class="check"><input type="checkbox" name="os" value="Windows"> Windows</label>
+        <label class="check"><input type="checkbox" name="os" value="macOS"> macOS</label>
+      </div>
+      <h3>Form factor</h3>
+      <div class="group">
+        <label class="check"><input type="checkbox" name="ff" value="laptop"> Laptop</label>
+        <label class="check"><input type="checkbox" name="ff" value="desktop"> Desktop</label>
+      </div>
+      <div class="hw-grid">
+        <label class="field">Minimum RAM
+          <select id="hw-ram">
+            <option value="">No preference</option>
+            <option>8</option><option>16</option><option>24</option><option>32</option><option>64</option>
+          </select></label>
+        <label class="field">Minimum storage
+          <select id="hw-storage">
+            <option value="">No preference</option>
+            <option value="256">256 GB</option><option value="512">512 GB</option><option value="1000">1 TB</option><option value="2000">2 TB</option>
+          </select></label>
+        <label class="field">Screen at least (inches)
+          <input type="number" id="hw-disp-min" min="1" step="0.1" placeholder="any"></label>
+        <label class="field">Screen at most (inches)
+          <input type="number" id="hw-disp-max" min="1" step="0.1" placeholder="any"></label>
+        <label class="field">Battery at least (Wh)
+          <select id="hw-battery">
+            <option value="">No preference</option>
+            <option>40</option><option>50</option><option>60</option><option>70</option><option>90</option>
+          </select></label>
+        <label class="field">Wi-Fi at least
+          <select id="hw-wifi">
+            <option value="">No preference</option>
+            <option>Wi-Fi 5</option><option>Wi-Fi 6</option><option>Wi-Fi 6E</option><option>Wi-Fi 7</option>
+          </select></label>
+        <label class="field">Bluetooth at least
+          <select id="hw-bt">
+            <option value="">No preference</option>
+            <option>4.2</option><option>5.0</option><option>5.1</option><option>5.2</option><option>5.3</option>
+          </select></label>
+      </div>
+      <h3>Storage type</h3>
+      <div class="group">
+        <label class="check"><input type="checkbox" name="st" value="SSD"> SSD</label>
+        <label class="check"><input type="checkbox" name="st" value="NVMe SSD"> NVMe SSD</label>
+        <label class="check"><input type="checkbox" name="st" value="eMMC"> eMMC</label>
+      </div>
+      <h3>Must have these ports</h3>
+      <div class="group">
+        <label class="check"><input type="checkbox" name="port" value="usb-c"> USB-C</label>
+        <label class="check"><input type="checkbox" name="port" value="thunderbolt"> Thunderbolt/USB4</label>
+        <label class="check"><input type="checkbox" name="port" value="usb-a"> USB-A</label>
+        <label class="check"><input type="checkbox" name="port" value="hdmi"> HDMI</label>
+        <label class="check"><input type="checkbox" name="port" value="displayport"> DisplayPort</label>
+        <label class="check"><input type="checkbox" name="port" value="ethernet"> Ethernet</label>
+        <label class="check"><input type="checkbox" name="port" value="sd-card"> SD card</label>
+        <label class="check"><input type="checkbox" name="port" value="headphone"> Headphone</label>
+      </div>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Leave anything blank for "no preference". Screen and battery filters leave out desktops (except all-in-ones for the screen).</p>
+      <div class="row">
+        <label>Limit <input type="number" id="hw-limit" value="10" min="1" max="50"></label>
+        <button class="primary" type="submit">Find computers</button>
+      </div>
+    </form>
+
+    <!-- Q3: GET /api/computers/{id}/compatibility?app=... -->
+    <div id="form-compat" class="hidden">
+      <form id="compat-check">
+        <h3 style="margin-top:0">Check one app on one computer</h3>
+        <label class="field">Computer ID
+          <input type="text" id="cc-computer" value="C063" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">App
+          <select id="cc-app-select">
+            <option value="__none__">(leave out the app parameter)</option>
+            <option value="__custom__">Type a name…</option>
+          </select>
+        </label>
+        <label class="field hidden" id="cc-app-field">App name to send
+          <input type="text" id="cc-app" autocomplete="off" spellcheck="false" placeholder="e.g. blender, Flight Simulator, or spaces">
+        </label>
+        <p class="muted" style="font-size:13px;margin:6px 0 0">To test the errors, pick <b>Type a name…</b> and enter a misspelt, partial or blank name, or pick <b>(leave out the app parameter)</b>.</p>
+        <div class="row"><button class="primary" type="submit">Check</button></div>
+      </form>
+
+      <h3>Test cases</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">Expected answers come from the full catalogue, so run the API against the Docker database, not the <code>in-memory</code> profile.</p>
+      <div class="row" style="margin:0 0 8px"><button class="primary" type="button" id="cc-run-all">Run all test cases</button></div>
+      <ol class="cases" id="cc-cases"></ol>
+    </div>
+
+    <!-- Stand-alone parts: GET /api/components, /api/components/{id}/software -->
+    <div id="form-parts" class="hidden">
+      <form id="parts-search">
+        <h3 style="margin-top:0">Find your CPU or graphics card</h3>
+        <label class="field">Type
+          <select id="ps-type">
+            <option value="">CPUs and GPUs</option>
+            <option value="cpu">CPUs only</option>
+            <option value="gpu">GPUs only</option>
+          </select>
+        </label>
+        <label class="field">Pick from the full list
+          <select id="ps-all" style="width:100%"><option value="">Loading…</option></select>
+        </label>
+        <p class="muted" style="font-size:13px;margin:4px 0 8px">…or search instead:</p>
+        <label class="field">Type part of the name to filter the list
+          <input type="text" id="ps-q" placeholder="e.g. RTX 3060, i5-8500, Ryzen 5 3600" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">Pick your part
+          <select id="ps-list" size="10" style="width:100%"></select>
+        </label>
+        <p class="muted" id="ps-status" style="font-size:13px;margin:6px 0 0">Start typing to fill the list.</p>
+      </form>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Pick a part to see how it does with every app. Upgrade suggestions are on the <b>Compatibility</b> tab and in the computer details on the other tabs.</p>
+    </div>
+
+    <!-- Accounts: /api/auth/*, /api/me, /api/me/computers, /api/me/apps, /api/me/check -->
+    <div id="form-account" class="hidden">
+      <div id="acct-out">
+        <form id="login-form">
+          <h3 style="margin-top:0">Log in</h3>
+          <label class="field">Email <input type="email" id="login-email" autocomplete="username" required></label>
+          <label class="field">Password <input type="password" id="login-password" autocomplete="current-password" required></label>
+          <div class="row"><button class="primary" type="submit">Log in</button>
+            <button type="button" class="link" id="use-demo">Fill in demo user Sam</button> · <button type="button" class="link" id="use-demo-admin">Fill in demo admin</button></div>
+          <p class="muted" style="font-size:13px">Demo accounts: <code>sam@example.com</code>, <code>priya@example.com</code> and <code>admin@example.ac.uk</code>, password <code>demo-password</code>.</p>
+        </form>
+        <form id="register-form">
+          <h3>Or create an account</h3>
+          <label class="field">Display name <input type="text" id="reg-name" maxlength="60" autocomplete="nickname" required></label>
+          <label class="field">Email <input type="email" id="reg-email" autocomplete="email" required></label>
+          <label class="field">Password (at least 10 characters) <input type="password" id="reg-password" autocomplete="new-password" minlength="10" required></label>
+          <div class="row"><button class="primary" type="submit">Create account</button></div>
+        </form>
+        <div id="acct-out-msg"></div>
+      </div>
+
+      <div id="acct-in" class="hidden">
+        <div class="row" style="margin-top:0;justify-content:space-between">
+          <div><b id="acct-name"></b> <span id="acct-role"></span><br><span class="muted" id="acct-email" style="font-size:13px"></span></div>
+          <button type="button" class="secondary" id="logout">Log out</button>
+        </div>
+        <div id="acct-msg"></div>
+
+        <h3>My computers</h3>
+        <div id="my-computers"><div class="empty">Loading…</div></div>
+        <form id="add-computer">
+          <div class="acct-grid">
+            <label class="field">Computer ID <input type="text" id="mc-id" placeholder="e.g. C063" required></label>
+            <label class="field">Nickname <input type="text" id="mc-nick" maxlength="60" placeholder="optional"></label>
+            <label class="field">RAM now (GB) <input type="number" id="mc-ram" min="1" step="any" placeholder="if upgraded"></label>
+            <label class="field">Storage now (GB) <input type="number" id="mc-storage" min="1" step="any" placeholder="if upgraded"></label>
+          </div>
+          <div class="row" style="margin-top:4px"><button class="secondary" type="submit">Add computer</button>
+            <span class="muted" style="font-size:13px">Find IDs on the Software or Hardware tab.</span></div>
+        </form>
+
+        <h3>My software</h3>
+        <div class="chips" id="my-apps"></div>
+        <form id="add-app" class="inline-form" style="margin-top:8px">
+          <select id="ma-app" aria-label="App to add"></select>
+          <button class="secondary" type="submit">Add</button>
+        </form>
+
+        <div class="row">
+          <button class="primary" type="button" id="check-mine">Check my apps</button>
+          <select id="check-computer" aria-label="Computer to check"></select>
+        </div>
+
+        <details class="settings">
+          <summary>Account settings</summary>
+          <form id="rename" class="inline-form" style="margin-top:8px">
+            <label class="field" style="flex:1;margin:0">Display name <input type="text" id="new-name" maxlength="60" required></label>
+            <button class="secondary" type="submit">Save</button>
+          </form>
+          <form id="change-password">
+            <h3>Change password</h3>
+            <label class="field">Current password <input type="password" id="pw-current" autocomplete="current-password" required></label>
+            <label class="field">New password (at least 10 characters) <input type="password" id="pw-new" autocomplete="new-password" minlength="10" required></label>
+            <button class="secondary" type="submit">Change password</button>
+          </form>
+          <form id="close-account">
+            <h3>Close account</h3>
+            <p class="muted" style="font-size:13px;margin:0">You won't be able to log in again. Enter your password to confirm.</p>
+            <label class="field">Password <input type="password" id="close-password" autocomplete="current-password" required></label>
+            <button class="secondary" type="submit" style="color:var(--bad);border-color:var(--bad)">Close my account</button>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <!-- ======================= feedback (anyone) ======================= -->
+    <div id="form-feedback" class="hidden">
+      <form id="feedback-form">
+        <h3 style="margin-top:0">Send feedback</h3>
+        <label class="field">What's it about?
+          <select id="fb-category" required>
+            <option value="incorrect_result">A result looks wrong</option>
+            <option value="missing_software">Missing software</option>
+            <option value="missing_computer">Missing computer</option>
+            <option value="data_error">Wrong data (specs, scores…)</option>
+            <option value="website_bug">Website bug</option>
+            <option value="suggestion">Suggestion</option>
+            <option value="other">Something else</option>
+          </select></label>
+        <label class="field">Subject <input type="text" id="fb-subject" minlength="3" maxlength="200" required></label>
+        <label class="field">Message <textarea id="fb-message" rows="4" maxlength="5000" required></textarea></label>
+        <div class="acct-grid">
+          <label class="field">Computer ID (optional) <input type="text" id="fb-computer" placeholder="e.g. C063"></label>
+          <label class="field">OS (with an app) <select id="fb-os"><option value="">–</option><option>Windows</option><option>macOS</option><option>Linux</option></select></label>
+        </div>
+        <label class="field">App (optional) <select id="fb-app"></select></label>
+        <label class="field" id="fb-contact-field">Your email, if you'd like a reply (optional) <input type="email" id="fb-contact"></label>
+        <div class="row"><button class="primary" type="submit">Send</button></div>
+      </form>
+      <div id="fb-msg"></div>
+      <div id="fb-mine-box" class="hidden">
+        <h3>My feedback</h3>
+        <div id="fb-mine"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- ======================= admin (admins only) ======================= -->
+    <div id="form-admin" class="hidden">
+      <div class="subtabs" role="group" aria-label="Admin section">
+        <button type="button" id="ad-feedback" aria-pressed="true">Feedback queue</button>
+        <button type="button" id="ad-users" aria-pressed="false">Users</button>
+        <button type="button" id="ad-hardware" aria-pressed="false">Hardware</button>
+        <button type="button" id="ad-audit" aria-pressed="false">Audit log</button>
+      </div>
+
+      <div id="adm-feedback">
+        <div class="acct-grid">
+          <label class="field">Status <select id="aq-status">
+            <option value="open">Open (new + in review)</option><option value="new">New</option><option value="in_review">In review</option>
+            <option value="resolved">Resolved</option><option value="dismissed">Dismissed</option><option value="all">All</option></select></label>
+          <label class="field">Assigned to <select id="aq-assignee">
+            <option value="">Anyone</option><option value="me">Me</option><option value="none">Nobody</option></select></label>
+        </div>
+        <div class="row"><button class="primary" type="button" id="aq-load">Show queue</button></div>
+      </div>
+
+      <div id="adm-users" class="hidden">
+        <label class="field">Search email or name <input type="search" id="au-q"></label>
+        <div class="acct-grid">
+          <label class="field">Role <select id="au-role"><option value="">Any</option><option>user</option><option>admin</option></select></label>
+          <label class="field">Status <select id="au-status"><option value="all">All</option><option value="active">Active</option><option value="inactive">Suspended or closed</option></select></label>
+        </div>
+        <div class="row"><button class="primary" type="button" id="au-load">Show users</button></div>
+      </div>
+
+      <div id="adm-hardware" class="hidden">
+        <label class="field">Status <select id="ah-status"><option value="all">All</option><option value="draft">Draft</option>
+          <option value="approved">Approved</option><option value="imported">Imported</option></select></label>
+        <div class="row">
+          <button class="primary" type="button" id="ah-load">Show entries</button>
+          <button class="secondary" type="button" id="ah-new">New entry</button>
+          <button class="secondary" type="button" id="ah-export">Export approved</button>
+        </div>
+        <p class="muted" style="font-size:13px">Approved entries go into the catalogue when the export file is saved in
+          <code>pipeline_source/computers/submissions/</code> and the pipeline is run. See the README.</p>
+      </div>
+
+      <div id="adm-audit" class="hidden">
+        <div class="acct-grid">
+          <label class="field">Account ID (optional) <input type="number" id="al-user" min="1"></label>
+          <label class="field">Submission ID (optional) <input type="number" id="al-sub" min="1"></label>
+        </div>
+        <div class="row"><button class="primary" type="button" id="al-load">Show audit log</button></div>
+      </div>
+      <div id="adm-msg"></div>
+    </div>
+  </section>
+
+  <!-- ======================= results ======================= -->
+  <section class="panel">
+    <h2 id="results-title">Results</h2>
+    <div id="results"><div class="empty">Pick some apps or filters and press <b>Find computers</b>.</div></div>
+    <div id="details"></div>
+    <details class="log" id="log">
+      <summary>Last request and response</summary>
+      <pre id="log-request">Nothing sent yet.</pre>
+      <pre id="log-response"></pre>
+    </details>
+  </section>
+</main>
+
+<script>
+const BRANDS = ["Acer", "Alienware", "Apple", "ASUS", "Dell", "HP", "Lenovo", "LG", "Microsoft", "MSI", "Samsung"];
+
+const state = { apps: [], selected: new Set(), lastSoftwareApps: [] };
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- talking to the API
+// Requests that change data need the CSRF token (all except the read-only recommendation searches). The API keeps it in the XSRF-TOKEN
+// cookie (and changes it when you log in or out), so read it from there just before each request.
+function csrfCookie() {
+  const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+async function csrfToken() {
+  if (!csrfCookie()) await fetch("/api/auth/csrf");   // sets the cookie
+  return csrfCookie();
+}
+// Passwords are never shown in the request log
+const hidePasswords = body => JSON.stringify(body, (k, v) => /password/i.test(k) ? "••••••••" : v, 2);
+
+async function api(method, url, body, { quiet = false } = {}) {
+  const options = { method, headers: { Accept: "application/json" } };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  if (method !== "GET" && !/^\/api\/recommendations\b/.test(url)) {
+    options.headers["X-XSRF-TOKEN"] = await csrfToken();
+  }
+  if (quiet) {
+    const response = await fetch(url, options);
+    if (response.ok) return response.status === 204 ? null : response.json();
+    const data = await response.json().catch(() => null);
+    throw Object.assign(new Error(describeProblem(data, response.status)), { status: response.status, data });
+  }
+  $("log-request").textContent = method + " " + url + (body !== undefined ? "\n\n" + hidePasswords(body) : "");
+  $("log-response").textContent = "…waiting";
+  let response, data;
+  try {
+    response = await fetch(url, options);
+  } catch (e) {
+    $("log-response").textContent = "Network error: " + e.message;
+    throw new Error(location.protocol === "file:"
+        ? "This page was opened as a file. Start the API, then open http://localhost:8080/test.html instead."
+        : "Can't reach the API. Is HardwareApiApplication running?");
+  }
+  const text = await response.text();
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  $("log-response").textContent = response.status + " " + response.statusText + "\n\n" +
+      (typeof data === "string" ? data : JSON.stringify(data, null, 2));
+  if (!response.ok) {
+    const err = new Error(describeProblem(data, response.status));
+    err.status = response.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+// Turns the API's "problem details" error JSON into one readable message
+function describeProblem(p, status) {
+  if (!p || typeof p !== "object") {
+    // Not the API's JSON, so something else answered (e.g. the page isn't being served by the API)
+    return "Error " + status + ". The API didn't answer this request. Open this page from "
+        + "http://localhost:8080/test.html while HardwareApiApplication is running.";
+  }
+  let msg = p.detail || p.title || ("Error " + status);
+  if (Array.isArray(p.errors) && p.errors.length) {
+    msg += ": " + p.errors.map(e => typeof e === "string" ? e : e.field + " " + e.message).join("; ");
+  }
+  return msg;
+}
+
+// ---------------------------------------------------------------- small helpers
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c !== null && c !== undefined) node.append(c);
+  return node;
+}
+
+function verdictBadge(verdict) {
+  const cls = /^Meets recommended/.test(verdict) ? "v-good"
+      : /^(Meets minimum|Runs in browser|No specific requirement)/.test(verdict) ? "v-mid"
+      : /^(Can't tell|Inconclusive)/.test(verdict) ? "v-neutral" : "v-bad";
+  return el("span", { class: "verdict " + cls }, verdict);
+}
+
+function showError(target, message) {
+  target.replaceChildren(el("div", { class: "error" }, message));
+}
+
+function table(columns, rows, onRowClick) {
+  if (!rows.length) return el("div", { class: "empty" }, "No matches. An empty list is a normal answer, not an error.");
+  const thead = el("thead", {}, el("tr", {}, ...columns.map(c => el("th", {}, c.label))));
+  const tbody = el("tbody");
+  for (const row of rows) {
+    const tr = el("tr", onRowClick ? { class: "clickable", title: "Show details" } : {},
+        ...columns.map(c => el("td", {}, c.render ? c.render(row) : String(row[c.key] ?? ""))));
+    if (onRowClick) tr.addEventListener("click", () => {
+      tbody.querySelectorAll("tr").forEach(r => r.classList.remove("selected"));
+      tr.classList.add("selected");
+      onRowClick(row);
+    });
+    tbody.append(tr);
+  }
+  return el("div", { class: "tablewrap" }, el("table", {}, thead, tbody));
+}
+
+// ---------------------------------------------------------------- tabs
+function selectTab(name) {
+  for (const t of ["software", "hardware", "compat", "parts", "account", "feedback", "admin"]) {
+    $("tab-" + t).setAttribute("aria-selected", String(t === name));
+    $("form-" + t).classList.toggle("hidden", t !== name);
+  }
+}
+$("tab-software").addEventListener("click", () => selectTab("software"));
+$("tab-hardware").addEventListener("click", () => selectTab("hardware"));
+$("tab-compat").addEventListener("click", () => selectTab("compat"));
+$("tab-parts").addEventListener("click", () => selectTab("parts"));
+$("tab-account").addEventListener("click", () => selectTab("account"));
+$("tab-feedback").addEventListener("click", () => { selectTab("feedback"); loadMyFeedback(); });
+$("tab-admin").addEventListener("click", () => selectTab("admin"));
+$("account-status").addEventListener("click", () => selectTab("account"));
+
+// ---------------------------------------------------------------- app picker (GET /api/applications)
+function renderAppList() {
+  const filter = $("app-filter").value.trim().toLowerCase();
+  const list = $("applist");
+  list.replaceChildren();
+  let category = null, shown = 0;
+  for (const app of state.apps) {
+    if (filter && !app.appName.toLowerCase().includes(filter) && !app.category.toLowerCase().includes(filter)) continue;
+    if (app.category !== category) {
+      category = app.category;
+      list.append(el("h4", {}, category));
+    }
+    const box = el("input", { type: "checkbox", value: app.appName });
+    box.checked = state.selected.has(app.appName);
+    box.addEventListener("change", () => {
+      box.checked ? state.selected.add(app.appName) : state.selected.delete(app.appName);
+      renderChips();
+    });
+    list.append(el("label", { class: "check" }, box, app.appName));
+    shown++;
+  }
+  if (!shown) list.append(el("div", { class: "empty" }, "No apps match that filter."));
+}
+
+function renderChips() {
+  const chips = $("chips");
+  chips.replaceChildren(...[...state.selected].map(name => el("span", { class: "chip" }, name)));
+  if (!state.selected.size) chips.append(el("span", { class: "muted", style: "font-size:13px" }, "none yet"));
+  $("sw-go").disabled = state.selected.size === 0;
+}
+
+$("app-filter").addEventListener("input", renderAppList);
+$("clear-apps").addEventListener("click", () => { state.selected.clear(); renderAppList(); renderChips(); });
+
+async function loadApps() {
+  try {
+    state.apps = await api("GET", "/api/applications");
+    $("status").textContent = "API connected · " + state.apps.length + " apps";
+    $("status").className = "pill ok";
+    renderAppList();
+    renderChips();
+    fillCompatAppSelect();
+  } catch (e) {
+    $("status").textContent = "API not reachable";
+    $("status").className = "pill bad";
+    showError($("applist"), e.message);
+  }
+}
+
+// ---------------------------------------------------------------- POST /api/recommendations/by-software
+$("form-software").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const body = { apps: [...state.selected], limit: Number($("sw-limit").value) || undefined };
+  $("results-title").textContent = "Computers that run all " + body.apps.length + " app(s)";
+  $("details").replaceChildren();
+  $("results").replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  try {
+    const rows = await api("POST", "/api/recommendations/by-software", body);
+    state.lastSoftwareApps = body.apps;
+    $("results").replaceChildren(table([
+      { label: "ID", key: "computerId" },
+      { label: "Computer", render: r => r.brand + " " + r.model },
+      { label: "Year", key: "year" },
+      { label: "Type", key: "formFactor" },
+      { label: "OS", key: "os" },
+      { label: "At recommended spec", render: r => r.appsAtRecommended + " of " + body.apps.length },
+    ], rows, showComputer));
+  } catch (e) {
+    showError($("results"), e.message);
+  }
+});
+
+// ---------------------------------------------------------------- POST /api/recommendations/by-hardware
+for (const b of BRANDS) {
+  $("brands").append(el("label", { class: "check" }, el("input", { type: "checkbox", name: "brand", value: b }), b));
+}
+const ticked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+
+$("form-hardware").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const body = {};
+  if (ticked("brand").length) body.brands = ticked("brand");
+  if (ticked("os").length) body.oses = ticked("os");
+  if (ticked("ff").length) body.formFactors = ticked("ff");
+  if ($("hw-ram").value) body.minRamGb = Number($("hw-ram").value);
+  if ($("hw-storage").value) body.minStorageGb = Number($("hw-storage").value);
+  if (ticked("st").length) body.storageTypes = ticked("st");
+  if ($("hw-disp-min").value) body.minDisplayIn = Number($("hw-disp-min").value);
+  if ($("hw-disp-max").value) body.maxDisplayIn = Number($("hw-disp-max").value);
+  if ($("hw-battery").value) body.minBatteryWh = Number($("hw-battery").value);
+  if (ticked("port").length) body.ports = ticked("port");
+  if ($("hw-wifi").value) body.minWifi = $("hw-wifi").value;
+  if ($("hw-bt").value) body.minBluetooth = Number($("hw-bt").value);
+  if ($("hw-limit").value) body.limit = Number($("hw-limit").value);
+  $("results-title").textContent = "Computers matching your filters";
+  $("details").replaceChildren();
+  $("results").replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  state.lastSoftwareApps = [];
+  try {
+    const rows = await api("POST", "/api/recommendations/by-hardware", body);
+    $("results").replaceChildren(table([
+      { label: "ID", key: "computerId" },
+      { label: "Computer", render: r => r.brand + " " + r.model },
+      { label: "Year", key: "year" },
+      { label: "Type", key: "formFactor" },
+      { label: "OS", key: "os" },
+      { label: "RAM", render: r => r.ramGb + " GB" },
+      { label: "Storage", render: r => r.storageGb == null ? "" : sizeText(r.storageGb) + " " + r.storageType },
+      { label: "Screen", render: r => r.features?.displayIn ? r.features.displayIn + "\u2033" : "" },
+      { label: "Battery", render: r => r.features?.batteryWh ? r.features.batteryWh + " Wh" : "" },
+      { label: "Wireless", render: r => r.features ? [r.features.wifi, r.features.bluetooth ? "BT " + r.features.bluetooth : null].filter(Boolean).join(", ") : "" },
+    ], rows, showComputer));
+  } catch (e) {
+    showError($("results"), e.message);
+  }
+});
+
+// ---------------------------------------------------------------- one computer (GET /api/computers/{id}/...)
+const sizeText = gb => gb >= 1000 ? (gb / 1000) + " TB" : gb + " GB";
+// {"usbC": 2, "thunderbolt": 2, "usbA": 1, ...} -> "2× USB-C (2 Thunderbolt/USB4), 1× USB-A, ..."
+function portsText(p) {
+  const names = [["usbA", "USB-A"], ["hdmi", "HDMI"], ["displayPort", "DisplayPort"], ["ethernet", "Ethernet"],
+                 ["sdCard", "SD card"], ["headphone", "headphone"]];
+  const parts = [];
+  if (p.usbC) parts.push(p.usbC + "× USB-C" + (p.thunderbolt ? " (" + p.thunderbolt + " Thunderbolt/USB4)" : ""));
+  for (const [k, label] of names) if (p[k]) parts.push(p[k] + "× " + label);
+  return parts.join(", ");
+}
+
+function showComputer(computer) {
+  const box = $("details");
+  const appsBox = el("div", {}, el("div", { class: "empty" }, "Loading…"));
+  const linux = el("input", { type: "checkbox" });
+  const checkSelect = el("select", { "aria-label": "App to check" },
+      el("option", { value: "" }, "Choose an app…"),
+      ...state.apps.map(a => el("option", { value: a.appName }, a.appName)));
+  const checkBox = el("div");
+  const specsBox = el("div", {}, el("div", { class: "empty" }, "Loading…"));
+
+  const saveBtn = account.me
+      ? el("button", { class: "secondary", type: "button", onclick: () => saveComputer(computer, saveBtn) }, "Save to My computers")
+      : null;
+  box.replaceChildren(
+      el("h2", { style: "margin-top:8px" }, computer.brand + " " + computer.model),
+      ...(saveBtn ? [saveBtn] : []),
+      el("h3", {}, "Specs"),
+      specsBox,
+      el("h3", {}, "Apps that run on it (top 20)"),
+      el("label", { class: "check" }, linux, "Include Linux verdicts"),
+      appsBox,
+      el("h3", {}, "Does a particular app run?"),
+      checkSelect,
+      checkBox);
+
+  async function loadApps() {
+    const url = `/api/computers/${encodeURIComponent(computer.computerId)}/apps?includeLinux=${linux.checked}&limit=20`;
+    try {
+      const rows = await api("GET", url);
+      appsBox.replaceChildren(table([
+        { label: "App", key: "appName" },
+        { label: "Category", key: "category" },
+        { label: "OS", key: "os" },
+        { label: "Verdict", render: r => verdictBadge(r.verdict) },
+        { label: "Note", key: "caveats" },
+      ], rows));
+    } catch (e) { showError(appsBox, e.message); }
+  }
+
+  async function check(appName) {
+    if (!appName) { checkBox.replaceChildren(); return; }
+    const url = `/api/computers/${encodeURIComponent(computer.computerId)}/compatibility?app=${encodeURIComponent(appName)}`;
+    try {
+      const r = await api("GET", url);
+      const parts = [el("p", {}, appName + ": ", verdictBadge(r.verdict),
+          r.upgradePath ? el("span", { class: "muted" }, "  · can be fixed by upgrading: " + r.upgradePath) : null)];
+      if (r.issues.length) {
+        parts.push(table([
+          { label: "Part", key: "component" },
+          { label: "Needs", key: "required" },
+          { label: "Has", key: "computerHas" },
+          { label: "Upgrade?", key: "upgradePossible" },
+          { label: "How", key: "upgradeNote" },
+        ], r.issues));
+      }
+      parts.push(upgradeControls(computer.computerId, appName));
+      checkBox.replaceChildren(...parts);
+    } catch (e) { showError(checkBox, e.message); }
+  }
+
+  // GET /api/computers/{id}: RAM, storage, screen, battery, ports and wireless
+  async function loadSpecs() {
+    try {
+      const c = await api("GET", `/api/computers/${encodeURIComponent(computer.computerId)}`);
+      const f = c.features;
+      const items = [["RAM", c.ramGb + " GB (" + c.ramUpgrade + ")"],
+                     ["Storage", sizeText(c.storageGb) + " " + c.storageType]];
+      if (f) {
+        if (f.displayIn) items.push(["Screen", f.displayIn + " inches"]);
+        if (f.batteryWh) items.push(["Battery", f.batteryWh + " Wh" + (f.batteryClaimedHours ? " (maker claims up to " + f.batteryClaimedHours + " hours)" : "")]);
+        items.push(["Ports", portsText(f.ports) || "none recorded"]);
+        items.push(["Wireless", [f.wifi || "no Wi-Fi", f.bluetooth ? "Bluetooth " + f.bluetooth : "no Bluetooth"].join(", ")]);
+        items.push(["Data confidence", f.confidence]);
+      }
+      specsBox.replaceChildren(el("dl", { class: "kv" }, ...items.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])));
+    } catch (e) { showError(specsBox, e.message); }
+  }
+
+  linux.addEventListener("change", loadApps);
+  checkSelect.addEventListener("change", () => check(checkSelect.value));
+  loadSpecs().then(loadApps);
+  // Coming from a software search: check the first chosen app straight away
+  if (state.lastSoftwareApps.length) {
+    checkSelect.value = state.lastSoftwareApps[0];
+    check(state.lastSoftwareApps[0]);
+  }
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------------------------------------------------------------- Q3 compatibility tab
+// Expected results come from the full catalogue (hardware.db), not the in-memory sample.
+const COMPAT_CASES = [
+  { computer: "C063", app: "Microsoft Flight Simulator 2024", status: 200, verdict: "Fails minimum", upgradePath: "Possibly",
+    components: ["ram", "cpu", "gpu"], about: "fails on three parts, upgrade possible" },
+  { computer: "C047", app: "Adobe After Effects", status: 200, verdict: "Fails minimum", upgradePath: "No",
+    components: ["ram"], about: "fails, can't be upgraded (soldered RAM)" },
+  { computer: "C042", app: "Minecraft (Java Edition)", status: 200, verdict: "Inconclusive", upgradePath: null,
+    components: ["gpu"], issueTypes: ["unknown"], about: "can't tell; brackets in the name" },
+  { computer: "C042", app: "Adobe Audition", status: 200, verdict: "Meets recommended", upgradePath: null,
+    components: [], about: "runs well, no issues" },
+  { computer: "C042", app: "Adobe Express", status: 200, verdict: "Runs in browser", upgradePath: null,
+    components: [], about: "web version only" },
+  { computer: "C042", app: "AMD Software: Adrenalin Edition", status: 200, verdict: "Not available on this OS", upgradePath: null,
+    components: [], about: "Windows-only app on a Mac; colon in the name" },
+  { computer: "C999", app: "Blender", status: 404, about: "computer doesn't exist" },
+  { computer: "C063", app: "Flight Simulator", status: 404, about: "partial app names don't match" },
+  { computer: "C063", app: null, status: 400, about: "app parameter left out" },
+  { computer: "C063", app: "  ", status: 400, about: "app name is only spaces" },
+  { computer: "C063", app: "blender", status: 404, about: "app names are case-sensitive" },
+];
+
+function compatUrl(computer, app) {
+  const base = "/api/computers/" + encodeURIComponent(computer) + "/compatibility";
+  return app === null ? base : base + "?app=" + encodeURIComponent(app);
+}
+
+// Sends the request and returns { status, data } whether it succeeded or not
+async function callCompat(computer, app) {
+  try {
+    return { status: 200, data: await api("GET", compatUrl(computer, app)) };
+  } catch (e) {
+    return { status: e.status ?? 0, data: e.data, message: e.message };
+  }
+}
+
+function renderCompat(r) {
+  const parts = [el("dl", { class: "kv" },
+      el("dt", {}, "Verdict"), el("dd", {}, verdictBadge(r.verdict)),
+      el("dt", {}, "Detail"), el("dd", {}, r.detail ?? "—"),
+      el("dt", {}, "Upgrade path"), el("dd", {}, r.upgradePath ?? "—"),
+      el("dt", {}, "Issues"), el("dd", {}, String(r.issues.length)))];
+  if (r.issues.length) {
+    parts.push(table([
+      { label: "Type", key: "issueType" },
+      { label: "Part", key: "component" },
+      { label: "Problem", key: "problem" },
+      { label: "Needs", key: "required" },
+      { label: "Has", key: "computerHas" },
+      { label: "Upgrade?", key: "upgradePossible" },
+      { label: "How", key: "upgradeNote" },
+    ], r.issues));
+  }
+  return parts;
+}
+
+async function checkOne(computer, app) {
+  const label = computer + " + " + (app === null ? "(no app parameter)" : JSON.stringify(app));
+  $("results-title").textContent = "Compatibility: " + label;
+  $("details").replaceChildren();
+  $("results").replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  const res = await callCompat(computer, app);
+  const statusLine = el("p", {}, el("span", { class: "result " + (res.status === 200 ? "pass" : "fail") }, "HTTP " + res.status),
+      res.status === 200 ? null : el("span", { class: "muted" }, "  " + res.message));
+  $("results").replaceChildren(statusLine, ...(res.status === 200 ? [...renderCompat(res.data), upgradeControls(computer, app)] : []));
+  $("log").open = true;
+}
+
+// App dropdown: every app grouped by category, plus "leave out" and "type a name" for the error cases
+function fillCompatAppSelect() {
+  const select = $("cc-app-select");
+  const groups = new Map();
+  for (const a of state.apps) {
+    if (!groups.has(a.category)) groups.set(a.category, el("optgroup", { label: a.category }));
+    groups.get(a.category).append(el("option", { value: a.appName }, a.appName));
+  }
+  select.replaceChildren(
+      el("option", { value: "__none__" }, "(leave out the app parameter)"),
+      el("option", { value: "__custom__" }, "Type a name…"),
+      ...groups.values());
+  setCompatApp("Microsoft Flight Simulator 2024");
+}
+
+// Shows an app in the form: picks it in the dropdown if it's a real name, otherwise uses the text box
+function setCompatApp(app) {
+  const select = $("cc-app-select");
+  if (app === null) select.value = "__none__";
+  else if (state.apps.some(a => a.appName === app)) select.value = app;
+  else { select.value = "__custom__"; $("cc-app").value = app; }
+  $("cc-app-field").classList.toggle("hidden", select.value !== "__custom__");
+}
+
+// The value to send: null means "no app parameter at all"
+function chosenCompatApp() {
+  const v = $("cc-app-select").value;
+  if (v === "__none__") return null;
+  if (v === "__custom__") return $("cc-app").value;
+  return v;
+}
+
+$("cc-app-select").addEventListener("change", () => {
+  const custom = $("cc-app-select").value === "__custom__";
+  $("cc-app-field").classList.toggle("hidden", !custom);
+  if (custom) $("cc-app").focus();
+});
+
+$("compat-check").addEventListener("submit", ev => {
+  ev.preventDefault();
+  checkOne($("cc-computer").value.trim(), chosenCompatApp());
+});
+
+// Compares what came back with what the case expects. Returns a list of differences.
+function differences(c, res) {
+  const diffs = [];
+  if (res.status !== c.status) diffs.push("status " + res.status + " (expected " + c.status + ")");
+  if (c.status === 200 && res.status === 200) {
+    const r = res.data;
+    if (r.verdict !== c.verdict) diffs.push("verdict " + r.verdict);
+    if ((r.upgradePath ?? null) !== c.upgradePath) diffs.push("upgradePath " + r.upgradePath);
+    const got = r.issues.map(i => i.component).join(", ");
+    if (got !== c.components.join(", ")) diffs.push("issues [" + got + "]");
+    if (c.issueTypes && r.issues.map(i => i.issueType).join(",") !== c.issueTypes.join(",")) {
+      diffs.push("issue types [" + r.issues.map(i => i.issueType).join(", ") + "]");
+    }
+  }
+  return diffs;
+}
+
+function describeExpected(c) {
+  if (c.status !== 200) return "HTTP " + c.status;
+  return c.verdict + (c.upgradePath ? ", upgrade " + c.upgradePath : "") +
+      (c.components.length ? ", issues [" + c.components.join(", ") + "]" : ", no issues");
+}
+
+function describeGot(res) {
+  if (res.status !== 200) return "HTTP " + res.status;
+  const r = res.data;
+  return r.verdict + (r.upgradePath ? ", upgrade " + r.upgradePath : "") +
+      (r.issues.length ? ", issues [" + r.issues.map(i => i.component).join(", ") + "]" : ", no issues");
+}
+
+function useCase(c) {
+  $("cc-computer").value = c.computer;
+  setCompatApp(c.app);
+  checkOne(c.computer, c.app);
+}
+
+async function runAll() {
+  $("results-title").textContent = "Compatibility test cases";
+  $("details").replaceChildren();
+  $("results").replaceChildren(el("div", { class: "empty" }, "Running…"));
+  const rows = [];
+  for (const [i, c] of COMPAT_CASES.entries()) {
+    const res = await callCompat(c.computer, c.app);
+    const diffs = differences(c, res);
+    rows.push({ n: i + 1, c, res, diffs });
+  }
+  const passed = rows.filter(r => !r.diffs.length).length;
+  $("results").replaceChildren(
+      el("p", {}, el("span", { class: "result " + (passed === rows.length ? "pass" : "fail") },
+          passed + " of " + rows.length + " passed"),
+          el("span", { class: "muted" }, "  Click a row to run it on its own and see the full response.")),
+      table([
+        { label: "#", key: "n" },
+        { label: "Request", render: r => el("code", {}, compatUrl(r.c.computer, r.c.app).replace("/api/computers/", "…/")) },
+        { label: "Expected", render: r => describeExpected(r.c) },
+        { label: "Got", render: r => describeGot(r.res) },
+        { label: "Result", render: r => r.diffs.length
+              ? el("span", { class: "result fail", title: r.diffs.join("; ") }, "FAIL")
+              : el("span", { class: "result pass" }, "PASS") },
+      ], rows, r => useCase(r.c)));
+}
+$("cc-run-all").addEventListener("click", runAll);
+
+for (const [i, c] of COMPAT_CASES.entries()) {
+  const run = el("button", { type: "button", class: "link" }, "run");
+  run.addEventListener("click", () => useCase(c));
+  $("cc-cases").append(el("li", {},
+      el("b", {}, c.computer), " + ", c.app === null ? el("i", {}, "no app") : el("code", {}, JSON.stringify(c.app)),
+      el("span", { class: "muted" }, ": " + c.about + " → " + describeExpected(c) + " "), run));
+}
+
+// ---------------------------------------------------------------- upgrades (GET /api/computers/{id}/upgrades)
+function upgradeControls(computerId, appName) {
+  const box = el("div");
+  const toRun = el("button", { type: "button", class: "secondary" }, "Suggest upgrades to run it");
+  const toRunWell = el("button", { type: "button", class: "secondary" }, "Suggest upgrades to run it well");
+  toRun.addEventListener("click", () => showUpgrades(computerId, appName, "minimum", box));
+  toRunWell.addEventListener("click", () => showUpgrades(computerId, appName, "recommended", box));
+  return el("div", {}, el("div", { class: "row" }, toRun, toRunWell), box);
+}
+
+function possibleBadge(value) {
+  const cls = value === "Yes" ? "v-good" : value === "Possibly" ? "v-mid" : value === "No" ? "v-bad" : "v-neutral";
+  return el("span", { class: "verdict " + cls }, value);
+}
+
+async function showUpgrades(computerId, appName, target, box) {
+  box.replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  const url = `/api/computers/${encodeURIComponent(computerId)}/upgrades?app=${encodeURIComponent(appName)}&target=${target}`;
+  try {
+    const u = await api("GET", url);
+    const out = [el("h3", {}, (target === "minimum" ? "To run " : "To run well: ") + u.appName + " on the " + u.computerName)];
+    if (u.message) out.push(el("p", {}, u.message));
+    for (const p of u.parts) {
+      const label = p.component === "cpu" ? "CPU" : "Graphics";
+      const has = p.currentName + (p.currentScore != null ? ` (score ${p.currentScore}` + (p.currentVramGb != null ? `, ${p.currentVramGb} GB` : "") + ")" : "");
+      const card = el("div", { class: "partcard" }, el("p", {}, el("b", {}, label + ": "), has));
+      if (!p.needsUpgrade) {
+        card.append(el("p", { class: "muted" }, "Already good enough for this target."));
+      } else {
+        const needs = [p.requiredScore != null ? "score " + p.requiredScore : null,
+                       p.requiredVramGb != null ? p.requiredVramGb + " GB video memory" : null].filter(Boolean).join(" and ");
+        card.append(el("p", {}, "Needs " + (needs || "a better part") + (p.requirement ? ` (vendor: ${p.requirement})` : "")),
+                    el("p", {}, "Can it be upgraded? ", possibleBadge(p.upgradePossible),
+                       el("span", { class: "muted" }, p.upgradeNote ? "  " + p.upgradeNote : "")));
+        if (p.suggestions.length) {
+          card.append(el("p", { class: "muted", style: "margin-bottom:4px" }, "Least powerful part that's enough first:"),
+              table([
+                { label: "Part", key: "name" },
+                { label: "Score", key: "score" },
+                { label: p.component === "cpu" ? "Cores" : "VRAM", render: s => p.component === "cpu" ? String(s.cores ?? "") : (s.vramGb != null ? s.vramGb + " GB" : "") },
+                { label: "ID", key: "componentId" },
+              ], p.suggestions));
+        } else if (p.upgradePossible !== "No") {
+          card.append(el("p", { class: "muted" }, "No suitable parts found in the catalogue."));
+        }
+      }
+      out.push(card);
+    }
+    if (u.otherIssues.length) {
+      out.push(el("h3", {}, "Other things that fall short"),
+          table([{ label: "Part", key: "component" }, { label: "Problem", key: "problem" }, { label: "How", key: "upgradeNote" }], u.otherIssues));
+    }
+    box.replaceChildren(...out);
+  } catch (e) { showError(box, e.message); }
+}
+
+// ---------------------------------------------------------------- CPU & GPU tab (GET /api/components...)
+// The list is filled from GET /api/components as you type (up to 50 matches, best first).
+let partRows = [], partTimer = null, partRequest = 0;
+
+function partLabel(r) {
+  const extra = r.componentType === "cpu" ? (r.cores ?? "?") + " cores" : (r.vramGb != null ? r.vramGb + " GB" : "shared memory");
+  return `${r.name}  (${extra}, score ${r.score.toLocaleString()})`;
+}
+
+async function fillPartList() {
+  const q = $("ps-q").value.trim(), type = $("ps-type").value, list = $("ps-list");
+  const mine = ++partRequest;                       // ignore answers to older keystrokes
+  if (q.length < 2) {
+    partRows = [];
+    list.replaceChildren();
+    $("ps-status").textContent = "Start typing to fill the list.";
+    return;
+  }
+  $("ps-status").textContent = "Searching…";
+  try {
+    const rows = await api("GET", "/api/components?q=" + encodeURIComponent(q) + (type ? "&type=" + type : "") + "&limit=50");
+    if (mine !== partRequest) return;
+    partRows = rows;
+    const option = (r, i) => el("option", { value: String(i) }, partLabel(r));
+    const groups = type ? [[null, rows]] : [["CPUs", rows.filter(r => r.componentType === "cpu")], ["GPUs", rows.filter(r => r.componentType === "gpu")]];
+    list.replaceChildren(...groups.filter(([, g]) => g.length).flatMap(([name, g]) => {
+      const opts = g.map(r => option(r, rows.indexOf(r)));
+      return name ? [el("optgroup", { label: name }, ...opts)] : opts;
+    }));
+    $("ps-status").textContent = rows.length === 0 ? "No parts match that."
+        : rows.length === 50 ? "Showing the first 50 matches. Type more to narrow it down." : rows.length + " match(es).";
+  } catch (e) {
+    if (mine === partRequest) $("ps-status").textContent = "Error: " + e.message;
+  }
+}
+
+function openPart(row) {
+  $("results-title").textContent = "How this part does with each app";
+  $("results").replaceChildren();
+  showPart(row);
+}
+
+function pickPart() {
+  const row = partRows[Number($("ps-list").value)];
+  if (!row) return;
+  $("ps-all").value = "";
+  openPart(row);
+}
+
+// The full list comes from GET /api/components/all (every part, by type, brand, then name).
+let allParts = [];
+async function fillAllParts() {
+  const type = $("ps-type").value, select = $("ps-all");
+  select.replaceChildren(el("option", { value: "" }, "Loading…"));
+  try {
+    allParts = await api("GET", "/api/components/all" + (type ? "?type=" + type : ""));
+    const groups = new Map();                       // "CPU · Intel" -> options, in the order the API sent them
+    allParts.forEach((r, i) => {
+      const key = r.componentType.toUpperCase() + " · " + r.brand;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(el("option", { value: String(i) }, partLabel(r)));
+    });
+    select.replaceChildren(el("option", { value: "" }, `Choose one of ${allParts.length} parts…`),
+        ...[...groups].map(([label, opts]) => el("optgroup", { label }, ...opts)));
+  } catch (e) {
+    select.replaceChildren(el("option", { value: "" }, "Couldn't load the list: " + e.message));
+  }
+}
+
+$("ps-all").addEventListener("change", () => {
+  const row = allParts[Number($("ps-all").value)];
+  if (!row || $("ps-all").value === "") return;
+  $("ps-list").selectedIndex = -1;
+  openPart(row);
+});
+$("ps-q").addEventListener("input", () => { clearTimeout(partTimer); partTimer = setTimeout(fillPartList, 250); });
+$("ps-type").addEventListener("change", () => { fillPartList(); fillAllParts(); });
+$("ps-list").addEventListener("change", pickPart);
+fillAllParts();
+$("parts-search").addEventListener("submit", ev => {          // Enter picks the top match
+  ev.preventDefault();
+  const list = $("ps-list");
+  if (list.selectedIndex < 0 && list.options.length) list.selectedIndex = 0;
+  pickPart();
+});
+
+function showPart(part) {
+  const box = $("details");
+  const os = el("select", { "aria-label": "Operating system" }, ...["Windows", "macOS", "Linux"].map(o => el("option", { value: o }, o)));
+  const problemsOnly = el("input", { type: "checkbox" });
+  const summary = el("div", { class: "chips-row" });
+  const out = el("div", {}, el("div", { class: "empty" }, "Loading…"));
+  let last = null;
+  box.replaceChildren(
+      el("h2", { style: "margin-top:8px" }, part.name),
+      el("p", { class: "muted" }, `${part.componentType.toUpperCase()} · ${part.segment} · ${part.componentType === "cpu" ? "CPU Mark" : "G3D Mark"} ${part.score} · ID ${part.componentId}`),
+      el("div", { class: "row", style: "margin-top:0" }, el("label", {}, "Operating system ", os),
+         el("label", { class: "check" }, problemsOnly, "Only apps it falls short on")),
+      summary, out);
+
+  function render() {
+    summary.replaceChildren(...Object.entries(last.summary).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n)));
+    const rows = problemsOnly.checked ? last.apps.filter(a => a.verdict === "Below minimum" || a.verdict === "Can't tell") : last.apps;
+    out.replaceChildren(table([
+      { label: "App", key: "appName" },
+      { label: "Category", key: "category" },
+      { label: "Verdict", render: a => verdictBadge(a.verdict) },
+      { label: "Vendor minimum", render: a => (a.minimum ?? "") + (a.minScore != null ? ` (score ${a.minScore})` : "") },
+      { label: "Why", render: a => [...a.reasons, ...a.caveats].join("; ") },
+      { label: "Not checked", render: a => a.notChecked.join(", ") },
+    ], rows));
+  }
+  async function load() {
+    out.replaceChildren(el("div", { class: "empty" }, "Loading…"));
+    try {
+      last = await api("GET", `/api/components/${encodeURIComponent(part.componentId)}/software?os=${os.value}`);
+      render();
+    } catch (e) { showError(out, e.message); }
+  }
+  os.addEventListener("change", load);
+  problemsOnly.addEventListener("change", () => last && render());
+  load();
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------------------------------------------------------------- accounts
+const account = { me: null, computers: [], apps: [] };
+
+function notice(target, text) { target.replaceChildren(el("div", { class: "notice" }, text)); }
+
+function showAccount(me) {
+  account.me = me;
+  const isAdmin = !!me && me.role === "admin" && !me.mustChangePassword;
+  $("tab-admin").classList.toggle("hidden", !isAdmin);
+  if (!isAdmin && $("tab-admin").getAttribute("aria-selected") === "true") selectTab("account");
+  $("acct-out").classList.toggle("hidden", !!me);
+  $("acct-in").classList.toggle("hidden", !me);
+  const pill = $("account-status");
+  if (!me) {
+    pill.textContent = "Not logged in";
+    pill.className = "pill";
+    return;
+  }
+  pill.textContent = "Logged in: " + me.displayName;
+  pill.className = "pill ok";
+  $("acct-name").textContent = me.displayName;
+  $("acct-email").textContent = me.email + (me.lastLoginAt ? " · last login " + new Date(me.lastLoginAt).toLocaleString() : "");
+  $("acct-role").replaceChildren(me.role === "admin" ? el("span", { class: "pill" }, "admin") : "");
+  $("new-name").value = me.displayName;
+  if (me.mustChangePassword) {
+    // After an admin reset, only GET /api/me and POST /api/me/password work until a new password is chosen
+    document.querySelector("#acct-in details.settings").open = true;
+    showError($("acct-msg"), "Your password was reset by an admin. Choose a new password (Account settings below) before doing anything else."
+        + " Your current password is the temporary one you were given.");
+    return;
+  }
+  loadMyStuff();
+}
+
+async function checkLogin() {
+  try { showAccount(await api("GET", "/api/me", undefined, { quiet: true })); }
+  catch { showAccount(null); }
+}
+
+// ---- log in / register / log out
+$("use-demo-admin").addEventListener("click", () => {
+  $("login-email").value = "admin@example.ac.uk";
+  $("login-password").value = "demo-password";
+});
+$("use-demo").addEventListener("click", () => {
+  $("login-email").value = "sam@example.com";
+  $("login-password").value = "demo-password";
+});
+
+$("login-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const me = await api("POST", "/api/auth/login", { email: $("login-email").value, password: $("login-password").value });
+    $("login-password").value = "";
+    $("acct-out-msg").replaceChildren();
+    showAccount(me);
+    if (!me.mustChangePassword) notice($("acct-msg"), "Welcome back, " + me.displayName + ".");
+  } catch (e) { showError($("acct-out-msg"), e.message); }
+});
+
+$("register-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const me = await api("POST", "/api/auth/register",
+        { email: $("reg-email").value, password: $("reg-password").value, displayName: $("reg-name").value });
+    $("reg-password").value = "";
+    $("acct-out-msg").replaceChildren();
+    showAccount(me);
+    notice($("acct-msg"), "Account created. You're logged in.");
+  } catch (e) { showError($("acct-out-msg"), e.message); }
+});
+
+$("logout").addEventListener("click", async () => {
+  try { await api("POST", "/api/auth/logout"); } catch (e) { /* already logged out */ }
+  showAccount(null);
+  notice($("acct-out-msg"), "You've logged out.");
+});
+
+// Any /api/me call can find the session has ended (e.g. the account was closed elsewhere)
+function loggedOutCheck(e) {
+  if (e.status === 401) { showAccount(null); showError($("acct-out-msg"), "Your session has ended. Please log in again."); }
+  return e.message;
+}
+
+// ---- my computers and apps
+async function loadMyStuff() {
+  try {
+    [account.computers, account.apps] = await Promise.all([
+      api("GET", "/api/me/computers", undefined, { quiet: true }),
+      api("GET", "/api/me/apps", undefined, { quiet: true })]);
+    renderMyStuff();
+  } catch (e) { showError($("my-computers"), loggedOutCheck(e) || "Couldn't load your computers"); }
+}
+
+function renderMyStuff() {
+  const list = $("my-computers");
+  if (!account.computers.length) {
+    list.replaceChildren(el("div", { class: "empty" }, "No computers yet. Add one below, or use \u201cSave to My computers\u201d on a computer's details."));
+  } else {
+    list.replaceChildren(...account.computers.map(c => {
+      const upgraded = Number(c.ramGb) !== Number(c.stockRamGb);
+      return el("div", { class: "acct-item" },
+          el("b", {}, c.nickname || c.brand + " " + c.model), " ",
+          c.primary ? el("span", { class: "pill ok" }, "primary") : null,
+          el("div", { class: "muted", style: "font-size:13px" },
+              (c.nickname ? c.brand + " " + c.model + " · " : "") + c.computerId + " · " + c.os + " · RAM " + c.ramGb + " GB"
+              + (upgraded ? " (upgraded from " + c.stockRamGb + ")" : "") + (c.storageGb ? " · storage " + c.storageGb + " GB" : "")),
+          el("div", { class: "actions" },
+              c.primary ? null : el("button", { class: "link", type: "button", onclick: () => myComputerAction("POST", `/api/me/computers/${c.userComputerId}/primary`) }, "Make primary"),
+              el("button", { class: "link", type: "button", onclick: () => editRam(c) }, "Change RAM"),
+              el("button", { class: "link", type: "button", style: "color:var(--bad)", onclick: () => myComputerAction("DELETE", `/api/me/computers/${c.userComputerId}`) }, "Remove")));
+    }));
+  }
+  $("check-computer").replaceChildren(...account.computers.map(c =>
+      el("option", { value: c.userComputerId }, (c.nickname || c.computerId) + (c.primary ? " (primary)" : ""))));
+  $("check-computer").classList.toggle("hidden", account.computers.length < 2);
+
+  const chips = $("my-apps");
+  chips.replaceChildren(...account.apps.map(a => el("span", { class: "chip" }, a.appName + " ",
+      el("button", { class: "link", type: "button", title: "Remove", "aria-label": "Remove " + a.appName,
+          onclick: () => myComputerAction("DELETE", `/api/me/apps/${a.appId}`) }, "✕"))));
+  if (!account.apps.length) chips.append(el("span", { class: "muted", style: "font-size:13px" }, "No apps yet."));
+  const saved = new Set(account.apps.map(a => a.appName));
+  $("ma-app").replaceChildren(el("option", { value: "" }, "Choose an app…"),
+      ...state.apps.filter(a => !saved.has(a.appName)).map(a => el("option", { value: a.appName }, a.appName)));
+}
+
+async function myComputerAction(method, url, body) {
+  try { await api(method, url, body); await loadMyStuff(); }
+  catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+}
+
+function editRam(c) {
+  const answer = prompt("RAM in " + (c.nickname || c.computerId) + " now, in GB (leave empty for as shipped: " + c.stockRamGb + " GB)",
+      Number(c.ramGb) !== Number(c.stockRamGb) ? c.ramGb : "");
+  if (answer === null) return;
+  myComputerAction("PUT", `/api/me/computers/${c.userComputerId}`,
+      { nickname: c.nickname, ramGb: answer.trim() ? Number(answer) : null, storageGb: c.storageGb });
+}
+
+$("add-computer").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const body = { computerId: $("mc-id").value };
+  if ($("mc-nick").value.trim()) body.nickname = $("mc-nick").value;
+  if ($("mc-ram").value) body.ramGb = Number($("mc-ram").value);
+  if ($("mc-storage").value) body.storageGb = Number($("mc-storage").value);
+  try {
+    await api("POST", "/api/me/computers", body);
+    ev.target.reset();
+    $("acct-msg").replaceChildren();
+    await loadMyStuff();
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+async function saveComputer(computer, button) {
+  try {
+    await api("POST", "/api/me/computers", { computerId: computer.computerId });
+    button.textContent = "Saved ✓";
+    button.disabled = true;
+    await loadMyStuff();
+  } catch (e) { button.replaceWith(el("div", { class: "error" }, loggedOutCheck(e))); }
+}
+
+$("add-app").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (!$("ma-app").value) return;
+  await myComputerAction("POST", "/api/me/apps", { appName: $("ma-app").value });
+});
+
+// ---- check my apps (GET /api/me/check)
+$("check-mine").addEventListener("click", async () => {
+  const chosen = $("check-computer").value;
+  const url = "/api/me/check" + (chosen && account.computers.length > 1 ? "?computer=" + chosen : "");
+  $("results-title").textContent = "My apps on my computer";
+  $("details").replaceChildren();
+  $("results").replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  try {
+    const r = await api("GET", url);
+    const c = r.computer;
+    $("results-title").textContent = "My apps on " + (c.nickname || c.brand + " " + c.model);
+    $("results").replaceChildren(
+        el("p", { class: "muted" }, c.brand + " " + c.model + " · RAM " + c.ramGb + " GB"
+            + (Number(c.ramGb) !== Number(c.stockRamGb) ? " (shipped with " + c.stockRamGb + " GB)" : "")),
+        el("div", { class: "chips-row" }, ...Object.entries(r.summary).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n))),
+        r.apps.length ? table([
+          { label: "App", key: "appName" },
+          { label: "As shipped", render: a => verdictBadge(a.stockVerdict) },
+          { label: "With your upgrades", render: a => verdictBadge(a.verdict) },
+          { label: "Fixed by your upgrades", render: a => a.fixedByUpgrades.map(i => i.component.toUpperCase() + " (needs " + i.required + ")").join(", ") },
+          { label: "Still failing", render: a => a.issues.map(i => i.component.toUpperCase() + ": needs " + i.required + ", has " + i.computerHas).join("; ") },
+        ], r.apps) : el("div", { class: "empty" }, "You haven't saved any apps yet. Add some under My software."));
+  } catch (e) { showError($("results"), loggedOutCheck(e)); }
+});
+
+// ---- account settings
+$("rename").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    showAccount(await api("PATCH", "/api/me", { displayName: $("new-name").value }));
+    notice($("acct-msg"), "Name saved.");
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+$("change-password").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    await api("POST", "/api/me/password", { currentPassword: $("pw-current").value, newPassword: $("pw-new").value });
+    ev.target.reset();
+    await checkLogin();
+    notice($("acct-msg"), "Password changed.");
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+$("close-account").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (!confirm("Close your account? You won't be able to log in again.")) return;
+  try {
+    await api("DELETE", "/api/me", { password: $("close-password").value });
+    ev.target.reset();
+    showAccount(null);
+    notice($("acct-out-msg"), "Your account has been closed.");
+  } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
+});
+
+// ---------------------------------------------------------------- feedback (anyone can send)
+const when = ts => ts ? new Date(ts).toLocaleString() : "–";
+const who = p => !p ? "–" : (p.displayName || p.email || "anonymous") + (p.userId ? " (#" + p.userId + ")" : "");
+const nice = s => (s || "").replaceAll("_", " ");
+
+// Any request can come back 401 (logged out) or 403 with passwordChangeRequired (after an admin reset)
+function failMessage(e) {
+  if (e.data && e.data.passwordChangeRequired) { checkLogin(); return "Change your password on the Account tab first."; }
+  if (e.status === 403 && account.me && account.me.role === "admin") checkLogin(); // role may have been taken away
+  return loggedOutCheck(e);
+}
+
+function fillFeedbackApps() {
+  const s = $("fb-app");
+  s.replaceChildren(el("option", { value: "" }, "–"), ...state.apps.map(a => el("option", { value: a.name }, a.name)));
+}
+
+$("feedback-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim() || undefined;
+  const body = { category: $("fb-category").value, subject: v("fb-subject"), message: v("fb-message"),
+    computerId: v("fb-computer"), appName: v("fb-app"), os: v("fb-os"), pageUrl: location.pathname,
+    contactEmail: account.me ? undefined : v("fb-contact") };
+  try {
+    const sent = await api("POST", "/api/feedback", body);
+    ev.target.reset();
+    notice($("fb-msg"), "Thanks, your feedback was sent (reference #" + sent.feedbackId + ").");
+    loadMyFeedback();
+  } catch (e) { showError($("fb-msg"), e.status === 429 ? e.message : failMessage(e)); }
+});
+
+async function loadMyFeedback() {
+  $("fb-contact-field").classList.toggle("hidden", !!account.me);
+  $("fb-mine-box").classList.toggle("hidden", !account.me);
+  if (!account.me) return;
+  try {
+    const mine = await api("GET", "/api/me/feedback", undefined, { quiet: true });
+    $("fb-mine").replaceChildren(mine.length ? table([
+      { label: "#", key: "feedbackId" }, { label: "Subject", key: "subject" },
+      { label: "Status", render: r => nice(r.status) }, { label: "Replies", render: r => String(r.replies.length) },
+      { label: "Sent", render: r => when(r.createdAt) }], mine, showMyFeedback)
+      : el("div", { class: "empty" }, "You haven't sent any feedback yet."));
+  } catch (e) { showError($("fb-mine"), failMessage(e)); }
+}
+
+function showMyFeedback(f) {
+  $("results-title").textContent = "Feedback #" + f.feedbackId;
+  $("results").replaceChildren(el("div", { class: "info" },
+      el("div", {}, el("b", {}, f.subject)),
+      el("div", {}, "Status: " + nice(f.status) + " · sent " + when(f.createdAt)),
+      el("p", { style: "white-space:pre-wrap" }, f.message),
+      ...f.replies.map(r => el("div", { class: "comment" },
+          el("div", { class: "meta" }, r.from + " · " + when(r.createdAt)), el("div", { style: "white-space:pre-wrap" }, r.body))),
+      f.replies.length ? null : el("div", { class: "muted" }, "No replies yet.")));
+  $("details").replaceChildren();
+}
+
+// ---------------------------------------------------------------- admin
+const ADMIN_SECTIONS = ["feedback", "users", "hardware", "audit"];
+function adminSection(name) {
+  for (const s of ADMIN_SECTIONS) {
+    $("ad-" + s).setAttribute("aria-pressed", String(s === name));
+    $("adm-" + s).classList.toggle("hidden", s !== name);
+  }
+  $("adm-msg").replaceChildren();
+}
+for (const s of ADMIN_SECTIONS) $("ad-" + s).addEventListener("click", () => adminSection(s));
+
+function adminFail(e, target = $("adm-msg")) { showError(target, failMessage(e)); }
+const query = params => "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v != null));
+const pageNote = p => el("div", { class: "muted", style: "font-size:13px;margin-top:6px" },
+    "Showing " + p.items.length + " of " + p.total + (p.total > p.items.length ? " (use limit/offset for more)" : ""));
+
+function button(text, onclick, cls = "secondary") { return el("button", { type: "button", class: cls, onclick }, text); }
+
+// ---- feedback queue
+async function loadQueue(keepDetails) {
+  try {
+    const page = await api("GET", "/api/admin/feedback" + query({ status: $("aq-status").value, assignee: $("aq-assignee").value }));
+    $("results-title").textContent = "Feedback queue";
+    $("results").replaceChildren(table([
+      { label: "#", key: "feedbackId" }, { label: "Subject", key: "subject" }, { label: "Category", render: r => nice(r.category) },
+      { label: "Status", render: r => nice(r.status) }, { label: "Priority", key: "priority" },
+      { label: "From", render: r => who(r.sender) }, { label: "Assigned", render: r => who(r.assignedTo) },
+      { label: "Notes", key: "commentCount" }, { label: "Updated", render: r => when(r.updatedAt) }],
+      page.items, r => openFeedback(r.feedbackId)), pageNote(page));
+    if (keepDetails !== true) $("details").replaceChildren();
+  } catch (e) { adminFail(e); }
+}
+$("aq-load").addEventListener("click", () => loadQueue());
+
+async function openFeedback(id) {
+  let f;
+  try { f = await api("GET", "/api/admin/feedback/" + id); } catch (e) { return adminFail(e, $("details")); }
+  const box = $("details"), msg = el("div");
+  const status = el("select", { "aria-label": "Status" }, ...["new", "in_review", "resolved", "dismissed"].map(s => el("option", { value: s }, nice(s))));
+  const priority = el("select", { "aria-label": "Priority" }, ...["low", "normal", "high"].map(s => el("option", { value: s }, s)));
+  status.value = f.status; priority.value = f.priority;
+  const reply = el("textarea", { rows: "3", maxlength: "5000", "aria-label": "Comment" });
+  const internal = el("input", { type: "checkbox" });
+  const act = async (method, url, body) => {
+    try { await api(method, url, body); openFeedback(id); loadQueueQuietly(); } catch (e) { showError(msg, failMessage(e)); }
+  };
+  const mine = f.assignedTo && f.assignedTo.userId === account.me.userId;
+  box.replaceChildren(el("h3", {}, "Feedback #" + f.feedbackId + ": " + f.subject),
+    el("div", { class: "info" },
+      el("div", {}, "From " + who(f.sender) + " · " + when(f.createdAt) + " · " + nice(f.category)),
+      el("div", {}, [f.computerId && "Computer " + f.computerId, f.appName && "App " + f.appName, f.os, f.pageUrl && "Page " + f.pageUrl].filter(Boolean).join(" · ") || ""),
+      el("div", {}, "Assigned to " + who(f.assignedTo) + (f.resolvedAt ? " · resolved " + when(f.resolvedAt) : "")),
+      el("p", { style: "white-space:pre-wrap" }, f.message)),
+    el("div", { class: "inline-form" }, status, priority,
+      button("Save status", () => act("PATCH", "/api/admin/feedback/" + id, { status: status.value, priority: priority.value }), "primary"),
+      mine ? button("Unassign", () => act("DELETE", "/api/admin/feedback/" + id + "/assignee"))
+           : button("Assign to me", () => act("PUT", "/api/admin/feedback/" + id + "/assignee", { adminId: account.me.userId }))),
+    el("h3", {}, "Comments"),
+    ...(f.comments.length ? f.comments.map(c => el("div", { class: "comment" + (c.internal ? " internal" : "") },
+        el("div", { class: "meta" }, who(c.author) + " · " + when(c.createdAt) + (c.internal ? " · internal note" : " · reply (the sender sees this)")),
+        el("div", { style: "white-space:pre-wrap" }, c.body))) : [el("div", { class: "muted" }, "None yet.")]),
+    el("label", { class: "field" }, "Add a comment", reply),
+    el("div", { class: "inline-form" }, el("label", {}, internal, " Internal note (the sender won't see it)"),
+      button("Add comment", () => act("POST", "/api/admin/feedback/" + id + "/comments", { body: reply.value, internal: internal.checked }), "primary")),
+    msg);
+}
+async function loadQueueQuietly() { if (/^Feedback queue/.test($("results-title").textContent)) loadQueue(true); }
+
+// ---- users
+async function loadUsers(keepDetails) {
+  try {
+    const page = await api("GET", "/api/admin/users" + query({ q: $("au-q").value.trim(), role: $("au-role").value, status: $("au-status").value }));
+    $("results-title").textContent = "Accounts";
+    $("results").replaceChildren(table([
+      { label: "#", key: "userId" }, { label: "Name", key: "displayName" }, { label: "Email", key: "email" },
+      { label: "Role", key: "role" },
+      { label: "Status", render: r => el("span", { class: "pill " + (r.active ? "ok" : "bad") }, r.active ? "active" : "suspended/closed") },
+      { label: "Last login", render: r => when(r.lastLoginAt) }], page.items, r => openUser(r.userId)), pageNote(page));
+    if (keepDetails !== true) $("details").replaceChildren();
+  } catch (e) { adminFail(e); }
+}
+$("au-load").addEventListener("click", () => loadUsers());
+$("au-q").addEventListener("keydown", e => { if (e.key === "Enter") loadUsers(); });
+
+async function openUser(id, message) {
+  let d;
+  try { d = await api("GET", "/api/admin/users/" + id); } catch (e) { return adminFail(e, $("details")); }
+  const a = d.account, self = a.userId === account.me.userId, msg = el("div");
+  if (message) msg.append(message);
+  const act = async (method, url, body, after) => {
+    try { const r = await api(method, url, body); openUser(id, after && after(r)); if (/^Accounts/.test($("results-title").textContent)) loadUsers(true); }
+    catch (e) { showError(msg, failMessage(e)); }
+  };
+  const reason = el("input", { type: "text", maxlength: "500", placeholder: "Reason (optional)", "aria-label": "Suspend reason" });
+  const name = el("input", { type: "text", maxlength: "60", value: a.displayName, "aria-label": "Display name" });
+  const email = el("input", { type: "email", value: a.email, "aria-label": "Email" });
+  const role = el("select", { "aria-label": "Role" }, el("option", {}, "user"), el("option", {}, "admin"));
+  role.value = a.role;
+  $("details").replaceChildren(el("h3", {}, a.displayName + " (#" + a.userId + ")"),
+    el("div", { class: "info" },
+      el("div", {}, a.email + " · " + a.role + " · " + (a.active ? "active" : "suspended or closed") + (a.mustChangePassword ? " · must change password" : "")),
+      el("div", {}, "Joined " + when(a.createdAt) + " · last login " + when(a.lastLoginAt)),
+      el("div", {}, d.savedComputers + " saved computer(s), " + d.savedApps + " saved app(s), " + d.feedbackSent + " feedback report(s)")),
+    self ? el("div", { class: "notice" }, "This is your own account. Use the Account tab to change it.") : el("div", {},
+      el("div", { class: "inline-form" }, ...(a.active
+        ? [reason, button("Suspend", () => act("POST", "/api/admin/users/" + id + "/suspend", { reason: reason.value }))]
+        : [button("Reactivate", () => act("POST", "/api/admin/users/" + id + "/reactivate"))])),
+      el("div", { class: "inline-form" }, role, button("Change role", () => act("PUT", "/api/admin/users/" + id + "/role", { role: role.value }))),
+      el("div", { class: "inline-form" }, name, email,
+        button("Save name/email", () => act("PATCH", "/api/admin/users/" + id, { displayName: name.value, email: email.value }))),
+      el("div", { class: "inline-form" }, button("Reset password", () => act("POST", "/api/admin/users/" + id + "/password-reset", undefined,
+        r => el("div", { class: "notice" }, "Temporary password (shown once, give it to the user): ",
+          el("span", { class: "secret", id: "temp-password" }, r.temporaryPassword),
+          el("div", { style: "font-size:13px" }, "They'll be logged out everywhere and must choose a new password when they log in."))))),
+    ),
+    msg,
+    el("h3", {}, "History"),
+    d.history.length ? auditTable(d.history) : el("div", { class: "muted" }, "No admin actions on this account."));
+}
+
+// ---- audit log
+function auditTable(items) {
+  return table([{ label: "When", render: r => when(r.createdAt) }, { label: "Admin", render: r => who(r.admin) },
+    { label: "Action", render: r => nice(r.action) }, { label: "Account", render: r => r.target ? who(r.target) : "" },
+    { label: "Entry", render: r => r.submissionId ? "#" + r.submissionId : "" }, { label: "Details", key: "details" }], items);
+}
+$("al-load").addEventListener("click", async () => {
+  try {
+    const page = await api("GET", "/api/admin/audit" + query({ userId: $("al-user").value, submissionId: $("al-sub").value }));
+    $("results-title").textContent = "Audit log";
+    $("results").replaceChildren(auditTable(page.items), pageNote(page));
+    $("details").replaceChildren();
+  } catch (e) { adminFail(e); }
+});
+
+// ---- hardware entries
+const ENTRY_TEMPLATE = {
+  brand: "", model: "", year: null, formFactor: "laptop", os: "Windows", windowsEdition: "Home", osVersionMax: 11,
+  cpuComponentId: "", boostGhz: null, gpuComponentId: null, vramGb: null, ramGb: null, storageGb: null, storageType: "NVMe SSD",
+  source: "", notes: null,
+  upgrades: { ram: "", ramMaxGb: null, storage: "", gpu: "N", cpu: "N" },
+  features: { displayIn: null, batteryWh: null, batteryClaimedHours: null,
+    ports: { usbC: 0, thunderbolt: 0, usbA: 0, hdmi: 0, displayPort: 0, ethernet: 0, sdCard: 0, headphone: 0 },
+    wifi: "", bluetooth: null, confidence: "high", sources: [] }
+};
+
+async function loadEntries(keepDetails) {
+  try {
+    const page = await api("GET", "/api/admin/hardware" + query({ status: $("ah-status").value }));
+    $("results-title").textContent = "Hardware entries";
+    $("results").replaceChildren(table([
+      { label: "#", key: "submissionId" }, { label: "Brand", key: "brand" }, { label: "Model", key: "model" },
+      { label: "Status", render: r => el("span", { class: "pill " + (r.status === "draft" ? "" : "ok") }, r.status) },
+      { label: "Issues", render: r => r.issueCount ? el("span", { class: "pill bad" }, String(r.issueCount)) : "0" },
+      { label: "Catalogue ID", render: r => r.computerId || "" }, { label: "Updated", render: r => when(r.updatedAt) }],
+      page.items, r => openEntry(r.submissionId)), pageNote(page));
+    if (keepDetails !== true) $("details").replaceChildren();
+  } catch (e) { adminFail(e); }
+}
+$("ah-load").addEventListener("click", () => loadEntries());
+$("ah-new").addEventListener("click", () => openEntry(null));
+
+let hardwareOptions = null;
+async function optionsBox() {
+  try { hardwareOptions = hardwareOptions || await api("GET", "/api/admin/hardware/options", undefined, { quiet: true }); }
+  catch { return null; }
+  const o = hardwareOptions, codes = m => Object.entries(m).map(([k, v]) => k + " = " + v).join("; ");
+  return el("details", { class: "settings" }, el("summary", {}, "Allowed values"),
+    el("div", { class: "info", style: "font-size:13px" },
+      el("div", {}, "formFactor: " + o.formFactors.join(", ")), el("div", {}, "os: " + o.oses.join(", ")),
+      el("div", {}, "windowsEdition: " + o.windowsEditions.join(", ")), el("div", {}, "storageType: " + o.storageTypes.join(", ")),
+      el("div", {}, "upgrades.ram: " + codes(o.ramUpgrades)), el("div", {}, "upgrades.storage: " + codes(o.storageUpgrades)),
+      el("div", {}, "upgrades.gpu: " + codes(o.gpuUpgrades)), el("div", {}, "features.wifi: " + o.wifi.join(", ")),
+      el("div", {}, "features.confidence: " + o.confidence.join(", ")),
+      el("div", {}, "cpuComponentId / gpuComponentId: a component ID from the Parts tab")));
+}
+
+function issuesList(issues) {
+  return issues.length
+    ? el("div", {}, el("b", {}, issues.length + " issue(s) to fix before it can be approved:"),
+        el("ul", { class: "issues" }, ...issues.map(i => el("li", {}, el("code", {}, i.field), " " + i.message))))
+    : el("div", { class: "notice" }, "No issues. This entry can be approved.");
+}
+
+async function openEntry(id, message) {
+  let d = null;
+  if (id) { try { d = await api("GET", "/api/admin/hardware/" + id); } catch (e) { return adminFail(e, $("details")); } }
+  const locked = d && d.status === "imported";
+  const editor = el("textarea", { class: "json", spellcheck: "false", "aria-label": "Entry JSON", id: "entry-json" });
+  editor.value = JSON.stringify(d ? d.entry : ENTRY_TEMPLATE, null, 2);
+  if (locked) editor.setAttribute("readonly", "");
+  const msg = el("div");
+  if (message) msg.append(message);
+  const parse = () => { try { return JSON.parse(editor.value); } catch (e) { showError(msg, "That isn't valid JSON: " + e.message); return null; } };
+  const refreshList = () => { if (/^Hardware entries/.test($("results-title").textContent)) loadEntries(true); };
+  const save = async () => {
+    const body = parse(); if (!body) return;
+    try {
+      const saved = await api(d ? "PUT" : "POST", "/api/admin/hardware" + (d ? "/" + d.submissionId : ""), body);
+      openEntry(saved.submissionId, el("div", { class: "notice" }, "Saved as a draft."));
+      refreshList();
+    } catch (e) { showError(msg, failMessage(e)); }
+  };
+  const approve = async () => {
+    try { await api("POST", "/api/admin/hardware/" + d.submissionId + "/approve"); openEntry(d.submissionId); refreshList(); }
+    catch (e) {
+      showError(msg, e.status === 422 ? e.message : failMessage(e));
+    }
+  };
+  const remove = async () => {
+    if (!confirm("Delete entry #" + d.submissionId + " (" + d.entry.model + ")?")) return;
+    try { await api("DELETE", "/api/admin/hardware/" + d.submissionId); $("details").replaceChildren(el("div", { class: "notice" }, "Entry deleted.")); refreshList(); }
+    catch (e) { showError(msg, failMessage(e)); }
+  };
+  const opts = await optionsBox();
+  $("details").replaceChildren(
+    el("h3", {}, d ? "Entry #" + d.submissionId + " · " + d.status : "New hardware entry"),
+    d ? el("div", { class: "info", style: "font-size:13px" },
+      el("div", {}, "Created by " + who(d.createdBy) + " " + when(d.createdAt) + " · last changed by " + who(d.updatedBy) + " " + when(d.updatedAt)),
+      d.approvedAt ? el("div", {}, "Approved by " + who(d.approvedBy) + " " + when(d.approvedAt)) : null,
+      d.computerId ? el("div", {}, "In the catalogue as " + d.computerId + (d.importedAt ? " since " + when(d.importedAt) : "")) : null) : null,
+    locked ? el("div", { class: "notice" }, "This entry is in the catalogue now, so it can't be changed here.")
+      : d && d.status === "approved" ? el("div", { class: "notice" }, "Approved and passes every check. It will be in the next export.")
+      : d ? issuesList(d.issues)
+      : el("p", { class: "muted", style: "font-size:13px" }, "Fill in the JSON and save it as a draft. Only model is needed to save; everything must pass the checks before it can be approved."),
+    opts,
+    editor,
+    locked ? null : el("div", { class: "row" },
+      button(d ? "Save changes" : "Save draft", save, "primary"),
+      d && d.status === "draft" ? button("Approve", approve) : null,
+      d ? button("Delete", remove) : null,
+      d && d.status === "approved" ? el("span", { class: "muted", style: "font-size:13px" }, "Saving changes puts it back to draft.") : null),
+    msg);
+}
+
+$("ah-export").addEventListener("click", async () => {
+  try {
+    const file = await api("GET", "/api/admin/hardware/export");
+    const name = "approved-" + new Date().toISOString().slice(0, 10) + ".json";
+    const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(file, null, 2) + "\n"], { type: "application/json" })), download: name });
+    document.body.append(link); link.click(); link.remove();
+    notice($("adm-msg"), "Downloaded " + name + " with " + file.submissions.length + " entr" + (file.submissions.length === 1 ? "y" : "ies")
+        + (file.skipped.length ? " (" + file.skipped.length + " skipped because they no longer pass the checks)" : "")
+        + ". Save it in pipeline_source/computers/submissions/ and run the pipeline.");
+  } catch (e) { adminFail(e); }
+});
+
+loadApps().then(() => { fillFeedbackApps(); return checkLogin(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="js/script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>View Feedback</title>
+<link rel="stylesheet" href="CSS/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+<script src="js/JQuery.js"></script>
+<script src="js/bootstrap.min.js"></script>
+</head>
+<body>
+<p id="nav"></p>
+<br><br><br><br><br><br>
+
+<div class ="container">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+        <h2>Admin Nav</h2>
+
+        <hr class="my-4" />
+        <a href="admin-users.html" type="button" class="btn btn-info" style="color: white;">Manage Users</a><br><br>
+        <a href="admin-hard-software.html" type="button" class="btn btn-info" style="color: white;">Manage Hardware and Software</a><br><br>
+        <a href="admin-feedback.html" type="button" class="btn btn-info" style="color: white;">View Feedback</a><br>
+
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+        <h2>Welcome to Feedback</h2>
+        <hr class="my-4" />
+        <p>
+        the admin panel is where you can manage users, hardware and view feedback from users. 
+        please use the navigation on the left to access the different sections of the admin panel. 
+        please be careful when deleting users or hardware as this action is permanent and cannot be undone. 
+        if you have any questions or concerns please contact the site administrator.
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+  <br><br><br>
+  <div class="col-md-12">
+    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);">
+      <p>DEV NOTE: view feedback button should lead to a window displaying the feedback details</p>
+      <input class="form-control" id="myInput" type="text" placeholder="Search..">
+      <br>
+      <table class="table table-sm table_custom">
+      <thead>
+      <tr>
+      <th scope="col">#</th>
+      <th scope="col">User</th>
+      <th scope="col">Feedback</th>
+      <th scope="col">Submission count</th>
+      <th scope="col">Action</th>
+      </tr>
+      </thead>
+
+      <tbody id="FeedbackTable">
+      <tr>
+      <th scope="row">1</th>
+      <td>Mark</td>
+      <td><a href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal" data-bs-whatever="1">View Feedback</a></td>
+      <td>1</td>
+      <td><button type="button" class="btn btn-danger">X</button></td>
+      </tr>
+
+      <tr>
+      <th scope="row">2</th>
+      <td>Jacob</td>
+      <td><a href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal" data-bs-whatever="2">View Feedback</a></td>
+      <td>1</td>
+      <td><button type="button" class="btn btn-danger">X</button></td>
+      </tr>
+
+      <tr>
+      <th scope="row">3</th>
+      <td>John</td>
+      <td><a href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal" data-bs-whatever="3">View Feedback</a></td>
+      <td>1</td>
+      <td><button type="button" class="btn btn-danger">X</button></td>
+      </tr>
+      </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="feedbackModalLabel">Feedback Actions</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>This user said:</p>
+          <p>sample feedback from user</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <script>
+$(document).ready(function(){
+  $("#myInput").on("keyup", function() {
+    var value = $(this).val().toLowerCase();
+    $("#FeedbackTable tr").filter(function() {
+      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+    });
+  });
+});
+</script>
+
+<p id="footer"></p>
+</body>
+</html>

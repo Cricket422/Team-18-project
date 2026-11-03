@@ -16,3 +16,4 @@ vendors- links to sites like amazon or ebay for parts
 admin-index- home page for admins
 admin-hardware- allows admin to edit hardware
 admin-users- allows admin to edit user accounts
+admin-feedback- allows admin to view feedback submitted from users

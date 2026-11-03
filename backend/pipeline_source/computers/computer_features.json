@@ -1,0 +1,2607 @@
+[
+  {
+    "computer_id": "C001",
+    "display_in": 15.6,
+    "battery_wh": 37,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://www.asus.com/ca-en/laptops/for-home/all-series/vivobook-15-f512-amd/techspec",
+      "https://www.notebookcheck.com/Test-Asus-Vivobook-15-F512DA-Laptop-Guenstiges-Modell-mit-AMD-Ryzen-3.462124.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "ASUS: 37Wh 2-cell; no hours claim published. Ports: 1x USB-C 3.1 Gen1, 1x USB-A 3.1 Gen1, 2x USB 2.0 A, HDMI, microSD, combo jack. Wi-Fi 5 via Intel AC 8265 (BT 4.2) on 2x2 SKUs; 1x1 Wi-Fi 5 SKUs have BT 5.0."
+  },
+  {
+    "computer_id": "C002",
+    "display_in": 14.0,
+    "battery_wh": 76,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://rog.asus.com/dk/laptops/rog-zephyrus/rog-zephyrus-g14-series/spec/",
+      "https://www.notebookcheck.net/Asus-Zephyrus-G14-GA401IV.461315.0.html"
+    ],
+    "confidence": "high",
+    "notes": "2x USB-C 3.2 Gen2 (one with DP/PD), no Thunderbolt; Intel AX200. ASUS spec page gives no hours claim."
+  },
+  {
+    "computer_id": "C003",
+    "display_in": 15.6,
+    "battery_wh": 48,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.asus.com/se/laptops/for-gaming/tuf-gaming/asus-tuf-gaming-f15/techspec/",
+      "https://www.notebookcheck.net/Asus-TUF-Gaming-F15-FX506LH-BQ116.524977.0.html",
+      "https://www.notebookcheck.com/Asus-TUF-FX506LH-BQ034.502870.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Battery 48Wh is the usual FX506LH pack (90Wh only on some F15 SKUs); not confirmed on a page. Wireless varies by SKU: Wi-Fi 5 (BT 5.0/5.1) on many, Wi-Fi 6 on some (e.g. BQ034). USB-C 3.2 Gen2 with DP, no Thunderbolt."
+  },
+  {
+    "computer_id": "C004",
+    "display_in": 16.0,
+    "battery_wh": 90,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 1,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://rog.asus.com/eg-en/laptops/rog-strix/rog-strix-g16-2023-series/spec",
+      "https://www.notebookcheck.net/Asus-ROG-Strix-G16-G614JV.721753.0.html"
+    ],
+    "confidence": "high",
+    "notes": "G614JV is the 2023 Strix G16 chassis (still sold in 2024). 1x Thunderbolt 4 + 1x USB-C 3.2 Gen2, 2x USB-A, HDMI 2.1, RJ45. Notebookcheck lists Wi-Fi 6 for some SKUs; ASUS spec says Wi-Fi 6E."
+  },
+  {
+    "computer_id": "C005",
+    "display_in": 16.0,
+    "battery_wh": 42,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://asus.com/kh/laptops/for-home/vivobook/vivobook-16-oled-x1605/techspec",
+      "https://www.notebookcheck.net/Asus-VivoBook-16-X1605VA.769303.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "ASUS lists Wi-Fi 6E + BT 5.3; some X1605VA SKUs ship with Wi-Fi 6. A 50Wh battery is optional on some SKUs; 42Wh is standard. No hours claim published."
+  },
+  {
+    "computer_id": "C006",
+    "display_in": 14.0,
+    "battery_wh": 75,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://asus.com/in/laptops/for-home/zenbook/asus-zenbook-14-oled-ux3405/techspec"
+    ],
+    "confidence": "high",
+    "notes": "2x Thunderbolt 4. ASUS techspec page gives no hours claim."
+  },
+  {
+    "computer_id": "C007",
+    "display_in": 16.0,
+    "battery_wh": 90,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 1,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://rog.asus.com/us/laptops/rog-strix/rog-strix-g16-2025/spec",
+      "https://www.ldlc.com/en/product/PB00759590.html"
+    ],
+    "confidence": "high",
+    "notes": "i7-14650HX + RTX 5060 is model G615JMR: 1x Thunderbolt 4 + 1x USB-C 3.2 Gen2, 3x USB-A, HDMI 2.1, RJ45. Core Ultra 9 variants have 2x TB5 instead. Some G615JMR SKUs have a 1920x1200 panel, others 2560x1600."
+  },
+  {
+    "computer_id": "C008",
+    "display_in": 15.6,
+    "battery_wh": 48,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://notebookspec.com/notebook/14276-asus-tuf-gaming-a15-fa506ncg-hn184w.html",
+      "https://www.notebookcheck.com/Asus-TUF-Gaming-A15-FA506NC.882635.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Model FA506NCG. Ports from reviews/retailers (no ASUS page reached): 1x USB-C 3.2 Gen2, 3x USB-A (one is USB 2.0), HDMI, RJ45, combo jack. BT 5.3 per notebookcheck."
+  },
+  {
+    "computer_id": "C009",
+    "display_in": 16.0,
+    "battery_wh": 50,
+    "battery_claimed_hours": 19,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://eshop.asus.com/us/90nb15z1-m00590-asus-vivobook-16-x1607qa-copilot-pc.html"
+    ],
+    "confidence": "high",
+    "notes": "2x USB4 (40Gbps) Type-C counted as thunderbolt per USB4 rule. Checked: ASUS techspec gives no hours figure; the 19 h claim is unconfirmed (LaptopMedia measured about 20 h)."
+  },
+  {
+    "computer_id": "C010",
+    "display_in": 15.6,
+    "battery_wh": 57.5,
+    "battery_claimed_hours": 11,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://www.acer.com/za-en/laptops/nitro/nitro-5/pdp/NH.Q7MEA.009",
+      "https://nanoreview.net/en/laptop/acer-nitro-5-an515-55",
+      "https://notebookcheck-cn.com/Acer-Nitro-5-AN515-55-5560.606346.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Acer spec from AN515-55 i7/GTX 1650 sibling: 57.5Wh, up to 11h, Intel AX201 listed with BT 5.0 (AX201 hardware supports 5.1/5.2). Some i5 SKUs may ship with Wi-Fi 5. USB-C 3.2 Gen2, no Thunderbolt."
+  },
+  {
+    "computer_id": "C011",
+    "display_in": 14.0,
+    "battery_wh": 48,
+    "battery_claimed_hours": 11,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://www.notebookcheck.net/Acer-Swift-3-SF314-42-Laptop-Review-Fast-slim-and-with-good-battery-life-The-Ryzen-subnotebook-is-almost-completely-convincing.469302.0.html",
+      "https://www.guru3d.com/news-story/acer-announces-availabilityswift-3-and-aspire-5-laptops-w-ryzen-4000-series-mobile-processors.html",
+      "https://www.acer.com/gb-en/laptops/swift/swift-3-amd/pdp/NX.HSEEK.005"
+    ],
+    "confidence": "medium",
+    "notes": "Intel AX200. Notebookcheck lists ~48-50Wh (4471mAh @ 11.25V); Acer quotes 48Wh. 'Up to 16 hours' is Acer's launch claim (not verified on page). DisplayPort is via USB-C only. Corrected after checking: Acer UK claims up to 11 h for the Ryzen 7 4700U model (US launch said 11.5 h); 16 h was the Intel Swift 3 figure."
+  },
+  {
+    "computer_id": "C012",
+    "display_in": 15.6,
+    "battery_wh": 36.7,
+    "battery_claimed_hours": 8,
+    "ports": {
+      "usb_c": 0,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://www.notebookcheck.net/Acer-Aspire-3-A315-35-C8XU.681495.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Notebookcheck: 2-cell battery, 8h claim, no Wh; 36.7Wh is the standard 2-cell Aspire 3 pack (not confirmed for this SKU). 1x USB 2.0 + 2x USB 3.2 Gen1 A, no USB-C. Some SKUs may have Wi-Fi 6."
+  },
+  {
+    "computer_id": "C013",
+    "display_in": 15.6,
+    "battery_wh": 48,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://www.notebookcheck.net/Acer-Aspire-5-A515-in-review-A-look-at-a-Tiger-Lake-laptop.517936.0.html",
+      "https://www.notebookcheck.net/Acer-Aspire-5-A515-56-review-Good-value-office-laptop-with-reasonable-battery-life.667387.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Intel AX201 (BT 5.0 per review). Battery 48Wh on most SKUs (notebookcheck lists 48.85Wh; some SKUs 53Wh). No Acer hours claim found. USB-C 3.2 Gen1, no Thunderbolt."
+  },
+  {
+    "computer_id": "C014",
+    "display_in": 15.6,
+    "battery_wh": 59,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 1,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://ultrabookreview.com/47441-acer-predator-helios-300-review-ph315-54",
+      "https://www.acer.com/gb-en/predator/laptops/helios/helios-300/pdp/NH.QC2EK.003"
+    ],
+    "confidence": "medium",
+    "notes": "Killer AX1650i. 1x Thunderbolt 4, mini DisplayPort, HDMI 2.1. Review says 58Wh; Acer's official figure is 59Wh. No hours claim found. Corrected after checking: the AX1650i card in this configuration is Bluetooth 5.1 (5.2 only with the Wi-Fi 6E option)."
+  },
+  {
+    "computer_id": "C015",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 7,
+      "hdmi": 1,
+      "displayport": 3,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://www.acer.com/gb-en/predator/desktops-and-all-in-ones/predator-orion/orion-3000/pdp/DG.E2WEK.005",
+      "https://www.newegg.com/acer-predator-orion-3000-gaming-desktop-geforce-rtx-3070-intel-core-i7-12700f-16gb-ddr4-1tb-pcie-ssd-1tb-hdd-po3-640-ur12-black/p/N82E16883101858",
+      "https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/3a561c4beaad4f20a6321ad8bc2ba814/acer-predator-orion-3000-i7-32gb-1tb-data-sheet-1"
+    ],
+    "confidence": "medium",
+    "notes": "Desktop (front+rear). USB: front 1x USB-C 3.2 Gen2x2 + 1x USB-A Gen2; rear 2x USB-A Gen1 + 4x USB 2.0. HDMI/DP are GPU outputs (1x HDMI, 3x DP). Headphone = 5 total 3.5mm jacks (2 front, 3 rear). Wireless varies: Acer lists 802.11ax; newegg PO3-640 SKU has Intel AX211 (Wi-Fi 6E, BT 5.2). PO3-640 is a 2022 model (12th gen). headphone counts jacks you can plug headphones into (headphone/headset and line-out); mic, line-in and surround jacks not counted."
+  },
+  {
+    "computer_id": "C016",
+    "display_in": 15.6,
+    "battery_wh": 50,
+    "battery_claimed_hours": 11.5,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://store.acer.com/en-gb/acer-aspire-go-15-laptop-ag15-31p-silver",
+      "https://itc.ua/en/articles/acer-aspire-go-15-ag15-31p-laptop-review-office-champion-for-450/"
+    ],
+    "confidence": "high",
+    "notes": "Battery Wh from review (Acer store omits it)."
+  },
+  {
+    "computer_id": "C017",
+    "display_in": 15.6,
+    "battery_wh": 57,
+    "battery_claimed_hours": 8,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.acer.com/ca-en/laptops/nitro/nitro-v-15/pdp/NH.QN8AA.00F",
+      "https://www.notebookcheck.com/Test-Acer-Nitro-V-15-ANV15-51-Laptop-Budget-Gamer-mit-RTX-4050.792326.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Acer CA lists USB-C as USB 3.2 Gen2 (no Thunderbolt); notebookcheck lists it as Thunderbolt 4. Thunderbolt support may vary by region. Acer claims up to 8h web browsing (7h video, 6h MobileMark). Intel AX203."
+  },
+  {
+    "computer_id": "C018",
+    "display_in": 14.0,
+    "battery_wh": 65,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://www.notebookcheck.net/Acer-Swift-Go-14-review-The-Meteor-Lake-Core-Ultra-7-impresses-with-its-AI-core.783349.0.html",
+      "https://store.acer.com/en-gb/acer-swift-go-14-oled-ultra-thin-laptop-sfg14-72-silver"
+    ],
+    "confidence": "medium",
+    "notes": "2x Thunderbolt 4, microSD. Killer AX1675i; Acer lists BT 5.3 (review says 5.1). Notebookcheck is unclear whether there are 1 or 2 USB-A ports; Acer spec has 2. No Acer hours claim found."
+  },
+  {
+    "computer_id": "C019",
+    "display_in": 15.6,
+    "battery_wh": 86,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 1,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.notebookcheck.net/Dell-Alienware-m15-R3-Laptop-Review-Vapor-Chamber-Saves-The-Day.483238.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Killer AX1650. 86Wh in the reviewed unit (a 56Wh option exists). Thunderbolt 3, mini DP, microSD, RJ45. Alienware Graphics Amplifier port not counted."
+  },
+  {
+    "computer_id": "C020",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 0,
+      "usb_a": 9,
+      "hdmi": 1,
+      "displayport": 3,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://www.dell.com/support/kbdoc/000216761/alienware-aurora-r16-desktop-usage-and-troubleshooting-guide",
+      "https://hothardware.com/reviews/alienware-aurora-r16-review?page=1"
+    ],
+    "confidence": "medium",
+    "notes": "Desktop. Video outputs are on the RTX 4070 (1x HDMI 2.1, 3x DP 1.4). No Thunderbolt. Headphone = 7 jacks (front headset + rear 6-stack). Optical/coax S/PDIF not counted. Wi-Fi: Intel AX210 in the review; Dell also offered Killer Wi-Fi 7 cards. headphone counts jacks you can plug headphones into (headphone/headset and line-out); mic, line-in and surround jacks not counted."
+  },
+  {
+    "computer_id": "C021",
+    "display_in": 14.0,
+    "battery_wh": 80.5,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://www.delltechnologies.com/asset/en-in/products/laptops-and-2-in-1s/technical-support/alienware-x14-r2-gaming-laptop-spec-sheet.pdf"
+    ],
+    "confidence": "high",
+    "notes": "2x Thunderbolt 4 + 1x USB-C 3.2 Gen2. Intel AX211 or Killer AX1690, both BT 5.3."
+  },
+  {
+    "computer_id": "C022",
+    "display_in": 18.0,
+    "battery_wh": 97,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 2,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://katalog.atcomp.cz/katalog/DN-AW18R2-N2-912GR/alienware-m18-r2-spec-sheet.pdf"
+    ],
+    "confidence": "medium",
+    "notes": "Ports/battery from Dell spec sheet (high confidence). Wireless: Killer BE1750x (Wi-Fi 7, BT 5.4) typical on i9/RTX 4090 configs; Killer AX1675i (Wi-Fi 6E, BT 5.3) also offered. Mini DisplayPort counted."
+  },
+  {
+    "computer_id": "C023",
+    "display_in": 16,
+    "battery_wh": 96,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://www.dell.com/en-sg/shop/dell-deals-laptops-desktops-monitors/spd/alienware16auroraac16250",
+      "https://www.notebookcheck.net/Alienware-16-Aurora.1236618.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Ports, 96 Wh battery and MediaTek MT7925 Wi-Fi 7 card from Dell spec page; no Thunderbolt (confirmed by Notebookcheck) and no card reader. Dell doesn't state the Bluetooth version; 5.4 is MediaTek's spec for the MT7925 (some listings say 5.3). Dell publishes no hours claim."
+  },
+  {
+    "computer_id": "C024",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 4,
+      "thunderbolt": 4,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/111912",
+      "https://everymac.com/systems/apple/mac_mini/specs/mac-mini-core-i5-3.0-late-2018-specs.html"
+    ],
+    "confidence": "high",
+    "notes": "Gigabit Ethernet standard (10GbE optional)."
+  },
+  {
+    "computer_id": "C025",
+    "display_in": 13.3,
+    "battery_wh": 50.3,
+    "battery_claimed_hours": 13,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://support.apple.com/kb/SP783"
+    ],
+    "confidence": "high",
+    "notes": "13 h iTunes movie playback; 12 h wireless web."
+  },
+  {
+    "computer_id": "C026",
+    "display_in": 13.3,
+    "battery_wh": 58,
+    "battery_claimed_hours": 10,
+    "ports": {
+      "usb_c": 4,
+      "thunderbolt": 4,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/111925/"
+    ],
+    "confidence": "high",
+    "notes": "10 h for both wireless web and movie playback."
+  },
+  {
+    "computer_id": "C027",
+    "display_in": 16,
+    "battery_wh": 100,
+    "battery_claimed_hours": 11,
+    "ports": {
+      "usb_c": 4,
+      "thunderbolt": 4,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/en-au/111932"
+    ],
+    "confidence": "high",
+    "notes": "11 h wireless web / Apple TV app movie playback."
+  },
+  {
+    "computer_id": "C028",
+    "display_in": 21.5,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 4,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://support.apple.com/en-gw/111963",
+      "https://webcf.waybackmachine.org/web/20220321171909/https://support.apple.com/kb/SP789"
+    ],
+    "confidence": "high",
+    "notes": "All-in-one, so display recorded."
+  },
+  {
+    "computer_id": "C029",
+    "display_in": 13.3,
+    "battery_wh": 49.9,
+    "battery_claimed_hours": 12,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/kb/SP813",
+      "https://everymac.com/systems/apple/macbook-air/specs/macbook-air-core-i7-1.2-quad-core-13-retina-display-2020-scissor-specs.html"
+    ],
+    "confidence": "high",
+    "notes": "12 h Apple TV app movie playback; 11 h wireless web."
+  },
+  {
+    "computer_id": "C030",
+    "display_in": 13.3,
+    "battery_wh": 49.9,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/kb/SP825",
+      "https://www.everymac.com/systems/apple/macbook-air/specs/macbook-air-m1-8-core-7-core-gpu-13-retina-display-2020-specs.html"
+    ],
+    "confidence": "high",
+    "notes": "18 h movie playback; 15 h wireless web. Ports are Thunderbolt / USB 4."
+  },
+  {
+    "computer_id": "C031",
+    "display_in": 13.3,
+    "battery_wh": 58.2,
+    "battery_claimed_hours": 20,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/kb/SP824"
+    ],
+    "confidence": "high",
+    "notes": "20 h movie playback; 17 h wireless web. Ports are Thunderbolt / USB 4."
+  },
+  {
+    "computer_id": "C032",
+    "display_in": 27,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 4,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/en-ae/111913"
+    ],
+    "confidence": "high",
+    "notes": "All-in-one, so display recorded. Gigabit Ethernet standard (10GbE optional)."
+  },
+  {
+    "computer_id": "C033",
+    "display_in": 14.2,
+    "battery_wh": 70,
+    "battery_claimed_hours": 17,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 3,
+      "usb_a": 0,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/kb/sp854"
+    ],
+    "confidence": "high",
+    "notes": "17 h movie playback; 11 h wireless web. MagSafe 3 not counted."
+  },
+  {
+    "computer_id": "C034",
+    "display_in": 23.5,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.apple.com/en-au/111895"
+    ],
+    "confidence": "high",
+    "notes": "Marketed as 24-inch; 23.5-inch viewable. Base 7-core GPU model has two ports and no Ethernet (Ethernet in the power brick was optional)."
+  },
+  {
+    "computer_id": "C035",
+    "display_in": 13.6,
+    "battery_wh": 52.6,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/es-lamr/111867",
+      "https://everymac.com/systems/apple/macbook-air/specs/macbook-air-m2-8-core-cpu-8-core-gpu-13-2022-specs.html"
+    ],
+    "confidence": "high",
+    "notes": "18 h movie playback; 15 h wireless web. MagSafe 3 not counted."
+  },
+  {
+    "computer_id": "C036",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 6,
+      "thunderbolt": 4,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/111835"
+    ],
+    "confidence": "high",
+    "notes": "Rear: 4 Thunderbolt 4; front: 2 USB-C at 10Gb/s (not Thunderbolt on M2 Max). 10Gb Ethernet."
+  },
+  {
+    "computer_id": "C037",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/kb/SP891"
+    ],
+    "confidence": "high",
+    "notes": "Gigabit Ethernet standard (10GbE optional)."
+  },
+  {
+    "computer_id": "C038",
+    "display_in": 15.3,
+    "battery_wh": 66.5,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/en-in/111346",
+      "https://everymac.com/systems/apple/macbook-air/specs/macbook-air-m2-8-core-cpu-10-core-gpu-15-2023-specs.html"
+    ],
+    "confidence": "high",
+    "notes": "18 h movie playback; 15 h wireless web. MagSafe 3 not counted."
+  },
+  {
+    "computer_id": "C039",
+    "display_in": 14.2,
+    "battery_wh": 70,
+    "battery_claimed_hours": 22,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/en-az/117735"
+    ],
+    "confidence": "high",
+    "notes": "22 h movie playback; 15 h wireless web. Apple footnote: actual rating is 69.6 Wh."
+  },
+  {
+    "computer_id": "C040",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 5,
+      "thunderbolt": 3,
+      "usb_a": 0,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/121555"
+    ],
+    "confidence": "high",
+    "notes": "Rear: 3 Thunderbolt 4; front: 2 USB-C (USB 3, 10Gb/s) + headphone jack. Gigabit Ethernet standard (10GbE optional)."
+  },
+  {
+    "computer_id": "C041",
+    "display_in": 13.6,
+    "battery_wh": 52.6,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/es-lamr/118551",
+      "https://everymac.com/systems/apple/macbook-air/specs/macbook-air-m3-8-core-cpu-8-core-gpu-13-2024-specs.html"
+    ],
+    "confidence": "high",
+    "notes": "18 h movie playback; 15 h wireless web. MagSafe 3 not counted."
+  },
+  {
+    "computer_id": "C042",
+    "display_in": 14.2,
+    "battery_wh": 72.4,
+    "battery_claimed_hours": 22,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 3,
+      "usb_a": 0,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/es-lamr/121553"
+    ],
+    "confidence": "high",
+    "notes": "22 h video streaming; 14 h wireless web. Ports are Thunderbolt 5."
+  },
+  {
+    "computer_id": "C043",
+    "display_in": 23.5,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/es-lamr/121556"
+    ],
+    "confidence": "high",
+    "notes": "Two-port 8-core GPU model; marketed as 24-inch, 23.5-inch viewable. Gigabit Ethernet optional (in power adapter), not on base config."
+  },
+  {
+    "computer_id": "C044",
+    "display_in": 13.6,
+    "battery_wh": 53.8,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/en-ug/122209"
+    ],
+    "confidence": "high",
+    "notes": "Claim is video streaming. MagSafe 3 not counted."
+  },
+  {
+    "computer_id": "C045",
+    "display_in": 14.2,
+    "battery_wh": 72.4,
+    "battery_claimed_hours": 24,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 3,
+      "usb_a": 0,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.apple.com/125405"
+    ],
+    "confidence": "high",
+    "notes": "Claim is video streaming. MagSafe 3 not counted."
+  },
+  {
+    "computer_id": "C046",
+    "display_in": 13.6,
+    "battery_wh": 53.8,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 6.0,
+    "sources": [
+      "https://support.apple.com/126320"
+    ],
+    "confidence": "high",
+    "notes": "Apple lists Bluetooth 6 (recorded as 6.0). Claim is video streaming. MagSafe 3 not counted."
+  },
+  {
+    "computer_id": "C047",
+    "display_in": 13.0,
+    "battery_wh": 36.5,
+    "battery_claimed_hours": 16,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 6.0,
+    "sources": [
+      "https://apple.com/macbook-neo/specs/"
+    ],
+    "confidence": "high",
+    "notes": "Two USB-C ports: one USB 3 (10Gb/s, DisplayPort) and one USB 2; no Thunderbolt/USB4. Apple lists Bluetooth 6 (recorded as 6.0). Claim is video streaming."
+  },
+  {
+    "computer_id": "C048",
+    "display_in": 14.0,
+    "battery_wh": 68,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://www.notebookcheck.com/Test-Dell-Latitude-5490-i5-8350U-FHD-Laptop.285104.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "From notebookcheck review of the i5-8350U FHD config (Intel 8265). Battery is 42 Wh or 68 Wh depending on SKU; reviewed unit had 68 Wh. Also has VGA (not counted). Thunderbolt only on some other configs. No Dell hour claim found."
+  },
+  {
+    "computer_id": "C049",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 5,
+      "hdmi": 0,
+      "displayport": 2,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://www.dell.com/support/kbdoc/en-ca/000131523/optiplex-7060-visual-guide-to-your-computer",
+      "https://www.expertreviews.co.uk/technology/desktop-pcs/dell-optiplex-7060-micro-review",
+      "https://fleetnetwork.ca/products/xp72y"
+    ],
+    "confidence": "medium",
+    "notes": "Front: USB-C, USB-A, headset jack, line-out; rear: 4 USB-A, 2 DP, RJ45. Optional rear option slot (HDMI/DP/VGA/USB-C) not counted. Wireless is optional; retail i5-8500T/8GB/256GB SKU XP72Y lists 802.11ac + BT 5.0."
+  },
+  {
+    "computer_id": "C050",
+    "display_in": 13.3,
+    "battery_wh": 52,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.1,
+    "sources": [
+      "https://www.notebookcheck.net/Dell-XPS-13-9370-i7-8550U-4K-UHD-Laptop-Review.296596.0.html",
+      "https://windowscentral.com/dell-xps-13-differences-between-9370-vs-9360"
+    ],
+    "confidence": "medium",
+    "notes": "2x Thunderbolt 3 + 1x USB-C 3.1, microSD. Killer 1435 (BT 4.1) is common; some SKUs use Intel 8265 (BT 4.2). Dell's official hour claim not confirmed (varies by FHD/4K panel)."
+  },
+  {
+    "computer_id": "C051",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 5,
+      "hdmi": 0,
+      "displayport": 2,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.dell.com/support/kbdoc/en-us/000131894",
+      "https://www.servethehome.com/dell-optiplex-7080-micro-review-the-evolution/2/",
+      "https://www.hardware-corner.net/desktop-models/Dell-OptiPlex-7080M/"
+    ],
+    "confidence": "medium",
+    "notes": "Front: USB-C, USB-A, universal audio jack, line-out; rear: 4 USB-A, 2 DP 1.4, RJ45. No HDMI on standard config (optional knock-out slot). Wireless is optional: Intel AX201 (Wi-Fi 6/BT 5.1) assumed; QCA61x4A/QCA9377 (Wi-Fi 5/BT 5.0) or no Wi-Fi also possible."
+  },
+  {
+    "computer_id": "C052",
+    "display_in": 13.4,
+    "battery_wh": 52,
+    "battery_claimed_hours": 18.8,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.notebookcheck.net/Dell-XPS-13-9310-Core-i7-FHD.506907.0.html",
+      "https://itechguides.com/product-specs/dell-xps-13-9310-laptop-specs/"
+    ],
+    "confidence": "medium",
+    "notes": "2x Thunderbolt 4, microSD, combo jack. Killer AX1650s (BT 5.1). Battery claim 'up to 18 h 49 min' is an advertised figure from a third-party spec site (FHD+ panel), not verified on Dell's page."
+  },
+  {
+    "computer_id": "C053",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 9,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://dl.dell.com/topicspdf/xps-8940-desktop_Setup-Guide_en-us.pdf",
+      "https://www.newegg.com/p/1VK-0001-5H998"
+    ],
+    "confidence": "medium",
+    "notes": "Front: 3 USB-A, 1 USB-C, SD, headset; rear: 4 USB-A 3.1 + 2 USB 2.0, RJ45, line-out + 2 surround jacks (4 audio jacks total). HDMI/DP counted once (motherboard has 1 HDMI + 1 DP; with GTX 1660 Ti the GPU's own outputs are used, typically HDMI/DP/DVI). Killer AX1650i per i7-10700/1660 Ti listing; base SKUs use QCA9377 (Wi-Fi 5/BT 5.0). headphone counts jacks you can plug headphones into (headphone/headset and line-out); mic, line-in and surround jacks not counted."
+  },
+  {
+    "computer_id": "C054",
+    "display_in": 15.6,
+    "battery_wh": 41,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 0,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://katalog.atcomp.cz/katalog/D-N-3511-N2-512K/Inspiron-15-3000-3510-3511-3515-Tech-Spec-Sheet.pdf"
+    ],
+    "confidence": "medium",
+    "notes": "Integrated-graphics config: 2x USB 3.2 Gen1 + 1x USB 2.0 Type-A, no USB-C. Standard 802.11ac 1x1 card (typically Realtek RTL8821CE, BT 5.0 - version not stated by Dell); optional AX201. 54 Wh battery option exists. Dell gives no hour claim."
+  },
+  {
+    "computer_id": "C055",
+    "display_in": 14.0,
+    "battery_wh": 42,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://laptopmedia.com/?p=704212"
+    ],
+    "confidence": "medium",
+    "notes": "2x Thunderbolt 4 (i5-1145G7 configs), microSD reader (optional on some SKUs). Battery 42 Wh base; 63 Wh option common. Wi-Fi 6 (Intel AX201) with BT 5.2 per LaptopMedia (Dell sometimes lists 5.1)."
+  },
+  {
+    "computer_id": "C056",
+    "display_in": 15.6,
+    "battery_wh": 56,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 1,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://www.notebookcheck.net/Dell-G15-5520-i7-12700H-RTX-3060.646082.0.html",
+      "https://laptopmedia.com/review/dell-g15-5520/"
+    ],
+    "confidence": "medium",
+    "notes": "RTX 3060 config's USB-C is Thunderbolt 4 per reviews. No SD reader. Battery 56 Wh in reviewed unit; 86 Wh option. Reviews say only 'Bluetooth 5'; 5.2 assumed for the Wi-Fi 6 cards Dell used (AX201/RTL8852BE) - low confidence on BT."
+  },
+  {
+    "computer_id": "C057",
+    "display_in": 15.6,
+    "battery_wh": 41,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 0,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://www.notebookcheck.net/Dell-Inspiron-15-3520.729934.0.html",
+      "https://cdn.tgdd.vn/Products/PDF/3/321193/HDSD/Huong-dan-su-dung-tieng-anh.pdf"
+    ],
+    "confidence": "medium",
+    "notes": "Non-Type-C config: 2x USB 3.2 Gen1 + 1x USB 2.0; some SKUs swap one USB-A for USB-C. Wi-Fi varies: RTL8821CE (Wi-Fi 5/BT 5.0), Intel 9462 (Wi-Fi 5/BT 5.1) or AX201 (Wi-Fi 6/BT 5.2); notebookcheck lists Wi-Fi 6/BT 5.2 for i5-1235U. 54 Wh option."
+  },
+  {
+    "computer_id": "C058",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 7,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://katalog.atcomp.cz/katalog/D-D-3910-N2-302K/inspiron-compact-desktop-3910-spec-sheet.pdf"
+    ],
+    "confidence": "medium",
+    "notes": "Front: USB-C, 3 USB-A, combo jack; rear: 4 USB-A, HDMI, DP, RJ45, line-out. Media card reader optional (not counted). Wireless varies: 802.11ac 1x1/BT 5.0 base, Wi-Fi 6/BT 5.1 option."
+  },
+  {
+    "computer_id": "C059",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 0,
+      "thunderbolt": 0,
+      "usb_a": 8,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": null,
+    "bluetooth": null,
+    "sources": [
+      "https://www.comx-computers.co.za/N004O3000SFF-specifications-269477.htm"
+    ],
+    "confidence": "medium",
+    "notes": "Front: 4 USB-A, universal audio jack; rear: 4 USB-A, DP 1.4, HDMI 1.4b, RJ45. Optional video port not counted. Wi-Fi is an optional M.2 card; typical configs ship with no WLAN, so wifi/bluetooth null."
+  },
+  {
+    "computer_id": "C060",
+    "display_in": 15.6,
+    "battery_wh": 86,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://www.notebookcheck.net/Dell-XPS-15-9530-RTX-4060.739127.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "2x Thunderbolt 4 + 1x USB-C 3.2, SD reader, combo jack. Intel AX211 (Killer AX1675 on some SKUs, also 6E). No Dell hour claim found."
+  },
+  {
+    "computer_id": "C061",
+    "display_in": 13.4,
+    "battery_wh": 55,
+    "battery_claimed_hours": 27,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 0
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://www.notebookcheck.net/Dell-XPS-13-9345-Snapdragon-X-Elite-review-Undercutting-the-Intel-Core-Ultra-7.869106.0.html",
+      "https://www.dell.com/en-us/shop/laptop-notebook-computers/xps-13-laptop/spd/xps-13-9345-laptop",
+      "https://tech.yahoo.com/computing/articles/dells-xps-13-laptop-running-165005597.html"
+    ],
+    "confidence": "high",
+    "notes": "2x USB4 40Gbps USB-C (counted as thunderbolt per USB4 rule; not Thunderbolt-certified). No headphone jack. Qualcomm FastConnect 7800. Dell product page gives no headline hour claim. Corrected after checking: Dell claims up to 27 h video playback on the FHD+ panel (OLED rates lower)."
+  },
+  {
+    "computer_id": "C062",
+    "display_in": 14.0,
+    "battery_wh": 50,
+    "battery_claimed_hours": 14,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 1,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://www.laptopsdirect.co.uk/PDFs/3JY05ET_1_Original.pdf?v=4",
+      "https://www.notebookcheck.net/HP-EliteBook-840-G5-3JX66EA.318004.0.html"
+    ],
+    "confidence": "high",
+    "notes": "Intel 8265 or Realtek RTL8822BE, both BT 4.2. Docking connector and optional smart card reader not counted; no SD slot. HP claim 'up to 14 hours' (MobileMark 14, stated for 7th-gen UMA config)."
+  },
+  {
+    "computer_id": "C063",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 10,
+      "hdmi": 0,
+      "displayport": 2,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 3
+    },
+    "wifi": null,
+    "bluetooth": null,
+    "sources": [
+      "https://www.cclonline.com/content/pdfs/umuJOUHWGT6m1bCoSEJ3EA-3d-3d.pdf"
+    ],
+    "confidence": "medium",
+    "notes": "Front: USB-C, 2 USB-A 3.1 Gen2, 2 USB 2.0, headphone + headset jacks; rear: 6 USB-A, 2 DP 1.2, RJ45, audio in/out. Front USB 2.0 count inconsistent in QuickSpecs (1 vs 2). Optional flex video port and SD reader not counted. WLAN optional (Intel 9560 etc.); not standard on this config, so null. headphone counts jacks you can plug headphones into (headphone/headset and line-out); mic, line-in and surround jacks not counted."
+  },
+  {
+    "computer_id": "C064",
+    "display_in": 13.3,
+    "battery_wh": 51,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://www.notebookcheck.net/2020-HP-Envy-x360-13-Convertible-2-in-1-Review-Ryzen-5-Beats-a-Core-i7.477589.0.html",
+      "https://support.hp.com/ca-en/document/c06632861"
+    ],
+    "confidence": "medium",
+    "notes": "microSD reader. Wi-Fi varies by SKU: Intel AX200 (Wi-Fi 6, BT 5.0) on reviewed 13-ay0010nr, Realtek 802.11ac (Wi-Fi 5, BT 5) on e.g. 13-ay0007ca. HP hour claim not confirmed."
+  },
+  {
+    "computer_id": "C065",
+    "display_in": 14.0,
+    "battery_wh": 41,
+    "battery_claimed_hours": 11.5,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.hp.com/tw-zh/document/c07939684",
+      "https://files.bbystatic.com/RTKoaUPg//lJHcSFzj65QA==/Datasheet"
+    ],
+    "confidence": "medium",
+    "notes": "Realtek RTL8822CE. USB-C is data only. HP spec page lists no hour claim. Corrected after checking: 11.5 h is HP's video-playback claim for the sister model 14-dq0003dx (same 41 Wh battery); no figure published for dq0033dx itself."
+  },
+  {
+    "computer_id": "C066",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 0,
+      "thunderbolt": 0,
+      "usb_a": 9,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": null,
+    "bluetooth": null,
+    "sources": [
+      "https://old.mh.government.bg/media/filer_public/2021/01/08/prilozhenie_za_saita-broshuraquick_specs_hp_prodesk_400_.pdf"
+    ],
+    "confidence": "medium",
+    "notes": "Front: 4 USB-A, combo jack; rear: 5 USB-A, DP 1.4, HDMI 1.4, RJ45, audio-out. Optional Flex Port (DP/HDMI/VGA/USB-C/2x USB-A) not counted. WLAN optional (AX201 / RTL8822CE / RTL8821CE); assumed not fitted, so null."
+  },
+  {
+    "computer_id": "C067",
+    "display_in": 14.0,
+    "battery_wh": 41,
+    "battery_claimed_hours": 10.25,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://us.stockinthechannel.com/Product/HP-14-dq0040nr-Intel-Celeron-N4120-Laptop-14-HD-4-GB-DDR4-SDRAM-64-GB-eMMC-Wi-Fi-5-802-11ac-Windows-11-Home-in-S-mode-White/57042565",
+      "https://support.hp.com/gb-en/document/c07600638"
+    ],
+    "confidence": "medium",
+    "notes": "Based on 14-dq0040nr (N4120/4GB/64GB eMMC) listing data and HP spec for 14s-dq3000 chassis: Realtek RTL8821CE (Wi-Fi 5, BT 4.2). Battery claim varies by region/SKU (HP UK 14s-dq: 8h15m mixed / 12h video)."
+  },
+  {
+    "computer_id": "C068",
+    "display_in": 15.6,
+    "battery_wh": 41,
+    "battery_claimed_hours": 8,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://www.hp.com/emea_africa-en/products/laptops/product-details/product-specifications/2100378287",
+      "https://www.notebookcheck.net/HP-Pavilion-15-eg0656ng.523343.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "HP spec for 15-eg0130nia (i5-1135G7) lists Realtek RTL8822CE Wi-Fi 5 + BT 5; some 15-eg0 SKUs ship Intel AX201 (Wi-Fi 6). USB-C is 10Gbps with DP 1.4 (not Thunderbolt). SD reader from notebookcheck/HP multi-format reader, not shown in the HP port list fetched."
+  },
+  {
+    "computer_id": "C069",
+    "display_in": 15.6,
+    "battery_wh": 45,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.hp.com/ph-en/document/c06934848"
+    ],
+    "confidence": "medium",
+    "notes": "HP QuickSpecs: WLAN options Intel AX201 (Wi-Fi 6), Intel AC 9560 or Realtek RTL8822CE (Wi-Fi 5), all listed as Bluetooth 5; exact card for this SKU unconfirmed. microSD reader. No headline battery-life claim found in the spec document."
+  },
+  {
+    "computer_id": "C070",
+    "display_in": 13.5,
+    "battery_wh": 66,
+    "battery_claimed_hours": 11.25,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.hp.com/gb-en/document/c07053389",
+      "https://www.notebookcheck.net/HP-Spectre-x360-14-Review-High-resolution-OLED-display-poor-battery-life.541349.0.html"
+    ],
+    "confidence": "high",
+    "notes": "HP claim 11h15m mixed usage (13h30m video playback). Intel AX201; HP lists Bluetooth 5 (card hardware supports 5.1/5.2). HDMI only via included USB-C hub, not counted."
+  },
+  {
+    "computer_id": "C071",
+    "display_in": 15.6,
+    "battery_wh": 52.5,
+    "battery_claimed_hours": 5.75,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://hp.com/emea_middle_east-en/products/laptops/product-details/product-specifications/2101325447",
+      "https://www.notebookcheck.net/HP-Victus-15-fa0000TX.746166.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "HP spec used is 15-fa0021ne (same chassis/CPU, GTX 1650 GPU). Some RTX 3050 SKUs ship a 70 Wh battery (notebookcheck lists 70 Wh for 15-fa0000TX); claim 5h45m is for the 52.5 Wh GTX 1650 SKU. Notebookcheck lists 3 USB-A vs HP's 2. MediaTek MT7921 Wi-Fi 6."
+  },
+  {
+    "computer_id": "C072",
+    "display_in": 15.6,
+    "battery_wh": 41,
+    "battery_claimed_hours": 10.5,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://hp.com/emea_africa-en/products/laptops/product-details/product-specifications/2101763318"
+    ],
+    "confidence": "high",
+    "notes": "HP spec for 15-fc0015nia (Ryzen 3 7320U). USB-C is 5Gbps data only. Realtek Wi-Fi 6 (1x1)."
+  },
+  {
+    "computer_id": "C073",
+    "display_in": 17.3,
+    "battery_wh": 41,
+    "battery_claimed_hours": 7.25,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.hp.com/us-en/document/c08433822",
+      "https://laptopmedia.com/highlights/specs-info-and-prices-hp-17-17-cp2000-the-low-price-is-enough-to-sell-it/"
+    ],
+    "confidence": "medium",
+    "notes": "HP spec found is 17-cp2124od (Ryzen 3 variant of same 17-cp2 chassis); claim 7h15m mixed usage (11h45m video). Realtek Wi-Fi 6 (2x2)."
+  },
+  {
+    "computer_id": "C074",
+    "display_in": 15.6,
+    "battery_wh": 41,
+    "battery_claimed_hours": 8.25,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://us.stockinthechannel.com/Product/HP-15-fd0105ds-Intel-N-N100-Laptop-15-6-HD-4-GB-DDR4-SDRAM-128-GB-SSD-Wi-Fi-6-802-11ax-Windows-11-Home-in-S-mode-Blue/57129265"
+    ],
+    "confidence": "medium",
+    "notes": "Data from 15-fd0105ds (N100, 4 GB) listing; same chassis as 16 GB config. No card reader listed."
+  },
+  {
+    "computer_id": "C075",
+    "display_in": 14.0,
+    "battery_wh": 59,
+    "battery_claimed_hours": 26,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 1,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://www.notebookcheck.net/HP-OmniBook-X-AI-14-Review-Snapdragon-laptop-for-everyday-use-with-long-battery-life-but-weak-display.934954.0.html",
+      "https://laptopmedia.com/series/hp-omnibook-x-14-14-fe0000/",
+      "https://www.notebookcheck.net/HP-OmniBook-X-AI-14-fe0000.857976.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "One USB-C is USB4 40Gbps (counted as thunderbolt), the other USB-C 10Gbps. Wireless conflicts: laptopmedia/CNET list Wi-Fi 7 + BT 5.4, notebookcheck's review unit had Qualcomm FastConnect 6900 (Wi-Fi 6E, BT 5.3). Battery claim 26h is HP's video-playback figure, not confirmed from an HP page."
+  },
+  {
+    "computer_id": "C076",
+    "display_in": 15.6,
+    "battery_wh": 52.5,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://kelaptop.com/es/hp-victus-gaming-15-fa2700ns-b94bpea",
+      "https://www.notebookcheck.com/Budget-Gamer-HP-Notebook-mit-Core-i5-und-GeForce-RTX-3050-6-GB-GDDR6-im-Angebot-fuer-649-Euro.983881.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "From 15-fa2700ns (i5-13420H, RTX 3050 6GB) data: Realtek Wi-Fi 6 2x2; Bluetooth listed as 5.4 by kelaptop but Realtek RTL8852-series cards in this line are BT 5.3, used 5.3. SD card reader assumed from Victus 15-fa chassis (not listed for this SKU). No HP battery-life claim found."
+  },
+  {
+    "computer_id": "C077",
+    "display_in": 14.0,
+    "battery_wh": 72,
+    "battery_claimed_hours": 18.5,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 1,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://lg.com/us/business/download/resources/CT40000311/LG_SPEC-SHEET_14Z90N-N.APS7U1_092068_LR[20201030_000200].pdf",
+      "https://lg.com/us/laptops/lg-14z90n-u.arw5u1-ultra-slim-laptop",
+      "https://www.notebookcheck.net/LG-Gram-14Z90N.593771.0.html"
+    ],
+    "confidence": "high",
+    "notes": "LG spec sheet (i7 14Z90N) and LG page for i5-1035G7 14Z90N-U.ARW5U1 (Thunderbolt 3, up to 18.5h MobileMark 2014). Intel AX201; LG lists BT 5.0 (notebookcheck says 5.1)."
+  },
+  {
+    "computer_id": "C078",
+    "display_in": 16.0,
+    "battery_wh": 80,
+    "battery_claimed_hours": 16.5,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.lg.com/es/ordenadores/lg-16z90p-g-ap77b"
+    ],
+    "confidence": "high",
+    "notes": "LG claim 16.5h MobileMark 2018 (24.5h video playback). Intel AX201. USB4/Thunderbolt 4 on both USB-C ports."
+  },
+  {
+    "computer_id": "C079",
+    "display_in": 17.0,
+    "battery_wh": 80,
+    "battery_claimed_hours": 19,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://us.smartprix.com/laptops/lg-gram-17-17z90q-k-aab8u1-laptop-12th-gen-ppd1nr1oiwa2",
+      "https://www.lg.com/es/ordenadores/lg-17z90q-eaa75b"
+    ],
+    "confidence": "medium",
+    "notes": "US 17Z90Q listing says 80 Wh; LG Spain page for 17Z90Q-E says 90 Wh, so capacity is uncertain. LG Spain claim: 11h MobileMark 2018 / 19h video playback; used 19h. Intel AX211 (Wi-Fi 6E; 6 GHz may be region-restricted)."
+  },
+  {
+    "computer_id": "C080",
+    "display_in": 16.0,
+    "battery_wh": 90,
+    "battery_claimed_hours": 24.5,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://kelaptop.com/en/lg-gram-pro-16z90sp-a-ad75b",
+      "https://www.notebookcheck.net/LG-gram-Pro-16Z90SP.824935.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Intel AX211 Wi-Fi 6E; BT 5.3 per kelaptop (notebookcheck says 5.2). microSD slot not confirmed by either source (assumed from gram line). 24.5h claim is likely LG's video-playback figure."
+  },
+  {
+    "computer_id": "C081",
+    "display_in": null,
+    "battery_wh": null,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 5,
+      "hdmi": 1,
+      "displayport": 1,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html"
+    ],
+    "confidence": "low",
+    "notes": "WLAN is optional on M720q (Intel AC 8265 / Realtek 8822BE / 8821CE / AC 3165, all Wi-Fi 5 + BT 4.2, or no WLAN); whether this config has Wi-Fi is unknown. Ports: front 1 USB-A + 1 USB-C + headphone combo + mic jack; rear 4 USB-A, HDMI, DP, RJ45. An optional rear port (VGA/DP/HDMI/serial/USB-C) not counted."
+  },
+  {
+    "computer_id": "C082",
+    "display_in": 14.0,
+    "battery_wh": 48,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 1,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.1,
+    "sources": [
+      "https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad\\ThinkPad_T480\\ThinkPad_T480_Spec.PDF"
+    ],
+    "confidence": "medium",
+    "notes": "Assumed common 24 Wh internal + 24 Wh external (48 Wh); external can be 48 or 72 Wh. Lenovo claims up to 29h only for 24+72 Wh config, so no claim for this config. Intel AC 8265; PSREF lists BT 4.1 (card supports 4.2)."
+  },
+  {
+    "computer_id": "C083",
+    "display_in": 14.0,
+    "battery_wh": 57,
+    "battery_claimed_hours": 15,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.2,
+    "sources": [
+      "https://thinkwiki.org/wiki/Category:X1_Carbon_(6th_Gen)",
+      "https://www.pcworld.com/article/402406/lenovo-thinkpad-x1-carbon-6th-gen-review.html"
+    ],
+    "confidence": "medium",
+    "notes": "Ethernet only via proprietary mini-Ethernet extension connector + dongle, not counted. Intel AC 8265; BT 4.2 per thinkwiki (PCWorld says 4.1). 15h claim is Lenovo's headline (MobileMark 2014)."
+  },
+  {
+    "computer_id": "C084",
+    "display_in": 14.0,
+    "battery_wh": 45,
+    "battery_claimed_hours": 11.9,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 1,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://psref.lenovo.com/syspool%5CSys/PDF%5CThinkPad%5CThinkPad_E14_Gen_2_Intel%5CThinkPad_E14_Gen_2_Intel_Spec.html"
+    ],
+    "confidence": "medium",
+    "notes": "Claim 11.9h MobileMark 2014 (8.7h MobileMark 2018). USB-A: 1x USB 2.0 + 1x USB 3.2 Gen 1. WLAN is Intel AX201 (Wi-Fi 6) or AC 9560 (Wi-Fi 5) depending on SKU, both BT 5.1."
+  },
+  {
+    "computer_id": "C085",
+    "display_in": 14.0,
+    "battery_wh": 50,
+    "battery_claimed_hours": 14,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_T14_Gen_1_AMD/ThinkPad_T14_Gen_1_AMD_Spec.html"
+    ],
+    "confidence": "high",
+    "notes": "Claim 14h MobileMark 2014 (11.5h MobileMark 2018). Both USB-C are USB 3.2 Gen 2 (no Thunderbolt/USB4). microSD reader. WLAN AX200 / MT7921 / RTL8852AE, all Wi-Fi 6 + BT 5.1."
+  },
+  {
+    "computer_id": "C086",
+    "display_in": 14.0,
+    "battery_wh": 56.5,
+    "battery_claimed_hours": 8.3,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://psrefstuff.lenovo.com/syspool/Sys/PDF/IdeaPad/IdeaPad_5_14ALC05/IdeaPad_5_14ALC05_Spec.pdf"
+    ],
+    "confidence": "medium",
+    "notes": "PSREF lists 44.5 Wh (6.54h MM2018) or 56.5 Wh (8.3h MM2018) batteries; assumed 56.5 Wh for this Ryzen 5 config. 4-in-1 SD card reader."
+  },
+  {
+    "computer_id": "C087",
+    "display_in": 15.6,
+    "battery_wh": 45,
+    "battery_claimed_hours": 8,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://psref.lenovo.com/syspool/Sys/PDF/IdeaPad/IdeaPad_Gaming_3_15IHU6/IdeaPad_Gaming_3_15IHU6_Spec.html"
+    ],
+    "confidence": "high",
+    "notes": "Claim 8h MobileMark 2014. USB-C is data only. No card reader."
+  },
+  {
+    "computer_id": "C088",
+    "display_in": 15.6,
+    "battery_wh": 80,
+    "battery_claimed_hours": 9.2,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 4,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://psref.lenovo.com/syspool/Sys/PDF/Legion/Legion_5_15ACH6H/Lenovo_Legion_5_15ACH6H_Spec.html"
+    ],
+    "confidence": "medium",
+    "notes": "PSREF lists 60 Wh (7h MM2018) or 80 Wh (9.2h) batteries; RTX 3060 configs normally ship 80 Wh. WLAN is Wi-Fi 6 or 802.11ac depending on SKU (both BT 5.1); assumed Wi-Fi 6. USB-C ports carry DP 1.4 (not counted as displayport)."
+  },
+  {
+    "computer_id": "C089",
+    "display_in": 15.6,
+    "battery_wh": 42,
+    "battery_claimed_hours": 9.86,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://cdn.shopify.com/s/files/1/0705/5379/6897/files/IdeaPad_1_15AMN7_82VG00T0AX__Data_Sheet.pdf",
+      "https://kelaptop.com/en/lenovo-ideapad-1-15amn7-82vg00myus",
+      "https://www.notebookcheck.net/Lenovo-IdeaPad-1-15AMN7.720907.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "USB-A = 1x USB 2.0 + 1x USB 3.2 Gen 1; USB-C data only. 9.86h claim from kelaptop (82VG00MYUS), likely Lenovo's MobileMark figure; 17.35h video. Some low-end 15AMN7 SKUs use Wi-Fi 5 cards; Wi-Fi 6 + BT 5.2 per Lenovo datasheet."
+  },
+  {
+    "computer_id": "C090",
+    "display_in": 14.0,
+    "battery_wh": 47,
+    "battery_claimed_hours": 12,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://psref.lenovo.com/syspool\\Sys/PDF\\IdeaPad\\IdeaPad_Slim_3_14IAH8\\IdeaPad_Slim_3_14IAH8_Spec.PDF"
+    ],
+    "confidence": "high",
+    "notes": "Battery claim is PSREF 1080p video playback (MobileMark 2018: 8.1 hr). PSREF lists Wi-Fi 5 + BT 5.1 or Wi-Fi 6 + BT 5.2 by SKU; Wi-Fi 6 assumed for this config. PSREF lists 2x USB 3.2 Gen 1 without connector type; taken as USB-A."
+  },
+  {
+    "computer_id": "C091",
+    "display_in": 15.6,
+    "battery_wh": 47,
+    "battery_claimed_hours": 14,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://psrefstuff.lenovo.com/syspool\\Sys/PDF\\IdeaPad\\IdeaPad_Slim_3_15AMN8\\IdeaPad_Slim_3_15AMN8_Spec.PDF"
+    ],
+    "confidence": "medium",
+    "notes": "Battery claim is PSREF 1080p video playback (MobileMark 2018: 11 hr). PSREF lists Wi-Fi 5 + BT 5.1 or Wi-Fi 6 + BT 5.2 by SKU; Ryzen 5 7520U SKUs commonly ship Wi-Fi 5 (BT 5.1) in some regions, so wireless is uncertain. 2x USB 3.2 Gen 1 taken as USB-A."
+  },
+  {
+    "computer_id": "C092",
+    "display_in": 14.5,
+    "battery_wh": 70,
+    "battery_claimed_hours": 23.8,
+    "ports": {
+      "usb_c": 3,
+      "thunderbolt": 3,
+      "usb_a": 0,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 0
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://psref.lenovo.com/syspool/Sys/PDF/Yoga/Yoga_Slim_7_14Q8X9/Yoga_Slim_7_14Q8X9_Spec.pdf"
+    ],
+    "confidence": "high",
+    "notes": "3x USB4 40Gbps USB-C (counted as thunderbolt). No 3.5 mm jack or card reader. Battery claim is 1080p video playback; web browsing claim 16.4 hr."
+  },
+  {
+    "computer_id": "C093",
+    "display_in": 15.6,
+    "battery_wh": 60,
+    "battery_claimed_hours": 7.17,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://psrefstuff.lenovo.com/syspool/Sys/PDF/LOQ/LOQ_15IRX10/LOQ_15IRX10_Spec.PDF",
+      "https://www.notebookcheck.net/Lenovo-LOQ-15IRX10.1096023.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Model is LOQ 15IRX10. PSREF offers 60Wh or 80Wh battery; 60Wh assumed (typical for RTX 5050/5060 configs). Claim is 1080p video for 60Wh (MobileMark 30: 3.36 hr); 80Wh version claims 10 hr video."
+  },
+  {
+    "computer_id": "C094",
+    "display_in": 15.1,
+    "battery_wh": 80,
+    "battery_claimed_hours": 9,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://psref.lenovo.com/syspool/Sys/PDF/Legion/Legion_5_15IRX10/Legion_5_15IRX10_Spec.html",
+      "https://www.notebookcheck.net/Lenovo-Legion-5-15IRX10.1081233.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "Model code is Legion 5 15IRX10 (batch text says 15IRHX10). PSREF offers 15.1in OLED or 15.3in IPS, 60/80Wh, Wi-Fi 6 (BT 5.2) or Wi-Fi 7 (BT 5.4); RTX 5070 configs typically ship with 15.1in OLED, 80Wh and Wi-Fi 7. Claim is 1080p video for 80Wh (MobileMark 30: 4.2 hr). USB-C ports are 10Gbps, not Thunderbolt."
+  },
+  {
+    "computer_id": "C095",
+    "display_in": 15.6,
+    "battery_wh": 51,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.msi.com/Laptop/GF63-Thin-10SX-GTX/Specification"
+    ],
+    "confidence": "high",
+    "notes": "Separate mic-in and headphone-out jacks (counted as 2). MSI publishes no battery-life claim."
+  },
+  {
+    "computer_id": "C096",
+    "display_in": 14.0,
+    "battery_wh": 52,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://kr.msi.com/Business-Productivity/Modern-14-B11X/Specification",
+      "https://www.notebookcheck.net/MSI-Modern-14-B11MOU-1060XES.646695.0.html",
+      "https://www.notebookcheck.net/MSI-Modern-14-B11MOU-852VN.601546.0.html"
+    ],
+    "confidence": "medium",
+    "notes": "MSI spec lists battery as 39.3/53.8 Wh without saying which applies; notebookcheck lists 52 Wh for B11MOU SKUs. MSI says USB-C is USB 3.2 Gen 2 (no Thunderbolt on B11MOU; notebookcheck's TB listing is likely wrong). Some retailer SKUs list Wi-Fi 5. MSI says BT 5.1, notebookcheck 5.2. microSD reader."
+  },
+  {
+    "computer_id": "C097",
+    "display_in": 15.6,
+    "battery_wh": 52.4,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 3,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 0,
+      "headphone": 2
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.2,
+    "sources": [
+      "https://www.msi.com/Laptop/Thin-GF63-12UX/Specification"
+    ],
+    "confidence": "high",
+    "notes": "Separate mic-in and headphone-out jacks (counted as 2). MSI publishes no battery-life claim."
+  },
+  {
+    "computer_id": "C098",
+    "display_in": 13.5,
+    "battery_wh": 45,
+    "battery_claimed_hours": 14.5,
+    "ports": {
+      "usb_c": 0,
+      "thunderbolt": 0,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 1,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 5",
+    "bluetooth": 4.1,
+    "sources": [
+      "https://support.microsoft.com/en-US/surface/models/surface-laptop-2-specs-and-features",
+      "https://www.notebookcheck.net/Microsoft-Surface-Laptop-2-LQN-00004.437956.0.html"
+    ],
+    "confidence": "high",
+    "notes": "Mini DisplayPort counted as displayport. Surface Connect (power) not counted. Battery Wh from notebookcheck (Microsoft doesn't list). Claim is local video playback. Marvell AVASTAR 802.11ac."
+  },
+  {
+    "computer_id": "C099",
+    "display_in": 13.5,
+    "battery_wh": 45,
+    "battery_claimed_hours": 11.5,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.microsoft.com/en-US/surface/models/surface-laptop-3-specs-and-features",
+      "https://www.notebookcheck.net/Microsoft-Surface-Laptop-3-13-Core-i5-1035G7.456113.0.html"
+    ],
+    "confidence": "high",
+    "notes": "Battery Wh from notebookcheck (45 Wh; often quoted as 45.8 Wh). Intel AX201. Claim is typical device usage."
+  },
+  {
+    "computer_id": "C100",
+    "display_in": 12.4,
+    "battery_wh": 39,
+    "battery_claimed_hours": 13,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.0,
+    "sources": [
+      "https://support.microsoft.com/en-US/surface/models/surface-laptop-go-1st-gen-specs-and-features",
+      "https://www.notebookcheck.net/Microsoft-Surface-Laptop-Go-Core-i5.500892.0.html"
+    ],
+    "confidence": "high",
+    "notes": "Battery Wh from notebookcheck. Microsoft lists Bluetooth 5.0 (notebookcheck says 5.1 with Intel AX201). Claim is typical device usage."
+  },
+  {
+    "computer_id": "C101",
+    "display_in": 13.5,
+    "battery_wh": 47.4,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 1,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://support.microsoft.com/en-US/surface/models/surface-laptop-5-specs-and-features",
+      "https://www.xda-developers.com/does-the-surface-laptop-5-have-good-battery-life/"
+    ],
+    "confidence": "high",
+    "notes": "USB-C is USB4/Thunderbolt 4. Battery Wh from XDA (Microsoft page doesn't list). Claim is typical device usage."
+  },
+  {
+    "computer_id": "C102",
+    "display_in": 12.4,
+    "battery_wh": 41,
+    "battery_claimed_hours": 15,
+    "ports": {
+      "usb_c": 1,
+      "thunderbolt": 0,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.notebookcheck.net/Microsoft-Surface-Laptop-Go-3.765360.0.html",
+      "https://www.bhphotovideo.com/c/product/1781709-REG/microsoft_xk1_00059_surface_pro_aq_2.html/overview"
+    ],
+    "confidence": "medium",
+    "notes": "Microsoft's own spec page could not be fetched; values from notebookcheck and B&H. Claim (up to 15 hr typical usage) is Microsoft's figure as quoted by B&H."
+  },
+  {
+    "computer_id": "C103",
+    "display_in": 14.4,
+    "battery_wh": 58,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://support.microsoft.com/en-gb/surface/models/surface-laptop-studio-2-features",
+      "https://www.notebookcheck.net/Microsoft-Surface-Laptop-Studio-2-Review-Multimedia-Convertible-with-faster-components.757225.0.html"
+    ],
+    "confidence": "high",
+    "notes": "Claim is 18 hr for NVIDIA models (except 2TB, 16 hr; Iris Xe models 19 hr). 58 Wh nominal. microSDXC reader. Intel AX210."
+  },
+  {
+    "computer_id": "C104",
+    "display_in": 13.8,
+    "battery_wh": 54,
+    "battery_claimed_hours": 20,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 0,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 0,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://support.microsoft.com/en-gb/surface/models/surface-laptop-7th-edition-features",
+      "https://www.notebookcheck.net/Microsoft-Surface-Laptop-7-13-8-Snapdragon-X-Plus.1079479.0.html",
+      "https://www.microcenter.com/quickView/681056/microsoft-surface-laptop-(wi-fi)-7th-edition-zgp-00026-copilot-pc-138-laptop-computer-dune"
+    ],
+    "confidence": "high",
+    "notes": "2x USB4 USB-C (counted as thunderbolt). Claim is video playback (up to 20 hr). Battery Wh from notebookcheck."
+  },
+  {
+    "computer_id": "C105",
+    "display_in": 15.6,
+    "battery_wh": 54,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://www.notebookcheck.net/Samsung-Galaxy-Book-15-i5-1135G7.565603.0.html",
+      "https://kelaptop.com/en/samsung-galaxy-book-np750xda-kd1us-np750xda-kd1us"
+    ],
+    "confidence": "medium",
+    "notes": "Samsung's own spec page not reachable; values from notebookcheck and a spec aggregator. No Samsung battery-life claim found. microSD reader."
+  },
+  {
+    "computer_id": "C106",
+    "display_in": 15.6,
+    "battery_wh": 43,
+    "battery_claimed_hours": null,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 1,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://us.smartprix.com/laptops/samsung-galaxy-book2-np550xed-ka1in-15-laptop-ppd11ts0q35b",
+      "https://www.oficinadanet.com.br/notebooks/samsung-galaxy-book2-np550xed-kt4br"
+    ],
+    "confidence": "medium",
+    "notes": "Samsung's own spec page not reachable. USB-A = 1x USB 3.x + 1x USB 2.0. Has RJ45 LAN. Wi-Fi 6 per i5 SKU listing (KA1IN); an i3 Brazil SKU lists Wi-Fi 5. No Samsung battery-life claim found."
+  },
+  {
+    "computer_id": "C107",
+    "display_in": 15.6,
+    "battery_wh": 54,
+    "battery_claimed_hours": 14,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 0,
+      "usb_a": 2,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.1,
+    "sources": [
+      "https://store.convergenttechnology.com/samsung-galaxy-book3-np750xfg-ka4uk-laptop-intelr-coretm-i7-i7-1355u-39-6-cm-15-6-full-hd-8-gb-lpddr4x-sdram-512-gb-ssd-wi-fi-6e-802-11ax-windows-11-home-graphite-np750xfg-ka4uk.html"
+    ],
+    "confidence": "medium",
+    "notes": "From retailer spec sheet (i7 UK SKU, same chassis). Some SKUs (e.g. KB5SE) list Wi-Fi 6 rather than 6E. Bluetooth listed as 5.1 (an AX211 card would support 5.3). Claim 'up to 14 hr' from retailer listing."
+  },
+  {
+    "computer_id": "C108",
+    "display_in": 14.0,
+    "battery_wh": 55.9,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://www.notebookcheck.net/Samsung-Galaxy-Book4-Edge-14.858446.0.html",
+      "https://www.microcenter.com/quickView/686531/samsung-galaxy-book4-edge-np940xma-kb1us-copilot-pc-14-laptop-computer-sapphire-blue"
+    ],
+    "confidence": "medium",
+    "notes": "2x USB4 USB-C (counted as thunderbolt). microSD slot per notebookcheck review text (its spec list omits it). Bluetooth 5.3 per retailer/Samsung listing; notebookcheck says 5.4 (FastConnect 7800). Claim up to 18 hr per Micro Center manufacturer figure."
+  },
+  {
+    "computer_id": "C109",
+    "display_in": 14.0,
+    "battery_wh": 63,
+    "battery_claimed_hours": 18,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 6E",
+    "bluetooth": 5.3,
+    "sources": [
+      "https://www.samsung.com/uk/business/computers/galaxy-book/galaxy-book4-pro-14-inch-i7-32gb-512gb-np944xgk-kg1uk/",
+      "https://www.notebookcheck.net/Samsung-Galaxy-Book4-Pro-14-review-Expensive-everyday-laptop-with-OLED-touch-screen.828820.0.html",
+      "https://web.three.com.hk/handsets/samsung/book4pro/spec-en.html"
+    ],
+    "confidence": "high",
+    "notes": "2x Thunderbolt 4. Claim is Samsung's local video playback figure. Intel AX211."
+  },
+  {
+    "computer_id": "C110",
+    "display_in": 14.0,
+    "battery_wh": 63.1,
+    "battery_claimed_hours": 21,
+    "ports": {
+      "usb_c": 2,
+      "thunderbolt": 2,
+      "usb_a": 1,
+      "hdmi": 1,
+      "displayport": 0,
+      "ethernet": 0,
+      "sd_card": 1,
+      "headphone": 1
+    },
+    "wifi": "Wi-Fi 7",
+    "bluetooth": 5.4,
+    "sources": [
+      "https://kelaptop.com/en/samsung-galaxy-book5-pro-np940xha-kg1fr",
+      "https://www.digitec.ch/en/s1/product/samsung-galaxy-book5-pro-14-512-gb-16-gb-de-intel-core-ultra-7-256v-notebooks-56592194"
+    ],
+    "confidence": "medium",
+    "notes": "Samsung spec page not reachable; values from spec aggregator and retailer. 2x Thunderbolt 4. Claim up to 21 hr video playback (manufacturer figure quoted by retailers)."
+  }
+]

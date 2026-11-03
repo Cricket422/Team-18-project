@@ -1,28 +1,27 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <script src="js/script.js"></script>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
-    <link rel="stylesheet" href="CSS/bootstrap.min.css">
-    <link rel="stylesheet" href="CSS/style.css">
-      <script src="js/bootstrap.min.js"></script>
-  </head>
+<head>
+<script src="js/script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account</title>
+<link rel="stylesheet" href="CSS/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+<script src="js/bootstrap.min.js"></script>
+</head>
+
+
 <body>
-  <p id="nav"></p>
+<p id="nav"></p>
 <br><br><br><br><br><br>
 
-    <div class="container">
+<div class="container">
   <div class="row px-1 gx-5 gy-5">
-    <!-- Left Column: Contains 'a' and 'c' stacked vertically -->
     <div class="col-md-9 d-flex flex-column gap-5">
       <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
         <p>Welcome to your account!</p>
       </div>
     </div>
-
-    <!-- Right Column: Contains 'b', set to stretch full height -->
     <div class="col-md-3 d-flex">
       <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100" style="background-color: rgb(247, 247, 247);">
         <h3>Account Information</h3>
@@ -30,11 +29,12 @@
         <p>Email: john.doe@example.com</p>
       </div>
     </div>
-
   </div>
 </div>
-    <br>
-    <div class="container">
+
+<br>
+
+<div class="container">
   <div class="row px-1 gx-5 gy-5">
     <!-- Left Column: Contains 'a' and 'c' stacked vertically -->
     <div class="col-md-9 d-flex flex-column gap-5">
@@ -42,71 +42,72 @@
         <p>HARDWARE</p>
 
         <table class="table table-sm table_custom">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-      <th scope="col">Type</th>
-      <th scope="col">Name</th>
-      <th scope="col">Company</th>
-      <th scope="col">Action</th>
-    </tr>
-  </thead>
-  <tbody id="HardwareTable">
-    <tr>
-      <th scope="row">1</th>
-      <td>GPU</td>
-      <td>RTX 3080</td>
-      <td>NVIDIA</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="RTX 3080">#</button></td>
-    </tr>
-    <tr>
-      <th scope="row">2</th>
-      <td>CPU</td>
-      <td>i9-12900K</td>
-      <td>Intel</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="I9-12900K">#</button></td>
-    </tr>
-    <tr>
-      <th scope="row">3</th>
-      <td>Motherboard</td>
-      <td>Z690</td>
-      <td>ASUS</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="Z690">#</button></td>
+        <thead>
+        <tr>
+        <th scope="col">#</th>
+        <th scope="col">Type</th>
+        <th scope="col">Name</th>
+        <th scope="col">Company</th>
+        <th scope="col">Action</th>
+        </tr>
+        </thead>
 
-    </tr>
-  </tbody>
-</table>
+        <tbody id="HardwareTable">
+        <tr>
+        <th scope="row">1</th>
+        <td>GPU</td>
+        <td>RTX 3080</td>
+        <td>NVIDIA</td>
+        <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="RTX 3080">#</button></td>
+        </tr>
 
-      </div>
-      <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
-<div class="d-flex align-items-center justify-content-center mb-4">
-  <p class="mb-0 me-3">SOFTWARE</p> 
-  <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSoftwareModal" data-bs-whatever="Add Software">+</button>
-</div>
-    <table class="table table-sm table_custom">
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-      <th scope="col">Category</th>
-      <th scope="col">Name</th>
-      <th scope="col">Company</th>
-      <th scope="col">Action</th>
-    </tr>
-  </thead>
-  <tbody id="SoftwareTable">
-    <tr>
-      <th scope="row">1</th>
-      <td>Video Software</td>
-      <td>DaVinci Resolve</td>
-      <td>Blackmagic Design</td>
-      <td><button type="button" class="btn btn-danger">X</button></td>
-    </tr>
+        <tr>
+        <th scope="row">2</th>
+        <td>CPU</td>
+        <td>i9-12900K</td>
+        <td>Intel</td>
+        <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="I9-12900K">#</button></td>
+        </tr>
 
-    </tr>
-  </tbody>
-</table>
+        <tr>
+        <th scope="row">3</th>
+        <td>Motherboard</td>
+        <td>Z690</td>
+        <td>ASUS</td>
+        <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="Z690">#</button></td>
+        </tr>
+        </tbody>
+        </table>
 
       </div>
+        <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
+          <div class="d-flex align-items-center justify-content-center mb-4">
+            <p class="mb-0 me-3">SOFTWARE</p>
+
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSoftwareModal" data-bs-whatever="Add Software">+</button>
+          </div>
+          <table class="table table-sm table_custom">
+          <thead>
+          <tr>
+          <th scope="col">#</th>
+          <th scope="col">Category</th>
+          <th scope="col">Name</th>
+          <th scope="col">Company</th>
+          <th scope="col">Action</th>
+          </tr>
+          </thead>
+
+          <tbody id="SoftwareTable">
+          <tr>
+          <th scope="row">1</th>
+          <td>Video Software</td>
+          <td>DaVinci Resolve</td>
+          <td>Blackmagic Design</td>
+          <td><button type="button" class="btn btn-danger">X</button></td>
+          </tr>
+          </tbody>
+          </table>
+        </div>
     </div>
 
     <!-- Right Column: Contains 'b', set to stretch full height -->
@@ -114,24 +115,23 @@
       <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100" style="background-color: rgb(247, 247, 247);">
         <p>WISHLIST</p>
         <table class="table table-sm table_custom">
-  <thead>
-    <tr>
-      <th scope="col">Name</th>
-      <th scope="col">Action</th>
-    </tr>
-  </thead>
-  <tbody id="HardwareTable">
-    <tr>
-      <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="1">RTX 4090</a></td>
-      
-      <td><button type="button" class="btn btn-danger">X</button></td>
-    </tr>
-    <tr>
-      <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="2">Ryzen 9 5950X</a></td>
-      <td><button type="button" class="btn btn-danger">X</button></td>
-    </tr>
-  </tbody>
-</table>
+        <thead>
+        <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Action</th>
+        </tr>
+        </thead>
+        <tbody id="HardwareTable">
+        <tr>
+        <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="1">RTX 4090</a></td>
+        <td><button type="button" class="btn btn-danger">X</button></td>
+        </tr>
+        <tr>
+        <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="2">Ryzen 9 5950X</a></td>
+        <td><button type="button" class="btn btn-danger">X</button></td>
+        </tr>
+        </tbody>
+        </table>
       </div>
     </div>
 
@@ -214,7 +214,6 @@
 
 
 
-
-    <p id="footer"></p>
+<p id="footer"></p>
 </body>
 </html>

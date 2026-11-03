@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <script src="js/script.js"></script>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
-    <link rel="stylesheet" href="CSS/bootstrap.min.css">
-    <link rel="stylesheet" href="CSS/style.css">
-      <script src="js/bootstrap.min.js"></script>
-  </head>
+<head>
+<script src="js/script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<link rel="stylesheet" href="CSS/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+<script src="js/bootstrap.min.js"></script>
+</head>
 <body>
   <p id="nav"></p>
 <br><br><br><br><br>
@@ -17,48 +17,57 @@
   <div class="row px-1 gx-5 gy-5">
     <div class="col-md-12">
       <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
-<h1>Feedback Form</h1>
-<p>Please submit your feedback below, your feedback is important to us and will help us improve our services.</p>
-    </div>
+        <h1>Feedback Form</h1>
+        <p>Please submit your feedback below, your feedback is important to us and will help us improve our services.</p>
+      </div>
     </div>
   </div>
-  </div>
+</div>
+
 <br>
-  <div class ="container">
+
+<div class ="container">
   <div class="row px-1 gx-5 gy-5">
     <div class="col-md-12">
       <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
-<form>
-<div class="mb-3">
-  <div class="mx-auto w-50 text-center">
-    <label for="Question1" class="form-label">Q1. how was your experience?</label>
-    <input type="text" class="form-control" id="Question1">
+        <form>
+        <div class="mb-3">
+          <div class="mx-auto w-50 text-center">
+            <select class="form-select" aria-label="Default select example">
+            <option selected>Feedback type</option>
+            <option value="1">Complaint</option>
+            <option value="2">Suggestion</option>
+            <option value="3">Bug Report</option>
+            <option value="4">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="mx-auto w-50 text-center">
+            <label for="Subject" class="form-label">Subject:</label>
+            <input type="text" class="form-control" id="Subject">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="mx-auto w-50 text-center">
+            <label for="body" class="form-label">Body:</label>
+            <textarea class="form-control" id="body" rows="3"></textarea>
+          </div>
+        </div>
+        </form>
+
+        <div class="mb-3">
+          <div class="mx-auto w-50 text-center">
+            <button type="submit" class="btn btn-primary">Submit</button>
+          </div>
+        </div> 
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="mb-3">
-  <div class="mx-auto w-50 text-center">
-    <label for="Question2" class="form-label">Q2. what did you like most about our service?</label>
-    <input type="text" class="form-control" id="Question2">
-  </div>
-</div>
-
-<div class="mb-3">
-  <div class="mx-auto w-50 text-center">
-    <label for="Question3" class="form-label">Q3. what suggestions do you have for improvement?</label>
-    <input type="text" class="form-control" id="Question3">
-  </div>
-</div> 
-
-<div class="mb-3">
-  <div class="mx-auto w-50 text-center">
-<button type="submit" class="btn btn-primary">Submit</button>
-  </div>
-</div> 
-  </div>
-  </div>
-  </div>
-  </div>
 <p id="footer"></p>
 </body>
 </html>

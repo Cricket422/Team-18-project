@@ -19,13 +19,25 @@
         <div class="col-md-12">
             <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
                 <h1>Response</h1>
-                <p>heres what we recommended:</p>
-                <p>GPU: GOOD</p>
-                <P>CPU: CPU: BAD</P>
-                <P>RAM: GOOD</P>
-                <P>MOTHERBOARD: GOOD</P>
-                <P>STORAGE: GOOD</P>
-                <P>RECOMMENDATIONS: CPU I5-12600K</p>
+                <p id="summaryLine">Loading your results…</p>
+
+                <!-- Filled in by the script: one line per component -->
+                <div id="ratings" class="d-none">
+                    <p id="ratingGpu"></p>
+                    <p id="ratingCpu"></p>
+                    <p id="ratingRam"></p>
+                    <p id="ratingMobo"></p>
+                    <p id="ratingStorage"></p>
+                    <p id="recommendationLine"></p>
+                </div>
+
+                <p id="basisNote" class="text-muted small mb-0"></p>
+
+                <!-- Shown when there is nothing stored, or the API failed -->
+                <div id="problem" class="d-none">
+                    <div class="alert alert-warning mb-3" role="alert"></div>
+                    <a href="hardware-form.html" class="btn btn-primary">Back to the hardware form</a>
+                </div>
             </div>
         </div>
     </div>
@@ -49,14 +61,11 @@
                 </thead>
                 <tbody id="HardwareTable">
                 <tr>
-                <th scope="row">1</th>
-                <td>CPU</td>
-                <td>I5-12600K</td>
-                <td>Intel</td>
-                <td><button type="button" class="btn btn-success">+</button></td>
+                <td colspan="5" class="text-muted">Loading recommendations…</td>
                 </tr>
                 </tbody>
                 </table>
+                <p id="tableNote" class="text-muted small mb-0"></p>
             </div>
         </div>
     </div>
@@ -64,5 +73,407 @@
 
 
 <p id="footer"></p>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     CONFIG
+     ========================================================= */
+  const API_BASE = '';                       // same address as the backend (see README)
+  const RESULT_KEY = 'hardwareResult';       // written by hardware-form.html
+  const WISHLIST_KEY = 'hardwareWishlist';   // part wishlist (browser only, see addToWishlist)
+
+  // Verdicts that actually compare a part against a vendor number
+  const SCORED = new Set(['Meets recommended', 'Meets minimum', 'Below minimum']);
+
+  // Share of rated apps the part must run (at least the minimum) to earn each label
+  const GOOD_AT = 0.9;
+  const OK_AT = 0.6;
+
+  // RAM wanted for each "Primary use" on the form (GB). Rough guide, not API data.
+  const RAM_NEEDED_GB = {
+    'Gaming': 16,
+    'Workstation / productivity': 32,
+    'Content creation': 32,
+    'Home server / NAS': 16,
+    'General office': 8
+  };
+  const STORAGE_GOOD_GB = 500;
+  const STORAGE_OK_GB = 250;
+
+  // Which app categories count for each "Primary use". The category names come from
+  // GET /api/applications; if nothing matches, every app is used instead.
+  const PURPOSE_CATEGORY_HINTS = {
+    'Gaming': /gam/i,
+    'Workstation / productivity': /product|office|business|engineer|cad|develop|program|science|data/i,
+    'Content creation': /creat|video|photo|audio|music|design|3d|edit|render|art|media/i,
+    'Home server / NAS': /server|nas|virtual|network|storage|util|system/i,
+    'General office': /office|product|business|general/i
+  };
+
+  const RANKS = { GOOD: 3, OK: 2, BAD: 1, UNKNOWN: 0 };
+  const BADGE = { GOOD: 'bg-success', OK: 'bg-warning text-dark', BAD: 'bg-danger', UNKNOWN: 'bg-secondary' };
+
+  /* =========================================================
+     SMALL HELPERS
+     ========================================================= */
+  const $ = id => document.getElementById(id);
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v;
+      else node.setAttribute(k, v);
+    }
+    children.flat().forEach(c => {
+      if (c === null || c === undefined || c === false) return;
+      node.append(c.nodeType ? c : document.createTextNode(String(c)));
+    });
+    return node;
+  }
+
+  async function api(path, { method = 'GET', body, headers = {} } = {}) {
+    const res = await fetch(API_BASE + path, {
+      method,
+      credentials: 'include',
+      headers: {
+        'Accept': 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...headers
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!res.ok) {
+      let detail = `Request failed (HTTP ${res.status})`;
+      try {
+        const p = await res.json();
+        if (p.detail) detail = p.detail;
+      } catch (_) { /* not JSON */ }
+      const err = new Error(detail);
+      err.status = res.status;
+      throw err;
+    }
+    return res.status === 204 ? null : res.json();
+  }
+
+  // POSTs that change data need the CSRF token (README: Security and logins)
+  async function csrfHeaders() {
+    const t = await api('/api/auth/csrf');
+    return { [t.headerName]: t.token };
+  }
+
+  /* =========================================================
+     READING THE SOFTWARE-CHECK RESPONSE
+     GET /api/components/{id}/software returns the part, a summary
+     and one entry per app. Find the per-app list by its shape so
+     this keeps working whatever that array is called.
+     ========================================================= */
+  function appsOf(resp) {
+    if (Array.isArray(resp)) return resp;
+    if (!resp || typeof resp !== 'object') return [];
+    for (const value of Object.values(resp)) {
+      if (Array.isArray(value) && value.length && value[0] && 'verdict' in value[0]) return value;
+    }
+    return [];
+  }
+
+  /* =========================================================
+     RATING (GOOD / OK / BAD)
+     ========================================================= */
+  function ratePart(resp, appNames) {
+    const all = appsOf(resp);
+    let apps = appNames ? all.filter(a => appNames.has(a.appName)) : all;
+    let scored = apps.filter(a => SCORED.has(a.verdict));
+    let usedAll = !appNames;
+    if (!scored.length && appNames) {          // purpose matched nothing scoreable: use every app
+      apps = all;
+      scored = apps.filter(a => SCORED.has(a.verdict));
+      usedAll = true;
+    }
+    if (!scored.length) return { label: 'UNKNOWN', rank: 0, meets: 0, total: 0, failing: [], usedAll };
+
+    const failing = scored.filter(a => a.verdict === 'Below minimum');
+    const meets = scored.length - failing.length;
+    const share = meets / scored.length;
+    const label = share >= GOOD_AT ? 'GOOD' : share >= OK_AT ? 'OK' : 'BAD';
+    return {
+      label, rank: RANKS[label], meets, total: scored.length, usedAll,
+      failing: failing.map(a => ({ appName: a.appName, reason: (a.reasons && a.reasons[0]) || '' }))
+    };
+  }
+
+  function rateRam(ramGb, purpose) {
+    const need = RAM_NEEDED_GB[purpose] || 16;
+    if (!ramGb) return { label: 'UNKNOWN', detail: 'We could not read a size from what you entered.' };
+    const label = ramGb >= need ? 'GOOD' : ramGb >= need / 2 ? 'OK' : 'BAD';
+    return { label, detail: `${ramGb} GB; about ${need} GB is a good fit for ${purpose.toLowerCase()}.` };
+  }
+
+  function rateStorage(storageGb) {
+    if (!storageGb) return { label: 'UNKNOWN', detail: 'No size entered.' };
+    const label = storageGb >= STORAGE_GOOD_GB ? 'GOOD' : storageGb >= STORAGE_OK_GB ? 'OK' : 'BAD';
+    const shown = storageGb >= 1000 ? `${storageGb / 1000} TB` : `${storageGb} GB`;
+    return { label, detail: shown };
+  }
+
+  /* =========================================================
+     RENDERING THE RATINGS
+     ========================================================= */
+  function ratingLine(target, title, rating, name, detail, failing) {
+    target.textContent = '';
+    target.append(
+      el('strong', {}, `${title}: `),
+      el('span', { class: `badge ${BADGE[rating.label]}` }, rating.label === 'UNKNOWN' ? 'NOT CHECKED' : rating.label),
+      name ? el('span', { class: 'ms-2' }, name) : null,
+      detail ? el('small', { class: 'text-muted ms-2' }, detail) : null
+    );
+    if (failing && failing.length) {
+      const list = el('ul', { class: 'small mb-0' },
+        failing.slice(0, 5).map(f => el('li', {}, f.appName + (f.reason ? ` \u2013 ${f.reason}` : ''))));
+      if (failing.length > 5) list.append(el('li', {}, `…and ${failing.length - 5} more`));
+      target.append(el('details', { class: 'mt-1' }, el('summary', { class: 'small' }, 'Apps this part falls short on'), list));
+    }
+  }
+
+  function partDetail(rating) {
+    if (rating.label === 'UNKNOWN') return 'The catalogue has no scoreable requirements for this part.';
+    return `Runs ${rating.meets} of ${rating.total} rated apps at their minimum spec.`;
+  }
+
+  /* =========================================================
+     UPGRADE SUGGESTIONS
+     Find parts that are more powerful than the user's and
+     actually run more of the relevant software.
+     ========================================================= */
+  async function suggestParts(type, current, os, appNames, currentRank) {
+    const catalogue = await api(`/api/components/all?type=${type}`);
+    const sameBrand = (current.brand || '').toLowerCase();
+
+    let candidates = catalogue.filter(p =>
+      p.componentId !== current.componentId &&
+      typeof p.score === 'number' && typeof current.score === 'number' &&
+      p.score > current.score * 1.15 &&
+      // CPUs: stay with the user's maker (a rough stand-in for socket compatibility)
+      // GPUs: desktop cards only, because laptop graphics can't be swapped
+      (type === 'cpu' ? (p.brand || '').toLowerCase() === sameBrand : p.segment === 'Discrete')
+    ).sort((a, b) => a.score - b.score);
+
+    if (!candidates.length) return [];
+
+    // Probe up to 6 candidates spread across the range, cheapest first
+    const probes = 6;
+    const step = Math.max(1, Math.floor(candidates.length / probes));
+    candidates = candidates.filter((_, i) => i % step === 0).slice(0, probes);
+
+    const checked = await Promise.all(candidates.map(async part => {
+      try {
+        const resp = await api(`/api/components/${encodeURIComponent(part.componentId)}/software?os=${encodeURIComponent(os)}`);
+        return { part, rating: ratePart(resp, appNames) };
+      } catch (err) {
+        console.warn('Could not check', part.name, err);
+        return null;
+      }
+    }));
+
+    return checked
+      .filter(c => c && c.rating.rank > currentRank)
+      .sort((a, b) => a.part.score - b.part.score)       // least powerful that's enough first
+      .slice(0, 3)
+      .map(c => ({
+        kind: 'part',
+        type: type.toUpperCase(),
+        id: c.part.componentId,
+        name: c.part.name,
+        company: c.part.brand || '',
+        rating: c.rating.label
+      }));
+  }
+
+  /* =========================================================
+     WISHLIST
+     Parts: the API has no wishlist for CPUs/GPUs, so they are kept in this browser.
+     Computers: saved to the logged-in user's "My computers" (POST /api/me/computers).
+     ========================================================= */
+  function setNote(msg, isError) {
+    const n = $('tableNote');
+    n.textContent = msg || '';
+    n.classList.toggle('text-danger', !!isError);
+    n.classList.toggle('text-muted', !isError);
+  }
+
+  async function addToWishlist(item, btn) {
+    btn.disabled = true;
+    try {
+      if (item.kind === 'computer') {
+        await api('/api/me/computers', {
+          method: 'POST',
+          headers: await csrfHeaders(),
+          body: { computerId: item.id }
+        });
+        setNote(`${item.name} was saved to your computers.`);
+      } else {
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]'); } catch (_) { list = []; }
+        if (!list.some(x => x.id === item.id)) {
+          list.push({ id: item.id, type: item.type, name: item.name, company: item.company, added: new Date().toISOString() });
+          localStorage.setItem(WISHLIST_KEY, JSON.stringify(list));
+        }
+        setNote(`${item.name} was added to your wishlist.`);
+      }
+      btn.textContent = '\u2713';
+    } catch (err) {
+      btn.disabled = false;
+      if (err.status === 401) setNote('Please log in to save computers to your account.', true);
+      else setNote(`Could not save: ${err.message}`, true);
+    }
+  }
+
+  function renderTable(items) {
+    const body = $('HardwareTable');
+    body.textContent = '';
+    if (!items.length) {
+      body.append(el('tr', {}, el('td', { colspan: '5', class: 'text-muted' },
+        'No upgrades needed for the parts we could check.')));
+      return;
+    }
+    items.forEach((item, i) => {
+      const btn = el('button', { type: 'button', class: 'btn btn-success', title: 'Add to wishlist' }, '+');
+      btn.addEventListener('click', () => addToWishlist(item, btn));
+      body.append(el('tr', {},
+        el('th', { scope: 'row' }, String(i + 1)),
+        el('td', {}, item.type),
+        el('td', {}, item.name),
+        el('td', {}, item.company),
+        el('td', {}, btn)));
+    });
+  }
+
+  /* =========================================================
+     PAGE FLOW
+     ========================================================= */
+  function showProblem(message) {
+    $('summaryLine').classList.add('d-none');
+    $('ratings').classList.add('d-none');
+    const box = $('problem');
+    box.classList.remove('d-none');
+    box.querySelector('.alert').textContent = message;
+    $('HardwareTable').textContent = '';
+    $('HardwareTable').append(el('tr', {}, el('td', { colspan: '5', class: 'text-muted' }, 'Nothing to show yet.')));
+  }
+
+  function loadResult() {
+    try {
+      const raw = sessionStorage.getItem(RESULT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      console.error('Could not read stored result:', e);
+      return null;
+    }
+  }
+
+  async function chooseAppNames(purpose) {
+    const hint = PURPOSE_CATEGORY_HINTS[purpose];
+    if (!hint) return { names: null, categories: [] };
+    try {
+      const apps = await api('/api/applications');
+      const matching = apps.filter(a => hint.test(a.category || ''));
+      if (!matching.length) return { names: null, categories: [] };
+      return {
+        names: new Set(matching.map(a => a.appName)),
+        categories: [...new Set(matching.map(a => a.category))]
+      };
+    } catch (err) {
+      console.warn('Could not load app categories:', err);
+      return { names: null, categories: [] };
+    }
+  }
+
+  async function main() {
+    const result = loadResult();
+    if (!result || !result.parts || !result.parts.cpu) {
+      showProblem('We have no hardware details to show. Please fill in the hardware form first.');
+      return;
+    }
+
+    const { build, parts, software, os, purpose, systemType } = result;
+    const { names: appNames, categories } = await chooseAppNames(purpose);
+
+    // ---- Ratings ----
+    const cpuRating = ratePart(software.cpu, appNames);
+    const gpuRating = parts.gpu ? ratePart(software.gpu, appNames) : null;
+    const ram = rateRam(build.ramGb, purpose);
+    const storage = rateStorage(build.storageGb);
+
+    const kind = systemType === 'prebuilt' ? 'pre-built system' : 'existing system';
+    $('summaryLine').textContent = `Here is how your ${kind} looks for ${purpose.toLowerCase()} on ${os}:`;
+
+    if (gpuRating) {
+      ratingLine($('ratingGpu'), 'GPU', gpuRating, parts.gpu.name, partDetail(gpuRating), gpuRating.failing);
+    } else {
+      ratingLine($('ratingGpu'), 'GPU', { label: 'UNKNOWN' }, 'Built-in graphics', 'No separate graphics card entered.');
+    }
+    ratingLine($('ratingCpu'), 'CPU', cpuRating, parts.cpu.name, partDetail(cpuRating), cpuRating.failing);
+    ratingLine($('ratingRam'), 'RAM', ram, build.ram, ram.detail);
+    ratingLine($('ratingMobo'), 'MOTHERBOARD', { label: 'UNKNOWN' }, build.motherboard,
+      'We cannot check motherboards yet.');
+    ratingLine($('ratingStorage'), 'STORAGE', storage, build.storage, storage.detail);
+    $('ratings').classList.remove('d-none');
+
+    const usedAll = cpuRating.usedAll && (!gpuRating || gpuRating.usedAll);
+    $('basisNote').textContent = usedAll
+      ? 'CPU and GPU are rated against every app in our catalogue.'
+      : `CPU and GPU are rated against our ${categories.join(', ')} apps.`;
+
+    // ---- Recommendations ----
+    $('recommendationLine').textContent = 'RECOMMENDATIONS: finding upgrades…';
+
+    const jobs = [];
+    if (cpuRating.rank !== RANKS.GOOD && parts.cpu.score) {
+      jobs.push(suggestParts('cpu', parts.cpu, os, appNames, cpuRating.rank));
+    }
+    if (gpuRating && gpuRating.rank !== RANKS.GOOD && parts.gpu.score) {
+      jobs.push(suggestParts('gpu', parts.gpu, os, appNames, gpuRating.rank));
+    }
+
+    let suggestions = [];
+    try {
+      suggestions = (await Promise.all(jobs)).flat();
+    } catch (err) {
+      console.error(err);
+      setNote(`Could not look up upgrades: ${err.message}`, true);
+    }
+
+    const computers = (result.similarComputers || []).map(c => ({
+      kind: 'computer',
+      type: 'Computer',
+      id: c.computerId,
+      name: c.model + (c.year ? ` (${c.year})` : ''),
+      company: c.brand || ''
+    }));
+
+    // Summary line in the first card
+    $('recommendationLine').textContent = suggestions.length
+      ? 'RECOMMENDATIONS: ' + suggestions.map(s => `${s.type} ${s.name}`).join(', ')
+      : 'RECOMMENDATIONS: no part upgrades needed for the software we checked.';
+
+    renderTable([...suggestions, ...computers]);
+
+    if (suggestions.some(s => s.type === 'CPU')) {
+      setNote('Check that a suggested CPU fits your motherboard\u2019s socket before buying. Computers listed have similar or better RAM and storage than you entered.');
+    } else if (computers.length) {
+      setNote('Computers listed have similar or better RAM and storage than you entered.');
+    }
+  }
+
+  main().catch(err => {
+    console.error(err);
+    showProblem(err.status
+      ? `The server returned an error: ${err.message}`
+      : 'Something went wrong showing your results. Make sure the backend is running and you opened this page at http://localhost:8080.');
+  });
+})();
+</script>
 </body>
 </html>

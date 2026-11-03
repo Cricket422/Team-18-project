@@ -1,0 +1,13 @@
+body {
+  background-color: white; /* For browsers that do not support gradients */
+  background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(151, 150, 150));
+    background-attachment: fixed; /*edit*/
+    font-family: Arial, Helvetica, sans-serif, Georgia, Garamond, serif;
+}
+
+ .footer{
+    text-align: center;
+ }
+
+ .table_custom { --bs-table-bg: transparent !important;
+--bs-table-border-color: transparent !important; }

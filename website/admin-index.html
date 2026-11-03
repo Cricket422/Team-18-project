@@ -1,16 +1,44 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
-    <link rel="stylesheet" href="CSS/bootstrap.min.css">
-    <script src="js/bootstrap.min.js"></script>
-  </head>
+<head>
+<script src="js/script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel</title>
+<link rel="stylesheet" href="CSS/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+<script src="js/bootstrap.min.js"></script>
+</head>
+
 <body>
+<p id="nav"></p>
+<br><br><br><br><br><br>
 
-<h1>Admin Index</h1>
-<p>this page is for cool people</p>
-
+<div class ="container">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+        <h2>Admin Nav</h2>
+        <hr class="my-4" />
+        <a href="admin-users.html" type="button" class="btn btn-info" style="color: white;">Manage Users</a><br><br>
+        <a href="admin-hard-software.html" type="button" class="btn btn-info" style="color: white;">Manage Hardware and Software</a><br><br>
+        <a href="admin-feedback.html" type="button" class="btn btn-info" style="color: white;">View Feedback</a><br>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
+        <h2>Welcome to the Admin Panel</h2>
+        <hr class="my-4" />
+        <p>
+        the admin panel is where you can manage users, hardware and view feedback from users. 
+        please use the navigation on the left to access the different sections of the admin panel. 
+        please be careful when deleting users or hardware as this action is permanent and cannot be undone. 
+        if you have any questions or concerns please contact the site administrator.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<p id="footer"></p>
 </body>
 </html>

@@ -44,6 +44,7 @@ Needs discussed:
 discussed response: let users leave the form blank
 
 2. is the AI agent an agreed requirement
+yes
 
 3. applications page
 - applications page is not a requirement. 

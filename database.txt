@@ -1,0 +1,13 @@
+TABLES
+
+users -UserID, username, password, role, submissionID
+submission -submissionID, UserID, GPUID, CPUID, storageID, RAMID, MBID, softwareID
+receommendations - Rec_ID UserID, GPUID, CPUID, storageID, RAMID, MBID
+feedback -feedback_ID, question1, question2, question3
+
+GPU
+CPU 
+STORAGE
+RAM
+MOTHERBOARD
+software- 

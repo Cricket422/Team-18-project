@@ -1,17 +1,118 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
-    <link rel="stylesheet" href="CSS/bootstrap.min.css">
-    <script src="js/bootstrap.min.js"></script>
-  </head>
+<head>
+<script src="js/script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Form</title>
+<link rel="stylesheet" href="CSS/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+<script src="js/bootstrap.min.js"></script>
+</head>
+
 <body>
+<p id="nav"></p>
+<br><br><br><br><br><br><br>
 
-<h1>Hardware Form</h1>
-<p>Please fill out the form with your hardware details.</p>
-<p>please also include what applications you need it for</p>
 
+<div class="container">
+  <div class="row px-1 gx-5 gy-5 flex-column-reverse flex-md-row">
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
+        <div class="row px-1 gx-5 gy-5 flex-column-reverse flex-md-row">
+          
+          <!-- Existing System Trigger -->
+          <div class="col-md-4">
+            <div class="p-4 shadow-4 border border-dark h-100">
+              <h5 data-bs-toggle="collapse" data-bs-target="#ExistingSystem" role="button" aria-expanded="false" aria-controls="ExistingSystem" style="cursor: pointer;">Existing System</h5>
+            </div>
+          </div>
+          
+          <!-- New System Trigger -->
+          <div class="col-md-4">
+            <div class="p-4 shadow-4 border border-dark h-100">
+              <h5 data-bs-toggle="collapse" data-bs-target="#NewSystem" role="button" aria-expanded="false" aria-controls="NewSystem" style="cursor: pointer;">New System</h5>
+            </div>
+          </div>
+          
+          <!-- Pre-Built System Trigger -->
+          <div class="col-md-4">
+            <div class="p-4 shadow-4 border border-dark h-100">
+              <h5 data-bs-toggle="collapse" data-bs-target="#PreBuilt" role="button" aria-expanded="false" aria-controls="PreBuilt" style="cursor: pointer;">Pre-Built System</h5>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMMON PARENT WRAPPER FOR ACCORDION BEHAVIOR -->
+        <div id="systemAccordion">  
+          <div class="collapse" id="ExistingSystem" data-bs-parent="#systemAccordion">
+            <form>
+              <h1>HARDWARE FORM HERE</h1>
+              <a href="response.html" class="btn btn-primary">Go to Response</a>
+            </form>
+          </div>
+
+          <div class="collapse" id="NewSystem" data-bs-parent="#systemAccordion">
+            <form>
+              <h1>NEW SYSTEM FORM</h1>
+              <a href="response.html" class="btn btn-primary">Go to Response</a>
+            </form>
+          </div>
+
+          <div class="collapse" id="PreBuilt" data-bs-parent="#systemAccordion">
+            <form>
+              <h1>PRE-BUILT SYSTEM FORM</h1>
+              <a href="response.html" class="btn btn-primary">Go to Response</a>
+            </form>
+          </div>
+
+        </div> <!-- End of systemAccordion -->  
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
+        <H1>how to obtain hardware information</H1>
+        <h2 data-bs-toggle="collapse" href="#windowsContent" role="button" aria-expanded="false" aria-controls="windowsContent" style="cursor: pointer;">
+        Windows <span>▼</span>
+        <div class="collapse" id="windowsContent">
+          <h3>processor, motherboard, and RAM</h3>
+          <p style="font-size: 18px;">
+          to learn your current systems hardware details, you first need to search for "System Information" in the Start menu. from there you can
+          view the required information, you are looking for your processor (CPU), baseboard product (motherboard) and Installed Physical Memory (RAM)
+          </p>
+
+          <h3>graphics card</h3>
+          <p style="font-size: 18px;">
+          inside of the System Summary tab. For your graphics card (GPU) open Components and go to Display, and it will be listed under Name.
+          </p>
+          <h3>storage</h3>
+          <p style="font-size: 18px;">
+          To find your storage capacity and type, open task manager in the start menu or using Ctrl+Shift+Esc and go to performance, 
+          click on your disk to view the information at the bottom.
+          </p>
+        </div>
+        <h2 data-bs-toggle="collapse" href="#linuxContent" role="button" aria-expanded="false" aria-controls="linuxContent" style="cursor: pointer;">
+        Linux <span>▼</span>
+        <div class="collapse" id="linuxContent">
+          <p style="font-size: 18px;">
+            On Linux, you can use the command line to view hardware information. 
+            For example, you can use the command <code>lscpu</code> to view CPU information, <code>lspci | grep -i vga</code> to view GPU information,
+            <code>dmidecode</code> to view motherboard and RAM information, and 
+            <code>lsblk</code> to view storage information.</p>
+        </div>
+        <h2 data-bs-toggle="collapse" href="#macContent" role="button" aria-expanded="false" aria-controls="macContent" style="cursor: pointer;">
+        MacOS <span>▼</span>
+        <div class="collapse" id="macContent">
+          <p style="font-size: 18px;">
+          On Mac, you can view your hardware information by making your way to the system preferences and selecting "About This Mac.", here you will find your chip, RAM and storage
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p id="footer"></p>
 </body>
 </html>

@@ -4,7 +4,11 @@ Spring Boot REST API for the website. It reads the `catalogue` schema built by t
 
 ## Running it
 
-You need Java 17 or newer. Open the folder in IntelliJ using **File → Open**, then select `pom.xml` and choose **Open as Project**. IntelliJ downloads the dependencies itself.
+**Only working on the website?** Use [Option D](#option-d-everything-in-docker-no-java-or-ide): it needs only Docker Desktop, no Java or IDE.
+
+To work on the backend itself you need Java 17 or newer. Open the folder in IntelliJ using **File → Open**, then select `pom.xml` and choose **Open as Project**. IntelliJ downloads the dependencies itself.
+
+Whichever option you use, the backend also serves the group's `website/` folder, so the site is at **http://localhost:8080/index.html**. Open the pages there (not as files), so they share an address with the API and logins work. Edits to the website show after a browser refresh. The folder is set by `spring.web.resources.static-locations` in `application.properties`.
 
 ### Option A: no database (sample data)
 
@@ -21,21 +25,21 @@ mvn spring-boot:run -Dspring-boot.run.profiles=in-memory
 With Docker Desktop running, open a terminal in this folder. In IntelliJ that's the **Terminal** tab at the bottom. Then run:
 
 ```sh
-docker compose up -d
+docker compose up -d db
 ```
 
 This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, and 35,150 verdicts, plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
 
 | Command | What it does |
 |---|---|
-| `docker compose down` | Stop the database. The data is kept. |
+| `docker compose down` | Stop the database (and the backend, if it's running in Docker). The data is kept. |
 | `docker compose down -v` | Stop it and delete the data. The next `up` loads everything again. |
 | `python3 tools/export_load_csvs.py path/to/hardware.db` (on Windows, `python` instead of `python3`) | Refresh `docker/initdb/load/*.csv` after the pipeline produces a new `hardware.db`. Then either run `down -v` and `up -d` (which also resets accounts and feedback), or the next command. |
 | `docker compose exec db sh /docker-entrypoint-initdb.d/03a_run_load.sh` | Load the refreshed catalogue into the running database, keeping accounts, saved items, feedback and hardware submissions. |
 
 The database is at `localhost:5432`, in a database called `hardware`. The admin login is `postgres` / `postgres`, which works in tools like pgAdmin or IntelliJ's Database panel. The API uses the read-only `web_app` login.
 
-If the database doesn't load, run `docker compose logs db` to see why. If the log says "permission denied" (Mac or Linux), run `chmod -R a+rX docker`. Then run `docker compose down -v`, followed by `docker compose up -d`.
+If the database doesn't load, run `docker compose logs db` to see why. If the log says "permission denied" (Mac or Linux), run `chmod -R a+rX docker`. Then run `docker compose down -v`, followed by `docker compose up -d db`.
 
 **On Windows:** run commands one at a time rather than joining them with `&&`, because Windows PowerShell 5.1 (the default in IntelliJ's Terminal) doesn't support it. Docker Desktop needs WSL 2, which its installer sets up.
 
@@ -53,11 +57,35 @@ If `docker compose up` says port 5432 is already in use, another PostgreSQL is r
 | `DB_PASSWORD` | `change-me` |
 | `CORS_ORIGINS` | `http://localhost:3000,http://localhost:5173` (the website's address) |
 
+### Option D: everything in Docker (no Java or IDE)
+
+For working on the website: Docker builds and runs the backend as well as the database, so the only thing to install is [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+1. Install Docker Desktop and start it.
+2. Get the project from GitHub (GitHub Desktop, or `git clone`), on the `main` branch.
+3. Open a terminal in the `backend` folder (Mac: Terminal; Windows: PowerShell) and run:
+
+```sh
+docker compose up -d --build
+```
+
+The first time takes a few minutes: it downloads Java and the libraries, builds the backend and loads the data. After that it starts in seconds. When `docker compose ps` shows both `hardware-db` and `hardware-api` running, open **http://localhost:8080/index.html**.
+
+| Command | What it does |
+|---|---|
+| `docker compose up -d --build` | Start both. Run it again after pulling backend changes, to rebuild the backend. |
+| `docker compose logs app` | The backend's log, if a page shows errors or nothing loads. |
+| `docker compose down` | Stop both. The data is kept. |
+
+- **Website changes need no rebuild**: the `website/` folder is shared with the container, so save and refresh.
+- **Port 8080 or 5432 in use?** Something else (often another copy of the backend, or IntelliJ running it) is using it. Stop that first.
+- **Backend developers** running the app from IntelliJ start only the database with `docker compose up -d db`, so the two don't fight over port 8080.
+
 When it's running:
 
 - **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
-  - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE to `/api/auth` or `/api/me`.
+  - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
 
 ## Endpoints
@@ -199,7 +227,7 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 
 - **Logins use a session.** After logging in, the browser holds only a random session ID in the `JSESSIONID` cookie. It's `HttpOnly` (page scripts can't read it) and `SameSite=Lax` (not sent on requests other websites start). Set `SESSION_COOKIE_SECURE=true` once the site uses HTTPS.
 - **Passwords are hashed with BCrypt** (salted and deliberately slow), so the database never holds a password.
-- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PATCH or DELETE to `/api/auth` and `/api/me`. The read-only recommendation POSTs don't need it.
+- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE. The read-only recommendation POSTs don't need it.
 - **Frontends on another address** (e.g. `localhost:5173`) must call `fetch(url, { credentials: "include" })` so the cookie is sent, and be listed in `api.cors.allowed-origins`.
 - **Security errors are JSON** like every other error: **401** = not logged in, **403** = not allowed, or the CSRF token is missing or wrong.
 

@@ -1,0 +1,8 @@
+# Only pom.xml and src/ are needed to build the app image.
+target/
+.venv/
+.idea/
+*.iml
+docker/
+pipeline_source/
+tools/

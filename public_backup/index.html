@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PC Build Specs — Bootstrap 5.3</title>
+    <title>PC Build Planner — Bootstrap 5.3</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
@@ -15,135 +15,323 @@
             <div class="col-lg-8">
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4 p-md-5">
-                        <h2 class="card-title mb-1">PC build specifications</h2>
+                        <h2 class="card-title mb-1">PC build planner</h2>
                         <p class="text-secondary mb-4">
-                            Enter your parts below. Matching components are suggested as you type.
+                            Plan a new build, or get an upgrade path for the one you already have.
                         </p>
 
-                        <form class="row g-3 needs-validation" novalidate>
+                        <!-- ===== Mode tabs ===== -->
+                        <ul class="nav nav-pills mb-4 flex-wrap gap-1" id="modeTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="tab-simple" data-bs-toggle="pill"
+                                    data-bs-target="#pane-simple" type="button" role="tab" aria-controls="pane-simple"
+                                    aria-selected="true">New build (simple)</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="tab-advanced" data-bs-toggle="pill"
+                                    data-bs-target="#pane-advanced" type="button" role="tab"
+                                    aria-controls="pane-advanced" aria-selected="false">New build (advanced)</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="tab-upgrade" data-bs-toggle="pill"
+                                    data-bs-target="#pane-upgrade" type="button" role="tab" aria-controls="pane-upgrade"
+                                    aria-selected="false">Upgrade</button>
+                            </li>
+                        </ul>
 
-                            <!-- ===== CPU ===== -->
-                            <div class="col-md-6 position-relative">
-                                <label for="cpu" class="form-label">CPU</label>
-                                <div class="input-group has-validation">
-                                    <span class="input-group-text">
-                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
-                                            id="cpuSpinner" role="status" aria-hidden="true"></span>
-                                        <span id="cpuIcon">🧠</span>
-                                    </span>
-                                    <input type="text" class="form-control" id="cpu" placeholder="e.g. Ryzen 7 7800X3D"
-                                        autocomplete="off" role="combobox" aria-autocomplete="list"
-                                        aria-expanded="false" aria-controls="cpuSuggestions" required>
-                                    <div class="invalid-feedback">Please enter a CPU.</div>
+                        <div class="tab-content">
+
+                            <!-- =====================================================
+                   NEW BUILD (SIMPLE)
+                   ===================================================== -->
+                            <div class="tab-pane fade show active" id="pane-simple" role="tabpanel"
+                                aria-labelledby="tab-simple">
+                                <p class="text-secondary">Tell us what you'll use it for and we'll suggest a build with
+                                    the same parts as the advanced form.</p>
+                                <form id="simpleForm" class="row g-3 needs-validation" novalidate>
+                                    <div class="col-md-6">
+                                        <label for="sUse" class="form-label">Primary use</label>
+                                        <select class="form-select" id="sUse" required>
+                                            <option selected disabled value="">Choose…</option>
+                                            <option>Gaming</option>
+                                            <option>Workstation / productivity</option>
+                                            <option>Content creation</option>
+                                            <option>Home server / NAS</option>
+                                            <option>General office</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a use case.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="sBudget" class="form-label">Budget</label>
+                                        <select class="form-select" id="sBudget" required>
+                                            <option selected disabled value="">Choose…</option>
+                                            <option>Under £700</option>
+                                            <option>£700 – £1,200</option>
+                                            <option>£1,200 – £2,000</option>
+                                            <option>£2,000 or more</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a budget.</div>
+                                    </div>
+
+                                    <div class="col-12 d-none" id="sDetailsGroup">
+                                        <label for="sDetails" class="form-label" id="sDetailsLabel">Details</label>
+                                        <textarea class="form-control" id="sDetails" rows="2"></textarea>
+                                        <div class="form-text" id="sDetailsHelp"></div>
+                                        <div class="invalid-feedback">Please fill this in.</div>
+                                    </div>
+
+                                    <!-- Buttons (same style as the advanced form) -->
+                                    <div class="col-12 d-flex gap-2 pt-2">
+                                        <button type="submit" class="btn btn-primary px-4" id="sSubmit">Suggest a
+                                            build</button>
+                                        <button type="button" class="btn btn-primary px-4" id="sSave" disabled>Save
+                                            build</button>
+                                    </div>
+
+                                    <div class="col-12 d-none" id="sSaveMsgWrap">
+                                        <div class="alert alert-success mb-0 d-flex flex-wrap align-items-center gap-2"
+                                            id="sSaveAlert" role="status">
+                                            <span id="sSaveMsg"></span>
+                                            <button type="button" class="btn btn-sm btn-success d-none"
+                                                id="sGoUpgrade">Open the Upgrade tab</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 d-none" id="sResultWrap">
+                                        <h3 class="h6">Suggested build</h3>
+                                        <div id="sResult" class="border rounded bg-body-tertiary p-3"
+                                            style="white-space: pre-wrap;" aria-live="polite"></div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- =====================================================
+                   NEW BUILD (ADVANCED)  — the original form
+                   ===================================================== -->
+                            <div class="tab-pane fade" id="pane-advanced" role="tabpanel"
+                                aria-labelledby="tab-advanced">
+                                <p class="text-secondary">
+                                    Enter your parts below. Matching components are suggested as you type.
+                                </p>
+
+                                <form id="advancedForm" class="row g-3 needs-validation" novalidate>
+
+                                    <!-- ===== CPU ===== -->
+                                    <div class="col-md-6 position-relative">
+                                        <label for="cpu" class="form-label">CPU</label>
+                                        <div class="input-group has-validation">
+                                            <span class="input-group-text">
+                                                <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                                    id="cpuSpinner" role="status" aria-hidden="true"></span>
+                                                <span id="cpuIcon">🧠</span>
+                                            </span>
+                                            <input type="text" class="form-control" id="cpu"
+                                                placeholder="e.g. Ryzen 7 7800X3D" autocomplete="off" role="combobox"
+                                                aria-autocomplete="list" aria-expanded="false"
+                                                aria-controls="cpuSuggestions" required>
+                                            <div class="invalid-feedback">Please enter a CPU.</div>
+                                        </div>
+                                        <div class="list-group position-absolute w-100 shadow-sm d-none"
+                                            id="cpuSuggestions" role="listbox"
+                                            style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                        <div class="form-text" id="cpuStatus" aria-live="polite"></div>
+                                    </div>
+
+                                    <!-- ===== Motherboard ===== -->
+                                    <div class="col-md-6 position-relative">
+                                        <label for="mobo" class="form-label">Motherboard</label>
+                                        <div class="input-group has-validation">
+                                            <span class="input-group-text">
+                                                <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                                    id="moboSpinner" role="status" aria-hidden="true"></span>
+                                                <span>🔌</span>
+                                            </span>
+                                            <input type="text" class="form-control" id="mobo"
+                                                placeholder="e.g. B650 Tomahawk" autocomplete="off" role="combobox"
+                                                aria-autocomplete="list" aria-expanded="false"
+                                                aria-controls="moboSuggestions" required>
+                                            <div class="invalid-feedback">Please enter a motherboard.</div>
+                                        </div>
+                                        <div class="list-group position-absolute w-100 shadow-sm d-none"
+                                            id="moboSuggestions" role="listbox"
+                                            style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                        <div class="form-text" id="moboStatus" aria-live="polite"></div>
+                                    </div>
+
+                                    <!-- ===== GPU ===== -->
+                                    <div class="col-md-6 position-relative">
+                                        <label for="gpu" class="form-label">GPU</label>
+                                        <div class="input-group has-validation">
+                                            <span class="input-group-text">
+                                                <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                                    id="gpuSpinner" role="status" aria-hidden="true"></span>
+                                                <span>🎮</span>
+                                            </span>
+                                            <input type="text" class="form-control" id="gpu"
+                                                placeholder="e.g. RTX 4070 Ti Super" autocomplete="off" role="combobox"
+                                                aria-autocomplete="list" aria-expanded="false"
+                                                aria-controls="gpuSuggestions" required>
+                                            <div class="invalid-feedback">Please enter a GPU.</div>
+                                        </div>
+                                        <div class="list-group position-absolute w-100 shadow-sm d-none"
+                                            id="gpuSuggestions" role="listbox"
+                                            style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                        <div class="form-text" id="gpuStatus" aria-live="polite"></div>
+                                    </div>
+
+                                    <!-- ===== RAM ===== -->
+                                    <div class="col-md-6 position-relative">
+                                        <label for="ram" class="form-label">Memory (RAM)</label>
+                                        <div class="input-group has-validation">
+                                            <span class="input-group-text">
+                                                <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                                    id="ramSpinner" role="status" aria-hidden="true"></span>
+                                                <span>💾</span>
+                                            </span>
+                                            <input type="text" class="form-control" id="ram"
+                                                placeholder="e.g. 32GB DDR5-6000 CL30" autocomplete="off"
+                                                role="combobox" aria-autocomplete="list" aria-expanded="false"
+                                                aria-controls="ramSuggestions" required>
+                                            <div class="invalid-feedback">Please enter your RAM kit.</div>
+                                        </div>
+                                        <div class="list-group position-absolute w-100 shadow-sm d-none"
+                                            id="ramSuggestions" role="listbox"
+                                            style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                        <div class="form-text" id="ramStatus" aria-live="polite"></div>
+                                    </div>
+
+                                    <!-- ===== Storage ===== -->
+                                    <div class="col-md-6 position-relative">
+                                        <label for="storage" class="form-label">Storage</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <span class="spinner-border spinner-border-sm text-secondary d-none"
+                                                    id="storageSpinner" role="status" aria-hidden="true"></span>
+                                                <span>🗄️</span>
+                                            </span>
+                                            <input type="text" class="form-control" id="storage"
+                                                placeholder="e.g. 2TB NVMe Gen4" autocomplete="off" role="combobox"
+                                                aria-autocomplete="list" aria-expanded="false"
+                                                aria-controls="storageSuggestions">
+                                        </div>
+                                        <div class="list-group position-absolute w-100 shadow-sm d-none"
+                                            id="storageSuggestions" role="listbox"
+                                            style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                                        <div class="form-text" id="storageStatus" aria-live="polite"></div>
+                                    </div>
+
+                                    <!-- ===== Build purpose ===== -->
+                                    <div class="col-md-6">
+                                        <label for="purpose" class="form-label">Primary use</label>
+                                        <select class="form-select" id="purpose" required>
+                                            <option selected disabled value="">Choose…</option>
+                                            <option>Gaming</option>
+                                            <option>Workstation / productivity</option>
+                                            <option>Content creation</option>
+                                            <option>Home server / NAS</option>
+                                            <option>General office</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a use case.</div>
+                                    </div>
+
+                                    <!-- ===== Specific workload (label changes with Primary use) ===== -->
+                                    <div class="col-12 d-none" id="detailsGroup">
+                                        <label for="details" class="form-label" id="detailsLabel">Details</label>
+                                        <textarea class="form-control" id="details" rows="2"></textarea>
+                                        <div class="form-text" id="detailsHelp"></div>
+                                        <div class="invalid-feedback">Please fill this in.</div>
+                                    </div>
+
+                                    <!-- Buttons -->
+                                    <div class="col-12 d-flex gap-2 pt-2">
+                                        <button type="submit" class="btn btn-primary px-4">Save build</button>
+                                        <button type="reset" class="btn btn-outline-secondary"
+                                            id="resetBtn">Reset</button>
+                                    </div>
+
+                                    <div class="col-12 d-none" id="saveMsgWrap">
+                                        <div class="alert alert-success mb-0 d-flex flex-wrap align-items-center gap-2"
+                                            role="status">
+                                            <span id="saveMsg"></span>
+                                            <button type="button" class="btn btn-sm btn-success" id="goUpgrade">Open the
+                                                Upgrade tab</button>
+                                        </div>
+                                    </div>
+
+                                </form>
+                            </div>
+
+                            <!-- =====================================================
+                   UPGRADE
+                   ===================================================== -->
+                            <div class="tab-pane fade" id="pane-upgrade" role="tabpanel" aria-labelledby="tab-upgrade">
+
+                                <div class="alert alert-warning d-none" id="upNoBuild" role="alert">
+                                    You don't have a saved build yet. Save one from <strong>New build (simple)</strong>
+                                    or
+                                    <strong>New build (advanced)</strong>, then come back here.
+                                    <button type="button" class="btn btn-sm btn-warning ms-2" id="goAdvanced">Open the
+                                        advanced form</button>
                                 </div>
-                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="cpuSuggestions"
-                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-                                <div class="form-text" id="cpuStatus" aria-live="polite"></div>
-                            </div>
 
-                            <!-- ===== Motherboard ===== -->
-                            <div class="col-md-6 position-relative">
-                                <label for="mobo" class="form-label">Motherboard</label>
-                                <div class="input-group has-validation">
-                                    <span class="input-group-text">
-                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
-                                            id="moboSpinner" role="status" aria-hidden="true"></span>
-                                        <span>🔌</span>
-                                    </span>
-                                    <input type="text" class="form-control" id="mobo" placeholder="e.g. B650 Tomahawk"
-                                        autocomplete="off" role="combobox" aria-autocomplete="list"
-                                        aria-expanded="false" aria-controls="moboSuggestions" required>
-                                    <div class="invalid-feedback">Please enter a motherboard.</div>
+                                <div class="card bg-body-tertiary border-0 mb-3 d-none" id="upSaved">
+                                    <div class="card-body py-3">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <h3 class="h6 mb-2">Your saved build</h3>
+                                            <small class="text-secondary" id="upSavedAt"></small>
+                                        </div>
+                                        <dl class="row mb-0 small" id="upSavedList"></dl>
+                                    </div>
                                 </div>
-                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="moboSuggestions"
-                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-                                <div class="form-text" id="moboStatus" aria-live="polite"></div>
+
+                                <form id="upgradeForm" class="row g-3 needs-validation d-none" novalidate>
+                                    <div class="col-md-6">
+                                        <label for="uUse" class="form-label">What will you use it for?</label>
+                                        <select class="form-select" id="uUse" required>
+                                            <option selected disabled value="">Choose…</option>
+                                            <option>Gaming</option>
+                                            <option>Workstation / productivity</option>
+                                            <option>Content creation</option>
+                                            <option>Home server / NAS</option>
+                                            <option>General office</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a use case.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="uBudget" class="form-label">Upgrade budget <span
+                                                class="text-secondary">(optional)</span></label>
+                                        <select class="form-select" id="uBudget">
+                                            <option selected value="">No set budget</option>
+                                            <option>Under £200</option>
+                                            <option>£200 – £500</option>
+                                            <option>£500 – £1,000</option>
+                                            <option>£1,000 or more</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12 d-none" id="uDetailsGroup">
+                                        <label for="uDetails" class="form-label" id="uDetailsLabel">Details</label>
+                                        <textarea class="form-control" id="uDetails" rows="2"></textarea>
+                                        <div class="form-text" id="uDetailsHelp"></div>
+                                        <div class="invalid-feedback">Please fill this in.</div>
+                                    </div>
+
+                                    <div class="col-12 pt-2">
+                                        <button type="submit" class="btn btn-primary px-4" id="uSubmit">Get upgrade
+                                            path</button>
+                                    </div>
+
+                                    <div class="col-12 d-none" id="uResultWrap">
+                                        <h3 class="h6">Upgrade path</h3>
+                                        <div id="uResult" class="border rounded bg-body-tertiary p-3"
+                                            style="white-space: pre-wrap;" aria-live="polite"></div>
+                                    </div>
+                                </form>
                             </div>
 
-                            <!-- ===== GPU ===== -->
-                            <div class="col-md-6 position-relative">
-                                <label for="gpu" class="form-label">GPU</label>
-                                <div class="input-group has-validation">
-                                    <span class="input-group-text">
-                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
-                                            id="gpuSpinner" role="status" aria-hidden="true"></span>
-                                        <span>🎮</span>
-                                    </span>
-                                    <input type="text" class="form-control" id="gpu"
-                                        placeholder="e.g. RTX 4070 Ti Super" autocomplete="off" role="combobox"
-                                        aria-autocomplete="list" aria-expanded="false" aria-controls="gpuSuggestions"
-                                        required>
-                                    <div class="invalid-feedback">Please enter a GPU.</div>
-                                </div>
-                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="gpuSuggestions"
-                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-                                <div class="form-text" id="gpuStatus" aria-live="polite"></div>
-                            </div>
-
-                            <!-- ===== RAM ===== -->
-                            <div class="col-md-6 position-relative">
-                                <label for="ram" class="form-label">Memory (RAM)</label>
-                                <div class="input-group has-validation">
-                                    <span class="input-group-text">
-                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
-                                            id="ramSpinner" role="status" aria-hidden="true"></span>
-                                        <span>💾</span>
-                                    </span>
-                                    <input type="text" class="form-control" id="ram"
-                                        placeholder="e.g. 32GB DDR5-6000 CL30" autocomplete="off" role="combobox"
-                                        aria-autocomplete="list" aria-expanded="false" aria-controls="ramSuggestions"
-                                        required>
-                                    <div class="invalid-feedback">Please enter your RAM kit.</div>
-                                </div>
-                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="ramSuggestions"
-                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-                                <div class="form-text" id="ramStatus" aria-live="polite"></div>
-                            </div>
-
-                            <!-- ===== Storage ===== -->
-                            <div class="col-md-6 position-relative">
-                                <label for="storage" class="form-label">Storage</label>
-                                <div class="input-group">
-                                    <span class="input-group-text">
-                                        <span class="spinner-border spinner-border-sm text-secondary d-none"
-                                            id="storageSpinner" role="status" aria-hidden="true"></span>
-                                        <span>🗄️</span>
-                                    </span>
-                                    <input type="text" class="form-control" id="storage"
-                                        placeholder="e.g. 2TB NVMe Gen4" autocomplete="off" role="combobox"
-                                        aria-autocomplete="list" aria-expanded="false"
-                                        aria-controls="storageSuggestions">
-                                </div>
-                                <div class="list-group position-absolute w-100 shadow-sm d-none" id="storageSuggestions"
-                                    role="listbox" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-                                <div class="form-text" id="storageStatus" aria-live="polite"></div>
-                            </div>
-
-
-
-                            <!-- ===== Build purpose ===== -->
-                            <div class="col-md-6">
-                                <label for="purpose" class="form-label">Primary use</label>
-                                <select class="form-select" id="purpose" required>
-                                    <option selected disabled value="">Choose…</option>
-                                    <option>Gaming</option>
-                                    <option>Workstation / productivity</option>
-                                    <option>Content creation</option>
-                                    <option>Home server / NAS</option>
-                                    <option>General office</option>
-                                </select>
-                                <div class="invalid-feedback">Please select a use case.</div>
-                            </div>
-
-
-
-                            <!-- Buttons -->
-                            <div class="col-12 d-flex gap-2 pt-2">
-                                <button type="submit" class="btn btn-primary px-4">Save build</button>
-                                <button type="reset" class="btn btn-outline-secondary" id="resetBtn">Reset</button>
-                            </div>
-
-                        </form>
+                        </div><!-- /tab-content -->
                     </div>
                 </div>
             </div>
@@ -155,10 +343,11 @@
         (() => {
             'use strict';
 
+            const byId = id => document.getElementById(id);
+
             /* =========================================================
-               Suggestions now come from the server's hardware database
-               (GET /api/parts/<category>?q=<text>), which searches the
-               full OpenDB data instead of a hard-coded list.
+               Suggestions come from the server's hardware database
+               (GET /api/parts/<category>?q=<text>).
                ========================================================= */
             async function fetchSuggestions(category, query) {
                 const res = await fetch(`/api/parts/${category}?q=${encodeURIComponent(query)}`, {
@@ -170,7 +359,7 @@
             }
 
             /* =========================================================
-               Generic autocomplete factory (unchanged from API version)
+               Generic autocomplete factory
                ========================================================= */
             function attachAutocomplete(inputEl, listEl, opts) {
                 const {
@@ -314,9 +503,9 @@
             }
 
             /* =========================================================
-               Wire up every part field
-               Fields whose inputs aren't in the HTML are skipped, so
-               adding PSU / case / cooler inputs later "just works".
+               Wire up every part field (advanced form)
+               Fields whose inputs aren't in the HTML are skipped.
+               These are also the ONLY categories the simple form saves.
                ========================================================= */
             const fields = [
                 { id: 'cpu', category: 'cpu', status: 'cpuStatus', spinner: 'cpuSpinner' },
@@ -327,38 +516,336 @@
                 { id: 'psu', category: 'psu', status: 'psuStatus', spinner: 'psuSpinner' },
                 { id: 'pcCase', category: 'pcCase', status: 'caseStatus', spinner: 'caseSpinner' },
                 { id: 'cooler', category: 'cooler', status: 'coolerStatus', spinner: 'coolerSpinner' }
-            ].filter(f => document.getElementById(f.id));
+            ].filter(f => byId(f.id));
 
             fields.forEach(f => {
-                attachAutocomplete(
-                    document.getElementById(f.id),
-                    document.getElementById(f.id + 'Suggestions'),
-                    {
-                        category: f.category,
-                        statusEl: document.getElementById(f.status),
-                        spinnerEl: document.getElementById(f.spinner)
-                    }
-                );
-            });
-
-            /* ---------- Reset closes all lists ---------- */
-            document.getElementById('resetBtn').addEventListener('click', () => {
-                fields.forEach(f => {
-                    document.getElementById(f.id + 'Suggestions').classList.add('d-none');
-                    const s = document.getElementById(f.status);
-                    if (s) s.textContent = '';
+                attachAutocomplete(byId(f.id), byId(f.id + 'Suggestions'), {
+                    category: f.category,
+                    statusEl: byId(f.status),
+                    spinnerEl: byId(f.spinner)
                 });
             });
 
-            /* ---------- Bootstrap validation ---------- */
-            document.querySelectorAll('.needs-validation').forEach(form => {
+            // Friendly names for every part key
+            const PART_LABELS = {
+                cpu: 'CPU', mobo: 'Motherboard', gpu: 'GPU', ram: 'Memory (RAM)',
+                storage: 'Storage', psu: 'Power supply', pcCase: 'Case', cooler: 'Cooler'
+            };
+            const labelFor = {};
+            fields.forEach(f => {
+                const l = document.querySelector(`label[for="${f.id}"]`);
+                labelFor[f.id] = l ? l.textContent.trim() : (PART_LABELS[f.id] || f.id);
+            });
+
+            /* =========================================================
+               "Primary use" -> follow-up question (shared by all 3 forms)
+               The text of each key must match the <option> text.
+               ========================================================= */
+            const USE_DETAILS = {
+                'Gaming': {
+                    label: 'Which game(s) do you want to play?',
+                    placeholder: 'e.g. Cyberpunk 2077, Elden Ring, Counter-Strike 2',
+                    help: 'Separate several games with commas.'
+                },
+                'Workstation / productivity': {
+                    label: 'Which software or workloads will you run?',
+                    placeholder: 'e.g. SolidWorks, MATLAB, virtual machines',
+                    help: 'Mention anything heavy, like large datasets or simulations.'
+                },
+                'Content creation': {
+                    label: 'Which apps will you use?',
+                    placeholder: 'e.g. Premiere Pro, DaVinci Resolve, Blender',
+                    help: 'It helps to mention your video resolution, like 1080p or 4K.'
+                },
+                'Home server / NAS': {
+                    label: 'What will the server run?',
+                    placeholder: 'e.g. Plex, Docker, TrueNAS, 4 drives',
+                    help: 'Include how many drives and users you expect.'
+                },
+                'General office': {
+                    label: 'Which tasks or apps will you use?',
+                    placeholder: 'e.g. Microsoft 365, web browsing, video calls',
+                    help: ''
+                }
+            };
+
+            function wireUseDetails(selectEl, groupEl, inputEl, labelEl, helpEl) {
+                function hide() {
+                    groupEl.classList.add('d-none');
+                    inputEl.required = false;   // hidden fields must not block the form
+                    inputEl.value = '';
+                }
+                selectEl.addEventListener('change', () => {
+                    const cfg = USE_DETAILS[selectEl.value];
+                    if (!cfg) { hide(); return; }
+                    labelEl.textContent = cfg.label;
+                    inputEl.placeholder = cfg.placeholder;
+                    helpEl.textContent = cfg.help;
+                    inputEl.value = '';
+                    inputEl.required = true;
+                    groupEl.classList.remove('d-none');
+                });
+                return { hide };
+            }
+
+            const advDetails = wireUseDetails(byId('purpose'), byId('detailsGroup'), byId('details'),
+                byId('detailsLabel'), byId('detailsHelp'));
+            wireUseDetails(byId('sUse'), byId('sDetailsGroup'), byId('sDetails'),
+                byId('sDetailsLabel'), byId('sDetailsHelp'));
+            wireUseDetails(byId('uUse'), byId('uDetailsGroup'), byId('uDetails'),
+                byId('uDetailsLabel'), byId('uDetailsHelp'));
+
+            /* =========================================================
+               Forms: validate, then run the handler
+               ========================================================= */
+            function setupForm(form, onValid) {
                 form.addEventListener('submit', event => {
-                    if (!form.checkValidity()) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                    }
+                    event.preventDefault();
+                    event.stopPropagation();
                     form.classList.add('was-validated');
-                }, false);
+                    if (form.checkValidity()) onValid();
+                });
+            }
+
+            /* ---------- Saved build (kept in this browser) ---------- */
+            const STORAGE_KEY = 'pcBuildSaved';
+            function loadBuild() {
+                try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+                catch (e) { return null; }
+            }
+            function saveBuild(build) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(build)); return true; }
+                catch (e) { console.error('Could not save build:', e); return false; }
+            }
+            function hasSavedParts(build) {
+                return !!(build && build.parts && Object.keys(build.parts).length);
+            }
+
+            /* ---------- Streamed AI answer ----------
+               Returns { ok, text } so callers know whether the answer is usable. */
+            async function streamAdvice(payload, outEl, wrapEl, btn) {
+                wrapEl.classList.remove('d-none');
+                outEl.textContent = 'Working on it…';
+                btn.disabled = true;
+                try {
+                    const res = await fetch('/api/build-advice', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok || !res.body) {
+                        const data = await res.json().catch(() => ({}));
+                        outEl.textContent = 'Error: ' + (data.error || res.status);
+                        return { ok: false, text: '' };
+                    }
+                    const reader = res.body.getReader();
+                    const decoder = new TextDecoder();
+                    let text = '';
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        text += decoder.decode(value, { stream: true });
+                        outEl.textContent = text;
+                    }
+                    if (!text) { outEl.textContent = 'No answer was returned.'; return { ok: false, text: '' }; }
+                    const failed = text.startsWith('The AI agent is busy') || text.includes('[The answer was cut off');
+                    return { ok: !failed, text };
+                } catch (err) {
+                    outEl.textContent = 'Failed to communicate with the local server.';
+                    console.error(err);
+                    return { ok: false, text: '' };
+                } finally {
+                    btn.disabled = false;
+                }
+            }
+
+            const showTab = id => bootstrap.Tab.getOrCreateInstance(byId(id)).show();
+
+            /* =========================================================
+               Tab 1: simple new build + "Save build"
+               ========================================================= */
+            // Reads lines like "CPU: AMD Ryzen 5 7600X - good value" into { cpu: 'AMD Ryzen 5 7600X', ... }
+            const LABEL_TO_KEY = [
+                [/^cpu$/i, 'cpu'],
+                [/^(motherboard|mobo)$/i, 'mobo'],
+                [/^(gpu|graphics card|video card)$/i, 'gpu'],
+                [/^(memory|ram|memory \(ram\))$/i, 'ram'],
+                [/^(storage|ssd|drive)$/i, 'storage'],
+                [/^(power supply|psu)$/i, 'psu'],
+                [/^(case|pc case)$/i, 'pcCase'],
+                [/^(cooler|cpu cooler)$/i, 'cooler']
+            ];
+            // only categories that exist as boxes in the advanced form are kept
+            const SAVEABLE = new Set(fields.map(f => f.id));
+
+            function parseSuggestedParts(text) {
+                const parts = {};
+                text.split('\n').forEach(raw => {
+                    const line = raw.replace(/[*_`#]/g, '').trim();
+                    const m = line.match(/^(?:\d+[.)]\s*)?([A-Za-z() ]{2,24}?)\s*:\s*(.+)$/);
+                    if (!m) return;
+                    const entry = LABEL_TO_KEY.find(([re]) => re.test(m[1].trim()));
+                    if (!entry) return;
+                    const key = entry[1];
+                    if (!SAVEABLE.has(key) || parts[key]) return;
+                    // part name comes first; the reason follows after " - " (a spaced dash)
+                    const name = m[2].split(/\s[-–—]\s/)[0].trim();
+                    if (name) parts[key] = name;
+                });
+                return parts;
+            }
+
+            let lastSimple = null;   // the most recent finished suggestion
+
+            function showSaveMsg(text, ok, showUpgradeBtn) {
+                byId('sSaveMsg').textContent = text;
+                const alertEl = byId('sSaveAlert');
+                alertEl.classList.toggle('alert-success', ok);
+                alertEl.classList.toggle('alert-danger', !ok);
+                byId('sGoUpgrade').classList.toggle('d-none', !showUpgradeBtn);
+                byId('sSaveMsgWrap').classList.remove('d-none');
+            }
+
+            function resetSaveUi() {
+                lastSimple = null;
+                byId('sSave').disabled = true;
+                byId('sSaveMsgWrap').classList.add('d-none');
+            }
+
+            setupForm(byId('simpleForm'), async () => {
+                resetSaveUi();
+                const payload = {
+                    mode: 'simple',
+                    purpose: byId('sUse').value,
+                    budget: byId('sBudget').value,
+                    details: byId('sDetails').value.trim()
+                };
+                const result = await streamAdvice(payload, byId('sResult'), byId('sResultWrap'), byId('sSubmit'));
+                if (result.ok) {
+                    lastSimple = { text: result.text, purpose: payload.purpose, budget: payload.budget, details: payload.details };
+                    byId('sSave').disabled = false;
+                }
+            });
+
+            byId('sSave').addEventListener('click', () => {
+                if (!lastSimple) return;
+
+                const parts = parseSuggestedParts(lastSimple.text);
+                if (!Object.keys(parts).length) {
+                    showSaveMsg("Couldn't read the parts from this suggestion. Try Suggest a build again.", false, false);
+                    return;
+                }
+
+                const existing = loadBuild();
+                if (hasSavedParts(existing) &&
+                    !window.confirm('You already have a saved build. Replace it with this one?')) {
+                    return;
+                }
+
+                const ok = saveBuild({
+                    parts,
+                    purpose: lastSimple.purpose,
+                    details: lastSimple.details,
+                    budget: lastSimple.budget,
+                    source: 'simple',
+                    savedAt: new Date().toISOString()
+                });
+
+                if (ok) {
+                    showSaveMsg('Build saved (' + Object.keys(parts).length + ' parts). You can now get an upgrade path for it.', true, true);
+                } else {
+                    showSaveMsg('Could not save the build in this browser (storage may be blocked).', false, false);
+                }
+            });
+
+            byId('sGoUpgrade').addEventListener('click', () => showTab('tab-upgrade'));
+
+            /* =========================================================
+               Tab 2: advanced build -> "Save build"
+               ========================================================= */
+            setupForm(byId('advancedForm'), () => {
+                const parts = {};
+                fields.forEach(f => {
+                    const v = byId(f.id).value.trim();
+                    if (v) parts[f.id] = v;
+                });
+                const ok = saveBuild({
+                    parts,
+                    purpose: byId('purpose').value,
+                    details: byId('details').value.trim(),
+                    source: 'advanced',
+                    savedAt: new Date().toISOString()
+                });
+                byId('saveMsg').textContent = ok
+                    ? 'Build saved. You can now get an upgrade path for it.'
+                    : 'Could not save the build in this browser (storage may be blocked).';
+                byId('saveMsgWrap').classList.remove('d-none');
+            });
+
+            byId('goUpgrade').addEventListener('click', () => showTab('tab-upgrade'));
+
+            byId('resetBtn').addEventListener('click', () => {
+                fields.forEach(f => {
+                    byId(f.id + 'Suggestions').classList.add('d-none');
+                    const s = byId(f.status);
+                    if (s) s.textContent = '';
+                });
+                advDetails.hide();
+                byId('advancedForm').classList.remove('was-validated');
+                byId('saveMsgWrap').classList.add('d-none');
+            });
+
+            /* =========================================================
+               Tab 3: upgrade (reads the saved build)
+               ========================================================= */
+            function refreshUpgrade() {
+                const build = loadBuild();
+                const hasBuild = hasSavedParts(build);
+
+                byId('upNoBuild').classList.toggle('d-none', hasBuild);
+                byId('upSaved').classList.toggle('d-none', !hasBuild);
+                byId('upgradeForm').classList.toggle('d-none', !hasBuild);
+                if (!hasBuild) return;
+
+                const list = byId('upSavedList');
+                list.innerHTML = '';
+                Object.entries(build.parts).forEach(([id, value]) => {
+                    const dt = document.createElement('dt');
+                    dt.className = 'col-sm-3';
+                    dt.textContent = labelFor[id] || PART_LABELS[id] || id;
+                    const dd = document.createElement('dd');
+                    dd.className = 'col-sm-9 mb-1';
+                    dd.textContent = value;
+                    list.append(dt, dd);
+                });
+
+                const when = build.savedAt ? 'Saved ' + new Date(build.savedAt).toLocaleString() : '';
+                const from = build.source === 'simple' ? ' · from the simple form' : '';
+                byId('upSavedAt').textContent = when + from;
+
+                // Pre-fill the use and details from the saved build, once
+                const uUse = byId('uUse');
+                if (!uUse.value && build.purpose) {
+                    uUse.value = build.purpose;
+                    uUse.dispatchEvent(new Event('change'));
+                    if (build.details) byId('uDetails').value = build.details;
+                }
+            }
+
+            byId('tab-upgrade').addEventListener('shown.bs.tab', refreshUpgrade);
+            byId('goAdvanced').addEventListener('click', () => showTab('tab-advanced'));
+            refreshUpgrade();
+
+            setupForm(byId('upgradeForm'), () => {
+                const build = loadBuild();
+                if (!hasSavedParts(build)) { refreshUpgrade(); return; }
+                streamAdvice({
+                    mode: 'upgrade',
+                    parts: build.parts,
+                    purpose: byId('uUse').value,
+                    budget: byId('uBudget').value,
+                    details: byId('uDetails').value.trim()
+                }, byId('uResult'), byId('uResultWrap'), byId('uSubmit'));
             });
         })();
     </script>

@@ -317,14 +317,17 @@ function lookupPart(partKey, name) {
     if (!Object.hasOwn(CATEGORY_MAP, partKey)) return null;
     const category = CATEGORY_MAP[partKey];
     const terms = (String(name || '').toLowerCase().match(/[a-z0-9]+/g) || []).slice(0, 14);
-    if (!terms.length) return null;
-    const match = terms.map(t => `name:"${t}"`).join(' AND ');
-    try {
-        return exactStmt.get(match, category) || null;
-    } catch (e) {
-        console.error('Part lookup error:', e.message);
-        return null;
+    // try every word first, then drop leading words (usually the brand) up to twice
+    for (let skip = 0; skip <= 2 && terms.length - skip >= 2; skip++) {
+        const match = terms.slice(skip).map(t => `name:"${t}"`).join(' AND ');
+        try {
+            const row = exactStmt.get(match, category);
+            if (row) return row;
+        } catch (e) {
+            console.error('Part lookup error:', e.message);
+        }
     }
+    return null;
 }
 
 async function streamAnswer(res, contents, systemInstruction) {
@@ -424,8 +427,11 @@ Budget: ${clip(budget, 100)}
 ${steamBlock}
 Suggest a complete new PC build.`;
 
-    const system = "You are a PC build advisor inside a website. Suggest a balanced new build for the person's use and budget: CPU, motherboard, GPU, memory, storage, power supply, case and cooler, with one line explaining each choice, and a short note on what to upgrade first if they later have more money. " +
-        "Check that the CPU socket and motherboard match and that the memory type fits. Name real, current, commonly sold parts, but remember the part names come from your general knowledge and are not checked against a database, so end with a short reminder to confirm availability and compatibility. " +
+    const system = "You are a PC build advisor inside a website. Suggest a balanced new build for the person's use and budget. " +
+        "Write exactly five lines, one per part, in this order and with these exact labels, each in the form 'Label: Part name - one short reason': CPU, Motherboard, GPU, Memory, Storage. " +
+        "Put only the real product name first (brand, series and model, like a retailer listing) and keep the reason after ' - ' short. " +
+        "Check that the CPU socket and motherboard match and that the memory type fits. " +
+        "After the five lines, add one short note on what to upgrade first if they later have more money, and one short reminder to confirm availability and compatibility, because part names come from general knowledge and are not checked against a database. " +
         "The database has no prices, so do not quote prices; use the budget only to decide what tier of parts to pick. Keep it concise. " + PLAIN_TEXT_RULE;
 
     return streamAnswer(res, contents, system);

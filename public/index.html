@@ -46,8 +46,8 @@
                    ===================================================== -->
                             <div class="tab-pane fade show active" id="pane-simple" role="tabpanel"
                                 aria-labelledby="tab-simple">
-                                <p class="text-secondary">Tell us what you'll use it for and we'll suggest a full build.
-                                </p>
+                                <p class="text-secondary">Tell us what you'll use it for and we'll suggest a build with
+                                    the same parts as the advanced form.</p>
                                 <form id="simpleForm" class="row g-3 needs-validation" novalidate>
                                     <div class="col-md-6">
                                         <label for="sUse" class="form-label">Primary use</label>
@@ -81,9 +81,21 @@
                                         <div class="invalid-feedback">Please fill this in.</div>
                                     </div>
 
-                                    <div class="col-12 pt-2">
+                                    <!-- Buttons (same style as the advanced form) -->
+                                    <div class="col-12 d-flex gap-2 pt-2">
                                         <button type="submit" class="btn btn-primary px-4" id="sSubmit">Suggest a
                                             build</button>
+                                        <button type="button" class="btn btn-primary px-4" id="sSave" disabled>Save
+                                            build</button>
+                                    </div>
+
+                                    <div class="col-12 d-none" id="sSaveMsgWrap">
+                                        <div class="alert alert-success mb-0 d-flex flex-wrap align-items-center gap-2"
+                                            id="sSaveAlert" role="status">
+                                            <span id="sSaveMsg"></span>
+                                            <button type="button" class="btn btn-sm btn-success d-none"
+                                                id="sGoUpgrade">Open the Upgrade tab</button>
+                                        </div>
                                     </div>
 
                                     <div class="col-12 d-none" id="sResultWrap">
@@ -256,9 +268,9 @@
                             <div class="tab-pane fade" id="pane-upgrade" role="tabpanel" aria-labelledby="tab-upgrade">
 
                                 <div class="alert alert-warning d-none" id="upNoBuild" role="alert">
-                                    You don't have a saved build yet. Fill in the <strong>New build (advanced)</strong>
-                                    form
-                                    and press <em>Save build</em>, then come back here.
+                                    You don't have a saved build yet. Save one from <strong>New build (simple)</strong>
+                                    or
+                                    <strong>New build (advanced)</strong>, then come back here.
                                     <button type="button" class="btn btn-sm btn-warning ms-2" id="goAdvanced">Open the
                                         advanced form</button>
                                 </div>
@@ -493,6 +505,7 @@
             /* =========================================================
                Wire up every part field (advanced form)
                Fields whose inputs aren't in the HTML are skipped.
+               These are also the ONLY categories the simple form saves.
                ========================================================= */
             const fields = [
                 { id: 'cpu', category: 'cpu', status: 'cpuStatus', spinner: 'cpuSpinner' },
@@ -513,11 +526,15 @@
                 });
             });
 
-            // Friendly label for each part, taken from the form itself
+            // Friendly names for every part key
+            const PART_LABELS = {
+                cpu: 'CPU', mobo: 'Motherboard', gpu: 'GPU', ram: 'Memory (RAM)',
+                storage: 'Storage', psu: 'Power supply', pcCase: 'Case', cooler: 'Cooler'
+            };
             const labelFor = {};
             fields.forEach(f => {
                 const l = document.querySelector(`label[for="${f.id}"]`);
-                labelFor[f.id] = l ? l.textContent.trim() : f.id;
+                labelFor[f.id] = l ? l.textContent.trim() : (PART_LABELS[f.id] || f.id);
             });
 
             /* =========================================================
@@ -600,8 +617,12 @@
                 try { localStorage.setItem(STORAGE_KEY, JSON.stringify(build)); return true; }
                 catch (e) { console.error('Could not save build:', e); return false; }
             }
+            function hasSavedParts(build) {
+                return !!(build && build.parts && Object.keys(build.parts).length);
+            }
 
-            /* ---------- Streamed AI answer ---------- */
+            /* ---------- Streamed AI answer ----------
+               Returns { ok, text } so callers know whether the answer is usable. */
             async function streamAdvice(payload, outEl, wrapEl, btn) {
                 wrapEl.classList.remove('d-none');
                 outEl.textContent = 'Working on it…';
@@ -615,7 +636,7 @@
                     if (!res.ok || !res.body) {
                         const data = await res.json().catch(() => ({}));
                         outEl.textContent = 'Error: ' + (data.error || res.status);
-                        return;
+                        return { ok: false, text: '' };
                     }
                     const reader = res.body.getReader();
                     const decoder = new TextDecoder();
@@ -626,32 +647,122 @@
                         text += decoder.decode(value, { stream: true });
                         outEl.textContent = text;
                     }
-                    if (!text) outEl.textContent = 'No answer was returned.';
+                    if (!text) { outEl.textContent = 'No answer was returned.'; return { ok: false, text: '' }; }
+                    const failed = text.startsWith('The AI agent is busy') || text.includes('[The answer was cut off');
+                    return { ok: !failed, text };
                 } catch (err) {
                     outEl.textContent = 'Failed to communicate with the local server.';
                     console.error(err);
+                    return { ok: false, text: '' };
                 } finally {
                     btn.disabled = false;
                 }
             }
 
+            const showTab = id => bootstrap.Tab.getOrCreateInstance(byId(id)).show();
+
             /* =========================================================
-               Tab 1: simple new build
+               Tab 1: simple new build + "Save build"
                ========================================================= */
-            setupForm(byId('simpleForm'), () => {
-                streamAdvice({
+            // Reads lines like "CPU: AMD Ryzen 5 7600X - good value" into { cpu: 'AMD Ryzen 5 7600X', ... }
+            const LABEL_TO_KEY = [
+                [/^cpu$/i, 'cpu'],
+                [/^(motherboard|mobo)$/i, 'mobo'],
+                [/^(gpu|graphics card|video card)$/i, 'gpu'],
+                [/^(memory|ram|memory \(ram\))$/i, 'ram'],
+                [/^(storage|ssd|drive)$/i, 'storage'],
+                [/^(power supply|psu)$/i, 'psu'],
+                [/^(case|pc case)$/i, 'pcCase'],
+                [/^(cooler|cpu cooler)$/i, 'cooler']
+            ];
+            // only categories that exist as boxes in the advanced form are kept
+            const SAVEABLE = new Set(fields.map(f => f.id));
+
+            function parseSuggestedParts(text) {
+                const parts = {};
+                text.split('\n').forEach(raw => {
+                    const line = raw.replace(/[*_`#]/g, '').trim();
+                    const m = line.match(/^(?:\d+[.)]\s*)?([A-Za-z() ]{2,24}?)\s*:\s*(.+)$/);
+                    if (!m) return;
+                    const entry = LABEL_TO_KEY.find(([re]) => re.test(m[1].trim()));
+                    if (!entry) return;
+                    const key = entry[1];
+                    if (!SAVEABLE.has(key) || parts[key]) return;
+                    // part name comes first; the reason follows after " - " (a spaced dash)
+                    const name = m[2].split(/\s[-–—]\s/)[0].trim();
+                    if (name) parts[key] = name;
+                });
+                return parts;
+            }
+
+            let lastSimple = null;   // the most recent finished suggestion
+
+            function showSaveMsg(text, ok, showUpgradeBtn) {
+                byId('sSaveMsg').textContent = text;
+                const alertEl = byId('sSaveAlert');
+                alertEl.classList.toggle('alert-success', ok);
+                alertEl.classList.toggle('alert-danger', !ok);
+                byId('sGoUpgrade').classList.toggle('d-none', !showUpgradeBtn);
+                byId('sSaveMsgWrap').classList.remove('d-none');
+            }
+
+            function resetSaveUi() {
+                lastSimple = null;
+                byId('sSave').disabled = true;
+                byId('sSaveMsgWrap').classList.add('d-none');
+            }
+
+            setupForm(byId('simpleForm'), async () => {
+                resetSaveUi();
+                const payload = {
                     mode: 'simple',
                     purpose: byId('sUse').value,
                     budget: byId('sBudget').value,
                     details: byId('sDetails').value.trim()
-                }, byId('sResult'), byId('sResultWrap'), byId('sSubmit'));
+                };
+                const result = await streamAdvice(payload, byId('sResult'), byId('sResultWrap'), byId('sSubmit'));
+                if (result.ok) {
+                    lastSimple = { text: result.text, purpose: payload.purpose, budget: payload.budget, details: payload.details };
+                    byId('sSave').disabled = false;
+                }
             });
+
+            byId('sSave').addEventListener('click', () => {
+                if (!lastSimple) return;
+
+                const parts = parseSuggestedParts(lastSimple.text);
+                if (!Object.keys(parts).length) {
+                    showSaveMsg("Couldn't read the parts from this suggestion. Try Suggest a build again.", false, false);
+                    return;
+                }
+
+                const existing = loadBuild();
+                if (hasSavedParts(existing) &&
+                    !window.confirm('You already have a saved build. Replace it with this one?')) {
+                    return;
+                }
+
+                const ok = saveBuild({
+                    parts,
+                    purpose: lastSimple.purpose,
+                    details: lastSimple.details,
+                    budget: lastSimple.budget,
+                    source: 'simple',
+                    savedAt: new Date().toISOString()
+                });
+
+                if (ok) {
+                    showSaveMsg('Build saved (' + Object.keys(parts).length + ' parts). You can now get an upgrade path for it.', true, true);
+                } else {
+                    showSaveMsg('Could not save the build in this browser (storage may be blocked).', false, false);
+                }
+            });
+
+            byId('sGoUpgrade').addEventListener('click', () => showTab('tab-upgrade'));
 
             /* =========================================================
                Tab 2: advanced build -> "Save build"
                ========================================================= */
-            const showTab = id => bootstrap.Tab.getOrCreateInstance(byId(id)).show();
-
             setupForm(byId('advancedForm'), () => {
                 const parts = {};
                 fields.forEach(f => {
@@ -662,6 +773,7 @@
                     parts,
                     purpose: byId('purpose').value,
                     details: byId('details').value.trim(),
+                    source: 'advanced',
                     savedAt: new Date().toISOString()
                 });
                 byId('saveMsg').textContent = ok
@@ -688,7 +800,7 @@
                ========================================================= */
             function refreshUpgrade() {
                 const build = loadBuild();
-                const hasBuild = !!(build && build.parts && Object.keys(build.parts).length);
+                const hasBuild = hasSavedParts(build);
 
                 byId('upNoBuild').classList.toggle('d-none', hasBuild);
                 byId('upSaved').classList.toggle('d-none', !hasBuild);
@@ -700,15 +812,16 @@
                 Object.entries(build.parts).forEach(([id, value]) => {
                     const dt = document.createElement('dt');
                     dt.className = 'col-sm-3';
-                    dt.textContent = labelFor[id] || id;
+                    dt.textContent = labelFor[id] || PART_LABELS[id] || id;
                     const dd = document.createElement('dd');
                     dd.className = 'col-sm-9 mb-1';
                     dd.textContent = value;
                     list.append(dt, dd);
                 });
-                byId('upSavedAt').textContent = build.savedAt
-                    ? 'Saved ' + new Date(build.savedAt).toLocaleString()
-                    : '';
+
+                const when = build.savedAt ? 'Saved ' + new Date(build.savedAt).toLocaleString() : '';
+                const from = build.source === 'simple' ? ' · from the simple form' : '';
+                byId('upSavedAt').textContent = when + from;
 
                 // Pre-fill the use and details from the saved build, once
                 const uUse = byId('uUse');
@@ -725,7 +838,7 @@
 
             setupForm(byId('upgradeForm'), () => {
                 const build = loadBuild();
-                if (!build || !build.parts) { refreshUpgrade(); return; }
+                if (!hasSavedParts(build)) { refreshUpgrade(); return; }
                 streamAdvice({
                     mode: 'upgrade',
                     parts: build.parts,

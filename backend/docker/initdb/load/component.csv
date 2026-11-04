@@ -200,7 +200,7 @@ cpu-i7-13620h,cpu,Intel Core i7-13620H,Intel,Laptop / low-power,23173,,10,16,,"I
 cpu-m4-10,cpu,Apple M4 10 Core,Apple,Apple silicon,23568,4491,10,10,,,m4 10,,cpubenchmark.net/cpu.php (model page)
 cpu-7-240h,cpu,Intel Core 7 240H,Intel,Laptop / low-power,23969,3779,10,16,,"Intel UHD Graphics (Xe, 11th–13th gen)",7 240h,,cpubenchmark.net/cpu.php?id=6481 (fetched 25 Oct 2026)
 cpu-ryzen-7-5700g,cpu,AMD Ryzen 7 5700G,AMD,Desktop,24213,,8,16,,Radeon Graphics (Ryzen 7 5700G),ryzen 7 5700g,,cpubenchmark.net/common_cpus.html
-cpu-i7-11700k,cpu,Intel Core i7-11700K @ 3.60GHz,Intel,Desktop,24311,,8,16,,,i7-11700k,,cpubenchmark.net/common_cpus.html
+cpu-i7-11700k,cpu,Intel Core i7-11700K @ 3.60GHz,Intel,Desktop,24311,,8,16,,Intel UHD Graphics 750,i7-11700k,,cpubenchmark.net/common_cpus.html
 cpu-ultra-7-155h,cpu,Intel Core Ultra 7 155H,Intel,Laptop / low-power,24432,,16,22,,Intel Arc Graphics (integrated),ultra 7 155h,,cpubenchmark.net/common_cpus.html
 cpu-ryzen-z1-extreme,cpu,AMD Ryzen Z1 Extreme,AMD,Desktop,24558,3521,8,16,,Radeon 780M,ryzen z1 extreme,,cpubenchmark.net/cpu.php?id=5508 (fetched 25 Oct 2026)
 cpu-i7-12700h,cpu,Intel Core i7-12700H,Intel,Laptop / low-power,24925,,14,20,,Intel Iris Xe,i7-12700h,,cpubenchmark.net/common_cpus.html
@@ -211,32 +211,32 @@ cpu-ryzen-5-7500f,cpu,AMD Ryzen 5 7500F,AMD,Desktop,26508,,6,12,,,ryzen 5 7500f,
 cpu-ryzen-7-5700x,cpu,AMD Ryzen 7 5700X,AMD,Desktop,26542,,8,16,,,ryzen 7 5700x,,cpubenchmark.net/common_cpus.html
 cpu-m5-10,cpu,Apple M5 10 Core,Apple,Apple silicon,26733,,10,10,,,m5 10,m5,cpubenchmark.net/laptop.html
 cpu-m2-max-12,cpu,Apple M2 Max 12 Core 3680 MHz,Apple,Apple silicon,26843,4134,12,12,,,m2 max 12,m2 max,cpubenchmark.net/cpu.php?id=5183 (fetched 25 Oct 2026)
-cpu-ryzen-5-7600,cpu,AMD Ryzen 5 7600,AMD,Desktop,26960,,6,12,,,ryzen 5 7600,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-5-7600,cpu,AMD Ryzen 5 7600,AMD,Desktop,26960,,6,12,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 5 7600,,cpubenchmark.net/common_cpus.html
 cpu-i5-12600k,cpu,Intel Core i5-12600K,Intel,Desktop,27500,,10,16,,Intel UHD Graphics 770,i5-12600k,,cpubenchmark.net/common_cpus.html
 cpu-ryzen-7-5800x,cpu,AMD Ryzen 7 5800X,AMD,Desktop,27657,,8,16,,,ryzen 7 5800x,,cpubenchmark.net/common_cpus.html
 cpu-ryzen-7-7840hs,cpu,AMD Ryzen 7 7840HS,AMD,Laptop / low-power,28220,3699,8,16,,Radeon 780M,ryzen 7 7840hs,,cpubenchmark.net/cpu.php (model page)
-cpu-ryzen-5-7600x,cpu,AMD Ryzen 5 7600X,AMD,Desktop,28263,,6,12,,,ryzen 5 7600x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-5-7600x,cpu,AMD Ryzen 5 7600X,AMD,Desktop,28263,,6,12,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 5 7600x,,cpubenchmark.net/common_cpus.html
 cpu-ryzen-7-5800x3d,cpu,AMD Ryzen 7 5800X3D,AMD,Desktop,28284,,8,16,,,ryzen 7 5800x3d,,cpubenchmark.net/common_cpus.html
 cpu-i7-12700,cpu,Intel Core i7-12700,Intel,Desktop,29750,,12,20,,Intel UHD Graphics 770,i7-12700,,cpubenchmark.net/common_cpus.html
 cpu-i7-13650hx,cpu,Intel Core i7-13650HX,Intel,Laptop / low-power,29918,3733,14,20,,"Intel UHD Graphics (Xe, 11th–13th gen)",i7-13650hx,,cpubenchmark.net/cpu.php?id=5253 (fetched 25 Oct 2026)
-cpu-ryzen-5-9600x,cpu,AMD Ryzen 5 9600X,AMD,Desktop,30038,,6,12,,,ryzen 5 9600x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-5-9600x,cpu,AMD Ryzen 5 9600X,AMD,Desktop,30038,,6,12,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 5 9600x,,cpubenchmark.net/common_cpus.html
 cpu-ryzen-9-3900x,cpu,AMD Ryzen 9 3900X,AMD,Desktop,32465,,12,24,,,ryzen 9 3900x,,cpubenchmark.net/common_cpus.html
 cpu-m4-pro-12,cpu,Apple M4 Pro 12 Core,Apple,Apple silicon,32711,,12,12,,,m4 pro 12,m4 pro,cpubenchmark.net/laptop.html
 cpu-i7-14650hx,cpu,Intel Core i7-14650HX,Intel,Laptop / low-power,33307,3836,16,24,,"Intel UHD Graphics (Xe, 11th–13th gen)",i7-14650hx,,cpubenchmark.net/cpu.php?id=5844 (fetched 25 Oct 2026)
 cpu-i7-12700kf,cpu,Intel Core i7-12700KF,Intel,Desktop,33901,,12,20,,,i7-12700kf,,cpubenchmark.net/common_cpus.html
 cpu-i7-12700k,cpu,Intel Core i7-12700K,Intel,Desktop,34234,,12,20,,Intel UHD Graphics 770,i7-12700k,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-7-7800x3d,cpu,AMD Ryzen 7 7800X3D,AMD,Desktop,34288,,8,16,,,ryzen 7 7800x3d,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-7-7700,cpu,AMD Ryzen 7 7700,AMD,Desktop,34311,,8,16,,,ryzen 7 7700,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-7-7800x3d,cpu,AMD Ryzen 7 7800X3D,AMD,Desktop,34288,,8,16,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 7 7800x3d,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-7-7700,cpu,AMD Ryzen 7 7700,AMD,Desktop,34311,,8,16,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 7 7700,,cpubenchmark.net/common_cpus.html
 cpu-ryzen-ai-9-hx-370,cpu,AMD Ryzen AI 9 HX 370,AMD,Desktop,34943,3938,12,24,,Radeon 890M,ryzen ai 9 hx 370,,cpubenchmark.net/cpu.php (model page)
-cpu-ryzen-7-7700x,cpu,AMD Ryzen 7 7700X,AMD,Desktop,35475,,8,16,,,ryzen 7 7700x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-7-7700x,cpu,AMD Ryzen 7 7700X,AMD,Desktop,35475,,8,16,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 7 7700x,,cpubenchmark.net/common_cpus.html
 cpu-i7-14700hx,cpu,Intel Core i7-14700HX,Intel,Laptop / low-power,36370,3937,20,28,,"Intel UHD Graphics (Xe, 11th–13th gen)",i7-14700hx,,cpubenchmark.net/cpu.php?id=5697 (fetched 25 Oct 2026)
-cpu-ryzen-7-9700x,cpu,AMD Ryzen 7 9700X,AMD,Desktop,36925,,8,16,,,ryzen 7 9700x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-7-9700x,cpu,AMD Ryzen 7 9700X,AMD,Desktop,36925,,8,16,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 7 9700x,,cpubenchmark.net/common_cpus.html
 cpu-i5-13600k,cpu,Intel Core i5-13600K,Intel,Desktop,37437,,14,20,,Intel UHD Graphics 770,i5-13600k,,cpubenchmark.net/cpu.php (model page)
 cpu-m4-pro-14,cpu,Apple M4 Pro 14 Core,Apple,Apple silicon,37953,,14,14,,,m4 pro 14,,cpubenchmark.net/laptop.html
 cpu-i5-14600k,cpu,Intel Core i5-14600K,Intel,Desktop,38354,4263,14,20,,Intel UHD Graphics 770,i5-14600k,,cpubenchmark.net/cpu.php (model page)
 cpu-m4-max-14,cpu,Apple M4 Max 14 Core,Apple,Apple silicon,38396,,14,14,,,m4 max 14,m4 max,cpubenchmark.net/laptop.html
 cpu-ryzen-9-5900x,cpu,AMD Ryzen 9 5900X,AMD,Desktop,38887,,12,24,,,ryzen 9 5900x,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-7-9800x3d,cpu,AMD Ryzen 7 9800X3D,AMD,Desktop,39914,,8,16,,,ryzen 7 9800x3d,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-7-9800x3d,cpu,AMD Ryzen 7 9800X3D,AMD,Desktop,39914,,8,16,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 7 9800x3d,,cpubenchmark.net/common_cpus.html
 cpu-i9-12900k,cpu,Intel Core i9-12900K,Intel,Desktop,41093,,16,24,,Intel UHD Graphics 770,i9-12900k,,cpubenchmark.net/common_cpus.html
 cpu-m3-max-16,cpu,Apple M3 Max 16 Core,Apple,Apple silicon,41200,,16,16,,,m3 max 16,m3 max,cpubenchmark.net/high_end_cpus.html
 cpu-ultra-5-245k,cpu,Intel Core Ultra 5 245K,Intel,Desktop,43048,,14,14,,,ultra 5 245k,,cpubenchmark.net/high_end_cpus.html
@@ -244,19 +244,19 @@ cpu-i9-14900hx,cpu,Intel Core i9-14900HX,Intel,Laptop / low-power,43559,,24,32,,
 cpu-m4-max-16,cpu,Apple M4 Max 16 Core,Apple,Apple silicon,43862,,16,16,,,m4 max 16,,cpubenchmark.net/high_end_cpus.html
 cpu-ryzen-9-5950x,cpu,AMD Ryzen 9 5950X,AMD,Desktop,45245,,16,32,,,ryzen 9 5950x,,cpubenchmark.net/common_cpus.html
 cpu-i7-13700k,cpu,Intel Core i7-13700K,Intel,Desktop,45589,,16,24,,Intel UHD Graphics 770,i7-13700k,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-9-7900x,cpu,AMD Ryzen 9 7900X,AMD,Desktop,51208,,12,24,,,ryzen 9 7900x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-9-7900x,cpu,AMD Ryzen 9 7900X,AMD,Desktop,51208,,12,24,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 9 7900x,,cpubenchmark.net/common_cpus.html
 cpu-i7-14700k,cpu,Intel Core i7-14700K,Intel,Desktop,51912,,20,28,,Intel UHD Graphics 770,i7-14700k,,cpubenchmark.net/common_cpus.html
 cpu-i7-14700kf,cpu,Intel Core i7-14700KF,Intel,Desktop,51923,,20,28,,,i7-14700kf,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-9-9900x,cpu,AMD Ryzen 9 9900X,AMD,Desktop,54285,,12,24,,,ryzen 9 9900x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-9-9900x,cpu,AMD Ryzen 9 9900X,AMD,Desktop,54285,,12,24,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 9 9900x,,cpubenchmark.net/common_cpus.html
 cpu-ultra-9-275hx,cpu,Intel Core Ultra 9 275HX,Intel,Laptop / low-power,55688,,24,24,,,ultra 9 275hx,,cpubenchmark.net/common_cpus.html
 cpu-i9-13900k,cpu,Intel Core i9-13900K,Intel,Desktop,58049,,24,32,,Intel UHD Graphics 770,i9-13900k,,cpubenchmark.net/common_cpus.html
 cpu-i9-14900kf,cpu,Intel Core i9-14900KF,Intel,Desktop,58062,,24,32,,,i9-14900kf,,cpubenchmark.net/common_cpus.html
 cpu-i9-14900k,cpu,Intel Core i9-14900K,Intel,Desktop,58188,,24,32,,Intel UHD Graphics 770,i9-14900k,,cpubenchmark.net/common_cpus.html
 cpu-ultra-7-265k,cpu,Intel Core Ultra 7 265K,Intel,Desktop,58569,,20,20,,,ultra 7 265k,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-9-7950x,cpu,AMD Ryzen 9 7950X,AMD,Desktop,62126,,16,32,,,ryzen 9 7950x,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-9-9950x,cpu,AMD Ryzen 9 9950X,AMD,Desktop,65707,,16,32,,,ryzen 9 9950x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-9-7950x,cpu,AMD Ryzen 9 7950X,AMD,Desktop,62126,,16,32,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 9 7950x,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-9-9950x,cpu,AMD Ryzen 9 9950X,AMD,Desktop,65707,,16,32,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 9 9950x,,cpubenchmark.net/common_cpus.html
 cpu-ultra-9-285k,cpu,Intel Core Ultra 9 285K,Intel,Desktop,67225,,24,24,,,ultra 9 285k,,cpubenchmark.net/common_cpus.html
-cpu-ryzen-9-9950x3d,cpu,AMD Ryzen 9 9950X3D,AMD,Desktop,70101,,16,32,,,ryzen 9 9950x3d,,cpubenchmark.net/common_cpus.html
+cpu-ryzen-9-9950x3d,cpu,AMD Ryzen 9 9950X3D,AMD,Desktop,70101,,16,32,,Radeon Graphics (Ryzen 7000/9000 desktop),ryzen 9 9950x3d,,cpubenchmark.net/common_cpus.html
 gpu-x1300,gpu,Radeon X1300,AMD,Discrete,58,,,,0.128,,x1300,,videocardbenchmark.net/low_end_gpus.html
 gpu-6600,gpu,GeForce 6600,NVIDIA,Discrete,86,,,,0.125,,6600,,videocardbenchmark.net/low_end_gpus.html
 gpu-8600-gt,gpu,GeForce 8600 GT,NVIDIA,Discrete,150,,,,0.25,,8600 gt,,videocardbenchmark.net/low_end_gpus.html
@@ -293,7 +293,9 @@ gpu-940mx,gpu,GeForce 940MX,NVIDIA,Laptop,1508,,,,2.0,,940mx,,videocardbenchmark
 gpu-uhd-xe-11th-13th-gen,gpu,"Intel UHD Graphics (Xe, 11th–13th gen)",Intel,Integrated,1542,,,,,,"uhd (xe, 11th–13th gen)",,videocardbenchmark.net/compare (model page)
 gpu-uhd-730,gpu,Intel UHD Graphics 730,Intel,Integrated,1544,,,,,,uhd 730,,videocardbenchmark.net/compare (model page)
 gpu-vega-8,gpu,Radeon Vega 8,AMD,Integrated,1561,,,,,,vega 8,,videocardbenchmark.net/compare (model page)
+gpu-ryzen-7000-9000-desktop,gpu,Radeon Graphics (Ryzen 7000/9000 desktop),AMD,Integrated,1586,,,,,,(ryzen 7000/9000 desktop),,videocardbenchmark.net/compare (fetched 4 Nov 2026)
 gpu-iris-plus-650,gpu,Intel Iris Plus 650,Intel,Integrated,1603,,,,,,iris plus 650,,videocardbenchmark.net/compare (model page)
+gpu-uhd-750,gpu,Intel UHD Graphics 750,Intel,Integrated,1682,,,,,,uhd 750,,videocardbenchmark.net/compare (fetched 4 Nov 2026)
 gpu-ryzen-5-pro-4650u,gpu,Radeon Graphics (Ryzen 5 PRO 4650U),AMD,Integrated,1692,,,,,,(ryzen 5 pro 4650u),,videocardbenchmark.net/compare (fetched 25 Oct 2026)
 gpu-hd-7750,gpu,Radeon HD 7750,AMD,Discrete,1701,,,,1.0,,hd 7750,,videocardbenchmark.net/compare (model page)
 gpu-iris-plus-655,gpu,Intel Iris Plus 655,Intel,Integrated,1723,,,,,,iris plus 655,,videocardbenchmark.net/compare (model page)

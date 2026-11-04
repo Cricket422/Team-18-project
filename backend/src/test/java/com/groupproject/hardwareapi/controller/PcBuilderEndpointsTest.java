@@ -319,12 +319,24 @@ class PcBuilderEndpointsTest {
 
     @Test
     void software_unscoredBuiltInGraphics_cantTell() throws Exception {
+        // the Core Ultra 5 245K's built-in graphics have no PassMark score
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"cpu": "7cbf59b4-fe0b-4941-8d69-51bb87d8fe51", "ram": ["%s"], "storage": ["%s"], "apps": ["%s"]}
+                        """.formatted(RAM, HDD, FLIGHT_SIM)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.graphics").value("Intel Xe-LPG Graphics"))
+                .andExpect(jsonPath("$.apps[0].verdict").value("Can't tell"));
+    }
+
+    @Test
+    void software_ryzen7000BuiltInGraphics_areScored() throws Exception {
         mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("""
                         {"cpu": "%s", "ram": ["%s"], "storage": ["%s"], "apps": ["%s"]}
                         """.formatted(CPU, RAM, HDD, FLIGHT_SIM)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.graphics").value("AMD Radeon Graphics"))
-                .andExpect(jsonPath("$.apps[0].verdict").value("Can't tell"));
+                .andExpect(jsonPath("$.graphics").value("Radeon Graphics (Ryzen 7000/9000 desktop) (built into the CPU)"))
+                .andExpect(jsonPath("$.apps[0].verdict").value("Below minimum"))
+                .andExpect(jsonPath("$.apps[0].reasons", hasItem(org.hamcrest.Matchers.startsWith("Graphics: G3D Mark 1586"))));
     }
 
     @Test

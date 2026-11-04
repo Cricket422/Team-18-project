@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Checks every {@link ComponentDao} method against sample-catalogue.json. Subclasses supply the DAO, so the
  * in-memory and SQL versions must agree. Expected values come from running SqlComponentDao's SQL on the sample
- * data in PostgreSQL. The sample has every CPU and GPU from the pipeline (499) and the 8 sample apps.
+ * data in PostgreSQL. The sample has every CPU and GPU from the pipeline (501) and the 8 sample apps.
  */
 abstract class ComponentDaoContractTest {
 
@@ -54,10 +54,10 @@ abstract class ComponentDaoContractTest {
     @Test
     void listComponents_everyPart_cpusFirst_thenBrand_thenName() {
         List<ComponentSummary> all = dao().listComponents(null);
-        assertThat(all).hasSize(499);
+        assertThat(all).hasSize(501);
         assertThat(ids(all).subList(0, 3)).containsExactly("cpu-a10-7850k", "cpu-a6-3650", "cpu-athlon-64-x2-dual-6000");
         assertThat(all.get(258).componentId()).isEqualTo("gpu-610m");          // first GPU, after the 258 CPUs
-        assertThat(all.get(498).componentId()).isEqualTo("gpu-adreno-x1-85");
+        assertThat(all.get(500).componentId()).isEqualTo("gpu-adreno-x1-85");          // the last one
         assertThat(all).isSortedAccordingTo(java.util.Comparator.comparing(ComponentSummary::componentType)
                 .thenComparing(ComponentSummary::brand).thenComparing(ComponentSummary::name));
     }
@@ -65,7 +65,7 @@ abstract class ComponentDaoContractTest {
     @Test
     void listComponents_byType() {
         assertThat(dao().listComponents("cpu")).hasSize(258).allSatisfy(c -> assertThat(c.componentType()).isEqualTo("cpu"));
-        assertThat(dao().listComponents("gpu")).hasSize(241).allSatisfy(c -> assertThat(c.componentType()).isEqualTo("gpu"));
+        assertThat(dao().listComponents("gpu")).hasSize(243).allSatisfy(c -> assertThat(c.componentType()).isEqualTo("gpu"));
     }
 
     @Test

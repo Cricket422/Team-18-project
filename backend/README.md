@@ -30,7 +30,7 @@ docker compose up -d db
 
 This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, 35,150 verdicts and 11,428 PC parts for "build your own PC" (see `pipeline_source/parts/README.md`), plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
 
-**Already had the database before the PC parts were added?** The new tables are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
+**Already had the database before the PC parts or saved PC builds were added?** The new tables are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
 
 | Command | What it does |
 |---|---|
@@ -85,7 +85,7 @@ The first time takes a few minutes: it downloads Java and the libraries, builds 
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build and see what software it can run; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -317,7 +317,7 @@ Each app gets the same verdicts as the CPU & GPU check (`Meets recommended`, `Me
               "reasons": [], "caveats": [], "notChecked": [] } ] }
 ```
 
-- **No graphics card:** the CPU's built-in graphics are used when the catalogue has a benchmark for them (most Intel ones, such as UHD Graphics 630). Otherwise (for example, the "Radeon Graphics" in Ryzen 7000 and 9000 CPUs) apps that need graphics are `Can't tell`. A CPU with no built-in graphics makes every app `Below minimum`, because the PC can't show a picture. `graphics` and `notes` say which of these happened.
+- **No graphics card:** the CPU's built-in graphics are used when the catalogue has a benchmark for them (most of them, such as Intel UHD Graphics 630 and the Radeon Graphics in Ryzen 7000 and 9000 CPUs). Otherwise (for example, the Core Ultra 200S CPUs, which PassMark doesn't score) apps that need graphics are `Can't tell`. A CPU with no built-in graphics makes every app `Below minimum`, because the PC can't show a picture. `graphics` and `notes` say which of these happened.
 - **No RAM or drive yet:** those parts are `Can't tell` for apps that state an amount.
 - **`buildVerdict`** is the build check's verdict, so a page can warn when the parts don't fit together.
 - AVX2, clock speed and DirectX, OpenGL or Vulkan level are listed under `notChecked`, not guessed.
@@ -393,6 +393,45 @@ A saved computer comes back with its catalogue details. `ramGb` is the RAM it ha
 - If every failure is fixed, the verdict becomes "Meets minimum", never "Meets recommended", because the catalogue doesn't record recommended RAM and storage amounts.
 
 **Users only ever see their own items.** The user always comes from the session, and every SQL statement filters on `user_id`, so another user's computer ID gives **404**, the same as one that doesn't exist. The demo user Sam has the same saved computers and apps as in `06_test_data.sql`.
+
+### My PC builds
+
+Builds saved from the PC builder or a suggested build. Logged in, with the CSRF token for changes, like the rest of `/api/me`. Users only ever reach their own builds: another user's build ID is a **404**.
+
+| Request | What it does |
+|---|---|
+| `GET /api/me/builds` | Your builds, newest first. |
+| `POST /api/me/builds` | Body: a `name` (1–60 characters) plus the same part fields as `POST /api/pc-builds/check`, with at least one part. **201** with the saved build. **400** for a bad part ID (naming the field, e.g. `ram[1]`), no parts, or more than 20 builds. A build that won't work can still be saved, so it can be fixed later. |
+| `GET /api/me/builds/{id}` | One build. |
+| `PUT /api/me/builds/{id}` | Same body as POST: replaces the name and every part, and records what changed in the history. Sending the build unchanged records nothing. |
+| `DELETE /api/me/builds/{id}` | **204**. |
+| `GET /api/me/builds/{id}/history` | What changed and when (see below). |
+| `GET /api/me/builds/{id}/software?os=Windows` | What the build can run, as `POST /api/pc-builds/software`: your saved apps, or every app if you haven't saved any. **400** if the build has no CPU. |
+
+Each build comes back as `{"buildId", "name", "check", "retiredParts", "createdAt", "updatedAt"}`. `check` is the build check (`verdict`, `checks`, `missing` and the `parts` themselves), **worked out fresh on every read**, so saved builds get any improvements to the rules or data. Only the part IDs are stored (`app.saved_build` and `app.saved_build_part`). `retiredParts` names parts a newer data release dropped. They still work in the build, because the parts reload never deletes a part, only retires it, but they're no longer sold new.
+
+**History.** Every save is recorded in `app.saved_build_change`, so users can see their upgrades over time, and which old part came out (for example, to sell it on). Each entry has a `change`:
+
+| `change` | When | Fields |
+|---|---|---|
+| `created` | The build was first saved | `newName` |
+| `renamed` | The name changed | `oldName`, `newName` |
+| `added` / `removed` | A part went in or came out of a slot | `slot`, and `newPart` or `oldPart` |
+| `replaced` | One part swapped for another in the same slot, e.g. a graphics card upgrade | `slot`, `oldPart`, `newPart` |
+
+```json
+[ { "changeId": 3, "changedAt": "2026-11-04T21:50:53Z", "change": "replaced", "slot": "gpu",
+    "oldPart": { "partId": "f9166535-…", "name": "ASUS Dual GeForce RTX 4070 12GB GDDR6X", "active": true },
+    "newPart": { "partId": "d2fa0e60-…", "name": "Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black", "active": true },
+    "oldName": null, "newName": null,
+    "summary": "Graphics card: Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black replaced ASUS Dual GeForce RTX 4070 12GB GDDR6X" },
+  { "changeId": 1, "changedAt": "2026-11-04T21:50:50Z", "change": "created", "slot": null, "oldPart": null,
+    "newPart": null, "oldName": null, "newName": "My PC", "summary": "Saved as \u201cMy PC\u201d" } ]
+```
+
+The newest save comes first; the changes from one save share a time and are in build order (a rename first). With several RAM kits or drives, a kit that came out and one that went in count as `replaced`, and any extra as `added` or `removed`. Swapping the same kits around isn't a change. `summary` is a ready-made line for the page. The history is deleted with the build.
+
+The database also refuses a part saved in the wrong slot (a foreign key on the part ID and its type), and more than one CPU, board, card, power supply, case or cooler. The demo user Sam has one saved build, "Gaming PC idea", in the Docker data, saved 30 days ago.
 
 ### Feedback
 
@@ -601,6 +640,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
+- **`SavedBuildEndpointsTest`** and **`SavedBuildDaoContractTest`** (run by `InMemorySavedBuildDaoTest` and `SqlSavedBuildDaoTest`) cover saved PC builds: saving, listing, replacing and deleting, the limits, users only reaching their own builds, checking a build against your saved apps, and the history. **`BuildEditsTest`** covers working out what changed between two versions of a build.
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.

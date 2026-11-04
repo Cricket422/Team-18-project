@@ -400,3 +400,20 @@ for c in ["Intel Core i3-7100 @ 3.90GHz", "Intel Core i5-7400 @ 3.00GHz", "Intel
 CPU_ALIASES.update({"Intel Xeon E3-1230 v3 @ 3.30GHz": "e3-1230 v3|xeon e3 1230 v3"})
 GPU_ALIASES.update({"GeForce GTX 1050 (Mobile)": "gtx 1050 mobile", "GeForce GTX 1050 Ti (Mobile)": "gtx 1050 ti mobile",
                     "Radeon RX Vega 11": "vega 11"})
+
+# Added with the PC parts (Nov 2026): BuildCores lists built-in graphics for these desktop CPUs, which had none here,
+# so the admin hardware form wrongly said they couldn't run without a graphics card. PassMark scores the Ryzen
+# 7000/9000 desktop graphics (the same 2-core RDNA 2 GPU in every one of these chips) per CPU, as e.g.
+# "Radeon Ryzen 5 7600X 6-Core"; that score stands in for all of them.
+G_CMP_NOV = "videocardbenchmark.net/compare (fetched 4 Nov 2026)"
+EXTRA_GPUS += [
+    ("Intel UHD Graphics 750", 1682, "Integrated", None, G_CMP_NOV),
+    ("Radeon Graphics (Ryzen 7000/9000 desktop)", 1586, "Integrated", None, G_CMP_NOV),
+]
+IGPU["Intel Core i7-11700K @ 3.60GHz"] = "Intel UHD Graphics 750"
+for c in ["AMD Ryzen 5 7600", "AMD Ryzen 5 7600X", "AMD Ryzen 7 7700", "AMD Ryzen 7 7700X", "AMD Ryzen 7 7800X3D",
+          "AMD Ryzen 9 7900X", "AMD Ryzen 9 7950X", "AMD Ryzen 5 9600X", "AMD Ryzen 7 9700X", "AMD Ryzen 7 9800X3D",
+          "AMD Ryzen 9 9900X", "AMD Ryzen 9 9950X", "AMD Ryzen 9 9950X3D"]:
+    IGPU[c] = "Radeon Graphics (Ryzen 7000/9000 desktop)"
+# Still blank: the Core Ultra 5 245K, 7 265K and 9 285K have built-in graphics (Arrow Lake), but PassMark has no
+# entry for them to score.

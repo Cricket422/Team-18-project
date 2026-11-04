@@ -60,6 +60,10 @@ class Reject(Exception):
         self.stage, self.reason = stage, reason
 
 
+
+# Values BuildCores uses for "no built-in graphics" (seen in the data: "None", and "0" for the Ryzen 5 7500F)
+NO_GRAPHICS = {"", "none", "0", "n/a", "no"}
+
 def need(d, *path):
     """The value at path, or Reject("complete") when it's missing or blank."""
     v = d
@@ -147,10 +151,12 @@ def cpu(d):
     if str(cores) != ours["cores"] or str(threads) != ours["threads"]:
         raise Reject("matched", f"{cores} cores/{threads} threads, but our catalogue says "
                                 f"{ours['cores']}/{ours['threads']}")
-    igpu = ((d.get("specifications") or {}).get("integratedGraphics") or {}).get("model") or "None"
+    igpu = str(((d.get("specifications") or {}).get("integratedGraphics") or {}).get("model") or "").strip()
+    if igpu.lower() in NO_GRAPHICS:   # BuildCores writes "None" for most CPUs without graphics, "0" for at least one
+        igpu = ""
     return {"socket": sock, "microarchitecture": d.get("microarchitecture") or "",
             "core_family": d.get("coreFamily") or "", "cores": cores, "threads": threads, "tdp_w": tdp,
-            "integrated_graphics": "" if igpu == "None" else igpu,
+            "integrated_graphics": igpu,
             "component_id": "cpu-" + SLUG(ours["match_key"])}
 
 

@@ -3,6 +3,7 @@ package com.groupproject.hardwareapi.dao;
 import com.groupproject.hardwareapi.dto.PcPart;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -18,4 +19,10 @@ public interface PcPartDao {
      * in plain character order.
      */
     Map<String, PcPart> findParts(Collection<String> partIds);
+
+    /**
+     * Active parts of one type ("cpu", "motherboard", ... see {@link PcPart#TYPES}) whose maker and name together
+     * contain every word (lower case; none = every part), sorted by maker then name in plain character order.
+     */
+    List<PcPart> searchParts(String partType, List<String> words);
 }

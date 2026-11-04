@@ -217,6 +217,57 @@ A part on its own can't show everything. AVX2, clock speed, DirectX or OpenGL le
 
 If the app has no version for the computer's OS, or only runs in a browser, `message` explains this and `parts` is empty.
 
+### Build your own PC
+
+About 11,400 desktop parts from BuildCores OpenDB, in eight types: `cpu`, `motherboard`, `ram`, `gpu`, `psu`, `case`, `cooler` and `storage`. How they were chosen and checked is in `pipeline_source/parts/README.md`. Parts are identified by BuildCores' IDs (UUIDs). These endpoints are public: no login, and no CSRF token for the POST.
+
+**Credit:** the parts data is © BuildCores, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Any page that shows it must say so and link the licence.
+
+### `GET /api/pc-parts?type=motherboard&q=b650&cpu=…&limit=20&offset=0`: find parts that fit
+
+`type` is required. `q` narrows by maker and name, and every word must match. To check results against what the user has already picked, add the picked parts' IDs using the same names as the build check: `cpu`, `motherboard`, `ram` (repeat for each kit), `gpu`, `psu`, `case`, `cooler`, `storage` (repeat for each drive).
+
+Each result is checked as if it took its own slot. A motherboard result replaces a chosen motherboard, and a RAM or storage result is checked as the only kit or drive. Results that **won't work are left out** unless `showAll=true`. The order is parts that fit, then ones with notes, then (with `showAll`) ones that won't work; within each group, by maker and then name.
+
+```json
+{ "total": 100, "limit": 20, "offset": 0,
+  "items": [ { "part": { "partId": "29c3dafb-…", "partType": "motherboard", "name": "ASROCK B650 LIVEMIXER AM5 DDR5 ATX",
+                         "brand": "ASRock", "socket": "AM5", "chipset": "AMD B650", "ramType": "DDR5", "…": "…" },
+               "verdict": "works",
+               "checks": [ { "check": "cpu_socket", "status": "ok", "message": "AM5 CPU on a B650 motherboard." } ] } ] }
+```
+
+`verdict` is `null` when nothing picked can be compared with the part (for example, searching cases with only a CPU picked). `checks` only has the checks this part takes part in. The "has graphics" check is left out here, because a graphics card can still be added. `limit` is 1–50 and `offset` is 0–10000. A bad `type`, `limit`, `offset` or `q` (over 60 characters) is a **400** with an `errors` list of messages. A picked ID that doesn't exist or is the wrong kind of part is a **400** naming the field, e.g. `{"field": "cpu", "message": "… is a gpu, not a cpu"}`.
+
+`GET /api/pc-parts/{id}` returns one part, including retired ones, or **404**. Every part has `partId`, `partType`, `name`, `brand`, `makerUrl` and `active`, plus its type's own fields, such as `socket` and `tdpW` for a CPU or `boardSizes` and `maxGpuMm` for a case. A `null` number means the data doesn't say.
+
+### `POST /api/pc-builds/check`: does this build work?
+
+Every part is optional, so `{"cpu": "…", "motherboard": "…"}` answers "will this CPU work in my board?".
+
+```json
+{ "cpu": "4dcfffec-…", "motherboard": "578fa78a-…", "ram": ["ef29d4c6-…"], "gpu": "f9166535-…",
+  "psu": "14850433-…", "case": "af6bc043-…", "cooler": "0b849da6-…", "storage": ["6dd0af31-…"] }
+```
+
+The response has a `verdict` (`works`, `check the notes` or `won't work`), every check the parts allowed, what a complete build is still `missing`, and the `parts` themselves:
+
+```json
+{ "verdict": "works",
+  "checks": [ { "check": "cpu_socket", "status": "ok", "message": "AM5 CPU on a B650 motherboard." } ],
+  "missing": ["ram", "psu", "case", "storage", "cooler (unless the CPU comes with one)"],
+  "parts": { "cpu": [ { "partId": "4dcfffec-…", "name": "AMD Ryzen 7 7800X3D", "…": "…" } ], "motherboard": [ … ] } }
+```
+
+| Status | Meaning |
+|---|---|
+| `ok` | Fits, going by the data |
+| `warning` | Probably works, but there's something to check or do (e.g. update the BIOS first) |
+| `problem` | Won't work as chosen |
+| `cant_check` | The data doesn't say. This is never treated as `ok` |
+
+The checks are the CPU socket and chipset; RAM type, slots and maximum; board, graphics card, cooler and power supply size against the case; cooler socket; power supply wattage (CPU + graphics card + 100 W, with 30% headroom) and connectors; SATA ports; and whether there's any graphics output. The rules are in `service/BuildChecks` and match `pipeline_source/parts/build_checks.py`. Both are tested against the same builds in `src/test/resources/pc-builder/known_builds.json`. At most 4 RAM kits and 12 drives; an unknown or wrong-type ID is a **400** as above.
+
 ## Security and logins
 
 Spring Security sits in front of every request (`config/SecurityConfig`):
@@ -229,7 +280,7 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 
 - **Logins use a session.** After logging in, the browser holds only a random session ID in the `JSESSIONID` cookie. It's `HttpOnly` (page scripts can't read it) and `SameSite=Lax` (not sent on requests other websites start). Set `SESSION_COOKIE_SECURE=true` once the site uses HTTPS.
 - **Passwords are hashed with BCrypt** (salted and deliberately slow), so the database never holds a password.
-- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE. The read-only recommendation POSTs don't need it.
+- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE. The read-only recommendation and PC build check POSTs don't need it.
 - **Frontends on another address** (e.g. `localhost:5173`) must call `fetch(url, { credentials: "include" })` so the cookie is sent, and be listed in `api.cors.allowed-origins`.
 - **Security errors are JSON** like every other error: **401** = not logged in, **403** = not allowed, or the CSRF token is missing or wrong.
 
@@ -502,6 +553,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
+- **`PcBuilderEndpointsTest`**, **`PcPartDaoContractTest`** (run by `InMemoryPcPartDaoTest` and `SqlPcPartDaoTest`), **`BuildChecksTest`** and **`KnownBuildsTest`** cover the PC builder: searching and checking against picked parts, every compatibility rule, and the shared example builds.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
-To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.
+To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating. The PC parts sample (`sample-pc-parts.json`) comes from `python3 tools/make_sample_parts.py`, after the parts pipeline has run.

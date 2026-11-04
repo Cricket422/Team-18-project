@@ -12,9 +12,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -125,6 +127,21 @@ public class InMemoryPcPartDao implements PcPartDao {
             }
         }
         return found;
+    }
+
+    @Override
+    public List<PcPart> searchParts(String partType, List<String> words) {
+        if (!PcPart.TYPES.contains(partType)) {
+            throw new IllegalArgumentException("Unknown part type " + partType);
+        }
+        return parts.values().stream()
+                .filter(p -> p.partType().equals(partType) && p.active())
+                .filter(p -> {
+                    String text = (p.brand() + " " + p.name()).toLowerCase(Locale.ROOT);
+                    return words.stream().allMatch(text::contains);
+                })
+                .sorted(Comparator.comparing(PcPart::brand).thenComparing(PcPart::name).thenComparing(PcPart::partId))
+                .toList();
     }
 
     private void add(PcPart part) {

@@ -24,32 +24,40 @@ import java.util.UUID;
 public class SqlPcPartDao implements PcPartDao {
 
     private static final String COMMON = "p.part_id, p.name, p.brand, p.maker_url, p.is_active";
-    private static final String WHERE = "WHERE p.part_id = ANY(CAST(:ids AS uuid[]))";
+    private static final String BY_ID = "WHERE p.part_id = ANY(CAST(:ids AS uuid[]))";
+
+    /** Active parts whose maker and name contain every word; then by maker and name, as InMemoryPcPartDao sorts. */
+    private static final String BY_WORDS = """
+            WHERE p.is_active
+              AND NOT EXISTS (SELECT 1 FROM unnest(CAST(:words AS text[])) AS w(word)
+                              WHERE position(w.word IN lower(p.brand || ' ' || p.name)) = 0)
+            ORDER BY p.brand COLLATE "C", p.name COLLATE "C", p.part_id
+            """;
 
     private static final String CPUS = """
             SELECT %s, t.socket, t.component_id, t.tdp_w, t.microarchitecture, t.core_family, t.integrated_graphics
-            FROM catalogue.part p JOIN catalogue.part_cpu t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_cpu t USING (part_id) %%s
+            """.formatted(COMMON);
 
     private static final String BOARDS = """
             SELECT %s, t.socket, t.chipset, t.board_size, t.ram_type, t.ram_slots, t.ram_max_gb, t.sata_ports
-            FROM catalogue.part p JOIN catalogue.part_motherboard t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_motherboard t USING (part_id) %%s
+            """.formatted(COMMON);
 
     private static final String RAM = """
             SELECT %s, t.ram_type, t.sticks, t.stick_gb, t.capacity_gb, t.speed_mts, t.cas_latency
-            FROM catalogue.part p JOIN catalogue.part_ram t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_ram t USING (part_id) %%s
+            """.formatted(COMMON);
 
     private static final String GPUS = """
             SELECT %s, t.component_id, t.tdp_w, t.length_mm, t.slot_width, t.pcie_6_pin, t.pcie_8_pin, t.pcie_16_pin
-            FROM catalogue.part p JOIN catalogue.part_gpu t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_gpu t USING (part_id) %%s
+            """.formatted(COMMON);
 
     private static final String PSUS = """
             SELECT %s, t.psu_size, t.wattage, t.efficiency, t.modular, t.eps_8_pin, t.pcie_8_pin, t.pcie_16_pin
-            FROM catalogue.part p JOIN catalogue.part_psu t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_psu t USING (part_id) %%s
+            """.formatted(COMMON);
 
     private static final String CASES = """
             SELECT %s, t.case_style, t.max_gpu_mm, t.max_cooler_mm, t.included_psu_w,
@@ -57,20 +65,27 @@ public class SqlPcPartDao implements PcPartDao {
                          WHERE b.part_id = p.part_id ORDER BY b.board_size COLLATE "C") AS board_sizes,
                    ARRAY(SELECT s.psu_size FROM catalogue.case_psu_size s
                          WHERE s.part_id = p.part_id ORDER BY s.psu_size COLLATE "C") AS psu_sizes
-            FROM catalogue.part p JOIN catalogue.part_case t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_case t USING (part_id) %%s
+            """.formatted(COMMON);
 
     private static final String COOLERS = """
             SELECT %s, t.water_cooled, t.height_mm, t.radiator_mm,
                    ARRAY(SELECT s.socket FROM catalogue.cooler_socket s
                          WHERE s.part_id = p.part_id ORDER BY s.socket COLLATE "C") AS sockets
-            FROM catalogue.part p JOIN catalogue.part_cooler t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_cooler t USING (part_id) %%s
+            """.formatted(COMMON);
 
     private static final String STORAGE = """
             SELECT %s, t.storage_type, t.drive_size, t.m2_length, t.interface, t.capacity_gb
-            FROM catalogue.part p JOIN catalogue.part_storage t USING (part_id) %s
-            """.formatted(COMMON, WHERE);
+            FROM catalogue.part p JOIN catalogue.part_storage t USING (part_id) %%s
+            """.formatted(COMMON);
+
+    /** Each type's query (finished with BY_ID or BY_WORDS) and how to read its rows. */
+    private static final Map<String, Map.Entry<String, RowMapper<PcPart>>> BY_TYPE = Map.of(
+            "cpu", Map.entry(CPUS, SqlPcPartDao::cpu), "motherboard", Map.entry(BOARDS, SqlPcPartDao::board),
+            "ram", Map.entry(RAM, SqlPcPartDao::ram), "gpu", Map.entry(GPUS, SqlPcPartDao::gpu),
+            "psu", Map.entry(PSUS, SqlPcPartDao::psu), "case", Map.entry(CASES, SqlPcPartDao::pcCase),
+            "cooler", Map.entry(COOLERS, SqlPcPartDao::cooler), "storage", Map.entry(STORAGE, SqlPcPartDao::storage));
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -86,16 +101,23 @@ public class SqlPcPartDao implements PcPartDao {
             return parts;
         }
         var params = new MapSqlParameterSource("ids", ids);
-        for (var query : List.<Map.Entry<String, RowMapper<PcPart>>>of(
-                Map.entry(CPUS, SqlPcPartDao::cpu), Map.entry(BOARDS, SqlPcPartDao::board),
-                Map.entry(RAM, SqlPcPartDao::ram), Map.entry(GPUS, SqlPcPartDao::gpu),
-                Map.entry(PSUS, SqlPcPartDao::psu), Map.entry(CASES, SqlPcPartDao::pcCase),
-                Map.entry(COOLERS, SqlPcPartDao::cooler), Map.entry(STORAGE, SqlPcPartDao::storage))) {
-            for (PcPart part : jdbc.query(query.getKey(), params, query.getValue())) {
+        for (String type : PcPart.TYPES) {
+            var query = BY_TYPE.get(type);
+            for (PcPart part : jdbc.query(query.getKey().formatted(BY_ID), params, query.getValue())) {
                 parts.put(part.partId(), part);
             }
         }
         return parts;
+    }
+
+    @Override
+    public List<PcPart> searchParts(String partType, List<String> words) {
+        var query = BY_TYPE.get(partType);
+        if (query == null) {
+            throw new IllegalArgumentException("Unknown part type " + partType);
+        }
+        var params = new MapSqlParameterSource("words", words.toArray(String[]::new));
+        return jdbc.query(query.getKey().formatted(BY_WORDS), params, query.getValue());
     }
 
     static boolean isUuid(String id) {

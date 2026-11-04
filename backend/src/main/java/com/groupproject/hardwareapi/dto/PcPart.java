@@ -12,6 +12,9 @@ import java.util.List;
  */
 public sealed interface PcPart {
 
+    /** Every part type, in the order a build lists them. */
+    List<String> TYPES = List.of("cpu", "motherboard", "ram", "gpu", "psu", "case", "cooler", "storage");
+
     String partId();
 
     String name();

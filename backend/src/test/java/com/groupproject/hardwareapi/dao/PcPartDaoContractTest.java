@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Checks {@link PcPartDao} against sample-pc-parts.json. Subclasses supply the DAO, so the in-memory and SQL versions
@@ -88,5 +89,44 @@ abstract class PcPartDaoContractTest {
     @Test
     void nothingAskedNothingFound() {
         assertThat(dao().findParts(List.of())).isEmpty();
+    }
+
+    // ------------------------------------------------------------------ searchParts
+
+    private List<String> names(String type, String... words) {
+        return dao().searchParts(type, List.of(words)).stream().map(PcPart::name).toList();
+    }
+
+    @Test
+    void search_everyWordMustMatch() {
+        assertThat(names("motherboard", "b650")).containsExactly("ASRock B650 Pro RS WiFi DDR5 ATX", "MSI PRO B650M-P");
+        assertThat(names("motherboard", "b650", "msi")).containsExactly("MSI PRO B650M-P");
+        assertThat(names("motherboard", "b650", "lga1700")).isEmpty();
+    }
+
+    @Test
+    void search_ignoresCaseInTheData() {   // words arrive in lower case; names are as the makers write them
+        assertThat(names("motherboard", "asrock", "x870")).containsExactly("ASROCK X870 Challenger WIFI");
+    }
+
+    @Test
+    void search_noWordsListsTheWholeType_byMakerThenName() {
+        List<PcPart> boards = dao().searchParts("motherboard", List.of());
+        assertThat(boards).hasSize(11).allMatch(p -> p.partType().equals("motherboard") && p.active());
+        assertThat(boards.get(0).name()).isEqualTo("ASROCK PHANTOM GAMING B760I LIGHTNING WIFI LGA1700 DDR5 MINI-ITX");
+        assertThat(boards.get(10).name()).isEqualTo("MSI PRO B650M-P");
+        assertThat(dao().searchParts("storage", List.of())).hasSize(7);
+        assertThat(dao().searchParts("cpu", List.of())).hasSize(11);
+    }
+
+    @Test
+    void search_returnsWholeParts() {
+        PcPart.Gpu gpu = (PcPart.Gpu) dao().searchParts("gpu", List.of("rtx", "4070")).get(0);
+        assertThat(gpu).isEqualTo(one(GPU));
+    }
+
+    @Test
+    void search_unknownTypeIsAMistake() {
+        assertThatThrownBy(() -> dao().searchParts("tpu", List.of())).isInstanceOf(IllegalArgumentException.class);
     }
 }

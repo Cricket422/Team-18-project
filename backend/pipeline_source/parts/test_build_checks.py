@@ -5,8 +5,9 @@
 RuleTests use made-up parts, so they run anywhere. KnownBuildTests use real parts from parts/out/ (run
 import_parts.py first; they're skipped if it hasn't run), and each part is looked up by its ID and checked by name,
 so a newer BuildCores release that changes a part shows up as a failing test rather than a silently different answer.
-The Java version of the checks will be tested with the same builds.
+The builds are in src/test/resources/pc-builder/known_builds.json, which the Java tests use too.
 """
+import json
 import os
 import sys
 import unittest
@@ -231,64 +232,11 @@ class RuleTests(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- real parts from parts/out
-GOOD = {  # a sensible AM5 gaming build: every check passes
-    "cpu": ("4dcfffec-423b-4052-8aca-db6c0f84bb43", "AMD Ryzen 7 7800X3D"),
-    "motherboard": ("578fa78a-0ece-4592-ac81-d9bfbf4ace8e", "ASRock B650 Pro RS WiFi DDR5 ATX"),
-    "ram": [("ef29d4c6-3a70-42cc-9952-34d38eeed6ad", "ADATA XPG ARMAX DDR5-6000 32 (2x16GB) CL30 Black")],
-    "gpu": ("f9166535-11dd-4b3b-91ad-7eff4e4ad5e0", "ASUS Dual GeForce RTX 4070 12GB GDDR6X"),
-    "psu": ("14850433-fda4-4b97-9f26-5565dc606b19", "ADATA XPG KYBER Black 850W Non-Modular 80+ Gold Certified"),
-    "case": ("af6bc043-68a5-4e6f-a632-65fc79050cea", "APNX V1 ATX Mid Tower Black / Brown with Tempered Glass Side Panel"),
-    "cooler": ("0b849da6-5d34-4623-b50d-8565cbbfdefe", "ARCTIC Freezer 34 CO Air 157mm Black / Silver"),
-    "storage": [("6dd0af31-deb3-4af5-9f94-a234c4426f95", 'Hitachi 0B36040 4TB 3.5" HDD 7200RPM SATA 6.0 Gb/s')],
-}
-HDD = ("6dd0af31-deb3-4af5-9f94-a234c4426f95", 'Hitachi 0B36040 4TB 3.5" HDD 7200RPM SATA 6.0 Gb/s')
-KNOWN_BUILDS = [
-    # (what it shows, changes to GOOD (None = remove the part), expected verdict, expected check results)
-    ("A sensible AM5 build works", {}, "works",
-     {"cpu_socket": OK, "ram_type": OK, "ram_slots": OK, "ram_max": OK, "board_case": OK, "gpu_length": OK,
-      "cooler_socket": OK, "cooler_case": OK, "psu_wattage": OK, "psu_connectors": OK, "psu_case": OK,
-      "storage_sata": OK}),
-    ("An Intel CPU on an AMD board", {"cpu": ("19fbd8f2-a226-4b83-9e5d-683db638d337", "Intel Core i5 12400F")},
-     "won't work", {"cpu_socket": PROBLEM, "cooler_socket": OK}),
-    ("DDR4 RAM on a DDR5 board",
-     {"ram": [("1d5c8f4e-5dac-436f-b58a-411a899edb0f", "ADATA XPG GAMMIX D10 Black / Silver DDR4-3200 CL16 32GB (2x16GB)")]},
-     "won't work", {"ram_type": PROBLEM}),
-    ("An 8th-gen Intel CPU on a 7th-gen board: same socket, wrong chipset",
-     {"cpu": ("31fc5960-2957-41b4-b592-3565bc9b5aea", "Intel Core i7 8700"),
-      "motherboard": ("f0098a76-8239-48b3-acc2-6b57825d5dc4", "ASRock Z270 Killer SLI LGA1151 DDR4 ATX"),
-      "ram": [("1d5c8f4e-5dac-436f-b58a-411a899edb0f", "ADATA XPG GAMMIX D10 Black / Silver DDR4-3200 CL16 32GB (2x16GB)")],
-      "cooler": None}, "won't work", {"cpu_socket": PROBLEM, "ram_type": OK}),
-    ("A Ryzen 5000 on a B450 board needs a BIOS update",
-     {"cpu": ("3796bb7f-b124-4628-9592-cb2b3bf47e08", "AMD Ryzen 5 5600X"),
-      "motherboard": ("3fad93d5-8a93-4fe2-8c1b-d2c7d354b563", "ASRock B450 Pro4 ATX AM4 Motherboard"),
-      "ram": [("1d5c8f4e-5dac-436f-b58a-411a899edb0f", "ADATA XPG GAMMIX D10 Black / Silver DDR4-3200 CL16 32GB (2x16GB)")]},
-     "check the notes", {"cpu_socket": WARNING, "ram_type": OK, "cooler_socket": OK}),
-    ("An RTX 4090 in a small case on a 450 W power supply",
-     {"gpu": ("d2fa0e60-8fa4-4703-a741-ced72bac4e74", "Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black"),
-      "psu": ("afd1e689-6491-4221-939c-27d19e9027e3", "Asus TUF Gaming B Black 450W Non-Modular 80+ Bronze Certified ATX"),
-      "case": ("56fbeb3b-830c-480b-891a-f7b3b11e2bb7", "Azza Spectra ATX Mid Tower Black with Tempered Glass Side Panel and USB 3.2 Gen 1 Type-A, USB 2.0 Type-A Front Panel")},
-     "won't work", {"gpu_length": PROBLEM, "psu_wattage": PROBLEM}),
-    ("A CPU without graphics and no graphics card",
-     {"cpu": ("19fbd8f2-a226-4b83-9e5d-683db638d337", "Intel Core i5 12400F"),
-      "motherboard": ("16b7ebc9-2c67-4333-9b1c-27463c5bb7b0", "ASROCK PHANTOM GAMING B760I LIGHTNING WIFI LGA1700 DDR5 MINI-ITX"),
-      "gpu": None}, "won't work", {"cpu_socket": OK, "display": PROBLEM, "board_case": OK}),
-    ("A 165 mm cooler in a case that takes 155 mm",
-     {"cooler": ("75da2f8e-ab51-4a19-a897-4532efadb4f6", "APNX AP1-V 76.3 CFM Air 165mm Black"),
-      "case": ("56fbeb3b-830c-480b-891a-f7b3b11e2bb7", "Azza Spectra ATX Mid Tower Black with Tempered Glass Side Panel and USB 3.2 Gen 1 Type-A, USB 2.0 Type-A Front Panel")},
-     "won't work", {"cooler_case": PROBLEM, "cooler_socket": OK}),
-    ("An LGA 1851 CPU with a cooler that lists LGA 1700 (same mounting)",
-     {"cpu": ("7cbf59b4-fe0b-4941-8d69-51bb87d8fe51", "Intel Core Ultra 5 245K"),
-      "motherboard": ("e761f025-717c-4a7a-a008-2dd8217d4941", "ASROCK Z890 PHANTOM GAMING RIPTIDE WIFI LGA1851 DDR5 ATX"),
-      "cooler": ("75da2f8e-ab51-4a19-a897-4532efadb4f6", "APNX AP1-V 76.3 CFM Air 165mm Black")},
-     None, {"cpu_socket": OK, "cooler_socket": OK, "cooler_case": OK}),
-    ("Five hard drives on a board with four SATA ports", {"storage": [HDD] * 5}, "won't work",
-     {"storage_sata": PROBLEM}),
-    ("Upgrade check: only a CPU and the board it's going into",
-     {"cpu": ("3796bb7f-b124-4628-9592-cb2b3bf47e08", "AMD Ryzen 5 5600X"),
-      "motherboard": ("3fad93d5-8a93-4fe2-8c1b-d2c7d354b563", "ASRock B450 Pro4 ATX AM4 Motherboard"),
-      "ram": None, "gpu": None, "psu": None, "case": None, "cooler": None, "storage": None},
-     "check the notes", {"cpu_socket": WARNING}),
-]
+# The builds and their expected answers are shared with the Java tests, so both versions give the same answers.
+KNOWN_BUILDS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "test", "resources",
+                                 "pc-builder", "known_builds.json")
+with open(KNOWN_BUILDS_FILE, encoding="utf-8") as f:
+    KNOWN = json.load(f)
 
 
 @unittest.skipUnless(os.path.isdir(bc.OUT), "run parts/import_parts.py first")
@@ -300,19 +248,20 @@ class KnownBuildTests(unittest.TestCase):
         cls.parts = bc.load_parts()
 
     def build(self, changes):
-        spec = {**GOOD, **changes}
+        spec = {**KNOWN["good"], **changes}
         build = {}
         for kind, value in spec.items():
             if value is None:
                 continue
-            for part_id, name in value if isinstance(value, list) else [value]:
-                self.assertIn(part_id, self.parts[kind], f"{name} is no longer in the imported {kind} data")
-                self.assertEqual(self.parts[kind][part_id]["name"], name)
-            build[kind] = [p for p, _ in value] if isinstance(value, list) else value[0]
+            for part in value if isinstance(value, list) else [value]:
+                self.assertIn(part["id"], self.parts[kind], f"{part['name']} is no longer in the imported {kind} data")
+                self.assertEqual(self.parts[kind][part["id"]]["name"], part["name"])
+            build[kind] = [p["id"] for p in value] if isinstance(value, list) else value["id"]
         return build
 
     def test_known_builds(self):
-        for title, changes, verdict, expected in KNOWN_BUILDS:
+        for known in KNOWN["builds"]:
+            title, changes, verdict, expected = known["title"], known["changes"], known["verdict"], known["expected"]
             with self.subTest(title):
                 result = bc.check_build(self.build(changes), self.parts)
                 got = statuses(result["checks"])

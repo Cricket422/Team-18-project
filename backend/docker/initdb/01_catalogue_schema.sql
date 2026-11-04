@@ -242,8 +242,8 @@ CREATE TABLE part_gpu (
     part_type     text NOT NULL DEFAULT 'gpu' CHECK (part_type = 'gpu'),
     component_id  text NOT NULL REFERENCES component,   -- benchmark score and memory size live there
     tdp_w         smallint NOT NULL CHECK (tdp_w > 0),
-    length_mm     numeric(5,1) NOT NULL CHECK (length_mm > 0),
-    slot_width    numeric(2,1),                         -- NULL = not known
+    length_mm     numeric NOT NULL CHECK (length_mm > 0),
+    slot_width    numeric,                         -- NULL = not known
     pcie_6_pin    smallint,                             -- power connectors it needs; all three NULL = not known
     pcie_8_pin    smallint,
     pcie_16_pin   smallint,                             -- 12VHPWR / 12V-2x6
@@ -269,8 +269,8 @@ CREATE TABLE part_case (
     part_id         uuid PRIMARY KEY,
     part_type       text NOT NULL DEFAULT 'case' CHECK (part_type = 'case'),
     case_style      text,                               -- 'ATX Mid Tower', 'Mini ITX Tower', ...
-    max_gpu_mm      numeric(5,1) NOT NULL CHECK (max_gpu_mm > 0),
-    max_cooler_mm   numeric(5,1) CHECK (max_cooler_mm > 0), -- NULL = not known
+    max_gpu_mm      numeric NOT NULL CHECK (max_gpu_mm > 0),
+    max_cooler_mm   numeric CHECK (max_cooler_mm > 0), -- NULL = not known
     included_psu_w  smallint CHECK (included_psu_w > 0),-- NULL = no power supply included
     FOREIGN KEY (part_id, part_type) REFERENCES part (part_id, part_type)
 );
@@ -291,8 +291,8 @@ CREATE TABLE part_cooler (
     part_id       uuid PRIMARY KEY,
     part_type     text NOT NULL DEFAULT 'cooler' CHECK (part_type = 'cooler'),
     water_cooled  boolean NOT NULL,
-    height_mm     numeric(5,1) CHECK (height_mm > 0),       -- air coolers
-    radiator_mm   numeric(5,1) CHECK (radiator_mm > 0),     -- water coolers
+    height_mm     numeric CHECK (height_mm > 0),       -- air coolers
+    radiator_mm   numeric CHECK (radiator_mm > 0),     -- water coolers
     CHECK (CASE WHEN water_cooled THEN radiator_mm IS NOT NULL AND height_mm IS NULL
                 ELSE height_mm IS NOT NULL AND radiator_mm IS NULL END),
     FOREIGN KEY (part_id, part_type) REFERENCES part (part_id, part_type)

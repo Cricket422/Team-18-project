@@ -4,6 +4,7 @@ import com.groupproject.hardwareapi.dto.BuildCheck;
 import com.groupproject.hardwareapi.dto.PcPart;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -118,7 +119,7 @@ public final class BuildChecks {
     static String n(Number value) {
         BigDecimal d = value instanceof BigDecimal b ? b : new BigDecimal(value.toString());
         d = d.stripTrailingZeros();
-        return (d.scale() < 0 ? d.setScale(0) : d).toPlainString();
+        return (d.scale() < 0 ? d.setScale(0, RoundingMode.UNNECESSARY) : d).toPlainString();
     }
 
     static String chipsetName(PcPart.Motherboard board) {

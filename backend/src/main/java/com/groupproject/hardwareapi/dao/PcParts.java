@@ -1,6 +1,7 @@
 package com.groupproject.hardwareapi.dao;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /** Helpers both {@link PcPartDao} implementations use, so they return identical values. */
 final class PcParts {
@@ -14,6 +15,6 @@ final class PcParts {
             return null;
         }
         BigDecimal stripped = value.stripTrailingZeros();
-        return stripped.scale() < 0 ? stripped.setScale(0) : stripped;
+        return stripped.scale() < 0 ? stripped.setScale(0, RoundingMode.UNNECESSARY) : stripped;
     }
 }

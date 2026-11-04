@@ -14,7 +14,6 @@ import org.junit.jupiter.api.TestFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,9 +45,7 @@ class KnownBuildsTest {
                 for (BuildCheck c : result.checks()) {
                     got.put(c.check(), c.status());
                 }
-                Iterator<Map.Entry<String, JsonNode>> expected = build.get("expected").fields();
-                while (expected.hasNext()) {
-                    var e = expected.next();
+                for (Map.Entry<String, JsonNode> e : build.get("expected").properties()) {
                     assertThat(got.get(e.getKey())).as(e.getKey() + " in " + result.checks())
                             .isEqualTo(e.getValue().asText());
                 }
@@ -57,7 +54,7 @@ class KnownBuildsTest {
                 }
                 if (build.get("changes").isEmpty()) {   // the good build: every check that ran is listed
                     assertThat(got.keySet()).containsExactlyInAnyOrderElementsOf(
-                            () -> build.get("expected").fieldNames());
+                            build.get("expected").properties().stream().map(Map.Entry::getKey).toList());
                 }
             }));
         }
@@ -67,8 +64,8 @@ class KnownBuildsTest {
     /** "good" with the build's changes applied (null removes a part), checking every part's name. */
     private static BuildRequest request(JsonNode good, JsonNode changes) {
         Map<String, JsonNode> spec = new LinkedHashMap<>();
-        good.fields().forEachRemaining(e -> spec.put(e.getKey(), e.getValue()));
-        changes.fields().forEachRemaining(e -> spec.put(e.getKey(), e.getValue()));
+        good.properties().forEach(e -> spec.put(e.getKey(), e.getValue()));
+        changes.properties().forEach(e -> spec.put(e.getKey(), e.getValue()));
         Map<String, List<String>> ids = new LinkedHashMap<>();
         spec.forEach((kind, value) -> {
             List<String> list = new ArrayList<>();

@@ -1431,7 +1431,11 @@ async function showUpgrades(appName, os, box) {
   const target = el("select", { "aria-label": "Aim for" },
       el("option", { value: "minimum" }, "to just run it (minimum)"), el("option", { value: "recommended" }, "to run it well (recommended)"));
   const out = el("div", {}, el("div", { class: "empty" }, "Working out upgrades…"));
-  box.replaceChildren(el("h3", {}, "Upgrades for " + appName), el("div", { class: "row", style: "margin-top:0" }, el("label", {}, "Aim ", target)), out);
+  box.replaceChildren(el("h3", { style: "margin-top:20px" }, "Upgrades for " + appName),
+      el("div", { class: "row", style: "margin-top:0" }, el("label", {}, "Aim ", target)), out);
+  box.className = "partcard";
+  // it's under the app table, often off screen: scroll to it now, and again once the answer makes the page longer
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
   async function load() {
     try {
       const r = await api("POST", "/api/pc-builds/upgrades", { ...buildBody(), app: appName, os, target: target.value });
@@ -1449,6 +1453,7 @@ async function showUpgrades(appName, os, box) {
                 { label: "", render: o => el("button", { type: "button", class: "secondary", onclick: () => useUpgrade(o) }, "Use this") },
               ], p.options) : null)));
     } catch (e) { showError(out, e.message); }
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   target.addEventListener("change", load);
   load();
@@ -1496,7 +1501,11 @@ function softwareSection() {
             { label: "Why", render: a => el("span", { style: "font-size:13px" }, [...a.reasons, ...a.caveats].join("; ")
                   + (a.notChecked.length ? " Not checked: " + a.notChecked.join(", ") + "." : "")) },
             { label: "", render: a => /^(Not available|Runs in browser)/.test(a.verdict) ? "" :
-                  el("button", { type: "button", class: "link", onclick: () => showUpgrades(a.appName, os.value, upgradeBox) }, "How to upgrade") },
+                  el("button", { type: "button", class: "link", onclick: ev => {
+                    ev.target.closest("tbody").querySelectorAll("tr").forEach(tr => tr.classList.remove("selected"));
+                    ev.target.closest("tr").classList.add("selected");
+                    showUpgrades(a.appName, os.value, upgradeBox);
+                  } }, "How to upgrade") },
           ], r.apps), upgradeBox);
     } catch (e) { showError(out, e.message); }
   }

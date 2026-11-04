@@ -153,6 +153,13 @@
         <label>Limit <input type="number" id="sw-limit" value="10" min="1" max="50"></label>
         <button class="primary" id="sw-go" type="submit" disabled>Find computers</button>
       </div>
+      <div class="row">
+        <select id="sw-target" aria-label="Aim for">
+          <option value="recommended">at recommended spec</option><option value="minimum">at minimum spec</option>
+        </select>
+        <label class="check" title="Only CPUs and motherboards for platforms still sold new (AM4, AM5, LGA 1700, LGA 1851)"><input type="checkbox" id="sw-new"> New parts only</label>
+        <button class="secondary" id="sw-build" type="button" disabled>Suggest a PC to build</button>
+      </div>
     </form>
 
     <form id="form-hardware" class="hidden">
@@ -637,6 +644,7 @@ function renderChips() {
   chips.replaceChildren(...[...state.selected].map(name => el("span", { class: "chip" }, name)));
   if (!state.selected.size) chips.append(el("span", { class: "muted", style: "font-size:13px" }, "none yet"));
   $("sw-go").disabled = state.selected.size === 0;
+  $("sw-build").disabled = state.selected.size === 0;
 }
 
 $("app-filter").addEventListener("input", renderAppList);
@@ -679,6 +687,42 @@ $("form-software").addEventListener("submit", async ev => {
     showError($("results"), e.message);
   }
 });
+
+// ---------------------------------------------------------------- POST /api/recommendations/pc-build
+// Shown under the computer results, so pre-built and self-built options sit side by side.
+$("sw-build").addEventListener("click", async () => {
+  const body = { apps: [...state.selected], target: $("sw-target").value, newParts: $("sw-new").checked };
+  const box = $("details");
+  box.replaceChildren(el("div", { class: "empty" }, "Working out a build…"));
+  try {
+    const r = await api("POST", "/api/recommendations/pc-build", body);
+    box.replaceChildren(
+        el("h2", { style: "margin-top:8px" }, `A PC to build for ${body.apps.length} app(s), at ${r.target} spec`),
+        el("ul", { class: "muted", style: "font-size:13px;margin:4px 0" }, ...r.needs.why.map(w => el("li", {}, w))),
+        ...r.notPossible.map(n => el("div", { class: "error" }, "No PC can run " + n)),
+        ...r.notes.map(n => el("p", { class: "muted", style: "font-size:13px" }, n)),
+        ...r.builds.map(b => el("div", { class: "partcard" },
+            el("h3", {}, b.brand + " build · ", pcVerdictBadge(b.check.verdict)),
+            table([
+              { label: "Part", render: p => el("b", {}, SLOTS.find(s => s.type === p.slot).label) },
+              { label: "Choice", render: p => el("div", {}, p.part.name, specLine(p.part)) },
+              { label: "Why", render: p => el("span", { style: "font-size:13px" }, p.why) },
+            ], b.parts),
+            el("div", { class: "chips-row" }, ...Object.entries(b.software.summary).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n))),
+            b.shortfalls.length ? el("ul", { class: "issues" }, ...b.shortfalls.map(x => el("li", {}, x))) : null,
+            ...b.notes.map(n => el("p", { class: "muted", style: "font-size:13px" }, n)),
+            el("button", { type: "button", class: "secondary", onclick: () => openInBuilder(b) }, "Open in PC builder"))));
+  } catch (e) { showError(box, e.message); }
+});
+
+function openInBuilder(suggestion) {
+  SLOTS.forEach(s => build[s.type] = suggestion.parts.filter(p => p.slot === s.type).map(p => p.part));
+  selectTab("pcbuild");
+  pcSearch.items = [];
+  $("results-title").textContent = "Suggested build";
+  $("results").replaceChildren(el("div", { class: "empty" }, "Use Find (or Change) next to a part to swap it."));
+  buildChanged();
+}
 
 // ---------------------------------------------------------------- POST /api/recommendations/by-hardware
 for (const b of BRANDS) {

@@ -85,7 +85,7 @@ The first time takes a few minutes: it downloads Java and the libraries, builds 
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build and see what software it can run; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build and see what software it can run; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -143,6 +143,34 @@ Each result has `computerId, brand, model, year, formFactor, os, ramGb, ramUpgra
 ```
 
 `displayIn`, `batteryWh`, `batteryClaimedHours`, `wifi` and `bluetooth` are `null` when the computer doesn't have that (or the maker publishes no battery claim). `confidence` says how sure the data is (see *Screen, battery, ports and wireless data* below).
+
+### `POST /api/recommendations/pc-build`: a PC to build for these apps
+
+The self-built answer to the by-software search, to show next to the pre-built computers. Body: `{"apps": ["Cyberpunk 2077", "Blender"], "target": "recommended", "os": "Windows"}`. `target` is `recommended` (the default) or `minimum`; `os` is `Windows` (the default) or `Linux`; add `"brand": "AMD"` or `"Intel"` for one CPU maker only, and `"newParts": true` for parts that are still sold new.
+
+1. **`needs`** works out what the apps need together: the highest CPU Mark, G3D Mark, video memory and RAM any app asks for at the target level (recommended where the app gives it, otherwise minimum), and the apps' storage added up plus 64 GB for the operating system. There are floors, so a build is usable: at least 8 GB of RAM (16 GB at recommended) and a 256 GB drive (512 GB). `needs.why` says which app set each number.
+2. **The parts data has no prices**, so each part is the **least powerful one that's enough** (the same rule as the upgrade suggestions), not necessarily the cheapest:
+   - **CPU:** the lowest-scoring one of that maker that's fast enough (with built-in graphics first when no app needs a graphics card).
+   - **Graphics card:** the lowest-scoring one that's enough, or none when no app needs one and the CPU has built-in graphics.
+   - **Then the rest,** each the first in a sensible order that passes every compatibility check with the parts already chosen: motherboard (Micro ATX first), RAM (the board's type, the smallest kit that's enough, two sticks, a usual speed), storage (SSD, M.2 first, the smallest that's enough), power supply (ATX, the build's estimate plus 30%), case and air cooler.
+   - If nothing fits a CPU (say, no board in the data takes it without a problem), the next CPU up is tried.
+3. **Each build goes through the same checks as the PC builder:** `check` is the build check (never `won't work`), `software` is what it can run for the apps asked about, and `shortfalls` lists any app that doesn't reach the target, with why (usually empty).
+
+```json
+{ "os": "Windows", "target": "recommended",
+  "needs": { "cpuScore": 29750, "cpuCores": 4, "gpuScore": 13366, "vramGb": 8.0, "ramGb": 32.0, "storageGb": 512,
+             "why": ["29750 CPU Mark: for Cyberpunk 2077", "…"] },
+  "builds": [ { "brand": "AMD",
+                "parts": [ { "slot": "cpu", "part": { "name": "AMD Ryzen 5 9600X", "…": "…" },
+                             "why": "The lowest-scoring AMD CPU with a CPU Mark of at least 29750 and 4+ cores that the other parts fit (it scores 30038)" },
+                           "… gpu, motherboard, ram, storage, psu, case, cooler …" ],
+                "check": { "verdict": "check the notes", "…": "…" }, "software": { "…": "…" },
+                "shortfalls": [], "notes": ["The parts data doesn't rate how much heat a cooler can handle. …"] },
+              { "brand": "Intel", "…": "…" } ],
+  "notPossible": [], "notes": ["The parts data has no prices, so …"] }
+```
+
+`notPossible` lists apps no PC can run (not on that OS, or Apple silicon only), and if that's all of them, `builds` is empty. A maker with no CPU fast enough gets no build, and `notes` says why. The usual 400s apply: no apps, more than 30, unknown names (`unknownApps`), or a bad `target`, `os` or `brand`. For light apps the least powerful parts can be old platforms (DDR3, for example), which suits second-hand buying. With `"newParts": true`, only CPUs (and so motherboards and RAM) for platforms still sold new are used: AM4, AM5, LGA 1700 and LGA 1851. For Word, Chrome and Spotify at minimum spec, that changes the suggestions from an A10-7850K (FM2+, DDR3) and an i3 6100 (LGA 1151) to a Ryzen 3 2200G (AM4, DDR4) and an i3 12100 (LGA 1700, DDR5); `notes` says the option was on.
 
 ### `GET /api/computers/{id}`: one computer's full specs
 
@@ -580,7 +608,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
-- **`PcBuilderEndpointsTest`**, **`PcPartDaoContractTest`** (run by `InMemoryPcPartDaoTest` and `SqlPcPartDaoTest`), **`BuildChecksTest`** and **`KnownBuildsTest`** cover the PC builder: searching and checking against picked parts, every compatibility rule, and the shared example builds. **`BuildSoftwareChecksTest`** covers what a build can run: the worst-part rule, RAM and storage totals, and builds without a graphics card.
+- **`PcBuilderEndpointsTest`**, **`PcPartDaoContractTest`** (run by `InMemoryPcPartDaoTest` and `SqlPcPartDaoTest`), **`BuildChecksTest`** and **`KnownBuildsTest`** cover the PC builder: searching and checking against picked parts, every compatibility rule, and the shared example builds. **`BuildSoftwareChecksTest`** covers what a build can run: the worst-part rule, RAM and storage totals, and builds without a graphics card. **`BuildRecommendationRulesTest`** and **`PcBuildRecommendationEndpointsTest`** cover suggested builds: the needs and floors, picking parts that fit, and the target rule.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
 To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating. The PC parts sample (`sample-pc-parts.json`) comes from `python3 tools/make_sample_parts.py`, after the parts pipeline has run.

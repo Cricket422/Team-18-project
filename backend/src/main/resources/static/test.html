@@ -135,6 +135,7 @@
       <button class="tab" role="tab" id="tab-hardware" aria-selected="false">Hardware</button>
       <button class="tab" role="tab" id="tab-compat" aria-selected="false">Compatibility</button>
       <button class="tab" role="tab" id="tab-parts" aria-selected="false">CPU &amp; GPU</button>
+      <button class="tab" role="tab" id="tab-pcbuild" aria-selected="false">PC builder</button>
       <button class="tab" role="tab" id="tab-account" aria-selected="false">Account</button>
       <button class="tab" role="tab" id="tab-feedback" aria-selected="false">Feedback</button>
       <button class="tab hidden" role="tab" id="tab-admin" aria-selected="false">Admin</button>
@@ -273,6 +274,37 @@
         <p class="muted" id="ps-status" style="font-size:13px;margin:6px 0 0">Start typing to fill the list.</p>
       </form>
       <p class="muted" style="font-size:13px;margin:12px 0 0">Pick a part to see how it does with every app. Upgrade suggestions are on the <b>Compatibility</b> tab and in the computer details on the other tabs.</p>
+    </div>
+
+    <!-- PC builder: GET /api/pc-parts, GET /api/pc-parts/{id}, POST /api/pc-builds/check -->
+    <div id="form-pcbuild" class="hidden">
+      <h3 style="margin-top:0">Your build</h3>
+      <div id="pb-slots"></div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="link" id="pb-demo">Fill in demo build</button> ·
+        <button type="button" class="link" id="pb-clear">Clear the build</button>
+      </div>
+      <form id="pb-search" autocomplete="off">
+        <h3>Find a part</h3>
+        <div class="hw-grid">
+          <label class="field">Type
+            <select id="pb-type">
+              <option value="cpu">CPU</option><option value="motherboard">Motherboard</option>
+              <option value="ram">RAM</option><option value="gpu">Graphics card</option>
+              <option value="psu">Power supply</option><option value="case">Case</option>
+              <option value="cooler">CPU cooler</option><option value="storage">Storage</option>
+            </select>
+          </label>
+          <label class="field">Name contains
+            <input type="text" id="pb-q" placeholder="e.g. B650, RTX 4070" spellcheck="false">
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" id="pb-all"> Also show parts that won't fit my build</label>
+        <div class="row"><button class="primary" type="submit">Search</button></div>
+      </form>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Results are checked against the parts already in your build, so a motherboard search with a CPU chosen only lists boards that take it.
+        Parts data from <a href="https://github.com/buildcores/buildcores-open-db" target="_blank" rel="noopener">BuildCores OpenDB</a>,
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
     </div>
 
     <!-- Accounts: /api/auth/*, /api/me, /api/me/computers, /api/me/apps, /api/me/check -->
@@ -453,7 +485,7 @@ const state = { apps: [], selected: new Set(), lastSoftwareApps: [] };
 const $ = id => document.getElementById(id);
 
 // ---------------------------------------------------------------- talking to the API
-// Requests that change data need the CSRF token (all except the read-only recommendation searches). The API keeps it in the XSRF-TOKEN
+// Requests that change data need the CSRF token (all except the read-only recommendation searches and build check). The API keeps it in the XSRF-TOKEN
 // cookie (and changes it when you log in or out), so read it from there just before each request.
 function csrfCookie() {
   const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
@@ -472,7 +504,7 @@ async function api(method, url, body, { quiet = false } = {}) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  if (method !== "GET" && !/^\/api\/recommendations\b/.test(url)) {
+  if (method !== "GET" && !/^\/api\/(recommendations|pc-builds)\b/.test(url)) {
     options.headers["X-XSRF-TOKEN"] = await csrfToken();
   }
   if (quiet) {
@@ -561,7 +593,7 @@ function table(columns, rows, onRowClick) {
 
 // ---------------------------------------------------------------- tabs
 function selectTab(name) {
-  for (const t of ["software", "hardware", "compat", "parts", "account", "feedback", "admin"]) {
+  for (const t of ["software", "hardware", "compat", "parts", "pcbuild", "account", "feedback", "admin"]) {
     $("tab-" + t).setAttribute("aria-selected", String(t === name));
     $("form-" + t).classList.toggle("hidden", t !== name);
   }
@@ -570,6 +602,7 @@ $("tab-software").addEventListener("click", () => selectTab("software"));
 $("tab-hardware").addEventListener("click", () => selectTab("hardware"));
 $("tab-compat").addEventListener("click", () => selectTab("compat"));
 $("tab-parts").addEventListener("click", () => selectTab("parts"));
+$("tab-pcbuild").addEventListener("click", () => { selectTab("pcbuild"); searchParts(0); showBuildCheck(); });
 $("tab-account").addEventListener("click", () => selectTab("account"));
 $("tab-feedback").addEventListener("click", () => { selectTab("feedback"); loadMyFeedback(); });
 $("tab-admin").addEventListener("click", () => selectTab("admin"));
@@ -1155,6 +1188,198 @@ function showPart(part) {
   load();
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+// ---------------------------------------------------------------- PC builder (/api/pc-parts, /api/pc-builds/check)
+const SLOTS = [
+  { type: "cpu", label: "CPU" }, { type: "motherboard", label: "Motherboard" },
+  { type: "ram", label: "RAM", max: 4 }, { type: "gpu", label: "Graphics card" },
+  { type: "psu", label: "Power supply" }, { type: "case", label: "Case" },
+  { type: "cooler", label: "CPU cooler" }, { type: "storage", label: "Storage", max: 12 },
+];
+const build = {};                                    // type -> list of chosen parts (one for most types)
+SLOTS.forEach(s => build[s.type] = []);
+const pcSearch = { offset: 0, items: [], total: 0 };
+
+// The "good" build in src/test/resources/pc-builder/known_builds.json (all in the sample data too)
+const DEMO_BUILD = {
+  cpu: ["4dcfffec-423b-4052-8aca-db6c0f84bb43"], motherboard: ["578fa78a-0ece-4592-ac81-d9bfbf4ace8e"],
+  ram: ["ef29d4c6-3a70-42cc-9952-34d38eeed6ad"], gpu: ["f9166535-11dd-4b3b-91ad-7eff4e4ad5e0"],
+  psu: ["14850433-fda4-4b97-9f26-5565dc606b19"], case: ["af6bc043-68a5-4e6f-a632-65fc79050cea"],
+  cooler: ["0b849da6-5d34-4623-b50d-8565cbbfdefe"], storage: ["6dd0af31-deb3-4af5-9f94-a234c4426f95"],
+};
+
+function pcVerdictBadge(verdict) {
+  if (verdict == null) return el("span", { class: "verdict v-neutral", title: "Nothing in your build to compare it with" }, "not checked");
+  const cls = verdict === "works" ? "v-good" : verdict === "won't work" ? "v-bad" : "v-mid";
+  return el("span", { class: "verdict " + cls }, verdict);
+}
+function checkBadge(status) {
+  const cls = { ok: "v-good", warning: "v-mid", problem: "v-bad", cant_check: "v-neutral" }[status] || "v-neutral";
+  return el("span", { class: "verdict " + cls }, status === "cant_check" ? "can't check" : status);
+}
+
+// A few numbers per type, so results can be told apart. null = the data doesn't say.
+function partSpecs(p) {
+  const n = (v, unit) => v == null ? "?" : v + unit;
+  switch (p.partType) {
+    case "cpu": return [p.socket, n(p.tdpW, " W"), p.integratedGraphics ? "has graphics" : "no graphics"];
+    case "motherboard": return [p.socket, p.chipset, p.boardSize, p.ramType + " × " + p.ramSlots];
+    case "ram": return [p.ramType, p.capacityGb + " GB (" + p.sticks + " × " + p.stickGb + ")", p.speedMts + " MT/s"];
+    case "gpu": return [n(p.tdpW, " W"), n(p.lengthMm, " mm long")];
+    case "psu": return [n(p.wattage, " W"), p.psuSize, p.efficiency];
+    case "case": return [(p.boardSizes || []).join(", "), "GPU ≤ " + n(p.maxGpuMm, " mm"), "cooler ≤ " + n(p.maxCoolerMm, " mm")];
+    case "cooler": return [p.waterCooled ? "water, " + n(p.radiatorMm, " mm radiator") : "air, " + n(p.heightMm, " mm tall"),
+                           (p.sockets || []).length + " sockets"];
+    case "storage": return [p.storageType, p.capacityGb + " GB", p.bus, p.driveSize];
+    default: return [];
+  }
+}
+const specLine = p => el("div", { class: "muted", style: "font-size:12px" }, partSpecs(p).filter(Boolean).join(" · "));
+
+// The IDs in the build, as query parameters (cpu=…&ram=…&ram=…) for the search
+function buildParams() {
+  const params = new URLSearchParams();
+  for (const s of SLOTS) build[s.type].forEach(p => params.append(s.type, p.partId));
+  return params;
+}
+// …and as the JSON body for the check: single parts as strings, RAM and storage as lists
+function buildBody() {
+  const body = {};
+  for (const s of SLOTS) {
+    if (!build[s.type].length) continue;
+    body[s.type] = s.max ? build[s.type].map(p => p.partId) : build[s.type][0].partId;
+  }
+  return body;
+}
+
+function renderSlots() {
+  $("pb-slots").replaceChildren(...SLOTS.map(s => {
+    const chosen = build[s.type];
+    const find = el("button", { type: "button", class: "link", onclick: () => findFor(s.type) },
+        chosen.length && !s.max ? "Change" : chosen.length ? "Add another" : "Find");
+    return el("div", { class: "acct-item" },
+        el("div", { style: "display:flex;justify-content:space-between;gap:8px" }, el("b", {}, s.label), find),
+        chosen.length ? el("div", {}, ...chosen.map((p, i) => el("div", { style: "margin-top:2px" },
+              p.name, p.active ? null : el("span", { class: "muted" }, " (retired)"), " ",
+              el("button", { type: "button", class: "link", onclick: () => removePart(s.type, i) }, "Remove"), specLine(p))))
+          : el("div", { class: "muted", style: "font-size:13px" }, "Not chosen"));
+  }));
+}
+
+function findFor(type) {
+  $("pb-type").value = type;
+  $("pb-q").value = "";
+  searchParts(0);
+  if (window.innerWidth <= 900) $("results").scrollIntoView({ behavior: "smooth", block: "start" });   // results are below on phones
+}
+function removePart(type, i) {
+  build[type].splice(i, 1);
+  buildChanged();
+}
+function addPart(part) {
+  const slot = SLOTS.find(s => s.type === part.partType);
+  if (!slot.max) build[slot.type] = [part];
+  else if (build[slot.type].length < slot.max) build[slot.type].push(part);
+  else { alertBuild(`At most ${slot.max} ${slot.label} parts in one build.`); return; }
+  buildChanged();
+}
+function alertBuild(text) { $("details").replaceChildren(el("div", { class: "error" }, text)); }
+
+async function buildChanged() {
+  renderSlots();
+  await showBuildCheck();
+  if (pcSearch.items.length || $("results-title").textContent.startsWith("PC parts")) searchParts(0);   // results depend on the build
+}
+
+// GET /api/pc-parts: one page of results; "More" adds the next page
+async function searchParts(offset) {
+  const params = buildParams();
+  params.set("type", $("pb-type").value);
+  if ($("pb-q").value.trim()) params.set("q", $("pb-q").value.trim());
+  if ($("pb-all").checked) params.set("showAll", "true");
+  params.set("limit", "20");
+  params.set("offset", String(offset));
+  const typeLabel = SLOTS.find(s => s.type === $("pb-type").value).label;
+  $("results-title").textContent = "PC parts: " + typeLabel;
+  if (offset === 0) $("results").replaceChildren(el("div", { class: "empty" }, "Searching…"));
+  try {
+    const page = await api("GET", "/api/pc-parts?" + params);
+    pcSearch.items = offset === 0 ? page.items : pcSearch.items.concat(page.items);
+    pcSearch.total = page.total;
+    pcSearch.offset = offset;
+    renderPartResults();
+  } catch (e) { showError($("results"), e.message); }
+}
+
+function renderPartResults() {
+  const rows = pcSearch.items;
+  const anyChosen = SLOTS.some(s => build[s.type].length);
+  const intro = el("p", { class: "muted", style: "margin-top:0" },
+      `${pcSearch.total} part(s)` + (anyChosen ? " checked against your build" + ($("pb-all").checked ? "." : ", leaving out ones that won't fit.") : ". Add parts to your build to check them."));
+  const t = table([
+    { label: "Part", render: m => el("div", {}, m.part.name, specLine(m.part)) },
+    { label: "Fits?", render: m => pcVerdictBadge(m.verdict) },
+    { label: "Why", render: m => m.checks.filter(c => c.status !== "ok").map(c => c.message).join(" ") ||
+          (m.checks.length ? "Every check passed." : "") },
+    { label: "", render: m => el("button", { type: "button", class: "secondary", onclick: ev => { ev.stopPropagation(); addPart(m.part); } }, "Add") },
+  ], rows, m => showPartDetail(m.part.partId));
+  const more = rows.length < pcSearch.total
+      ? el("div", { class: "row" }, el("button", { type: "button", class: "secondary", onclick: () => searchParts(pcSearch.offset + 20) },
+          `Show more (${rows.length} of ${pcSearch.total})`)) : null;
+  $("results").replaceChildren(intro, t, more ?? "");
+}
+
+// GET /api/pc-parts/{id}: every field of one part
+async function showPartDetail(id) {
+  const box = $("details");
+  box.replaceChildren(el("div", { class: "empty" }, "Loading…"));
+  try {
+    const p = await api("GET", "/api/pc-parts/" + encodeURIComponent(id));
+    const rows = Object.entries(p).filter(([k]) => !["name", "partId", "makerUrl"].includes(k))
+        .flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v == null ? "not known" : Array.isArray(v) ? v.join(", ") || "none listed" : String(v))]);
+    box.replaceChildren(
+        el("h2", { style: "margin-top:8px" }, p.name),
+        el("p", { class: "muted" }, "ID " + p.partId, p.makerUrl ? " · " : "",
+           p.makerUrl ? el("a", { href: p.makerUrl, target: "_blank", rel: "noopener" }, "maker's page") : ""),
+        el("dl", { class: "kv" }, ...rows),
+        el("div", { class: "row" }, el("button", { type: "button", class: "primary", onclick: () => addPart(p) }, "Add to build"),
+           el("button", { type: "button", class: "link", onclick: showBuildCheck }, "Back to the build check")));
+  } catch (e) { showError(box, e.message); }
+}
+
+// POST /api/pc-builds/check: the verdict and every check, under the results
+async function showBuildCheck() {
+  const box = $("details");
+  if (!SLOTS.some(s => build[s.type].length)) {
+    box.replaceChildren(el("div", { class: "empty" }, "Your build is empty. Use Find next to a part, or Fill in demo build."));
+    return;
+  }
+  try {
+    const r = await api("POST", "/api/pc-builds/check", buildBody());
+    box.replaceChildren(
+        el("h2", { style: "margin-top:8px" }, "Build check: ", pcVerdictBadge(r.verdict)),
+        r.missing.length ? el("p", { class: "muted" }, "A complete build still needs: " + r.missing.join(", ") + ".") : el("p", { class: "muted" }, "Nothing missing."),
+        r.checks.length ? table([
+          { label: "Check", key: "check" },
+          { label: "Result", render: c => checkBadge(c.status) },
+          { label: "Details", key: "message" },
+        ], r.checks) : el("div", { class: "empty" }, "No checks yet: add parts that go together, e.g. a CPU and a motherboard."));
+  } catch (e) { showError(box, e.message); }
+}
+
+$("pb-search").addEventListener("submit", ev => { ev.preventDefault(); searchParts(0); });
+$("pb-type").addEventListener("change", () => searchParts(0));
+$("pb-all").addEventListener("change", () => searchParts(0));
+$("pb-clear").addEventListener("click", () => { SLOTS.forEach(s => build[s.type] = []); buildChanged(); });
+$("pb-demo").addEventListener("click", async () => {
+  try {
+    const parts = await Promise.all(Object.entries(DEMO_BUILD).flatMap(([type, ids]) =>
+        ids.map(id => api("GET", "/api/pc-parts/" + id, undefined, { quiet: true }))));
+    SLOTS.forEach(s => build[s.type] = parts.filter(p => p.partType === s.type));
+    buildChanged();
+  } catch (e) { alertBuild("Couldn't load the demo build: " + e.message); }
+});
+renderSlots();
 
 // ---------------------------------------------------------------- accounts
 const account = { me: null, computers: [], apps: [] };

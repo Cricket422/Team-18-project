@@ -85,7 +85,7 @@ The first time takes a few minutes: it downloads Java and the libraries, builds 
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, and check the whole build; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -276,7 +276,7 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 |---|---|
 | `/api/admin/**` | Admins only (`role = 'admin'` in `app.user_account`) |
 | `/api/me/**` | Anyone logged in |
-| Everything else (catalogue, recommendations, parts, `/api/auth/**`, Swagger, test page) | Anyone |
+| Everything else (catalogue, recommendations, parts, PC builder, `/api/auth/**`, Swagger, test page) | Anyone |
 
 - **Logins use a session.** After logging in, the browser holds only a random session ID in the `JSESSIONID` cookie. It's `HttpOnly` (page scripts can't read it) and `SameSite=Lax` (not sent on requests other websites start). Set `SESSION_COOKIE_SECURE=true` once the site uses HTTPS.
 - **Passwords are hashed with BCrypt** (salted and deliberately slow), so the database never holds a password.

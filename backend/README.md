@@ -85,7 +85,7 @@ The first time takes a few minutes: it downloads Java and the libraries, builds 
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and how to upgrade it for an app (**Use this** swaps the part in), and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -323,6 +323,30 @@ Each app gets the same verdicts as the CPU & GPU check (`Meets recommended`, `Me
 - AVX2, clock speed and DirectX, OpenGL or Vulkan level are listed under `notChecked`, not guessed.
 - Errors: no CPU, `macOS`, or a bad part ID is a **400** naming the field; unknown app names are a **400** listing them in `unknownApps`.
 
+### `POST /api/pc-builds/upgrades`: what to upgrade for one app
+
+The same body as the build check (a `cpu` is required), plus `app` (an exact name), `target` (`minimum`, the default, or `recommended`), `os` (`Windows`, the default, or `Linux`) and `limit` (suggestions per part, 1–10, default 3). For a saved build, use `GET /api/me/builds/{id}/upgrades?app=…&target=…` (logged in).
+
+It answers for the four parts apps have requirements for, in the order CPU, graphics, RAM, storage: whether each one reaches the target and, if not, the **least powerful upgrades that are enough** (the same rule as the computer upgrade suggestions). Every suggestion must also **fit the rest of the build**:
+
+- **CPU:** fast enough, with enough cores, and takes your motherboard and cooler. If nothing fast enough fits your board, `note` says so and why (for example, "The CPU is LGA 1700 but the motherboard is AM4").
+- **Graphics card:** fast enough with enough video memory, fits your case, and your power supply has the wattage and plugs for it. With no card, the action is `add`. There's one card per graphics chip, so the list isn't three versions of the same card.
+- **RAM:** adding another of the kit you have comes first, when the board has the slots, because you keep what you've got. Then replacement kits of the board's type, the smallest first.
+- **Storage:** an extra drive, keeping yours, with an SSD first and the smallest that's enough.
+
+```json
+{ "appName": "Microsoft Flight Simulator 2024", "os": "Windows", "target": "recommended", "verdictNow": "Below minimum",
+  "message": "To meet Microsoft Flight Simulator 2024's recommended spec, upgrade the graphics card.",
+  "parts": [ { "slot": "cpu", "verdictNow": "Meets recommended", "needs": "CPU Mark 17416+", "upgradeNeeded": false, "options": [], "note": null },
+             { "slot": "gpu", "verdictNow": "Below minimum", "needs": "G3D Mark 16026+, 8 GB+ of video memory", "upgradeNeeded": true,
+               "options": [ { "action": "add", "part": { "name": "Asus STRIX GAMING Advanced GeForce RTX 2070 8GB GDDR6 Black", "…": "…" },
+                              "why": "G3D Mark 16052 (needs 16026), 8 GB; fits your case and power supply",
+                              "appVerdictAfter": "Meets recommended", "notes": [] } ], "note": null },
+             "… ram, storage …" ] }
+```
+
+`appVerdictAfter` is the app's verdict with just that one change, so it can still be short if another part needs upgrading too. `notes` lists any warnings the change brings, such as "update the BIOS first" or a power supply with little headroom; a change that would cause a problem is never suggested. Errors: no CPU, no `app`, a bad `target`, `os` or `limit`, or a bad part ID is a **400**; an unknown app is a **400** with `unknownApps`. If the app isn't on that OS (or runs in a browser), `parts` is empty and `message` says so.
+
 ## Security and logins
 
 Spring Security sits in front of every request (`config/SecurityConfig`):
@@ -406,6 +430,7 @@ Builds saved from the PC builder or a suggested build. Logged in, with the CSRF 
 | `PUT /api/me/builds/{id}` | Same body as POST: replaces the name and every part, and records what changed in the history. Sending the build unchanged records nothing. |
 | `DELETE /api/me/builds/{id}` | **204**. |
 | `GET /api/me/builds/{id}/history` | What changed and when (see below). |
+| `GET /api/me/builds/{id}/upgrades?app=…&target=minimum` | What to upgrade to run one app, as `POST /api/pc-builds/upgrades`. |
 | `GET /api/me/builds/{id}/software?os=Windows` | What the build can run, as `POST /api/pc-builds/software`: your saved apps, or every app if you haven't saved any. **400** if the build has no CPU. |
 
 Each build comes back as `{"buildId", "name", "check", "retiredParts", "createdAt", "updatedAt"}`. `check` is the build check (`verdict`, `checks`, `missing` and the `parts` themselves), **worked out fresh on every read**, so saved builds get any improvements to the rules or data. Only the part IDs are stored (`app.saved_build` and `app.saved_build_part`). `retiredParts` names parts a newer data release dropped. They still work in the build, because the parts reload never deletes a part, only retires it, but they're no longer sold new.
@@ -640,7 +665,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
-- **`SavedBuildEndpointsTest`** and **`SavedBuildDaoContractTest`** (run by `InMemorySavedBuildDaoTest` and `SqlSavedBuildDaoTest`) cover saved PC builds: saving, listing, replacing and deleting, the limits, users only reaching their own builds, checking a build against your saved apps, and the history. **`BuildEditsTest`** covers working out what changed between two versions of a build.
+- **`SavedBuildEndpointsTest`** and **`SavedBuildDaoContractTest`** (run by `InMemorySavedBuildDaoTest` and `SqlSavedBuildDaoTest`) cover saved PC builds: saving, listing, replacing and deleting, the limits, users only reaching their own builds, checking a build against your saved apps, and the history. **`BuildEditsTest`** covers working out what changed between two versions of a build. **`PcBuildUpgradeEndpointsTest`** covers build upgrades: the least powerful parts that are enough, cards the power supply can't run, RAM of the board's type, adding to the RAM you have, CPUs that don't fit the board, and bad input.
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.

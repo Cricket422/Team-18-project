@@ -7,6 +7,7 @@ import com.groupproject.hardwareapi.dto.BuildCheckResult;
 import com.groupproject.hardwareapi.dto.BuildRequest;
 import com.groupproject.hardwareapi.dto.BuildSoftwareCheck;
 import com.groupproject.hardwareapi.dto.BuildSoftwareRequest;
+import com.groupproject.hardwareapi.dto.BuildUpgradeAdvice;
 import com.groupproject.hardwareapi.dto.PcPart;
 import com.groupproject.hardwareapi.dto.SaveBuildRequest;
 import com.groupproject.hardwareapi.dto.SavedApp;
@@ -33,14 +34,17 @@ public class SavedBuildServiceImpl implements SavedBuildService {
     private final BuildSoftwareService softwareService;
     private final SavedItemsService savedItems;
     private final PcPartDao pcParts;
+    private final BuildUpgradeService upgradeService;
 
     /** What to call each slot in a history line. */
     static final Map<String, String> SLOT_NAMES = Map.of("cpu", "CPU", "motherboard", "Motherboard", "ram", "RAM",
             "gpu", "Graphics card", "psu", "Power supply", "case", "Case", "cooler", "CPU cooler", "storage", "Storage");
 
     public SavedBuildServiceImpl(SavedBuildDao builds, BuildService buildService, BuildSoftwareService softwareService,
-                                 SavedItemsService savedItems, PcPartDao pcParts) {
+                                 SavedItemsService savedItems, PcPartDao pcParts,
+                                 BuildUpgradeService upgradeService) {
         this.pcParts = pcParts;
+        this.upgradeService = upgradeService;
         this.builds = builds;
         this.buildService = buildService;
         this.softwareService = softwareService;
@@ -93,6 +97,11 @@ public class SavedBuildServiceImpl implements SavedBuildService {
         if (!builds.removeBuild(userId, buildId)) {
             throw notFound(buildId);
         }
+    }
+
+    @Override
+    public BuildUpgradeAdvice upgrades(long userId, long buildId, String app, String os, String target, int limit) {
+        return upgradeService.advise(request(own(userId, buildId)), app, os, target, limit);
     }
 
     @Override

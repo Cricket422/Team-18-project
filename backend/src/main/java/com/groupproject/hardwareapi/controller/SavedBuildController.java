@@ -2,6 +2,7 @@ package com.groupproject.hardwareapi.controller;
 
 import com.groupproject.hardwareapi.dto.BuildChange;
 import com.groupproject.hardwareapi.dto.BuildSoftwareCheck;
+import com.groupproject.hardwareapi.dto.BuildUpgradeAdvice;
 import com.groupproject.hardwareapi.dto.SaveBuildRequest;
 import com.groupproject.hardwareapi.dto.SavedBuild;
 import com.groupproject.hardwareapi.security.AccountPrincipal;
@@ -10,6 +11,9 @@ import com.groupproject.hardwareapi.service.SavedBuildService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -98,6 +102,25 @@ public class SavedBuildController {
     public void remove(@AuthenticationPrincipal AccountPrincipal me, @PathVariable("id") long id,
                        HttpServletRequest req, HttpServletResponse res) {
         builds.remove(userId(me, req, res), id);
+    }
+
+    /**
+     * What to upgrade in this build to run one app, as POST /api/pc-builds/upgrades.
+     * Example: GET /api/me/builds/3/upgrades?app=Cyberpunk%202077&amp;target=recommended
+     */
+    @GetMapping("/{id}/upgrades")
+    public BuildUpgradeAdvice upgrades(@AuthenticationPrincipal AccountPrincipal me, @PathVariable("id") long id,
+                                       @RequestParam(name = "app") @NotBlank(message = "app must not be blank") String app,
+                                       @RequestParam(name = "target", defaultValue = "minimum")
+                                       @Pattern(regexp = "minimum|recommended", message = "target must be minimum or recommended")
+                                       String target,
+                                       @RequestParam(name = "os", defaultValue = "Windows")
+                                       @Pattern(regexp = "Windows|Linux", message = "os must be Windows or Linux") String os,
+                                       @RequestParam(name = "limit", defaultValue = "3")
+                                       @Min(value = 1, message = "limit must be at least 1")
+                                       @Max(value = 10, message = "limit must be at most 10") int limit,
+                                       HttpServletRequest req, HttpServletResponse res) {
+        return builds.upgrades(userId(me, req, res), id, app, os, target, limit);
     }
 
     /**

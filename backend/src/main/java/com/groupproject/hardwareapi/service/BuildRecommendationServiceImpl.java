@@ -411,7 +411,8 @@ public class BuildRecommendationServiceImpl implements BuildRecommendationServic
                 && part(a.storage().verdict(), a.storage().recGb() == null, recommended);
     }
 
-    private static boolean part(String verdict, boolean noRecommendedLevel, boolean recommended) {
+    /** One part of an app check reaches the target ("minimum" or "recommended"); see {@link #reachesTarget}. */
+    static boolean part(String verdict, boolean noRecommendedLevel, boolean recommended) {
         return switch (verdict) {
             case PartChecks.MEETS_RECOMMENDED, PartChecks.NO_REQUIREMENT -> true;
             case PartChecks.MEETS_MINIMUM -> !recommended || noRecommendedLevel;

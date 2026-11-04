@@ -2,6 +2,7 @@ package com.groupproject.hardwareapi.service;
 
 import com.groupproject.hardwareapi.dto.BuildChange;
 import com.groupproject.hardwareapi.dto.BuildSoftwareCheck;
+import com.groupproject.hardwareapi.dto.BuildUpgradeAdvice;
 import com.groupproject.hardwareapi.dto.SaveBuildRequest;
 import com.groupproject.hardwareapi.dto.SavedBuild;
 
@@ -29,6 +30,9 @@ public interface SavedBuildService {
 
     /** What changed in the build and when, newest first: created, renamed, and parts added, removed or replaced. */
     List<BuildChange> history(long userId, long buildId);
+
+    /** What to upgrade in the build to run {@code app}, as POST /api/pc-builds/upgrades. */
+    BuildUpgradeAdvice upgrades(long userId, long buildId, String app, String os, String target, int limit);
 
     /** What the build can run: the user's saved apps, or every app if they haven't saved any. Needs a CPU. */
     BuildSoftwareCheck software(long userId, long buildId, String os);

@@ -62,10 +62,15 @@ public class BuildSoftwareServiceImpl implements BuildSoftwareService {
                 .orElseThrow(() -> new IllegalStateException("PC part linked to unknown component " + componentId));
     }
 
-    /** The card if there is one; otherwise the CPU's built-in graphics, benchmarked when the catalogue has them. */
     private Graphics graphics(PcPart.Cpu cpuPart, ComponentSummary cpu, PcPart.Gpu gpu) {
+        return graphics(componentDao, cpuPart, cpu, gpu == null ? null : benchmark(gpu.componentId()), gpu);
+    }
+
+    /** The card if there is one; otherwise the CPU's built-in graphics, benchmarked when the catalogue has them. */
+    static Graphics graphics(ComponentDao componentDao, PcPart.Cpu cpuPart, ComponentSummary cpu,
+                             ComponentSummary gpuBenchmark, PcPart.Gpu gpu) {
         if (gpu != null) {
-            return new Graphics(GraphicsKind.CARD, benchmark(gpu.componentId()), gpu.name());
+            return new Graphics(GraphicsKind.CARD, gpuBenchmark, gpu.name());
         }
         if (cpuPart.integratedGraphics() == null) {
             return new Graphics(GraphicsKind.NONE, null, null);

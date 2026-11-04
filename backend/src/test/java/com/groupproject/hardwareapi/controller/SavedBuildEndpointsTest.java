@@ -207,4 +207,20 @@ class SavedBuildEndpointsTest {
         MockHttpSession priya = newUser();
         send(priya, get("/api/me/builds/" + id + "/history"), null).andExpect(status().isNotFound());
     }
+
+    @Test
+    void upgrades_forASavedBuild() throws Exception {
+        MockHttpSession s = newUser();
+        long id = save(s, GOOD_BUILD.replace("\"gpu\": \"" + GPU + "\", ", ""));
+        send(s, get("/api/me/builds/" + id + "/upgrades").param("app", "Microsoft Flight Simulator 2024")
+                        .param("target", "recommended"), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts[1].slot").value("gpu"))
+                .andExpect(jsonPath("$.parts[1].upgradeNeeded").value(true))
+                .andExpect(jsonPath("$.parts[1].options[0].action").value("add"));
+        send(s, get("/api/me/builds/" + id + "/upgrades").param("app", "Blender").param("target", "best"), null)
+                .andExpect(status().isBadRequest());
+        send(newUser(), get("/api/me/builds/" + id + "/upgrades").param("app", "Blender"), null)
+                .andExpect(status().isNotFound());
+    }
 }

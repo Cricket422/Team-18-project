@@ -1426,6 +1426,41 @@ async function showBuildCheck() {
   } catch (e) { showError(box, e.message); }
 }
 
+// POST /api/pc-builds/upgrades: what to upgrade in the build for one app; "Use this" puts the part in the build
+async function showUpgrades(appName, os, box) {
+  const target = el("select", { "aria-label": "Aim for" },
+      el("option", { value: "minimum" }, "to just run it (minimum)"), el("option", { value: "recommended" }, "to run it well (recommended)"));
+  const out = el("div", {}, el("div", { class: "empty" }, "Working out upgrades…"));
+  box.replaceChildren(el("h3", {}, "Upgrades for " + appName), el("div", { class: "row", style: "margin-top:0" }, el("label", {}, "Aim ", target)), out);
+  async function load() {
+    try {
+      const r = await api("POST", "/api/pc-builds/upgrades", { ...buildBody(), app: appName, os, target: target.value });
+      const label = { cpu: "CPU", gpu: "Graphics card", ram: "RAM", storage: "Storage" };
+      out.replaceChildren(el("p", {}, el("b", {}, r.message), " ", verdictBadge(r.verdictNow)),
+          ...r.parts.filter(p => p.upgradeNeeded).map(p => el("div", { class: "partcard" },
+              el("h3", {}, label[p.slot] + " · ", verdictBadge(p.verdictNow), p.needs ? " needs " + p.needs : ""),
+              p.note ? el("p", { class: "muted", style: "font-size:13px" }, p.note) : null,
+              p.options.length ? table([
+                { label: "", render: o => o.action === "add" ? "Add" : "Replace with" },
+                { label: "Part", render: o => el("div", {}, o.part.name, specLine(o.part)) },
+                { label: "Why", render: o => el("span", { style: "font-size:13px" }, o.why
+                      + (o.notes.length ? " Note: " + o.notes.map(n => n.message).join(" ") : "")) },
+                { label: "App then", render: o => verdictBadge(o.appVerdictAfter) },
+                { label: "", render: o => el("button", { type: "button", class: "secondary", onclick: () => useUpgrade(o) }, "Use this") },
+              ], p.options) : null)));
+    } catch (e) { showError(out, e.message); }
+  }
+  target.addEventListener("change", load);
+  load();
+}
+
+function useUpgrade(option) {
+  const slot = SLOTS.find(s => s.type === option.part.partType);
+  if (option.action === "add" && slot.max) build[slot.type] = [...build[slot.type], option.part].slice(0, slot.max);
+  else build[slot.type] = [option.part];
+  buildChanged();
+}
+
 // POST /api/pc-builds/software: what the build can run, app by app (needs a CPU)
 let buildOs = "Windows";
 function softwareSection() {
@@ -1433,6 +1468,7 @@ function softwareSection() {
   const os = el("select", { "aria-label": "Operating system" }, ...["Windows", "Linux"].map(o => el("option", { value: o }, o)));
   os.value = buildOs;
   const out = el("div");
+  const upgradeBox = el("div");
   const go = el("button", { type: "button", class: "secondary" }, "Show what it can run");
   async function load() {
     buildOs = os.value;
@@ -1459,7 +1495,9 @@ function softwareSection() {
             { label: "Storage", render: a => part(a.storage.verdict, amount(a.storage)) },
             { label: "Why", render: a => el("span", { style: "font-size:13px" }, [...a.reasons, ...a.caveats].join("; ")
                   + (a.notChecked.length ? " Not checked: " + a.notChecked.join(", ") + "." : "")) },
-          ], r.apps));
+            { label: "", render: a => /^(Not available|Runs in browser)/.test(a.verdict) ? "" :
+                  el("button", { type: "button", class: "link", onclick: () => showUpgrades(a.appName, os.value, upgradeBox) }, "How to upgrade") },
+          ], r.apps), upgradeBox);
     } catch (e) { showError(out, e.message); }
   }
   go.addEventListener("click", load);

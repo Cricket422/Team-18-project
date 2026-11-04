@@ -85,7 +85,7 @@ The first time takes a few minutes: it downloads Java and the libraries, builds 
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, and check the whole build; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build and see what software it can run; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -267,6 +267,33 @@ The response has a `verdict` (`works`, `check the notes` or `won't work`), every
 | `cant_check` | The data doesn't say. This is never treated as `ok` |
 
 The checks are the CPU socket and chipset; RAM type, slots and maximum; board, graphics card, cooler and power supply size against the case; cooler socket; power supply wattage (CPU + graphics card + 100 W, with 30% headroom) and connectors; SATA ports; and whether there's any graphics output. The rules are in `service/BuildChecks` and match `pipeline_source/parts/build_checks.py`. Both are tested against the same builds in `src/test/resources/pc-builder/known_builds.json`. At most 4 RAM kits and 12 drives; an unknown or wrong-type ID is a **400** as above.
+
+### `POST /api/pc-builds/software`: what can this build run?
+
+The same body as the build check (a `cpu` is required), plus `os` (`Windows`, the default, or `Linux`, since a self-built PC can't run macOS) and optionally `apps` (exact names from `GET /api/applications`, at most 30; leave it out for every app).
+
+Each app gets the same verdicts as the CPU & GPU check (`Meets recommended`, `Meets minimum`, `Below minimum`, `Can't tell`, `No specific requirement`, `Runs in browser`, `Not available on this OS`), for each of four parts and overall:
+
+- **CPU and graphics** use the same rules as `GET /api/components/{id}/software`, through each part's benchmark.
+- **RAM** is all the kits added up, and **storage** is all the drives added up, against the app's minimum and recommended amounts.
+- **The app's verdict is the worst of the four.** A fast CPU with too little RAM is `Below minimum`, and `reasons` says `RAM: 16 GB in the build, needs 32 GB`. Each reason starts with the part it's about.
+
+```json
+{ "os": "Windows", "buildVerdict": "works", "graphics": "ASUS Dual GeForce RTX 4070 12GB GDDR6X",
+  "summary": { "Meets recommended": 3, "Meets minimum": 4, "No specific requirement": 1 },
+  "notes": ["Storage is checked one app at a time. Installed together, these apps need at least 74 GB, …"],
+  "apps": [ { "appName": "Microsoft Flight Simulator 2024", "category": "Gaming", "verdict": "Meets recommended",
+              "cpu": { "verdict": "Meets recommended", "…": "…" }, "gpu": { "verdict": "Meets recommended", "…": "…" },
+              "ram": { "verdict": "Meets recommended", "haveGb": 32, "minGb": 16.0, "recGb": 32.0 },
+              "storage": { "verdict": "Meets recommended", "haveGb": 4000, "minGb": 50.0, "recGb": 50.0 },
+              "reasons": [], "caveats": [], "notChecked": [] } ] }
+```
+
+- **No graphics card:** the CPU's built-in graphics are used when the catalogue has a benchmark for them (most Intel ones, such as UHD Graphics 630). Otherwise (for example, the "Radeon Graphics" in Ryzen 7000 and 9000 CPUs) apps that need graphics are `Can't tell`. A CPU with no built-in graphics makes every app `Below minimum`, because the PC can't show a picture. `graphics` and `notes` say which of these happened.
+- **No RAM or drive yet:** those parts are `Can't tell` for apps that state an amount.
+- **`buildVerdict`** is the build check's verdict, so a page can warn when the parts don't fit together.
+- AVX2, clock speed and DirectX, OpenGL or Vulkan level are listed under `notChecked`, not guessed.
+- Errors: no CPU, `macOS`, or a bad part ID is a **400** naming the field; unknown app names are a **400** listing them in `unknownApps`.
 
 ## Security and logins
 
@@ -553,7 +580,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
-- **`PcBuilderEndpointsTest`**, **`PcPartDaoContractTest`** (run by `InMemoryPcPartDaoTest` and `SqlPcPartDaoTest`), **`BuildChecksTest`** and **`KnownBuildsTest`** cover the PC builder: searching and checking against picked parts, every compatibility rule, and the shared example builds.
+- **`PcBuilderEndpointsTest`**, **`PcPartDaoContractTest`** (run by `InMemoryPcPartDaoTest` and `SqlPcPartDaoTest`), **`BuildChecksTest`** and **`KnownBuildsTest`** cover the PC builder: searching and checking against picked parts, every compatibility rule, and the shared example builds. **`BuildSoftwareChecksTest`** covers what a build can run: the worst-part rule, RAM and storage totals, and builds without a graphics card.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
 To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating. The PC parts sample (`sample-pc-parts.json`) comes from `python3 tools/make_sample_parts.py`, after the parts pipeline has run.

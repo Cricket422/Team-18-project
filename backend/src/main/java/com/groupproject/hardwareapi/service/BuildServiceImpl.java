@@ -102,6 +102,11 @@ public class BuildServiceImpl implements BuildService {
         return part == null ? List.of() : List.of(part);
     }
 
+    @Override
+    public BuildChecks.Parts lookUp(BuildRequest build) {
+        return resolve(build);
+    }
+
     /** Looks up every ID in the build; throws InvalidFieldException for one that's unknown or the wrong type. */
     private BuildChecks.Parts resolve(BuildRequest build) {
         List<String> ids = new ArrayList<>();

@@ -54,6 +54,8 @@ class SecurityRulesTest {
                 .andExpect(status().isOk());
         mvc.perform(post("/api/pc-builds/check").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isOk());
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());   // past security: no CPU, so a 400 rather than a 403
     }
 
     // ------------------------------------------------------------ logged in / admin

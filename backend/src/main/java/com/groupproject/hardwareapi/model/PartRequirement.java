@@ -3,7 +3,7 @@ package com.groupproject.hardwareapi.model;
 import java.math.BigDecimal;
 
 /**
- * What one app needs from a CPU and a GPU on one operating system (app_requirement + part_requirement).
+ * What one app needs from a CPU, a GPU, RAM and storage on one operating system (app_requirement + part_requirement).
  * Internal: used by the part checks and upgrade suggestions, never returned as-is. Null = not stated.
  */
 public record PartRequirement(
@@ -34,5 +34,9 @@ public record PartRequirement(
         BigDecimal minOpengl,
         Boolean requiresVulkan13,
         Boolean requiresMetal,
-        Boolean requiresCertifiedGpu) {
+        Boolean requiresCertifiedGpu,
+        BigDecimal minRamGb,
+        BigDecimal recRamGb,
+        BigDecimal minStorageGb,
+        BigDecimal recStorageGb) {
 }

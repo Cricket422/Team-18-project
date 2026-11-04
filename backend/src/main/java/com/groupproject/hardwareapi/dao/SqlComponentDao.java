@@ -56,7 +56,8 @@ public class SqlComponentDao implements ComponentDao {
                    p.requires_apple_silicon, p.rec_requires_apple_silicon,
                    p.min_gpu_score, p.rec_gpu_score, r.min_vram_gb, r.rec_vram_gb,
                    p.min_vram_shared_ok, p.rec_vram_shared_ok, p.min_directx, p.min_opengl,
-                   p.requires_vulkan_1_3, p.requires_metal, p.requires_certified_gpu
+                   p.requires_vulkan_1_3, p.requires_metal, p.requires_certified_gpu,
+                   r.min_ram_gb, r.rec_ram_gb, r.min_storage_gb, r.rec_storage_gb
             FROM catalogue.app_requirement r
             JOIN catalogue.application a ON a.app_id = r.app_id AND a.is_active
             LEFT JOIN catalogue.part_requirement p ON p.app_id = r.app_id AND p.os = r.os
@@ -99,7 +100,9 @@ public class SqlComponentDao implements ComponentDao {
             rs.getBigDecimal("min_vram_gb"), rs.getBigDecimal("rec_vram_gb"),
             bool(rs, "min_vram_shared_ok"), bool(rs, "rec_vram_shared_ok"),
             rs.getBigDecimal("min_directx"), rs.getBigDecimal("min_opengl"),
-            bool(rs, "requires_vulkan_1_3"), bool(rs, "requires_metal"), bool(rs, "requires_certified_gpu"));
+            bool(rs, "requires_vulkan_1_3"), bool(rs, "requires_metal"), bool(rs, "requires_certified_gpu"),
+            rs.getBigDecimal("min_ram_gb"), rs.getBigDecimal("rec_ram_gb"),
+            rs.getBigDecimal("min_storage_gb"), rs.getBigDecimal("rec_storage_gb"));
 
     private static final RowMapper<ComputerParts> COMPUTER = (rs, i) -> new ComputerParts(
             rs.getString("computer_id"), rs.getString("brand"), rs.getString("model"), rs.getString("form_factor"),

@@ -37,7 +37,8 @@ class PartChecksTest {
         PartRequirement build() {
             return new PartRequirement("Test App", "Test", "Windows", availability, minCpu, recCpu, minGpu, recGpu,
                     minCpuScore, recCpuScore, minCores, minGhz, avx2, sse42, virt, apple, recApple, minGpuScore,
-                    recGpuScore, minVram, recVram, minShared, recShared, directx, opengl, vulkan, metal, certified);
+                    recGpuScore, minVram, recVram, minShared, recShared, directx, opengl, vulkan, metal, certified,
+                    null, null, null, null);
         }
     }
 

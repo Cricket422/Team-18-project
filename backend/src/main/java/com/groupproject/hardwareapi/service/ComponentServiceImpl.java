@@ -6,15 +6,12 @@ import com.groupproject.hardwareapi.dto.AppPartCheck;
 import com.groupproject.hardwareapi.dto.ComponentCheck;
 import com.groupproject.hardwareapi.dto.ComponentSummary;
 import com.groupproject.hardwareapi.exception.NotFoundException;
-import com.groupproject.hardwareapi.exception.UnknownApplicationsException;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Service
 public class ComponentServiceImpl implements ComponentService {
@@ -50,32 +47,14 @@ public class ComponentServiceImpl implements ComponentService {
     @Override
     public ComponentCheck checkSoftware(String componentId, String os, List<String> appNames) {
         ComponentSummary part = get(componentId);
-        List<String> apps = cleanAppNames(appNames);
+        List<String> apps = AppNames.clean(catalogueDao, appNames);
         List<AppPartCheck> results = componentDao.findPartRequirements(os, apps).stream()
                 .map(r -> PartChecks.check(part, r))
                 .toList();
         return new ComponentCheck(part, os, summarise(results), results);
     }
 
-    /** Trims and de-duplicates names, and rejects any that aren't in the catalogue (same rule as recommendations). */
-    private List<String> cleanAppNames(List<String> appNames) {
-        if (appNames == null || appNames.isEmpty()) {
-            return List.of();
-        }
-        Set<String> distinct = new LinkedHashSet<>();
-        for (String name : appNames) {
-            if (name != null && !name.isBlank()) distinct.add(name.trim());
-        }
-        List<String> names = List.copyOf(distinct);
-        Set<String> known = catalogueDao.findActiveAppNames(names);
-        List<String> unknown = names.stream().filter(n -> !known.contains(n)).toList();
-        if (!unknown.isEmpty()) {
-            throw new UnknownApplicationsException(unknown);
-        }
-        return names;
-    }
-
-    private static Map<String, Integer> summarise(List<AppPartCheck> results) {
+    static Map<String, Integer> summarise(List<AppPartCheck> results) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String verdict : PartChecks.VERDICT_ORDER) {
             int n = (int) results.stream().filter(r -> r.verdict().equals(verdict)).count();

@@ -14,6 +14,9 @@ public interface BuildService {
      */
     BuildCheckResult check(BuildRequest build);
 
+    /** Looks up every part in the build, with the same errors as {@link #check}. */
+    BuildChecks.Parts lookUp(BuildRequest build);
+
     /** One part, including retired ones. Throws NotFoundException (404) if there is no such part. */
     PcPart get(String partId);
 

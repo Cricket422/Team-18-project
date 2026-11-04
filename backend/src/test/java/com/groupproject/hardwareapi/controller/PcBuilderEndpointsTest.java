@@ -253,4 +253,97 @@ class PcBuilderEndpointsTest {
         mvc.perform(get("/api/pc-builds/check"))
                 .andExpect(status().isMethodNotAllowed());
     }
+
+    // ------------------------------------------------------------ POST /api/pc-builds/software
+
+    static final String I7_8700 = "31fc5960-2957-41b4-b592-3565bc9b5aea";   // built-in Intel UHD Graphics 630
+    static final String I5_12400F = "19fbd8f2-a226-4b83-9e5d-683db638d337"; // no built-in graphics
+    static final String RAM_16GB = "007f6ea0-d1db-4c2d-824f-a44c766f8bfe";
+    static final String SSD_1TB = "003af514-dcb8-4480-982f-32066af96ef6";
+    static final String FLIGHT_SIM = "Microsoft Flight Simulator 2024";
+
+    @Test
+    void software_aGoodBuild_withNoLoginOrCsrfToken() throws Exception {
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content(GOOD_BUILD))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.os").value("Windows"))
+                .andExpect(jsonPath("$.buildVerdict").value("works"))
+                .andExpect(jsonPath("$.graphics").value("ASUS Dual GeForce RTX 4070 12GB GDDR6X"))
+                .andExpect(jsonPath("$.apps", hasSize(8)))
+                .andExpect(jsonPath("$.summary['Meets recommended']").value(3))
+                .andExpect(jsonPath("$.summary['Meets minimum']").value(4))
+                .andExpect(jsonPath("$.notes[0]").value(org.hamcrest.Matchers.startsWith("Storage is checked one app at a time")));
+    }
+
+    @Test
+    void software_eachAppShowsEveryPart() throws Exception {
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON)
+                        .content(GOOD_BUILD.replace("}", ", \"apps\": [\"" + FLIGHT_SIM + "\"]}")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.apps", hasSize(1)))
+                .andExpect(jsonPath("$.apps[0].appName").value(FLIGHT_SIM))
+                .andExpect(jsonPath("$.apps[0].verdict").value("Meets recommended"))
+                .andExpect(jsonPath("$.apps[0].cpu.verdict").value("Meets recommended"))
+                .andExpect(jsonPath("$.apps[0].gpu.verdict").value("Meets recommended"))
+                .andExpect(jsonPath("$.apps[0].ram.haveGb").value(32))
+                .andExpect(jsonPath("$.apps[0].ram.minGb").value(16))
+                .andExpect(jsonPath("$.apps[0].storage.haveGb").value(4000))
+                .andExpect(jsonPath("$.notes", empty()));
+    }
+
+    @Test
+    void software_withoutACard_usesBenchmarkedBuiltInGraphics() throws Exception {
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"cpu": "%s", "ram": ["%s"], "storage": ["%s"], "apps": ["%s", "Microsoft Word"]}
+                        """.formatted(I7_8700, RAM_16GB, SSD_1TB, FLIGHT_SIM)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.graphics").value("Intel UHD Graphics 630 (built into the CPU)"))
+                .andExpect(jsonPath("$.apps[0].appName").value(FLIGHT_SIM))
+                .andExpect(jsonPath("$.apps[0].verdict").value("Below minimum"))
+                .andExpect(jsonPath("$.apps[0].reasons", hasItem(org.hamcrest.Matchers.startsWith("Graphics: G3D Mark 1224"))))
+                .andExpect(jsonPath("$.apps[1].verdict").value("Meets minimum"));
+    }
+
+    @Test
+    void software_noGraphicsAtAll_andLinux() throws Exception {
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"cpu": "%s", "os": "Linux", "apps": ["%s", "Steam"]}
+                        """.formatted(I5_12400F, FLIGHT_SIM)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.os").value("Linux"))
+                .andExpect(jsonPath("$.graphics").value(nullValue()))
+                .andExpect(jsonPath("$.notes[0]").value(org.hamcrest.Matchers.containsString("can't show a picture")))
+                .andExpect(jsonPath("$.apps[0].verdict").value("Not available on this OS"))
+                .andExpect(jsonPath("$.apps[1].verdict").value("Below minimum"));
+    }
+
+    @Test
+    void software_unscoredBuiltInGraphics_cantTell() throws Exception {
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"cpu": "%s", "ram": ["%s"], "storage": ["%s"], "apps": ["%s"]}
+                        """.formatted(CPU, RAM, HDD, FLIGHT_SIM)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.graphics").value("AMD Radeon Graphics"))
+                .andExpect(jsonPath("$.apps[0].verdict").value("Can't tell"));
+    }
+
+    @Test
+    void software_badInput_is400() throws Exception {
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"gpu\": \"" + GPU + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("cpu"));
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"cpu\": \"" + CPU + "\", \"os\": \"macOS\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("os"));
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"cpu\": \"" + CPU + "\", \"apps\": [\"Nope\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.unknownApps", contains("Nope")));
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"cpu\": \"" + GPU + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].message").value(org.hamcrest.Matchers.endsWith("is a gpu, not a cpu")));
+    }
 }

@@ -1363,8 +1363,51 @@ async function showBuildCheck() {
           { label: "Check", key: "check" },
           { label: "Result", render: c => checkBadge(c.status) },
           { label: "Details", key: "message" },
-        ], r.checks) : el("div", { class: "empty" }, "No checks yet: add parts that go together, e.g. a CPU and a motherboard."));
+        ], r.checks) : el("div", { class: "empty" }, "No checks yet: add parts that go together, e.g. a CPU and a motherboard."),
+        softwareSection());
   } catch (e) { showError(box, e.message); }
+}
+
+// POST /api/pc-builds/software: what the build can run, app by app (needs a CPU)
+let buildOs = "Windows";
+function softwareSection() {
+  if (!build.cpu.length) return el("p", { class: "muted" }, "Add a CPU to see what software this build can run.");
+  const os = el("select", { "aria-label": "Operating system" }, ...["Windows", "Linux"].map(o => el("option", { value: o }, o)));
+  os.value = buildOs;
+  const out = el("div");
+  const go = el("button", { type: "button", class: "secondary" }, "Show what it can run");
+  async function load() {
+    buildOs = os.value;
+    out.replaceChildren(el("div", { class: "empty" }, "Checking…"));
+    try {
+      const r = await api("POST", "/api/pc-builds/software", { ...buildBody(), os: os.value });
+      const amount = a => a.haveGb == null ? "none" : a.haveGb + " GB" + (a.minGb != null ? ` of ${a.minGb}+` : "");
+      // Short labels for the four parts, so the table fits; the full verdict is in the tooltip
+      const SHORT = { "Meets recommended": "recommended", "Meets minimum": "minimum", "Below minimum": "below",
+                      "Can't tell": "can't tell", "No specific requirement": "—", "Runs in browser": "browser",
+                      "Not available on this OS": "n/a" };
+      const part = (v, extra) => { const b = verdictBadge(v); b.textContent = SHORT[v] ?? v; b.title = v;
+                                   return el("div", {}, b, extra ? el("div", { class: "muted", style: "font-size:12px" }, extra) : null); };
+      out.replaceChildren(
+          el("div", { class: "chips-row" }, ...Object.entries(r.summary).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n))),
+          ...r.notes.map(n => el("p", { class: "muted", style: "font-size:13px" }, n)),
+          r.buildVerdict === "won't work" ? el("div", { class: "error" }, "The parts don't fit together yet, so fix the build check first.") : "",
+          table([
+            { label: "App", key: "appName" },
+            { label: "Verdict", render: a => verdictBadge(a.verdict) },
+            { label: "CPU", render: a => part(a.cpu.verdict) },
+            { label: "Graphics", render: a => part(a.gpu.verdict) },
+            { label: "RAM", render: a => part(a.ram.verdict, amount(a.ram)) },
+            { label: "Storage", render: a => part(a.storage.verdict, amount(a.storage)) },
+            { label: "Why", render: a => el("span", { style: "font-size:13px" }, [...a.reasons, ...a.caveats].join("; ")
+                  + (a.notChecked.length ? " Not checked: " + a.notChecked.join(", ") + "." : "")) },
+          ], r.apps));
+    } catch (e) { showError(out, e.message); }
+  }
+  go.addEventListener("click", load);
+  os.addEventListener("change", load);
+  return el("div", {}, el("h3", {}, "What can this build run?"),
+      el("div", { class: "row", style: "margin-top:0" }, el("label", {}, "Operating system ", os), go), out);
 }
 
 $("pb-search").addEventListener("submit", ev => { ev.preventDefault(); searchParts(0); });

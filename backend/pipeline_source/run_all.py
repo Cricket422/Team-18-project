@@ -16,9 +16,15 @@ STEPS = [
     ("computers/make_workbook.py", False),
     ("database/build_db.py", False),
     ("database/postgres/export_load_csvs.py", False),
+    ("parts/import_parts.py", False),             # PC parts: only if parts/fetch_buildcores.py has downloaded them
+    ("parts/export_load_csvs.py", False),
 ]
+PARTS_DATA = os.path.join(HERE, "parts", "buildcores", "open-db")
 
 for script, quiet in STEPS:
+    if script.startswith("parts/") and not os.path.isdir(PARTS_DATA):
+        print(f"== {script} skipped: run parts/fetch_buildcores.py first to include the PC parts", flush=True)
+        continue
     print(f"== {script}", flush=True)
     result = subprocess.run([sys.executable, os.path.join(HERE, *script.split("/"))], cwd=HERE,
                             stdout=subprocess.DEVNULL if quiet else None)

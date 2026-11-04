@@ -1,0 +1,1700 @@
+{
+ "_about": "Written by tools/make_sample_parts.py: don't edit by hand.",
+ "part": [
+  {
+   "part_id": "0f8f2a55-de64-490d-8f62-a11398b6f8f8",
+   "part_type": "cpu",
+   "name": "AMD Ryzen 5 3600X",
+   "brand": "AMD",
+   "maker_url": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3600x.html",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "04984638-674b-4384-8866-a7b20d55f8b4",
+   "part_type": "cpu",
+   "name": "AMD Ryzen 5 5600",
+   "brand": "AMD",
+   "maker_url": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html",
+   "verified_listings": 18
+  },
+  {
+   "part_id": "3796bb7f-b124-4628-9592-cb2b3bf47e08",
+   "part_type": "cpu",
+   "name": "AMD Ryzen 5 5600X",
+   "brand": "AMD",
+   "maker_url": "https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5600x.html",
+   "verified_listings": 17
+  },
+  {
+   "part_id": "4dcfffec-423b-4052-8aca-db6c0f84bb43",
+   "part_type": "cpu",
+   "name": "AMD Ryzen 7 7800X3D",
+   "brand": "AMD",
+   "maker_url": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "09086e21-4979-41ba-a451-3f8bb1c9cc55",
+   "part_type": "cpu",
+   "name": "AMD Ryzen 7 9700X",
+   "brand": "AMD",
+   "maker_url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "7cbf59b4-fe0b-4941-8d69-51bb87d8fe51",
+   "part_type": "cpu",
+   "name": "Intel Core Ultra 5 245K",
+   "brand": "Intel",
+   "maker_url": "https://www.intel.com/content/www/us/en/products/sku/241067/intel-core-ultra-5-processor-245k-24m-cache-up-to-5-20-ghz/specifications.html",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "19fbd8f2-a226-4b83-9e5d-683db638d337",
+   "part_type": "cpu",
+   "name": "Intel Core i5 12400F",
+   "brand": "Intel",
+   "maker_url": "https://www.intel.com/content/www/us/en/products/sku/134587/intel-core-i512400f-processor-18m-cache-up-to-4-40-ghz/specifications.html",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "0240f7db-68e5-4aac-9438-41d2f12ec15a",
+   "part_type": "cpu",
+   "name": "Intel Core i5 14400F",
+   "brand": "Intel",
+   "maker_url": "https://www.intel.com/content/www/us/en/products/sku/236777/intel-core-i5-processor-14400f-20m-cache-up-to-4-70-ghz/specifications.html",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "04ee90ac-3af8-453e-afcb-1e0172871e42",
+   "part_type": "cpu",
+   "name": "Intel Core i5 8400",
+   "brand": "Intel",
+   "maker_url": "https://www.intel.com/content/www/us/en/products/sku/126687/intel-core-i58400-processor-9m-cache-up-to-4-00-ghz/specifications.html",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "31fc5960-2957-41b4-b592-3565bc9b5aea",
+   "part_type": "cpu",
+   "name": "Intel Core i7 8700",
+   "brand": "Intel",
+   "maker_url": "https://www.intel.com/content/www/us/en/products/sku/126686/intel-core-i78700-processor-12m-cache-up-to-4-60-ghz/specifications.html",
+   "verified_listings": 16
+  },
+  {
+   "part_id": "045802be-240a-4bce-9e67-2722f885e671",
+   "part_type": "cpu",
+   "name": "Intel Core i9 13900K",
+   "brand": "Intel",
+   "maker_url": "https://www.intel.com/content/www/us/en/products/sku/230496/intel-core-i913900k-processor-36m-cache-up-to-5-80-ghz/specifications.html",
+   "verified_listings": 17
+  },
+  {
+   "part_id": "16b7ebc9-2c67-4333-9b1c-27463c5bb7b0",
+   "part_type": "motherboard",
+   "name": "ASROCK PHANTOM GAMING B760I LIGHTNING WIFI LGA1700 DDR5 MINI-ITX",
+   "brand": "ASRock",
+   "maker_url": "https://pg.asrock.com/mb/Intel/B760I%20Lightning%20WiFi/index.asp#Specification",
+   "verified_listings": 18
+  },
+  {
+   "part_id": "00a76de3-ab0b-4444-b418-c7201b8fd560",
+   "part_type": "motherboard",
+   "name": "ASROCK X870 Challenger WIFI",
+   "brand": "ASRock",
+   "maker_url": "https://www.asrock.com/MB/AMD/X870%20Challenger%20WiFi/index.asp#Specification",
+   "verified_listings": 18
+  },
+  {
+   "part_id": "e761f025-717c-4a7a-a008-2dd8217d4941",
+   "part_type": "motherboard",
+   "name": "ASROCK Z890 PHANTOM GAMING RIPTIDE WIFI LGA1851 DDR5 ATX",
+   "brand": "ASRock",
+   "maker_url": "https://pg.asrock.com/mb/intel/Z890%20Riptide%20WiFi/index.asp#Overview",
+   "verified_listings": 18
+  },
+  {
+   "part_id": "3fad93d5-8a93-4fe2-8c1b-d2c7d354b563",
+   "part_type": "motherboard",
+   "name": "ASRock B450 Pro4 ATX AM4 Motherboard",
+   "brand": "ASRock",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "578fa78a-0ece-4592-ac81-d9bfbf4ace8e",
+   "part_type": "motherboard",
+   "name": "ASRock B650 Pro RS WiFi DDR5 ATX",
+   "brand": "ASRock",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "015dcb05-332e-4cad-8696-9b169b99652c",
+   "part_type": "motherboard",
+   "name": "ASRock B850 Pro RS WiFi AM5 DDR5 ATX",
+   "brand": "ASRock",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "f0098a76-8239-48b3-acc2-6b57825d5dc4",
+   "part_type": "motherboard",
+   "name": "ASRock Z270 Killer SLI LGA1151 DDR4 ATX",
+   "brand": "ASRock",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "000deb7d-a2c6-4134-9d33-ffc0508cb277",
+   "part_type": "motherboard",
+   "name": "ASUS B760M-AYW WIFI D4 LGA1700 DDR4 Micro-ATX",
+   "brand": "ASUS",
+   "maker_url": "https://www.asus.com/ph/motherboards-components/motherboards/others/b760m-ayw-wifi-d4/techspec/",
+   "verified_listings": 15
+  },
+  {
+   "part_id": "007f47a7-f6d7-4be4-897b-a5c59055c20b",
+   "part_type": "motherboard",
+   "name": "Gigabyte B860M AORUS ELITE WIFI6E DDR5 Micro ATX",
+   "brand": "Gigabyte",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "00242b55-08dd-451a-98ec-07c5a5f7054e",
+   "part_type": "motherboard",
+   "name": "MSI B850 PRO B850M-VC WIFI6E AM5 DDR5 Micro ATX",
+   "brand": "MSI",
+   "maker_url": "https://www.msi.com/Motherboard/PRO-B850M-VC-WIFI6E",
+   "verified_listings": 0
+  },
+  {
+   "part_id": "011e1664-de3e-4923-9e24-1ba2dbb138e6",
+   "part_type": "motherboard",
+   "name": "MSI PRO B650M-P",
+   "brand": "MSI",
+   "maker_url": "https://www.msi.com/Motherboard/PRO-B650M-P/Specification",
+   "verified_listings": 20
+  },
+  {
+   "part_id": "ef29d4c6-3a70-42cc-9952-34d38eeed6ad",
+   "part_type": "ram",
+   "name": "ADATA XPG ARMAX DDR5-6000 32 (2x16GB) CL30 Black",
+   "brand": "ADATA",
+   "maker_url": "https://www.xpg.com/ne/xpg/dram-modules-armax-ddr5",
+   "verified_listings": 0
+  },
+  {
+   "part_id": "1d5c8f4e-5dac-436f-b58a-411a899edb0f",
+   "part_type": "ram",
+   "name": "ADATA XPG GAMMIX D10 Black / Silver DDR4-3200 CL16 32GB (2x16GB)",
+   "brand": "ADATA",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "001b8acb-1e90-4025-bc27-4d99540aee45",
+   "part_type": "ram",
+   "name": "Crucial CP2K64G56C46U5 128GB (2x64GB) DDR5-5600 CL46 Black",
+   "brand": "Crucial",
+   "maker_url": "https://www.crucial.com/memory/ddr5/cp2k48g56c46u5?srsltid=AfmBOorC6MGs_FX8PjL3w1KpvX8FhlZocKFjxiHr0U6mWo08W3wg7_cb",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "000c0c27-8b0a-4760-92ec-89ef39e630d8",
+   "part_type": "ram",
+   "name": "TEAMGROUP T-Create Expert Black / Gold DDR5-6400 CL32 48GB (2x24GB)",
+   "brand": "TEAMGROUP",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "007f6ea0-d1db-4c2d-824f-a44c766f8bfe",
+   "part_type": "ram",
+   "name": "TEAMGROUP T-Create Expert Gray DDR4-3200 CL16 16GB (2x8GB)",
+   "brand": "TEAMGROUP",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "0058e77c-1417-4afd-b864-54fd0f90cdab",
+   "part_type": "ram",
+   "name": "TEAMGROUP T-Force Delta RGB Black DDR4-3200 CL16 32GB (2x16GB)",
+   "brand": "TEAMGROUP",
+   "maker_url": "https://www.teamgroupinc.com/en/product-category/memory/desktop/?filter=ZmlsdGVyLTIyMT0yNTE4",
+   "verified_listings": 15
+  },
+  {
+   "part_id": "00224914-6d49-493d-8fda-5d0bfd2b087a",
+   "part_type": "ram",
+   "name": "TEAMGROUP T-Force Delta RGB DDR4 16GB (1x16GB) 2666MHz CL16 WHITE",
+   "brand": "TEAMGROUP",
+   "maker_url": "https://www.teamgroupinc.com/en/product-category/memory/desktop/?filter=ZmlsdGVyLTIyMT0yNTE4",
+   "verified_listings": 0
+  },
+  {
+   "part_id": "001a1e21-a4f0-4c44-aadd-8e7af7203a2e",
+   "part_type": "ram",
+   "name": "TEAMGROUP T-Force Xtreem 48GB (2x24GB) DDR5-6800 CL34 Pink",
+   "brand": "TEAMGROUP",
+   "maker_url": "https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/xtreem-ddr5-pink/xtreem-ddr5-pink-FFPD548G6800HC34ADC01/",
+   "verified_listings": 0
+  },
+  {
+   "part_id": "f9166535-11dd-4b3b-91ad-7eff4e4ad5e0",
+   "part_type": "gpu",
+   "name": "ASUS Dual GeForce RTX 4070 12GB GDDR6X",
+   "brand": "ASUS",
+   "maker_url": "https://www.asus.com/ph/motherboards-components/graphics-cards/dual/dual-rtx4070-12g/techspec/",
+   "verified_listings": 17
+  },
+  {
+   "part_id": "d2fa0e60-8fa4-4703-a741-ced72bac4e74",
+   "part_type": "gpu",
+   "name": "Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black",
+   "brand": "ASUS",
+   "maker_url": "https://rog.asus.com/ph/graphics-cards/graphics-cards/rog-strix/rog-strix-rtx4090-o24g-gaming-model/",
+   "verified_listings": 18
+  },
+  {
+   "part_id": "00647170-d6a7-4a43-95ed-51f51d9f6deb",
+   "part_type": "gpu",
+   "name": "Asus STRIX GAMING Advanced GeForce RTX 2070 8GB GDDR6 Black",
+   "brand": "ASUS",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "00abd169-5b63-46e9-b72c-7900318a82fe",
+   "part_type": "gpu",
+   "name": "Gigabyte GAMING OC Radeon RX 9060 XT 16GB GDDR6",
+   "brand": "Gigabyte",
+   "maker_url": "https://www.gigabyte.com/Graphics-Card/GV-R9060XTGAMING-OC-16GD/sp",
+   "verified_listings": 20
+  },
+  {
+   "part_id": "00f14e06-1664-487a-b605-38c82abe8022",
+   "part_type": "gpu",
+   "name": "MSI GeForce RTX 4070 Ti VENTUS 3X E OC 12GB GDDR6X Silver / Black",
+   "brand": "MSI",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "001f4618-d3f8-44d7-8c6f-697bfbdc1858",
+   "part_type": "gpu",
+   "name": "MSI GeForce RTX 4070 VENTUS 2X WHITE 12G OC GDDR6X",
+   "brand": "MSI",
+   "maker_url": "https://www.msi.com/Graphics-Card/GeForce-RTX-4070-VENTUS-2X-WHITE-12G-OC/Specification",
+   "verified_listings": 17
+  },
+  {
+   "part_id": "00aa8a90-e101-4068-889c-98e6957fb178",
+   "part_type": "gpu",
+   "name": "MSI GeForce RTX 5070 12G SHADOW 2X OC GDDR7",
+   "brand": "MSI",
+   "maker_url": "https://www.msi.com/Graphics-Card/GeForce-RTX-5070-12G-SHADOW-2X-OC/Specification",
+   "verified_listings": 20
+  },
+  {
+   "part_id": "00a6ff1a-2153-48a0-8107-dd20fc6cfd95",
+   "part_type": "gpu",
+   "name": "XFX Quicksilver AMD Radeon RX 9070 XT White Magnetic Air Edition 16GB GDDR6",
+   "brand": "XFX",
+   "maker_url": "https://www.xfxforce.com/shop/xfx-quicksilver-amd-radeon-rx-9070xt-white-magnetic-air-edition",
+   "verified_listings": 18
+  },
+  {
+   "part_id": "14850433-fda4-4b97-9f26-5565dc606b19",
+   "part_type": "psu",
+   "name": "ADATA XPG KYBER Black 850W Non-Modular 80+ Gold Certified",
+   "brand": "ADATA",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "afd1e689-6491-4221-939c-27d19e9027e3",
+   "part_type": "psu",
+   "name": "Asus TUF Gaming B Black 450W Non-Modular 80+ Bronze Certified ATX",
+   "brand": "Asus",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "01951351-5d71-4947-b353-23856d9a6f70",
+   "part_type": "psu",
+   "name": "CoolMax ZX-600 ATX 600W Non-Modular 80+ Certified",
+   "brand": "CoolMax",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "0060a485-c883-4d82-b909-932ca919e345",
+   "part_type": "psu",
+   "name": "Corsair RM650e (2025) Black 650W Fully Modular",
+   "brand": "Corsair",
+   "maker_url": "https://www.corsair.com/ww/en/p/psu/cp-9020302-na/rme-series-rm650e-fully-modular-low-noise-atx-power-supply-cp-9020302-na?",
+   "verified_listings": 15
+  },
+  {
+   "part_id": "01467667-ee75-4810-8d4d-dbc76dc815d0",
+   "part_type": "psu",
+   "name": "Corsair SF1000L Black SFX 1000W Fully Modular 80+ Gold",
+   "brand": "Corsair",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "004c110f-4e42-4037-b095-de793ee31610",
+   "part_type": "psu",
+   "name": "Deepcool PF650 Black 230V ATX 650W Non-Modular 80+ Certified",
+   "brand": "DeepCool",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "01addd41-f14a-4bd7-b98c-8f0c43523ffd",
+   "part_type": "psu",
+   "name": "NZXT C850 (2024) Black 850W Fully Modular 80+ Gold Certified",
+   "brand": "NZXT",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "01000935-069c-421c-a5c8-231de3e4b156",
+   "part_type": "psu",
+   "name": "SeaSonic PRIME TX-1600 Noctua Edition Brown / Black 1600W Fully Modular 80+ Titanium Certified",
+   "brand": "SeaSonic",
+   "maker_url": "https://seasonic.com/product/prime-tx-1600-noctua-edition/",
+   "verified_listings": 15
+  },
+  {
+   "part_id": "af6bc043-68a5-4e6f-a632-65fc79050cea",
+   "part_type": "case",
+   "name": "APNX V1 ATX Mid Tower Black / Brown with Tempered Glass Side Panel",
+   "brand": "APNX",
+   "maker_url": "https://www.apnx.com/product/v1/",
+   "verified_listings": 15
+  },
+  {
+   "part_id": "56fbeb3b-830c-480b-891a-f7b3b11e2bb7",
+   "part_type": "case",
+   "name": "Azza Spectra ATX Mid Tower Black with Tempered Glass Side Panel and USB 3.2 Gen 1 Type-A, USB 2.0 Type-A Front Panel",
+   "brand": "AZZA",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "000a0d8c-7590-4fd6-a724-41c36a3a4a9f",
+   "part_type": "case",
+   "name": "Deepcool CH510 MESH DIGITAL ATX Mid Tower Black Tempered Glass",
+   "brand": "DeepCool",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "0000caee-142c-48f6-99be-9c6f4dd18845",
+   "part_type": "case",
+   "name": "Fractal Design Meshify C ATX Mid Tower Black",
+   "brand": "Fractal Design",
+   "maker_url": "https://www.fractal-design.com/products/cases/meshify/meshify-c/",
+   "verified_listings": 0
+  },
+  {
+   "part_id": "00584ec5-7163-4d77-ab95-75e0efcd4650",
+   "part_type": "case",
+   "name": "HYTE Y40 ATX Mid Tower Red / Black with Tempered Glass Side Panel",
+   "brand": "HYTE",
+   "maker_url": "https://hyte.com/store/y40/cs-hyte-y40-br",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "004c70a3-272d-48a9-a448-96d006f10d55",
+   "part_type": "case",
+   "name": "Lian Li LANCOOL 216 EATX Mid Tower White Tempered Glass RGB w/Controller",
+   "brand": "Lian Li",
+   "maker_url": "https://lian-li.com/product/lancool-216/",
+   "verified_listings": 17
+  },
+  {
+   "part_id": "00487393-e98c-4e50-9519-d83f58497429",
+   "part_type": "case",
+   "name": "Silverstone Sugo SG11 Micro ATX Mini Tower Black",
+   "brand": "Silverstone",
+   "maker_url": "https://www.silverstonetek.com/en/product/info/computer-chassis/SG11/",
+   "verified_listings": 15
+  },
+  {
+   "part_id": "00421fed-e4e2-49c9-9127-ed0d22c84340",
+   "part_type": "case",
+   "name": "Thermaltake View 380 XL WS ARGB Mid Tower Chassis Wood Edition Snow",
+   "brand": "Thermaltake",
+   "maker_url": "https://www.thermaltake.com/view-380-xl-ws-argb-snow-mid-tower-chassis.html",
+   "verified_listings": 18
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "part_type": "cooler",
+   "name": "APNX AP1-V 76.3 CFM Air 165mm Black",
+   "brand": "APNX",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "part_type": "cooler",
+   "name": "ARCTIC Freezer 34 CO Air 157mm Black / Silver",
+   "brand": "ARCTIC",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "part_type": "cooler",
+   "name": "Alphacool Eisbaer Aurora Water 240mm 61.5 CFM Black",
+   "brand": "Alphacool",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "part_type": "cooler",
+   "name": "Antec Skeleton 360 ARGB White",
+   "brand": "Antec",
+   "maker_url": "https://www.antec.com/product/cooling/skeleton360-argb.php?utm_source=Instagram&utm_medium=Video&utm_campaign=Skeleton+360+ARGB&utm_id=Flux+Rear",
+   "verified_listings": 19
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "part_type": "cooler",
+   "name": "Gelid Solutions Liquid 240 Water 240mm Black",
+   "brand": "Gelid Solutions",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "00b4defe-6acb-493b-a739-b98e488b1350",
+   "part_type": "cooler",
+   "name": "Lian Li Hydroshift II LCD-C CL 72 CFM Water 360mm Black",
+   "brand": "Lian Li",
+   "maker_url": "https://lian-li.com/product/hydroshift-ii/",
+   "verified_listings": 1
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "part_type": "cooler",
+   "name": "Thermalright Frozen Warframe PRO Water 360mm Black",
+   "brand": "Thermalright",
+   "maker_url": "https://www.thermalright.com/product/frozen-warframe-pro-360-black/",
+   "verified_listings": 1
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "part_type": "cooler",
+   "name": "Thermaltake UX 210 Air ARGB Black / Silver",
+   "brand": "Thermaltake",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "003af514-dcb8-4480-982f-32066af96ef6",
+   "part_type": "storage",
+   "name": "Crucial T705 1TB PCIe Gen5 NVMe M.2 SSD with Heatsink",
+   "brand": "Crucial",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+   "part_type": "storage",
+   "name": "Hitachi 0B36040 4TB 3.5\" HDD 7200RPM SATA 6.0 Gb/s",
+   "brand": "Hitachi",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "0003d658-2e15-416c-b260-d2882258b170",
+   "part_type": "storage",
+   "name": "Inland Premium 512GB SSD M.2 2280 PCIe NVMe 3.0 x4 3D NAND Internal Solid State Drive, High-Speed Read/Write Speed up to 3100 MBps and 1900 MBps, NVMe 1.3 & PCIe 3.1 Compatible",
+   "brand": "Inland",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "000e2e21-7ddc-48cd-9a02-7d8b3947263f",
+   "part_type": "storage",
+   "name": "MSI SPATIUM M480 HS 1TB SSD M.2-2280 PCIe 4.0 X4 NVMe",
+   "brand": "MSI",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "00274e77-58c3-4fec-a978-180eaa79bee8",
+   "part_type": "storage",
+   "name": "Seagate Barracuda Compute 2TB 3.5\" HDD 5400RPM SATA 6.0 Gb/s",
+   "brand": "Seagate",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "006a3315-d7ff-4a83-9409-fc74d0fbc040",
+   "part_type": "storage",
+   "name": "Seagate IronWolf Pro 8TB HDD 7200RPM 3.5\" SATA Internal",
+   "brand": "Seagate",
+   "maker_url": null,
+   "verified_listings": 15
+  },
+  {
+   "part_id": "008efe68-90d2-42d6-bc23-f29390cb5dfc",
+   "part_type": "storage",
+   "name": "Western Digital Purple Pro 12TB HDD 3.5\" SATA",
+   "brand": "Western Digital",
+   "maker_url": null,
+   "verified_listings": 15
+  }
+ ],
+ "part_cpu": [
+  {
+   "part_id": "0f8f2a55-de64-490d-8f62-a11398b6f8f8",
+   "socket": "AM4",
+   "component_id": "cpu-ryzen-5-3600x",
+   "tdp_w": 95,
+   "microarchitecture": "Zen 2",
+   "core_family": "Matisse",
+   "integrated_graphics": null
+  },
+  {
+   "part_id": "04984638-674b-4384-8866-a7b20d55f8b4",
+   "socket": "AM4",
+   "component_id": "cpu-ryzen-5-5600",
+   "tdp_w": 65,
+   "microarchitecture": "Zen 3",
+   "core_family": "Vermeer",
+   "integrated_graphics": null
+  },
+  {
+   "part_id": "3796bb7f-b124-4628-9592-cb2b3bf47e08",
+   "socket": "AM4",
+   "component_id": "cpu-ryzen-5-5600x",
+   "tdp_w": 65,
+   "microarchitecture": "Zen 3",
+   "core_family": "Vermeer",
+   "integrated_graphics": null
+  },
+  {
+   "part_id": "4dcfffec-423b-4052-8aca-db6c0f84bb43",
+   "socket": "AM5",
+   "component_id": "cpu-ryzen-7-7800x3d",
+   "tdp_w": 120,
+   "microarchitecture": "Zen 4",
+   "core_family": "Raphael",
+   "integrated_graphics": "AMD Radeon Graphics"
+  },
+  {
+   "part_id": "09086e21-4979-41ba-a451-3f8bb1c9cc55",
+   "socket": "AM5",
+   "component_id": "cpu-ryzen-7-9700x",
+   "tdp_w": 65,
+   "microarchitecture": "Zen 5",
+   "core_family": "Granite Ridge",
+   "integrated_graphics": "AMD Radeon Graphics"
+  },
+  {
+   "part_id": "7cbf59b4-fe0b-4941-8d69-51bb87d8fe51",
+   "socket": "LGA 1851",
+   "component_id": "cpu-ultra-5-245k",
+   "tdp_w": 125,
+   "microarchitecture": "Arrow Lake",
+   "core_family": "Lion Cove / Skymont",
+   "integrated_graphics": "Intel Xe-LPG Graphics"
+  },
+  {
+   "part_id": "19fbd8f2-a226-4b83-9e5d-683db638d337",
+   "socket": "LGA 1700",
+   "component_id": "cpu-i5-12400f",
+   "tdp_w": 65,
+   "microarchitecture": "Alder Lake",
+   "core_family": "Golden Cove",
+   "integrated_graphics": null
+  },
+  {
+   "part_id": "0240f7db-68e5-4aac-9438-41d2f12ec15a",
+   "socket": "LGA 1700",
+   "component_id": "cpu-i5-14400f",
+   "tdp_w": 65,
+   "microarchitecture": "Raptor Lake Refresh",
+   "core_family": "Raptor Cove / Gracemont",
+   "integrated_graphics": null
+  },
+  {
+   "part_id": "04ee90ac-3af8-453e-afcb-1e0172871e42",
+   "socket": "LGA 1151",
+   "component_id": "cpu-i5-8400",
+   "tdp_w": 65,
+   "microarchitecture": "Coffee Lake",
+   "core_family": "Coffee Lake",
+   "integrated_graphics": "Intel UHD Graphics 630"
+  },
+  {
+   "part_id": "31fc5960-2957-41b4-b592-3565bc9b5aea",
+   "socket": "LGA 1151",
+   "component_id": "cpu-i7-8700",
+   "tdp_w": 65,
+   "microarchitecture": "Coffee Lake",
+   "core_family": "Coffee Lake",
+   "integrated_graphics": "Intel UHD Graphics 630"
+  },
+  {
+   "part_id": "045802be-240a-4bce-9e67-2722f885e671",
+   "socket": "LGA 1700",
+   "component_id": "cpu-i9-13900k",
+   "tdp_w": 125,
+   "microarchitecture": "Raptor Lake Refresh",
+   "core_family": "Raptor Cove / Gracemont",
+   "integrated_graphics": "Intel UHD Graphics 770"
+  }
+ ],
+ "part_motherboard": [
+  {
+   "part_id": "16b7ebc9-2c67-4333-9b1c-27463c5bb7b0",
+   "socket": "LGA 1700",
+   "chipset": "Intel B760",
+   "board_size": "Mini-ITX",
+   "ram_type": "DDR5",
+   "ram_slots": 2,
+   "ram_max_gb": 128,
+   "sata_ports": 3
+  },
+  {
+   "part_id": "00a76de3-ab0b-4444-b418-c7201b8fd560",
+   "socket": "AM5",
+   "chipset": "AMD X870",
+   "board_size": "ATX",
+   "ram_type": "DDR5",
+   "ram_slots": 4,
+   "ram_max_gb": 256,
+   "sata_ports": 2
+  },
+  {
+   "part_id": "e761f025-717c-4a7a-a008-2dd8217d4941",
+   "socket": "LGA 1851",
+   "chipset": "Intel Z890",
+   "board_size": "ATX",
+   "ram_type": "DDR5",
+   "ram_slots": 4,
+   "ram_max_gb": 256,
+   "sata_ports": 4
+  },
+  {
+   "part_id": "3fad93d5-8a93-4fe2-8c1b-d2c7d354b563",
+   "socket": "AM4",
+   "chipset": "AMD B450",
+   "board_size": "ATX",
+   "ram_type": "DDR4",
+   "ram_slots": 4,
+   "ram_max_gb": 128,
+   "sata_ports": 6
+  },
+  {
+   "part_id": "578fa78a-0ece-4592-ac81-d9bfbf4ace8e",
+   "socket": "AM5",
+   "chipset": "AMD B650",
+   "board_size": "ATX",
+   "ram_type": "DDR5",
+   "ram_slots": 4,
+   "ram_max_gb": 256,
+   "sata_ports": 4
+  },
+  {
+   "part_id": "015dcb05-332e-4cad-8696-9b169b99652c",
+   "socket": "AM5",
+   "chipset": "AMD B850",
+   "board_size": "ATX",
+   "ram_type": "DDR5",
+   "ram_slots": 4,
+   "ram_max_gb": 256,
+   "sata_ports": null
+  },
+  {
+   "part_id": "f0098a76-8239-48b3-acc2-6b57825d5dc4",
+   "socket": "LGA 1151",
+   "chipset": "Intel Z270",
+   "board_size": "ATX",
+   "ram_type": "DDR4",
+   "ram_slots": 4,
+   "ram_max_gb": 64,
+   "sata_ports": 6
+  },
+  {
+   "part_id": "000deb7d-a2c6-4134-9d33-ffc0508cb277",
+   "socket": "LGA 1700",
+   "chipset": "Intel B760",
+   "board_size": "Micro ATX",
+   "ram_type": "DDR4",
+   "ram_slots": 2,
+   "ram_max_gb": 64,
+   "sata_ports": 4
+  },
+  {
+   "part_id": "007f47a7-f6d7-4be4-897b-a5c59055c20b",
+   "socket": "LGA 1851",
+   "chipset": "Intel B860",
+   "board_size": "Micro ATX",
+   "ram_type": "DDR5",
+   "ram_slots": 4,
+   "ram_max_gb": 256,
+   "sata_ports": null
+  },
+  {
+   "part_id": "00242b55-08dd-451a-98ec-07c5a5f7054e",
+   "socket": "AM5",
+   "chipset": "AMD B850",
+   "board_size": "Micro ATX",
+   "ram_type": "DDR5",
+   "ram_slots": 4,
+   "ram_max_gb": 256,
+   "sata_ports": 4
+  },
+  {
+   "part_id": "011e1664-de3e-4923-9e24-1ba2dbb138e6",
+   "socket": "AM5",
+   "chipset": "AMD B650",
+   "board_size": "Micro ATX",
+   "ram_type": "DDR5",
+   "ram_slots": 4,
+   "ram_max_gb": 256,
+   "sata_ports": 4
+  }
+ ],
+ "part_ram": [
+  {
+   "part_id": "ef29d4c6-3a70-42cc-9952-34d38eeed6ad",
+   "ram_type": "DDR5",
+   "sticks": 2,
+   "stick_gb": 16.0,
+   "speed_mts": 6000,
+   "cas_latency": 30
+  },
+  {
+   "part_id": "1d5c8f4e-5dac-436f-b58a-411a899edb0f",
+   "ram_type": "DDR4",
+   "sticks": 2,
+   "stick_gb": 16.0,
+   "speed_mts": 3200,
+   "cas_latency": 16
+  },
+  {
+   "part_id": "001b8acb-1e90-4025-bc27-4d99540aee45",
+   "ram_type": "DDR5",
+   "sticks": 2,
+   "stick_gb": 64.0,
+   "speed_mts": 5600,
+   "cas_latency": 46
+  },
+  {
+   "part_id": "000c0c27-8b0a-4760-92ec-89ef39e630d8",
+   "ram_type": "DDR5",
+   "sticks": 2,
+   "stick_gb": 24.0,
+   "speed_mts": 6400,
+   "cas_latency": 32
+  },
+  {
+   "part_id": "007f6ea0-d1db-4c2d-824f-a44c766f8bfe",
+   "ram_type": "DDR4",
+   "sticks": 2,
+   "stick_gb": 8.0,
+   "speed_mts": 3200,
+   "cas_latency": 16
+  },
+  {
+   "part_id": "0058e77c-1417-4afd-b864-54fd0f90cdab",
+   "ram_type": "DDR4",
+   "sticks": 2,
+   "stick_gb": 16.0,
+   "speed_mts": 3200,
+   "cas_latency": 16
+  },
+  {
+   "part_id": "00224914-6d49-493d-8fda-5d0bfd2b087a",
+   "ram_type": "DDR4",
+   "sticks": 1,
+   "stick_gb": 16.0,
+   "speed_mts": 2666,
+   "cas_latency": 16
+  },
+  {
+   "part_id": "001a1e21-a4f0-4c44-aadd-8e7af7203a2e",
+   "ram_type": "DDR5",
+   "sticks": 2,
+   "stick_gb": 24.0,
+   "speed_mts": 6800,
+   "cas_latency": 34
+  }
+ ],
+ "part_gpu": [
+  {
+   "part_id": "f9166535-11dd-4b3b-91ad-7eff4e4ad5e0",
+   "component_id": "gpu-rtx-4070",
+   "tdp_w": 200,
+   "length_mm": 267.01,
+   "slot_width": 2.0,
+   "pcie_6_pin": 0,
+   "pcie_8_pin": 1,
+   "pcie_16_pin": 0
+  },
+  {
+   "part_id": "d2fa0e60-8fa4-4703-a741-ced72bac4e74",
+   "component_id": "gpu-rtx-4090",
+   "tdp_w": 450,
+   "length_mm": 358.0,
+   "slot_width": 2.0,
+   "pcie_6_pin": 0,
+   "pcie_8_pin": 0,
+   "pcie_16_pin": 1
+  },
+  {
+   "part_id": "00647170-d6a7-4a43-95ed-51f51d9f6deb",
+   "component_id": "gpu-rtx-2070",
+   "tdp_w": 185,
+   "length_mm": 300.0,
+   "slot_width": null,
+   "pcie_6_pin": 1,
+   "pcie_8_pin": 1,
+   "pcie_16_pin": 0
+  },
+  {
+   "part_id": "00abd169-5b63-46e9-b72c-7900318a82fe",
+   "component_id": "gpu-rx-9060-xt-16gb",
+   "tdp_w": 160,
+   "length_mm": 281.0,
+   "slot_width": 2.0,
+   "pcie_6_pin": 0,
+   "pcie_8_pin": 1,
+   "pcie_16_pin": 0
+  },
+  {
+   "part_id": "00f14e06-1664-487a-b605-38c82abe8022",
+   "component_id": "gpu-rtx-4070-ti",
+   "tdp_w": 285,
+   "length_mm": 308.0,
+   "slot_width": null,
+   "pcie_6_pin": 0,
+   "pcie_8_pin": 0,
+   "pcie_16_pin": 1
+  },
+  {
+   "part_id": "001f4618-d3f8-44d7-8c6f-697bfbdc1858",
+   "component_id": "gpu-rtx-4070",
+   "tdp_w": 200,
+   "length_mm": 242.0,
+   "slot_width": 2.0,
+   "pcie_6_pin": 0,
+   "pcie_8_pin": 1,
+   "pcie_16_pin": 0
+  },
+  {
+   "part_id": "00aa8a90-e101-4068-889c-98e6957fb178",
+   "component_id": "gpu-rtx-5070",
+   "tdp_w": 250,
+   "length_mm": 231.0,
+   "slot_width": 2.0,
+   "pcie_6_pin": 0,
+   "pcie_8_pin": 0,
+   "pcie_16_pin": 1
+  },
+  {
+   "part_id": "00a6ff1a-2153-48a0-8107-dd20fc6cfd95",
+   "component_id": "gpu-rx-9070-xt",
+   "tdp_w": 304,
+   "length_mm": 350.0,
+   "slot_width": 2.0,
+   "pcie_6_pin": 0,
+   "pcie_8_pin": 2,
+   "pcie_16_pin": 0
+  }
+ ],
+ "part_psu": [
+  {
+   "part_id": "14850433-fda4-4b97-9f26-5565dc606b19",
+   "psu_size": "ATX",
+   "wattage": 850,
+   "efficiency": "80+ Gold",
+   "modular": "Non-Modular",
+   "eps_8_pin": 2,
+   "pcie_8_pin": 2,
+   "pcie_16_pin": 1
+  },
+  {
+   "part_id": "afd1e689-6491-4221-939c-27d19e9027e3",
+   "psu_size": "ATX",
+   "wattage": 450,
+   "efficiency": "80+ Bronze",
+   "modular": "Non-Modular",
+   "eps_8_pin": 1,
+   "pcie_8_pin": 2,
+   "pcie_16_pin": 0
+  },
+  {
+   "part_id": "01951351-5d71-4947-b353-23856d9a6f70",
+   "psu_size": "ATX",
+   "wattage": 600,
+   "efficiency": "80+",
+   "modular": "Non-Modular",
+   "eps_8_pin": 1,
+   "pcie_8_pin": 1,
+   "pcie_16_pin": 0
+  },
+  {
+   "part_id": "0060a485-c883-4d82-b909-932ca919e345",
+   "psu_size": "ATX",
+   "wattage": 650,
+   "efficiency": null,
+   "modular": "Full",
+   "eps_8_pin": 2,
+   "pcie_8_pin": 3,
+   "pcie_16_pin": 1
+  },
+  {
+   "part_id": "01467667-ee75-4810-8d4d-dbc76dc815d0",
+   "psu_size": "SFX",
+   "wattage": 1000,
+   "efficiency": "80+ Gold",
+   "modular": "Full",
+   "eps_8_pin": null,
+   "pcie_8_pin": null,
+   "pcie_16_pin": null
+  },
+  {
+   "part_id": "004c110f-4e42-4037-b095-de793ee31610",
+   "psu_size": "ATX",
+   "wattage": 650,
+   "efficiency": "80+",
+   "modular": "Non-Modular",
+   "eps_8_pin": 2,
+   "pcie_8_pin": 4,
+   "pcie_16_pin": 0
+  },
+  {
+   "part_id": "01addd41-f14a-4bd7-b98c-8f0c43523ffd",
+   "psu_size": "ATX",
+   "wattage": 850,
+   "efficiency": "80+ Gold",
+   "modular": "Full",
+   "eps_8_pin": null,
+   "pcie_8_pin": null,
+   "pcie_16_pin": null
+  },
+  {
+   "part_id": "01000935-069c-421c-a5c8-231de3e4b156",
+   "psu_size": "ATX",
+   "wattage": 1600,
+   "efficiency": "80+ Titanium",
+   "modular": "Full",
+   "eps_8_pin": 3,
+   "pcie_8_pin": 1,
+   "pcie_16_pin": 2
+  }
+ ],
+ "part_case": [
+  {
+   "part_id": "af6bc043-68a5-4e6f-a632-65fc79050cea",
+   "case_style": "ATX Mid Tower",
+   "max_gpu_mm": 395.0,
+   "max_cooler_mm": 170.0,
+   "included_psu_w": null
+  },
+  {
+   "part_id": "56fbeb3b-830c-480b-891a-f7b3b11e2bb7",
+   "case_style": "ATX Mid Tower",
+   "max_gpu_mm": 290.0,
+   "max_cooler_mm": 155.0,
+   "included_psu_w": null
+  },
+  {
+   "part_id": "000a0d8c-7590-4fd6-a724-41c36a3a4a9f",
+   "case_style": "ATX Mid Tower",
+   "max_gpu_mm": 380.0,
+   "max_cooler_mm": null,
+   "included_psu_w": null
+  },
+  {
+   "part_id": "0000caee-142c-48f6-99be-9c6f4dd18845",
+   "case_style": "ATX Mid Tower",
+   "max_gpu_mm": 315.0,
+   "max_cooler_mm": 170.0,
+   "included_psu_w": null
+  },
+  {
+   "part_id": "00584ec5-7163-4d77-ab95-75e0efcd4650",
+   "case_style": "ATX Mid Tower",
+   "max_gpu_mm": 422.0,
+   "max_cooler_mm": 183.0,
+   "included_psu_w": null
+  },
+  {
+   "part_id": "004c70a3-272d-48a9-a448-96d006f10d55",
+   "case_style": "EATX Mid Tower",
+   "max_gpu_mm": 392.0,
+   "max_cooler_mm": 180.5,
+   "included_psu_w": null
+  },
+  {
+   "part_id": "00487393-e98c-4e50-9519-d83f58497429",
+   "case_style": "Micro ATX Mini Tower",
+   "max_gpu_mm": 369.0,
+   "max_cooler_mm": 82.0,
+   "included_psu_w": null
+  },
+  {
+   "part_id": "00421fed-e4e2-49c9-9127-ed0d22c84340",
+   "case_style": "ATX Mid Tower",
+   "max_gpu_mm": 420.0,
+   "max_cooler_mm": 160.0,
+   "included_psu_w": null
+  }
+ ],
+ "part_cooler": [
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "water_cooled": false,
+   "height_mm": 165.0,
+   "radiator_mm": null
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "water_cooled": false,
+   "height_mm": 157.0,
+   "radiator_mm": null
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "water_cooled": true,
+   "height_mm": null,
+   "radiator_mm": 240.0
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "water_cooled": true,
+   "height_mm": null,
+   "radiator_mm": 360.0
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "water_cooled": true,
+   "height_mm": null,
+   "radiator_mm": 240.0
+  },
+  {
+   "part_id": "00b4defe-6acb-493b-a739-b98e488b1350",
+   "water_cooled": true,
+   "height_mm": null,
+   "radiator_mm": 360.0
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "water_cooled": true,
+   "height_mm": null,
+   "radiator_mm": 360.0
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "water_cooled": false,
+   "height_mm": 153.0,
+   "radiator_mm": null
+  }
+ ],
+ "part_storage": [
+  {
+   "part_id": "003af514-dcb8-4480-982f-32066af96ef6",
+   "storage_type": "SSD",
+   "drive_size": "M.2",
+   "m2_length": "2280",
+   "interface": "NVMe",
+   "capacity_gb": 1000
+  },
+  {
+   "part_id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+   "storage_type": "HDD",
+   "drive_size": "3.5in",
+   "m2_length": null,
+   "interface": "SATA",
+   "capacity_gb": 4000
+  },
+  {
+   "part_id": "0003d658-2e15-416c-b260-d2882258b170",
+   "storage_type": "SSD",
+   "drive_size": "M.2",
+   "m2_length": "2280",
+   "interface": "NVMe",
+   "capacity_gb": 512
+  },
+  {
+   "part_id": "000e2e21-7ddc-48cd-9a02-7d8b3947263f",
+   "storage_type": "SSD",
+   "drive_size": "M.2",
+   "m2_length": "2280",
+   "interface": "NVMe",
+   "capacity_gb": 1000
+  },
+  {
+   "part_id": "00274e77-58c3-4fec-a978-180eaa79bee8",
+   "storage_type": "HDD",
+   "drive_size": "3.5in",
+   "m2_length": null,
+   "interface": "SATA",
+   "capacity_gb": 2000
+  },
+  {
+   "part_id": "006a3315-d7ff-4a83-9409-fc74d0fbc040",
+   "storage_type": "HDD",
+   "drive_size": "3.5in",
+   "m2_length": null,
+   "interface": "SATA",
+   "capacity_gb": 8000
+  },
+  {
+   "part_id": "008efe68-90d2-42d6-bc23-f29390cb5dfc",
+   "storage_type": "HDD",
+   "drive_size": "3.5in",
+   "m2_length": null,
+   "interface": "SATA",
+   "capacity_gb": 12000
+  }
+ ],
+ "case_board_size": [
+  {
+   "part_id": "af6bc043-68a5-4e6f-a632-65fc79050cea",
+   "board_size": "ATX"
+  },
+  {
+   "part_id": "af6bc043-68a5-4e6f-a632-65fc79050cea",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "af6bc043-68a5-4e6f-a632-65fc79050cea",
+   "board_size": "Mini-ITX"
+  },
+  {
+   "part_id": "56fbeb3b-830c-480b-891a-f7b3b11e2bb7",
+   "board_size": "ATX"
+  },
+  {
+   "part_id": "56fbeb3b-830c-480b-891a-f7b3b11e2bb7",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "56fbeb3b-830c-480b-891a-f7b3b11e2bb7",
+   "board_size": "Mini-ITX"
+  },
+  {
+   "part_id": "000a0d8c-7590-4fd6-a724-41c36a3a4a9f",
+   "board_size": "ATX"
+  },
+  {
+   "part_id": "000a0d8c-7590-4fd6-a724-41c36a3a4a9f",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "000a0d8c-7590-4fd6-a724-41c36a3a4a9f",
+   "board_size": "Mini-ITX"
+  },
+  {
+   "part_id": "0000caee-142c-48f6-99be-9c6f4dd18845",
+   "board_size": "ATX"
+  },
+  {
+   "part_id": "0000caee-142c-48f6-99be-9c6f4dd18845",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "0000caee-142c-48f6-99be-9c6f4dd18845",
+   "board_size": "Mini-ITX"
+  },
+  {
+   "part_id": "00584ec5-7163-4d77-ab95-75e0efcd4650",
+   "board_size": "ATX"
+  },
+  {
+   "part_id": "00584ec5-7163-4d77-ab95-75e0efcd4650",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "00584ec5-7163-4d77-ab95-75e0efcd4650",
+   "board_size": "Mini-ITX"
+  },
+  {
+   "part_id": "004c70a3-272d-48a9-a448-96d006f10d55",
+   "board_size": "EATX"
+  },
+  {
+   "part_id": "004c70a3-272d-48a9-a448-96d006f10d55",
+   "board_size": "ATX"
+  },
+  {
+   "part_id": "004c70a3-272d-48a9-a448-96d006f10d55",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "004c70a3-272d-48a9-a448-96d006f10d55",
+   "board_size": "Mini-ITX"
+  },
+  {
+   "part_id": "00487393-e98c-4e50-9519-d83f58497429",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "00487393-e98c-4e50-9519-d83f58497429",
+   "board_size": "Mini-ITX"
+  },
+  {
+   "part_id": "00421fed-e4e2-49c9-9127-ed0d22c84340",
+   "board_size": "ATX"
+  },
+  {
+   "part_id": "00421fed-e4e2-49c9-9127-ed0d22c84340",
+   "board_size": "Micro ATX"
+  },
+  {
+   "part_id": "00421fed-e4e2-49c9-9127-ed0d22c84340",
+   "board_size": "Mini-ITX"
+  }
+ ],
+ "case_psu_size": [
+  {
+   "part_id": "af6bc043-68a5-4e6f-a632-65fc79050cea",
+   "psu_size": "ATX"
+  },
+  {
+   "part_id": "00584ec5-7163-4d77-ab95-75e0efcd4650",
+   "psu_size": "ATX"
+  },
+  {
+   "part_id": "004c70a3-272d-48a9-a448-96d006f10d55",
+   "psu_size": "ATX"
+  },
+  {
+   "part_id": "00421fed-e4e2-49c9-9127-ed0d22c84340",
+   "psu_size": "ATX"
+  }
+ ],
+ "cooler_socket": [
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "LGA 1150"
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "LGA 1151"
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "LGA 1155"
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "LGA 1156"
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "LGA 1200"
+  },
+  {
+   "part_id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 1150"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 1151"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 1155"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 1156"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 1200"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 1851"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 2011"
+  },
+  {
+   "part_id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+   "socket": "LGA 2066"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "AM2"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "AM3"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "FM1"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "FM2"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 1150"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 1151"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 1155"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 1156"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 1200"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 1851"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 2011"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 2066"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "LGA 775"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "sTR4"
+  },
+  {
+   "part_id": "0036141f-678c-4301-ba67-71087932632a",
+   "socket": "sTRX4"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "AM3"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1121"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1150"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1151"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1155"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1156"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1200"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 1851"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 2011"
+  },
+  {
+   "part_id": "011dc32e-fd84-4fec-814b-a756c1c34c48",
+   "socket": "LGA 2066"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "AM2"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "AM3"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "FM1"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "FM2"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1150"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1151"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1155"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1156"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1200"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1366"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 1851"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 2011"
+  },
+  {
+   "part_id": "0009985c-4992-46ca-92ff-7f4d5a8f96f9",
+   "socket": "LGA 2066"
+  },
+  {
+   "part_id": "00b4defe-6acb-493b-a739-b98e488b1350",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "00b4defe-6acb-493b-a739-b98e488b1350",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "00b4defe-6acb-493b-a739-b98e488b1350",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "00b4defe-6acb-493b-a739-b98e488b1350",
+   "socket": "LGA 1851"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 1150"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 1151"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 1155"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 1156"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 1200"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 1851"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 2011"
+  },
+  {
+   "part_id": "008e314e-6766-477a-bfa0-9f4d90f5461c",
+   "socket": "LGA 2066"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "AM2"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "AM3"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "AM4"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "AM5"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "FM1"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "FM2"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1150"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1151"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1155"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1156"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1200"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1366"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1700"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 1851"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 2011"
+  },
+  {
+   "part_id": "001bf0e9-535a-4d4b-840f-67fc82f6748c",
+   "socket": "LGA 2066"
+  }
+ ],
+ "socket": [
+  "AM2",
+  "AM3",
+  "AM4",
+  "AM5",
+  "FM1",
+  "FM2",
+  "LGA 1121",
+  "LGA 1150",
+  "LGA 1151",
+  "LGA 1155",
+  "LGA 1156",
+  "LGA 1200",
+  "LGA 1366",
+  "LGA 1700",
+  "LGA 1851",
+  "LGA 2011",
+  "LGA 2066",
+  "LGA 775",
+  "sTR4",
+  "sTRX4"
+ ],
+ "board_size": [
+  "ATX",
+  "EATX",
+  "Micro ATX",
+  "Mini-ITX"
+ ]
+}

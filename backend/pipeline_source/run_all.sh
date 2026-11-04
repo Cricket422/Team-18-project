@@ -10,3 +10,9 @@ python3 computers/build_computers.py
 python3 computers/make_workbook.py
 python3 database/build_db.py
 python3 database/postgres/export_load_csvs.py
+if [ -d parts/buildcores/open-db ]; then     # PC parts: only once parts/fetch_buildcores.py has downloaded them
+  python3 parts/import_parts.py
+  python3 parts/export_load_csvs.py
+else
+  echo "PC parts skipped: run parts/fetch_buildcores.py first to include them"
+fi

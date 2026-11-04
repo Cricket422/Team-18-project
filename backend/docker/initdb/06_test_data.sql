@@ -14,6 +14,15 @@ INSERT INTO user_computer (user_id, computer_id, nickname, ram_gb, is_primary) V
 INSERT INTO user_app (user_id, app_id)
 SELECT 2, app_id FROM application WHERE app_name IN ('Blender', 'Microsoft Word', 'Steam', 'Docker Desktop', 'Microsoft Flight Simulator 2024');
 
+-- Sam also saved a PC build: the working AM5 build from src/test/resources/pc-builder/known_builds.json
+INSERT INTO saved_build (user_id, name) VALUES (2, 'Gaming PC idea');
+INSERT INTO saved_build_part (build_id, slot, position, part_id) VALUES
+  (1, 'cpu', 0, '4dcfffec-423b-4052-8aca-db6c0f84bb43'), (1, 'motherboard', 0, '578fa78a-0ece-4592-ac81-d9bfbf4ace8e'),
+  (1, 'ram', 0, 'ef29d4c6-3a70-42cc-9952-34d38eeed6ad'), (1, 'gpu', 0, 'f9166535-11dd-4b3b-91ad-7eff4e4ad5e0'),
+  (1, 'psu', 0, '14850433-fda4-4b97-9f26-5565dc606b19'), (1, 'case', 0, 'af6bc043-68a5-4e6f-a632-65fc79050cea'),
+  (1, 'cooler', 0, '0b849da6-5d34-4623-b50d-8565cbbfdefe'), (1, 'storage', 0, '6dd0af31-deb3-4af5-9f94-a234c4426f95');
+INSERT INTO saved_build_change (build_id, changed_at, change, new_name) VALUES (1, now() - interval '30 days', 'created', 'Gaming PC idea');
+
 -- Feedback: one logged-in report about a verdict, one anonymous suggestion
 INSERT INTO feedback (user_id, category, computer_id, app_id, os, subject, message, priority)
 SELECT 2, 'incorrect_result', 'C063', app_id, 'Windows', 'Flight Simulator verdict looks wrong',

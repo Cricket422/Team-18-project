@@ -71,10 +71,10 @@ class ComponentEndpointsTest {
     void listAll_forTheDropdown() throws Exception {
         mvc.perform(get("/api/components/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(499)));
+                .andExpect(jsonPath("$", hasSize(501)));
         mvc.perform(get("/api/components/all").param("type", "GPU"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(241)))
+                .andExpect(jsonPath("$", hasSize(243)))
                 .andExpect(jsonPath("$[0].componentId").value("gpu-610m"))
                 .andExpect(jsonPath("$[*].componentType", everyItem(is("gpu"))));
         mvc.perform(get("/api/components/all").param("type", "tpu"))

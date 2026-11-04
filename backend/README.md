@@ -28,7 +28,9 @@ With Docker Desktop running, open a terminal in this folder. In IntelliJ that's 
 docker compose up -d db
 ```
 
-This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, and 35,150 verdicts, plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
+This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, 35,150 verdicts and 11,428 PC parts for "build your own PC" (see `pipeline_source/parts/README.md`), plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
+
+**Already had the database before the PC parts or saved PC builds were added?** The new tables are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
 
 | Command | What it does |
 |---|---|
@@ -83,7 +85,7 @@ The first time takes a few minutes: it downloads Java and the libraries, builds 
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker, hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, upgrade suggestions, an **Account** tab, a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and how to upgrade it for an app (**Use this** swaps the part in), and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -141,6 +143,34 @@ Each result has `computerId, brand, model, year, formFactor, os, ramGb, ramUpgra
 ```
 
 `displayIn`, `batteryWh`, `batteryClaimedHours`, `wifi` and `bluetooth` are `null` when the computer doesn't have that (or the maker publishes no battery claim). `confidence` says how sure the data is (see *Screen, battery, ports and wireless data* below).
+
+### `POST /api/recommendations/pc-build`: a PC to build for these apps
+
+The self-built answer to the by-software search, to show next to the pre-built computers. Body: `{"apps": ["Cyberpunk 2077", "Blender"], "target": "recommended", "os": "Windows"}`. `target` is `recommended` (the default) or `minimum`; `os` is `Windows` (the default) or `Linux`; add `"brand": "AMD"` or `"Intel"` for one CPU maker only, and `"newParts": true` for parts that are still sold new.
+
+1. **`needs`** works out what the apps need together: the highest CPU Mark, G3D Mark, video memory and RAM any app asks for at the target level (recommended where the app gives it, otherwise minimum), and the apps' storage added up plus 64 GB for the operating system. There are floors, so a build is usable: at least 8 GB of RAM (16 GB at recommended) and a 256 GB drive (512 GB). `needs.why` says which app set each number.
+2. **The parts data has no prices**, so each part is the **least powerful one that's enough** (the same rule as the upgrade suggestions), not necessarily the cheapest:
+   - **CPU:** the lowest-scoring one of that maker that's fast enough (with built-in graphics first when no app needs a graphics card).
+   - **Graphics card:** the lowest-scoring one that's enough, or none when no app needs one and the CPU has built-in graphics.
+   - **Then the rest,** each the first in a sensible order that passes every compatibility check with the parts already chosen: motherboard (Micro ATX first), RAM (the board's type, the smallest kit that's enough, two sticks, a usual speed), storage (SSD, M.2 first, the smallest that's enough), power supply (ATX, the build's estimate plus 30%), case and air cooler.
+   - If nothing fits a CPU (say, no board in the data takes it without a problem), the next CPU up is tried.
+3. **Each build goes through the same checks as the PC builder:** `check` is the build check (never `won't work`), `software` is what it can run for the apps asked about, and `shortfalls` lists any app that doesn't reach the target, with why (usually empty).
+
+```json
+{ "os": "Windows", "target": "recommended",
+  "needs": { "cpuScore": 29750, "cpuCores": 4, "gpuScore": 13366, "vramGb": 8.0, "ramGb": 32.0, "storageGb": 512,
+             "why": ["29750 CPU Mark: for Cyberpunk 2077", "…"] },
+  "builds": [ { "brand": "AMD",
+                "parts": [ { "slot": "cpu", "part": { "name": "AMD Ryzen 5 9600X", "…": "…" },
+                             "why": "The lowest-scoring AMD CPU with a CPU Mark of at least 29750 and 4+ cores that the other parts fit (it scores 30038)" },
+                           "… gpu, motherboard, ram, storage, psu, case, cooler …" ],
+                "check": { "verdict": "check the notes", "…": "…" }, "software": { "…": "…" },
+                "shortfalls": [], "notes": ["The parts data doesn't rate how much heat a cooler can handle. …"] },
+              { "brand": "Intel", "…": "…" } ],
+  "notPossible": [], "notes": ["The parts data has no prices, so …"] }
+```
+
+`notPossible` lists apps no PC can run (not on that OS, or Apple silicon only), and if that's all of them, `builds` is empty. A maker with no CPU fast enough gets no build, and `notes` says why. The usual 400s apply: no apps, more than 30, unknown names (`unknownApps`), or a bad `target`, `os` or `brand`. For light apps the least powerful parts can be old platforms (DDR3, for example), which suits second-hand buying. With `"newParts": true`, only CPUs (and so motherboards and RAM) for platforms still sold new are used: AM4, AM5, LGA 1700 and LGA 1851. For Word, Chrome and Spotify at minimum spec, that changes the suggestions from an A10-7850K (FM2+, DDR3) and an i3 6100 (LGA 1151) to a Ryzen 3 2200G (AM4, DDR4) and an i3 12100 (LGA 1700, DDR5); `notes` says the option was on.
 
 ### `GET /api/computers/{id}`: one computer's full specs
 
@@ -215,6 +245,108 @@ A part on its own can't show everything. AVX2, clock speed, DirectX or OpenGL le
 
 If the app has no version for the computer's OS, or only runs in a browser, `message` explains this and `parts` is empty.
 
+### Build your own PC
+
+About 11,400 desktop parts from BuildCores OpenDB, in eight types: `cpu`, `motherboard`, `ram`, `gpu`, `psu`, `case`, `cooler` and `storage`. How they were chosen and checked is in `pipeline_source/parts/README.md`. Parts are identified by BuildCores' IDs (UUIDs). These endpoints are public: no login, and no CSRF token for the POST.
+
+**Credit:** the parts data is © BuildCores, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Any page that shows it must say so and link the licence.
+
+### `GET /api/pc-parts?type=motherboard&q=b650&cpu=…&limit=20&offset=0`: find parts that fit
+
+`type` is required. `q` narrows by maker and name, and every word must match. To check results against what the user has already picked, add the picked parts' IDs using the same names as the build check: `cpu`, `motherboard`, `ram` (repeat for each kit), `gpu`, `psu`, `case`, `cooler`, `storage` (repeat for each drive).
+
+Each result is checked as if it took its own slot. A motherboard result replaces a chosen motherboard, and a RAM or storage result is checked as the only kit or drive. Results that **won't work are left out** unless `showAll=true`. The order is parts that fit, then ones with notes, then (with `showAll`) ones that won't work; within each group, by maker and then name.
+
+```json
+{ "total": 100, "limit": 20, "offset": 0,
+  "items": [ { "part": { "partId": "29c3dafb-…", "partType": "motherboard", "name": "ASROCK B650 LIVEMIXER AM5 DDR5 ATX",
+                         "brand": "ASRock", "socket": "AM5", "chipset": "AMD B650", "ramType": "DDR5", "…": "…" },
+               "verdict": "works",
+               "checks": [ { "check": "cpu_socket", "status": "ok", "message": "AM5 CPU on a B650 motherboard." } ] } ] }
+```
+
+`verdict` is `null` when nothing picked can be compared with the part (for example, searching cases with only a CPU picked). `checks` only has the checks this part takes part in. The "has graphics" check is left out here, because a graphics card can still be added. `limit` is 1–50 and `offset` is 0–10000. A bad `type`, `limit`, `offset` or `q` (over 60 characters) is a **400** with an `errors` list of messages. A picked ID that doesn't exist or is the wrong kind of part is a **400** naming the field, e.g. `{"field": "cpu", "message": "… is a gpu, not a cpu"}`.
+
+`GET /api/pc-parts/{id}` returns one part, including retired ones, or **404**. Every part has `partId`, `partType`, `name`, `brand`, `makerUrl` and `active`, plus its type's own fields, such as `socket` and `tdpW` for a CPU or `boardSizes` and `maxGpuMm` for a case. A `null` number means the data doesn't say.
+
+### `POST /api/pc-builds/check`: does this build work?
+
+Every part is optional, so `{"cpu": "…", "motherboard": "…"}` answers "will this CPU work in my board?".
+
+```json
+{ "cpu": "4dcfffec-…", "motherboard": "578fa78a-…", "ram": ["ef29d4c6-…"], "gpu": "f9166535-…",
+  "psu": "14850433-…", "case": "af6bc043-…", "cooler": "0b849da6-…", "storage": ["6dd0af31-…"] }
+```
+
+The response has a `verdict` (`works`, `check the notes` or `won't work`), every check the parts allowed, what a complete build is still `missing`, and the `parts` themselves:
+
+```json
+{ "verdict": "works",
+  "checks": [ { "check": "cpu_socket", "status": "ok", "message": "AM5 CPU on a B650 motherboard." } ],
+  "missing": ["ram", "psu", "case", "storage", "cooler (unless the CPU comes with one)"],
+  "parts": { "cpu": [ { "partId": "4dcfffec-…", "name": "AMD Ryzen 7 7800X3D", "…": "…" } ], "motherboard": [ … ] } }
+```
+
+| Status | Meaning |
+|---|---|
+| `ok` | Fits, going by the data |
+| `warning` | Probably works, but there's something to check or do (e.g. update the BIOS first) |
+| `problem` | Won't work as chosen |
+| `cant_check` | The data doesn't say. This is never treated as `ok` |
+
+The checks are the CPU socket and chipset; RAM type, slots and maximum; board, graphics card, cooler and power supply size against the case; cooler socket; power supply wattage (CPU + graphics card + 100 W, with 30% headroom) and connectors; SATA ports; and whether there's any graphics output. The rules are in `service/BuildChecks` and match `pipeline_source/parts/build_checks.py`. Both are tested against the same builds in `src/test/resources/pc-builder/known_builds.json`. At most 4 RAM kits and 12 drives; an unknown or wrong-type ID is a **400** as above.
+
+### `POST /api/pc-builds/software`: what can this build run?
+
+The same body as the build check (a `cpu` is required), plus `os` (`Windows`, the default, or `Linux`, since a self-built PC can't run macOS) and optionally `apps` (exact names from `GET /api/applications`, at most 30; leave it out for every app).
+
+Each app gets the same verdicts as the CPU & GPU check (`Meets recommended`, `Meets minimum`, `Below minimum`, `Can't tell`, `No specific requirement`, `Runs in browser`, `Not available on this OS`), for each of four parts and overall:
+
+- **CPU and graphics** use the same rules as `GET /api/components/{id}/software`, through each part's benchmark.
+- **RAM** is all the kits added up, and **storage** is all the drives added up, against the app's minimum and recommended amounts.
+- **The app's verdict is the worst of the four.** A fast CPU with too little RAM is `Below minimum`, and `reasons` says `RAM: 16 GB in the build, needs 32 GB`. Each reason starts with the part it's about.
+
+```json
+{ "os": "Windows", "buildVerdict": "works", "graphics": "ASUS Dual GeForce RTX 4070 12GB GDDR6X",
+  "summary": { "Meets recommended": 3, "Meets minimum": 4, "No specific requirement": 1 },
+  "notes": ["Storage is checked one app at a time. Installed together, these apps need at least 74 GB, …"],
+  "apps": [ { "appName": "Microsoft Flight Simulator 2024", "category": "Gaming", "verdict": "Meets recommended",
+              "cpu": { "verdict": "Meets recommended", "…": "…" }, "gpu": { "verdict": "Meets recommended", "…": "…" },
+              "ram": { "verdict": "Meets recommended", "haveGb": 32, "minGb": 16.0, "recGb": 32.0 },
+              "storage": { "verdict": "Meets recommended", "haveGb": 4000, "minGb": 50.0, "recGb": 50.0 },
+              "reasons": [], "caveats": [], "notChecked": [] } ] }
+```
+
+- **No graphics card:** the CPU's built-in graphics are used when the catalogue has a benchmark for them (most of them, such as Intel UHD Graphics 630 and the Radeon Graphics in Ryzen 7000 and 9000 CPUs). Otherwise (for example, the Core Ultra 200S CPUs, which PassMark doesn't score) apps that need graphics are `Can't tell`. A CPU with no built-in graphics makes every app `Below minimum`, because the PC can't show a picture. `graphics` and `notes` say which of these happened.
+- **No RAM or drive yet:** those parts are `Can't tell` for apps that state an amount.
+- **`buildVerdict`** is the build check's verdict, so a page can warn when the parts don't fit together.
+- AVX2, clock speed and DirectX, OpenGL or Vulkan level are listed under `notChecked`, not guessed.
+- Errors: no CPU, `macOS`, or a bad part ID is a **400** naming the field; unknown app names are a **400** listing them in `unknownApps`.
+
+### `POST /api/pc-builds/upgrades`: what to upgrade for one app
+
+The same body as the build check (a `cpu` is required), plus `app` (an exact name), `target` (`minimum`, the default, or `recommended`), `os` (`Windows`, the default, or `Linux`) and `limit` (suggestions per part, 1–10, default 3). For a saved build, use `GET /api/me/builds/{id}/upgrades?app=…&target=…` (logged in).
+
+It answers for the four parts apps have requirements for, in the order CPU, graphics, RAM, storage: whether each one reaches the target and, if not, the **least powerful upgrades that are enough** (the same rule as the computer upgrade suggestions). Every suggestion must also **fit the rest of the build**:
+
+- **CPU:** fast enough, with enough cores, and takes your motherboard and cooler. If nothing fast enough fits your board, `note` says so and why (for example, "The CPU is LGA 1700 but the motherboard is AM4").
+- **Graphics card:** fast enough with enough video memory, fits your case, and your power supply has the wattage and plugs for it. With no card, the action is `add`. There's one card per graphics chip, so the list isn't three versions of the same card.
+- **RAM:** adding another of the kit you have comes first, when the board has the slots, because you keep what you've got. Then replacement kits of the board's type, the smallest first.
+- **Storage:** an extra drive, keeping yours, with an SSD first and the smallest that's enough.
+
+```json
+{ "appName": "Microsoft Flight Simulator 2024", "os": "Windows", "target": "recommended", "verdictNow": "Below minimum",
+  "message": "To meet Microsoft Flight Simulator 2024's recommended spec, upgrade the graphics card.",
+  "parts": [ { "slot": "cpu", "verdictNow": "Meets recommended", "needs": "CPU Mark 17416+", "upgradeNeeded": false, "options": [], "note": null },
+             { "slot": "gpu", "verdictNow": "Below minimum", "needs": "G3D Mark 16026+, 8 GB+ of video memory", "upgradeNeeded": true,
+               "options": [ { "action": "add", "part": { "name": "Asus STRIX GAMING Advanced GeForce RTX 2070 8GB GDDR6 Black", "…": "…" },
+                              "why": "G3D Mark 16052 (needs 16026), 8 GB; fits your case and power supply",
+                              "appVerdictAfter": "Meets recommended", "notes": [] } ], "note": null },
+             "… ram, storage …" ] }
+```
+
+`appVerdictAfter` is the app's verdict with just that one change, so it can still be short if another part needs upgrading too. `notes` lists any warnings the change brings, such as "update the BIOS first" or a power supply with little headroom; a change that would cause a problem is never suggested. Errors: no CPU, no `app`, a bad `target`, `os` or `limit`, or a bad part ID is a **400**; an unknown app is a **400** with `unknownApps`. If the app isn't on that OS (or runs in a browser), `parts` is empty and `message` says so.
+
 ## Security and logins
 
 Spring Security sits in front of every request (`config/SecurityConfig`):
@@ -223,11 +355,11 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 |---|---|
 | `/api/admin/**` | Admins only (`role = 'admin'` in `app.user_account`) |
 | `/api/me/**` | Anyone logged in |
-| Everything else (catalogue, recommendations, parts, `/api/auth/**`, Swagger, test page) | Anyone |
+| Everything else (catalogue, recommendations, parts, PC builder, `/api/auth/**`, Swagger, test page) | Anyone |
 
 - **Logins use a session.** After logging in, the browser holds only a random session ID in the `JSESSIONID` cookie. It's `HttpOnly` (page scripts can't read it) and `SameSite=Lax` (not sent on requests other websites start). Set `SESSION_COOKIE_SECURE=true` once the site uses HTTPS.
 - **Passwords are hashed with BCrypt** (salted and deliberately slow), so the database never holds a password.
-- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE. The read-only recommendation POSTs don't need it.
+- **Requests that change data need a CSRF token.** Call `GET /api/auth/csrf` when the page loads: it returns `{"headerName": "X-XSRF-TOKEN", "token": "…"}` (also set as the `XSRF-TOKEN` cookie). Send the token in the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE. The read-only recommendation and PC build check POSTs don't need it.
 - **Frontends on another address** (e.g. `localhost:5173`) must call `fetch(url, { credentials: "include" })` so the cookie is sent, and be listed in `api.cors.allowed-origins`.
 - **Security errors are JSON** like every other error: **401** = not logged in, **403** = not allowed, or the CSRF token is missing or wrong.
 
@@ -285,6 +417,46 @@ A saved computer comes back with its catalogue details. `ramGb` is the RAM it ha
 - If every failure is fixed, the verdict becomes "Meets minimum", never "Meets recommended", because the catalogue doesn't record recommended RAM and storage amounts.
 
 **Users only ever see their own items.** The user always comes from the session, and every SQL statement filters on `user_id`, so another user's computer ID gives **404**, the same as one that doesn't exist. The demo user Sam has the same saved computers and apps as in `06_test_data.sql`.
+
+### My PC builds
+
+Builds saved from the PC builder or a suggested build. Logged in, with the CSRF token for changes, like the rest of `/api/me`. Users only ever reach their own builds: another user's build ID is a **404**.
+
+| Request | What it does |
+|---|---|
+| `GET /api/me/builds` | Your builds, newest first. |
+| `POST /api/me/builds` | Body: a `name` (1–60 characters) plus the same part fields as `POST /api/pc-builds/check`, with at least one part. **201** with the saved build. **400** for a bad part ID (naming the field, e.g. `ram[1]`), no parts, or more than 20 builds. A build that won't work can still be saved, so it can be fixed later. |
+| `GET /api/me/builds/{id}` | One build. |
+| `PUT /api/me/builds/{id}` | Same body as POST: replaces the name and every part, and records what changed in the history. Sending the build unchanged records nothing. |
+| `DELETE /api/me/builds/{id}` | **204**. |
+| `GET /api/me/builds/{id}/history` | What changed and when (see below). |
+| `GET /api/me/builds/{id}/upgrades?app=…&target=minimum` | What to upgrade to run one app, as `POST /api/pc-builds/upgrades`. |
+| `GET /api/me/builds/{id}/software?os=Windows` | What the build can run, as `POST /api/pc-builds/software`: your saved apps, or every app if you haven't saved any. **400** if the build has no CPU. |
+
+Each build comes back as `{"buildId", "name", "check", "retiredParts", "createdAt", "updatedAt"}`. `check` is the build check (`verdict`, `checks`, `missing` and the `parts` themselves), **worked out fresh on every read**, so saved builds get any improvements to the rules or data. Only the part IDs are stored (`app.saved_build` and `app.saved_build_part`). `retiredParts` names parts a newer data release dropped. They still work in the build, because the parts reload never deletes a part, only retires it, but they're no longer sold new.
+
+**History.** Every save is recorded in `app.saved_build_change`, so users can see their upgrades over time, and which old part came out (for example, to sell it on). Each entry has a `change`:
+
+| `change` | When | Fields |
+|---|---|---|
+| `created` | The build was first saved | `newName` |
+| `renamed` | The name changed | `oldName`, `newName` |
+| `added` / `removed` | A part went in or came out of a slot | `slot`, and `newPart` or `oldPart` |
+| `replaced` | One part swapped for another in the same slot, e.g. a graphics card upgrade | `slot`, `oldPart`, `newPart` |
+
+```json
+[ { "changeId": 3, "changedAt": "2026-11-04T21:50:53Z", "change": "replaced", "slot": "gpu",
+    "oldPart": { "partId": "f9166535-…", "name": "ASUS Dual GeForce RTX 4070 12GB GDDR6X", "active": true },
+    "newPart": { "partId": "d2fa0e60-…", "name": "Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black", "active": true },
+    "oldName": null, "newName": null,
+    "summary": "Graphics card: Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black replaced ASUS Dual GeForce RTX 4070 12GB GDDR6X" },
+  { "changeId": 1, "changedAt": "2026-11-04T21:50:50Z", "change": "created", "slot": null, "oldPart": null,
+    "newPart": null, "oldName": null, "newName": "My PC", "summary": "Saved as \u201cMy PC\u201d" } ]
+```
+
+The newest save comes first; the changes from one save share a time and are in build order (a rename first). With several RAM kits or drives, a kit that came out and one that went in count as `replaced`, and any extra as `added` or `removed`. Swapping the same kits around isn't a change. `summary` is a ready-made line for the page. The history is deleted with the build.
+
+The database also refuses a part saved in the wrong slot (a foreign key on the part ID and its type), and more than one CPU, board, card, power supply, case or cooler. The demo user Sam has one saved build, "Gaming PC idea", in the Docker data, saved 30 days ago.
 
 ### Feedback
 
@@ -493,6 +665,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
+- **`SavedBuildEndpointsTest`** and **`SavedBuildDaoContractTest`** (run by `InMemorySavedBuildDaoTest` and `SqlSavedBuildDaoTest`) cover saved PC builds: saving, listing, replacing and deleting, the limits, users only reaching their own builds, checking a build against your saved apps, and the history. **`BuildEditsTest`** covers working out what changed between two versions of a build. **`PcBuildUpgradeEndpointsTest`** covers build upgrades: the least powerful parts that are enough, cards the power supply can't run, RAM of the board's type, adding to the RAM you have, CPUs that don't fit the board, and bad input.
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.
@@ -500,6 +673,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
+- **`PcBuilderEndpointsTest`**, **`PcPartDaoContractTest`** (run by `InMemoryPcPartDaoTest` and `SqlPcPartDaoTest`), **`BuildChecksTest`** and **`KnownBuildsTest`** cover the PC builder: searching and checking against picked parts, every compatibility rule, and the shared example builds. **`BuildSoftwareChecksTest`** covers what a build can run: the worst-part rule, RAM and storage totals, and builds without a graphics card. **`BuildRecommendationRulesTest`** and **`PcBuildRecommendationEndpointsTest`** cover suggested builds: the needs and floors, picking parts that fit, and the target rule.
 - **`ComponentEndpointsTest`**, **`ComponentDaoContractTest`** (run by `InMemoryComponentDaoTest` and `SqlComponentDaoTest`), **`PartChecksTest`** and **`UpgradeRulesTest`** do the same for the CPU/GPU features. The last two test the verdict rules and the socket matching on their own.
 
-To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating.
+To rebuild the sample data from a newer `hardware.db`, run `python3 tools/make_sample_catalogue.py path/to/hardware.db` (`python` on Windows). If the verdicts change, the expected values in `CatalogueDaoContractTest` may need updating. The PC parts sample (`sample-pc-parts.json`) comes from `python3 tools/make_sample_parts.py`, after the parts pipeline has run.

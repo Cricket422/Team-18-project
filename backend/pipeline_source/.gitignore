@@ -10,3 +10,6 @@
 /database/hardware.db
 /database/postgres/load/
 __pycache__/
+/parts/buildcores/
+/parts/out/
+/parts/load/

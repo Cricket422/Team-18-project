@@ -1,0 +1,278 @@
+{
+  "_about": "Builds with the answers the compatibility checks must give. Used by pipeline_source/parts/test_build_checks.py and the Java KnownBuildsTest, so both versions of the checks are held to the same answers. Each build starts from 'good'; 'changes' replaces parts (null removes one). 'expected' lists check -> status for the checks that matter (for 'good', every check that runs); 'verdict' null = not tested.",
+  "good": {
+    "cpu": {
+      "id": "4dcfffec-423b-4052-8aca-db6c0f84bb43",
+      "name": "AMD Ryzen 7 7800X3D"
+    },
+    "motherboard": {
+      "id": "578fa78a-0ece-4592-ac81-d9bfbf4ace8e",
+      "name": "ASRock B650 Pro RS WiFi DDR5 ATX"
+    },
+    "ram": [
+      {
+        "id": "ef29d4c6-3a70-42cc-9952-34d38eeed6ad",
+        "name": "ADATA XPG ARMAX DDR5-6000 32 (2x16GB) CL30 Black"
+      }
+    ],
+    "gpu": {
+      "id": "f9166535-11dd-4b3b-91ad-7eff4e4ad5e0",
+      "name": "ASUS Dual GeForce RTX 4070 12GB GDDR6X"
+    },
+    "psu": {
+      "id": "14850433-fda4-4b97-9f26-5565dc606b19",
+      "name": "ADATA XPG KYBER Black 850W Non-Modular 80+ Gold Certified"
+    },
+    "case": {
+      "id": "af6bc043-68a5-4e6f-a632-65fc79050cea",
+      "name": "APNX V1 ATX Mid Tower Black / Brown with Tempered Glass Side Panel"
+    },
+    "cooler": {
+      "id": "0b849da6-5d34-4623-b50d-8565cbbfdefe",
+      "name": "ARCTIC Freezer 34 CO Air 157mm Black / Silver"
+    },
+    "storage": [
+      {
+        "id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+        "name": "Hitachi 0B36040 4TB 3.5\" HDD 7200RPM SATA 6.0 Gb/s"
+      }
+    ]
+  },
+  "builds": [
+    {
+      "title": "A sensible AM5 build works",
+      "changes": {},
+      "verdict": "works",
+      "expected": {
+        "cpu_socket": "ok",
+        "ram_type": "ok",
+        "ram_slots": "ok",
+        "ram_max": "ok",
+        "board_case": "ok",
+        "gpu_length": "ok",
+        "cooler_socket": "ok",
+        "cooler_case": "ok",
+        "psu_wattage": "ok",
+        "psu_connectors": "ok",
+        "psu_case": "ok",
+        "storage_sata": "ok"
+      }
+    },
+    {
+      "title": "An Intel CPU on an AMD board",
+      "changes": {
+        "cpu": {
+          "id": "19fbd8f2-a226-4b83-9e5d-683db638d337",
+          "name": "Intel Core i5 12400F"
+        }
+      },
+      "verdict": "won't work",
+      "expected": {
+        "cpu_socket": "problem",
+        "cooler_socket": "ok"
+      }
+    },
+    {
+      "title": "DDR4 RAM on a DDR5 board",
+      "changes": {
+        "ram": [
+          {
+            "id": "1d5c8f4e-5dac-436f-b58a-411a899edb0f",
+            "name": "ADATA XPG GAMMIX D10 Black / Silver DDR4-3200 CL16 32GB (2x16GB)"
+          }
+        ]
+      },
+      "verdict": "won't work",
+      "expected": {
+        "ram_type": "problem"
+      }
+    },
+    {
+      "title": "An 8th-gen Intel CPU on a 7th-gen board: same socket, wrong chipset",
+      "changes": {
+        "cpu": {
+          "id": "31fc5960-2957-41b4-b592-3565bc9b5aea",
+          "name": "Intel Core i7 8700"
+        },
+        "motherboard": {
+          "id": "f0098a76-8239-48b3-acc2-6b57825d5dc4",
+          "name": "ASRock Z270 Killer SLI LGA1151 DDR4 ATX"
+        },
+        "ram": [
+          {
+            "id": "1d5c8f4e-5dac-436f-b58a-411a899edb0f",
+            "name": "ADATA XPG GAMMIX D10 Black / Silver DDR4-3200 CL16 32GB (2x16GB)"
+          }
+        ],
+        "cooler": null
+      },
+      "verdict": "won't work",
+      "expected": {
+        "cpu_socket": "problem",
+        "ram_type": "ok"
+      }
+    },
+    {
+      "title": "A Ryzen 5000 on a B450 board needs a BIOS update",
+      "changes": {
+        "cpu": {
+          "id": "3796bb7f-b124-4628-9592-cb2b3bf47e08",
+          "name": "AMD Ryzen 5 5600X"
+        },
+        "motherboard": {
+          "id": "3fad93d5-8a93-4fe2-8c1b-d2c7d354b563",
+          "name": "ASRock B450 Pro4 ATX AM4 Motherboard"
+        },
+        "ram": [
+          {
+            "id": "1d5c8f4e-5dac-436f-b58a-411a899edb0f",
+            "name": "ADATA XPG GAMMIX D10 Black / Silver DDR4-3200 CL16 32GB (2x16GB)"
+          }
+        ]
+      },
+      "verdict": "check the notes",
+      "expected": {
+        "cpu_socket": "warning",
+        "ram_type": "ok",
+        "cooler_socket": "ok"
+      }
+    },
+    {
+      "title": "An RTX 4090 in a small case on a 450 W power supply",
+      "changes": {
+        "gpu": {
+          "id": "d2fa0e60-8fa4-4703-a741-ced72bac4e74",
+          "name": "Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black"
+        },
+        "psu": {
+          "id": "afd1e689-6491-4221-939c-27d19e9027e3",
+          "name": "Asus TUF Gaming B Black 450W Non-Modular 80+ Bronze Certified ATX"
+        },
+        "case": {
+          "id": "56fbeb3b-830c-480b-891a-f7b3b11e2bb7",
+          "name": "Azza Spectra ATX Mid Tower Black with Tempered Glass Side Panel and USB 3.2 Gen 1 Type-A, USB 2.0 Type-A Front Panel"
+        }
+      },
+      "verdict": "won't work",
+      "expected": {
+        "gpu_length": "problem",
+        "psu_wattage": "problem"
+      }
+    },
+    {
+      "title": "A CPU without graphics and no graphics card",
+      "changes": {
+        "cpu": {
+          "id": "19fbd8f2-a226-4b83-9e5d-683db638d337",
+          "name": "Intel Core i5 12400F"
+        },
+        "motherboard": {
+          "id": "16b7ebc9-2c67-4333-9b1c-27463c5bb7b0",
+          "name": "ASROCK PHANTOM GAMING B760I LIGHTNING WIFI LGA1700 DDR5 MINI-ITX"
+        },
+        "gpu": null
+      },
+      "verdict": "won't work",
+      "expected": {
+        "cpu_socket": "ok",
+        "display": "problem",
+        "board_case": "ok"
+      }
+    },
+    {
+      "title": "A 165 mm cooler in a case that takes 155 mm",
+      "changes": {
+        "cooler": {
+          "id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+          "name": "APNX AP1-V 76.3 CFM Air 165mm Black"
+        },
+        "case": {
+          "id": "56fbeb3b-830c-480b-891a-f7b3b11e2bb7",
+          "name": "Azza Spectra ATX Mid Tower Black with Tempered Glass Side Panel and USB 3.2 Gen 1 Type-A, USB 2.0 Type-A Front Panel"
+        }
+      },
+      "verdict": "won't work",
+      "expected": {
+        "cooler_case": "problem",
+        "cooler_socket": "ok"
+      }
+    },
+    {
+      "title": "An LGA 1851 CPU with a cooler that lists LGA 1700 (same mounting)",
+      "changes": {
+        "cpu": {
+          "id": "7cbf59b4-fe0b-4941-8d69-51bb87d8fe51",
+          "name": "Intel Core Ultra 5 245K"
+        },
+        "motherboard": {
+          "id": "e761f025-717c-4a7a-a008-2dd8217d4941",
+          "name": "ASROCK Z890 PHANTOM GAMING RIPTIDE WIFI LGA1851 DDR5 ATX"
+        },
+        "cooler": {
+          "id": "75da2f8e-ab51-4a19-a897-4532efadb4f6",
+          "name": "APNX AP1-V 76.3 CFM Air 165mm Black"
+        }
+      },
+      "verdict": null,
+      "expected": {
+        "cpu_socket": "ok",
+        "cooler_socket": "ok",
+        "cooler_case": "ok"
+      }
+    },
+    {
+      "title": "Five hard drives on a board with four SATA ports",
+      "changes": {
+        "storage": [
+          {
+            "id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+            "name": "Hitachi 0B36040 4TB 3.5\" HDD 7200RPM SATA 6.0 Gb/s"
+          },
+          {
+            "id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+            "name": "Hitachi 0B36040 4TB 3.5\" HDD 7200RPM SATA 6.0 Gb/s"
+          },
+          {
+            "id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+            "name": "Hitachi 0B36040 4TB 3.5\" HDD 7200RPM SATA 6.0 Gb/s"
+          },
+          {
+            "id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+            "name": "Hitachi 0B36040 4TB 3.5\" HDD 7200RPM SATA 6.0 Gb/s"
+          },
+          {
+            "id": "6dd0af31-deb3-4af5-9f94-a234c4426f95",
+            "name": "Hitachi 0B36040 4TB 3.5\" HDD 7200RPM SATA 6.0 Gb/s"
+          }
+        ]
+      },
+      "verdict": "won't work",
+      "expected": {
+        "storage_sata": "problem"
+      }
+    },
+    {
+      "title": "Upgrade check: only a CPU and the board it's going into",
+      "changes": {
+        "cpu": {
+          "id": "3796bb7f-b124-4628-9592-cb2b3bf47e08",
+          "name": "AMD Ryzen 5 5600X"
+        },
+        "motherboard": {
+          "id": "3fad93d5-8a93-4fe2-8c1b-d2c7d354b563",
+          "name": "ASRock B450 Pro4 ATX AM4 Motherboard"
+        },
+        "ram": null,
+        "gpu": null,
+        "psu": null,
+        "case": null,
+        "cooler": null,
+        "storage": null
+      },
+      "verdict": "check the notes",
+      "expected": {
+        "cpu_socket": "warning"
+      }
+    }
+  ]
+}

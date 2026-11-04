@@ -32,7 +32,8 @@ public class InMemoryComponentDao implements ComponentDao {
     record AppRow(int appId, String appName, String category, @JsonProperty("is_active") boolean active) { }
 
     record RequirementRow(int appId, String os, String availability, String minCpu, String recCpu, String minGpu,
-                          String recGpu, BigDecimal minVramGb, BigDecimal recVramGb) { }
+                          String recGpu, BigDecimal minVramGb, BigDecimal recVramGb, BigDecimal minRamGb,
+                          BigDecimal recRamGb, BigDecimal minStorageGb, BigDecimal recStorageGb) { }
 
     record PartRequirementRow(int appId, String os, Integer minCpuScore, Integer recCpuScore, Integer minCpuCores,
                               BigDecimal minCpuGhz, Boolean requiresAvx2, Boolean requiresSse42,
@@ -149,7 +150,8 @@ public class InMemoryComponentDao implements ComponentDao {
                 q.requiresAvx2(), q.requiresSse42(), q.requiresVirtualisation(), q.requiresAppleSilicon(),
                 q.recRequiresAppleSilicon(), q.minGpuScore(), q.recGpuScore(), r.minVramGb(), r.recVramGb(),
                 q.minVramSharedOk(), q.recVramSharedOk(), q.minDirectx(), q.minOpengl(), q.requiresVulkan13(),
-                q.requiresMetal(), q.requiresCertifiedGpu());
+                q.requiresMetal(), q.requiresCertifiedGpu(), r.minRamGb(), r.recRamGb(), r.minStorageGb(),
+                r.recStorageGb());
     }
 
     @Override

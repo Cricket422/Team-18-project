@@ -1,4 +1,4 @@
--- Website data (PostgreSQL): accounts, saved computers/apps, feedback.
+-- Website data (PostgreSQL): accounts, saved computers/apps/PC builds, feedback.
 -- Lives in its own schema next to `catalogue`, with foreign keys into it. The catalogue reload never touches these tables.
 
 CREATE SCHEMA IF NOT EXISTS app;
@@ -61,6 +61,52 @@ CREATE TABLE app.user_app (
     added_at  timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, app_id)
 );
+
+-- ============================================================ saved PC builds
+-- A build the user put together in the PC builder (or saved from a suggestion). Its parts point at catalogue.part,
+-- which the parts reload never deletes from (dropped parts are only retired), so a saved build always resolves.
+CREATE TABLE app.saved_build (
+    build_id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id     bigint NOT NULL REFERENCES app.user_account(user_id) ON DELETE CASCADE,
+    name        text   NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 60),
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    updated_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_saved_build_user ON app.saved_build (user_id);
+CREATE TRIGGER trg_saved_build_updated BEFORE UPDATE ON app.saved_build FOR EACH ROW EXECUTE FUNCTION app.set_updated_at();
+
+-- One row per part. slot is the part's type, and the foreign key on (part_id, slot) makes the database itself refuse,
+-- say, a graphics card saved as the CPU. Only RAM and storage can have more than one (position 0, 1, ...).
+CREATE TABLE app.saved_build_part (
+    build_id  bigint   NOT NULL REFERENCES app.saved_build(build_id) ON DELETE CASCADE,
+    slot      text     NOT NULL,
+    position  smallint NOT NULL DEFAULT 0 CHECK (position >= 0 AND (position = 0 OR slot IN ('ram', 'storage'))),
+    part_id   uuid     NOT NULL,
+    PRIMARY KEY (build_id, slot, position),
+    FOREIGN KEY (part_id, slot) REFERENCES catalogue.part (part_id, part_type)
+);
+
+-- What changed in a saved build, and when: one row per change, so a user can see their upgrades over time (and which
+-- old part came out, e.g. to sell it). Kept with the build, and deleted with it.
+CREATE TABLE app.saved_build_change (
+    change_id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    build_id     bigint NOT NULL REFERENCES app.saved_build(build_id) ON DELETE CASCADE,
+    changed_at   timestamptz NOT NULL DEFAULT now(),
+    change       text NOT NULL CHECK (change IN ('created', 'renamed', 'added', 'removed', 'replaced')),
+    slot         text CHECK (slot IN ('cpu', 'motherboard', 'ram', 'gpu', 'psu', 'case', 'cooler', 'storage')),
+    old_part_id  uuid REFERENCES catalogue.part(part_id),
+    new_part_id  uuid REFERENCES catalogue.part(part_id),
+    old_name     text,
+    new_name     text,
+    CHECK (CASE change
+             WHEN 'created'  THEN new_name IS NOT NULL AND slot IS NULL
+             WHEN 'renamed'  THEN old_name IS NOT NULL AND new_name IS NOT NULL AND slot IS NULL
+             WHEN 'added'    THEN slot IS NOT NULL AND new_part_id IS NOT NULL AND old_part_id IS NULL
+             WHEN 'removed'  THEN slot IS NOT NULL AND old_part_id IS NOT NULL AND new_part_id IS NULL
+             WHEN 'replaced' THEN slot IS NOT NULL AND old_part_id IS NOT NULL AND new_part_id IS NOT NULL
+           END)
+);
+CREATE INDEX ix_saved_build_change_build ON app.saved_build_change (build_id);
 
 -- ============================================================ feedback
 CREATE TABLE app.feedback (

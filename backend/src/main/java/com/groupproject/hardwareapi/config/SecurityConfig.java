@@ -41,7 +41,8 @@ import java.io.IOException;
  * <p>Logins are kept in a server-side session; the browser holds only a random session ID in an HttpOnly cookie,
  * so page scripts can't read it. Because browsers send that cookie automatically, requests that change data must
  * also carry a CSRF token (header {@code X-XSRF-TOKEN}), which another website can't obtain. Get one from
- * {@code GET /api/auth/csrf}. The public recommendation POSTs only read data, so they don't need one.
+ * {@code GET /api/auth/csrf}. The public recommendation and PC build POSTs only read data, so they don't
+ * need one.
  *
  * <p>Logging in itself happens in AuthController, using the beans below (SessionLogin puts the result in the session).
  *
@@ -64,7 +65,8 @@ public class SecurityConfig {
             .csrf(csrf -> csrf
                     .csrfTokenRepository(csrfTokens)
                     .csrfTokenRequestHandler(csrfHandler)
-                    .ignoringRequestMatchers("/api/recommendations/**"))   // read-only searches, no login needed
+                    .ignoringRequestMatchers("/api/recommendations/**",   // read-only searches, no login needed
+                            "/api/pc-builds/**"))
             .securityContext(context -> context.securityContextRepository(contextRepository))
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")

@@ -43,14 +43,21 @@ class SecurityRulesTest {
     void catalogueEndpoints_stayPublic() throws Exception {
         mvc.perform(get("/api/applications")).andExpect(status().isOk());
         mvc.perform(get("/api/components").param("q", "rtx 3060")).andExpect(status().isOk());
+        mvc.perform(get("/api/pc-parts").param("type", "cpu")).andExpect(status().isOk());
         mvc.perform(get("/test.html")).andExpect(status().isOk());
     }
 
     @Test
-    void recommendationPosts_needNoLoginOrCsrfToken() throws Exception {
+    void readOnlyPosts_needNoLoginOrCsrfToken() throws Exception {
         mvc.perform(post("/api/recommendations/by-software").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"apps\": [\"Microsoft Word\"]}"))
                 .andExpect(status().isOk());
+        mvc.perform(post("/api/pc-builds/check").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());   // past security: no CPU, so a 400 rather than a 403
+        mvc.perform(post("/api/pc-builds/upgrades").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     // ------------------------------------------------------------ logged in / admin

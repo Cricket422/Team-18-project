@@ -9,3 +9,12 @@ out/
 # Python virtual environments (each person makes their own)
 .venv/
 venv/
+
+# Secrets: API keys and passwords go in .env files, which must never be committed
+.env
+.env.*
+!.env.example
+
+# Python caches and Java build output
+__pycache__/
+target/

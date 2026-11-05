@@ -61,23 +61,29 @@ If `docker compose up` says port 5432 is already in use, another PostgreSQL is r
 
 ### Option D: everything in Docker (no Java or IDE)
 
-For working on the website: Docker builds and runs the backend as well as the database, so the only thing to install is [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+For working on the website, and for demos: Docker runs the backend as well as the database, so the only thing to install is [Docker Desktop](https://www.docker.com/products/docker-desktop/). GitHub builds the backend's image from `main` after every change (see *CI* below), so nobody needs to build it.
 
 1. Install Docker Desktop and start it.
 2. Get the project from GitHub (GitHub Desktop, or `git clone`), on the `main` branch.
 3. Open a terminal in the `backend` folder (Mac: Terminal; Windows: PowerShell) and run:
 
 ```sh
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-The first time takes a few minutes: it downloads Java and the libraries, builds the backend and loads the data. After that it starts in seconds. When `docker compose ps` shows both `hardware-db` and `hardware-api` running, open **http://localhost:8080/index.html**.
+The first start loads the data, which takes a minute or two. After that it starts in seconds. When `docker compose ps` shows both `hardware-db` and `hardware-api` running, open **http://localhost:8080/index.html**.
 
 | Command | What it does |
 |---|---|
-| `docker compose up -d --build` | Start both. Run it again after pulling backend changes, to rebuild the backend. |
+| `docker compose pull` | Get the latest backend that GitHub built from `main`. Run it after pulling the project, then `up -d` again. |
+| `docker compose up -d` | Start both. |
+| `docker compose up -d --build` | Start both, building the backend from your own copy of the code (for testing backend changes that aren't on `main` yet). |
 | `docker compose logs app` | The backend's log, if a page shows errors or nothing loads. |
 | `docker compose down` | Stop both. The data is kept. |
+
+- **`pull` says "denied" or "unauthorized"?** The image is private to the repository. Ask Lewis to make it public (see *CI*), or log in once with `docker login ghcr.io` (your GitHub username, and a [personal access token](https://github.com/settings/tokens) with the `read:packages` scope as the password).
+- **The database comes from your copy of the project** (`docker/initdb`), so pull the project too, not just the image. If a change adds tables, `docker compose down -v` and `up -d` reloads it.
 
 - **Website changes need no rebuild**: the `website/` folder is shared with the container, so save and refresh.
 - **Port 8080 or 5432 in use?** Something else (often another copy of the backend, or IntelliJ running it) is using it. Stop that first.
@@ -655,6 +661,20 @@ classDiagram
 | `config` | `SecurityConfig` (access rules, sessions, CSRF, password hashing) and `CorsConfig` (which websites may call the API) |
 
 **How the SQL differs from `05_queries.sql`:** queries use `:named` JDBC parameters, and lists are sent as real `text[]` arrays. "No filter" is an empty list instead of NULL. `LIMIT` is a parameter, and `computer_id` is an extra sort key so that ties always come back in the same order.
+
+## CI
+
+`.github/workflows/ci.yml` runs on GitHub (the repository's **Actions** tab) for every pull request and every push to `main`:
+
+1. **Tests:** `mvn verify` (every test below; GitHub's machines have Docker, so the PostgreSQL tests run too) and the Python build-check tests (`pipeline_source/parts/test_build_checks.py`).
+2. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
+
+A red cross on a pull request means don't merge it yet: open **Details** to see which step failed. If a Java test failed, the run's **Artifacts** has the test reports.
+
+One-off settings on GitHub (repository admin):
+
+- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Tests** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
+- **Who can pull the image:** after the first run on `main`, the image is under the owner's *Packages*. It's linked to this repository, so it's as private as the repository. To let anyone (including the module leader) pull it without logging in, open the package's *Package settings → Change visibility → Public*. It contains only the backend, with no real passwords or keys.
 
 ## Tests
 

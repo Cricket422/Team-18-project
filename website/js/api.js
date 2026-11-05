@@ -50,3 +50,11 @@ function errorMessage(problem, status) {
   }
   return message;
 }
+
+// Makes text safe to put inside innerHTML. Use it on every value from the backend
+// when you build HTML with a template string, e.g. `<td>${esc(c.model)}</td>`,
+// because names, subjects and nicknames are typed by users.
+function esc(text) {
+  return String(text ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}

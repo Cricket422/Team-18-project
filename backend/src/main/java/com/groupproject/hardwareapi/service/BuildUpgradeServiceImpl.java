@@ -163,6 +163,10 @@ public class BuildUpgradeServiceImpl implements BuildUpgradeService {
         BigDecimal have = now.ram().haveGb() == null ? BigDecimal.ZERO : now.ram().haveGb();
         String type = build.motherboard() != null ? build.motherboard().ramType()
                 : build.ram().isEmpty() ? null : build.ram().get(0).ramType();
+        if (type == null) {   // no board and no RAM yet: the RAM type depends on the board
+            return new BuildPartUpgrade("ram", now.ram().verdict(), needs, true, List.of(),
+                    "Choose a motherboard first: which RAM fits depends on it.");
+        }
         List<BuildUpgradeOption> found = new ArrayList<>();
 
         // Keeping the RAM there is and adding one more of the same kit is the least wasteful, when it's enough
@@ -181,7 +185,7 @@ public class BuildUpgradeServiceImpl implements BuildUpgradeService {
         }
         int usual = BuildRecommendationServiceImpl.USUAL_SPEED.getOrDefault(type, 0);
         List<PcPart.Ram> kits = all("ram", PcPart.Ram.class).stream()
-                .filter(k -> (type == null || k.ramType().equals(type)) && (need == null || k.capacityGb().compareTo(need) >= 0))
+                .filter(k -> k.ramType().equals(type) && (need == null || k.capacityGb().compareTo(need) >= 0))
                 .sorted(Comparator.comparing(PcPart.Ram::capacityGb)
                         .thenComparingInt(k -> k.sticks() == 2 ? 0 : 1)
                         .thenComparingInt(k -> Math.abs(k.speedMts() - usual)))

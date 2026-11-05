@@ -125,6 +125,20 @@ class PcBuildUpgradeEndpointsTest {
     }
 
     @Test
+    void justACpu_stillAnswers_andRamWaitsForTheBoard() throws Exception {
+        // no board, RAM, card, power supply, case or drive yet
+        upgrades("{\"cpu\": \"" + CPU + "\", \"app\": \"" + FLIGHT_SIM + "\", \"target\": \"recommended\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts[*].slot", contains("cpu", "gpu", "ram", "storage")))
+                .andExpect(jsonPath("$.parts[1].options", not(empty())))
+                .andExpect(jsonPath("$.parts[1].options[*].action", everyItem(is("add"))))
+                .andExpect(jsonPath("$.parts[2].upgradeNeeded").value(true))
+                .andExpect(jsonPath("$.parts[2].options", empty()))
+                .andExpect(jsonPath("$.parts[2].note").value("Choose a motherboard first: which RAM fits depends on it."))
+                .andExpect(jsonPath("$.parts[3].options", not(empty())));
+    }
+
+    @Test
     void cpu_mustFitTheBoard_orItSaysWhy() throws Exception {
         // an 8th-gen Intel CPU on a Z270 board: nothing fast enough in the sample fits that board
         upgrades(build(I5_8400, Z270, RAM_32_DDR4, GPU, PSU, ", \"app\": \"" + FLIGHT_SIM + "\", \"target\": \"recommended\""))

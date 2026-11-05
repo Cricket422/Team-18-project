@@ -1,8 +1,11 @@
 # Builds and runs the backend, so it can be started with Docker alone (no Java, Maven or IDE needed).
-# Used by docker-compose.yml: "docker compose up -d --build" in this folder.
+# Used by docker-compose.yml ("docker compose up -d --build" in this folder) and by GitHub, which publishes
+# the image as ghcr.io/cricket422/hardware-api on every push to main.
 
 # ---- 1. Build the app with Maven (Java 17) ----
-FROM maven:3.9-eclipse-temurin-17 AS build
+# The jar is the same on every kind of computer, so it's always built natively ($BUILDPLATFORM), even when
+# GitHub builds the image for Apple silicon Macs as well as Intel/Windows PCs (.github/workflows/ci.yml).
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /src
 COPY pom.xml .
 COPY src ./src

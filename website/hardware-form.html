@@ -45,21 +45,160 @@
 
         <!-- COMMON PARENT WRAPPER FOR ACCORDION BEHAVIOR -->
         <div id="systemAccordion">  
-          <div class="collapse" id="ExistingSystem" data-bs-parent="#systemAccordion">
-            <!-- The hardware form is cloned into this mount point by the script at the bottom of the page -->
-            <div class="pt-3" data-hw-form="existing"></div>
-          </div>
 
-          <div class="collapse" id="NewSystem" data-bs-parent="#systemAccordion">
-            <form>
-              <h1>NEW SYSTEM FORM</h1>
-              <a href="response.html" class="btn btn-primary">Go to Response</a>
+          <!-- ============ EXISTING SYSTEM ============ -->
+          <div class="collapse" id="ExistingSystem" data-bs-parent="#systemAccordion">
+            <form id="existing-form" class="mt-4" autocomplete="off">
+              <h4>Your current system</h4>
+              <p class="text-muted small">Search for your parts by name. Use the guide on the right if you don't know what you have.</p>
+
+              <div id="ex-cpu" class="mb-3"></div>
+              <div id="ex-gpu" class="mb-3"></div>
+              <div id="ex-mobo" class="mb-3"></div>
+
+              <div class="row">
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="ex-ram">RAM</label>
+                  <select id="ex-ram" class="form-select">
+                    <option value="">Choose…</option>
+                    <option value="4">4 GB</option><option value="8">8 GB</option><option value="12">12 GB</option>
+                    <option value="16">16 GB</option><option value="24">24 GB</option><option value="32">32 GB</option>
+                    <option value="48">48 GB</option><option value="64">64 GB</option><option value="128">128 GB</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="ex-storage">Storage size</label>
+                  <select id="ex-storage" class="form-select">
+                    <option value="">Choose…</option>
+                    <option value="128">128 GB</option><option value="256">256 GB</option><option value="512">512 GB</option>
+                    <option value="1000">1 TB</option><option value="2000">2 TB</option><option value="4000">4 TB</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="ex-storage-type">Storage type</label>
+                  <select id="ex-storage-type" class="form-select">
+                    <option value="">Choose…</option>
+                    <option>SSD</option><option>NVMe SSD</option><option>HDD</option><option>eMMC</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="ex-os">Operating system</label>
+                  <select id="ex-os" class="form-select">
+                    <option>Windows</option><option>macOS</option><option>Linux</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="ex-apps" class="mb-3"></div>
+              <div id="ex-msg"></div>
+              <button type="submit" class="btn btn-primary">Get my response</button>
             </form>
           </div>
 
+          <!-- ============ NEW SYSTEM ============ -->
+          <div class="collapse" id="NewSystem" data-bs-parent="#systemAccordion">
+            <form id="new-form" class="mt-4" autocomplete="off">
+              <h4>Parts for your new build</h4>
+              <p class="text-muted small">Search for each part by name. Results only show parts that fit the ones you've already chosen. Add as many as you have so far.</p>
+
+              <div id="nw-cpu" class="mb-3"></div>
+              <div id="nw-motherboard" class="mb-3"></div>
+              <div id="nw-ram" class="mb-3"></div>
+              <div id="nw-gpu" class="mb-3"></div>
+              <div id="nw-psu" class="mb-3"></div>
+              <div id="nw-case" class="mb-3"></div>
+              <div id="nw-cooler" class="mb-3"></div>
+              <div id="nw-storage" class="mb-3"></div>
+
+              <div class="mb-3">
+                <label class="form-label" for="nw-os">Operating system</label>
+                <select id="nw-os" class="form-select">
+                  <option>Windows</option><option>Linux</option>
+                </select>
+              </div>
+
+              <div id="nw-apps" class="mb-3"></div>
+              <div id="nw-msg"></div>
+              <button type="submit" class="btn btn-primary">Get my response</button>
+            </form>
+          </div>
+
+          <!-- ============ PRE-BUILT SYSTEM ============ -->
           <div class="collapse" id="PreBuilt" data-bs-parent="#systemAccordion">
-            <!-- Same form as Existing System; the script tags the submission as "prebuilt" -->
-            <div class="pt-3" data-hw-form="prebuilt"></div>
+            <form id="prebuilt-form" class="mt-4" autocomplete="off">
+              <h4>What are you looking for?</h4>
+              <p class="text-muted small">Leave anything blank for "no preference".</p>
+
+              <h6>Brand</h6>
+              <div id="pb-brands" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+              <h6>Operating system</h6>
+              <div id="pb-os" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+              <h6>Form factor</h6>
+              <div id="pb-ff" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+              <div class="row">
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-ram">Minimum RAM</label>
+                  <select id="pb-ram" class="form-select">
+                    <option value="">No preference</option>
+                    <option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24 GB</option>
+                    <option value="32">32 GB</option><option value="64">64 GB</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-storage">Minimum storage</label>
+                  <select id="pb-storage" class="form-select">
+                    <option value="">No preference</option>
+                    <option value="256">256 GB</option><option value="512">512 GB</option>
+                    <option value="1000">1 TB</option><option value="2000">2 TB</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-disp-min">Screen at least (inches)</label>
+                  <input type="number" id="pb-disp-min" class="form-control" min="1" step="0.1" placeholder="any">
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-disp-max">Screen at most (inches)</label>
+                  <input type="number" id="pb-disp-max" class="form-control" min="1" step="0.1" placeholder="any">
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-battery">Battery at least (Wh)</label>
+                  <select id="pb-battery" class="form-select">
+                    <option value="">No preference</option>
+                    <option>40</option><option>50</option><option>60</option><option>70</option><option>90</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-wifi">Wi-Fi at least</label>
+                  <select id="pb-wifi" class="form-select">
+                    <option value="">No preference</option>
+                    <option>Wi-Fi 5</option><option>Wi-Fi 6</option><option>Wi-Fi 6E</option><option>Wi-Fi 7</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-bt">Bluetooth at least</label>
+                  <select id="pb-bt" class="form-select">
+                    <option value="">No preference</option>
+                    <option>4.2</option><option>5.0</option><option>5.1</option><option>5.2</option><option>5.3</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                  <label class="form-label" for="pb-limit">Number of results</label>
+                  <input type="number" id="pb-limit" class="form-control" value="10" min="1" max="50">
+                </div>
+              </div>
+
+              <h6>Storage type</h6>
+              <div id="pb-st" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+              <h6>Must have these ports</h6>
+              <div id="pb-ports" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+              <div id="pb-msg"></div>
+              <button type="submit" class="btn btn-primary">Get my response</button>
+            </form>
           </div>
 
         </div> <!-- End of systemAccordion -->  
@@ -111,622 +250,303 @@
 
 <p id="footer"></p>
 
-
-<!-- =====================================================================
-     HARDWARE FORM TEMPLATE
-     Cloned into each [data-hw-form] mount point (Existing / Pre-Built).
-     Ids are generated per copy by the script so the two forms never clash.
-     ===================================================================== -->
-<template id="hwFormTemplate">
-  <form class="row g-3 needs-validation" novalidate>
-
-    <p class="text-secondary mb-0">
-      Enter your parts below. Matching components are suggested as you type.
-    </p>
-
-    <!-- ===== CPU ===== -->
-    <div class="col-12 position-relative" data-field="cpu">
-      <label class="form-label">CPU</label>
-      <div class="input-group has-validation">
-        <span class="input-group-text">
-          <span class="spinner-border spinner-border-sm text-secondary d-none" data-role="spinner" role="status" aria-hidden="true"></span>
-          <span data-role="icon">🧠</span>
-        </span>
-        <input type="text" class="form-control" data-role="input"
-               placeholder="e.g. Ryzen 7 7800X3D" autocomplete="off"
-               role="combobox" aria-autocomplete="list" aria-expanded="false" required>
-        <div class="invalid-feedback" data-role="invalid">Please choose a CPU from the suggestions.</div>
-      </div>
-      <div class="list-group position-absolute w-100 shadow-sm d-none" data-role="list" role="listbox"
-           style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-      <div class="form-text" data-role="status" aria-live="polite"></div>
-    </div>
-
-    <!-- ===== Motherboard ===== -->
-    <div class="col-12 position-relative" data-field="mobo">
-      <label class="form-label">Motherboard</label>
-      <div class="input-group has-validation">
-        <span class="input-group-text">
-          <span class="spinner-border spinner-border-sm text-secondary d-none" data-role="spinner" role="status" aria-hidden="true"></span>
-          <span>🔌</span>
-        </span>
-        <input type="text" class="form-control" data-role="input"
-               placeholder="e.g. B650 Tomahawk" autocomplete="off"
-               role="combobox" aria-autocomplete="list" aria-expanded="false" required>
-        <div class="invalid-feedback">Please enter a motherboard.</div>
-      </div>
-      <div class="list-group position-absolute w-100 shadow-sm d-none" data-role="list" role="listbox"
-           style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-      <div class="form-text" data-role="status" aria-live="polite"></div>
-    </div>
-
-    <!-- ===== GPU ===== -->
-    <div class="col-12 position-relative" data-field="gpu">
-      <label class="form-label">GPU</label>
-      <div class="input-group has-validation">
-        <span class="input-group-text">
-          <span class="spinner-border spinner-border-sm text-secondary d-none" data-role="spinner" role="status" aria-hidden="true"></span>
-          <span>🎮</span>
-        </span>
-        <input type="text" class="form-control" data-role="input"
-               placeholder="e.g. RTX 4070 Ti Super" autocomplete="off"
-               role="combobox" aria-autocomplete="list" aria-expanded="false">
-        <div class="invalid-feedback" data-role="invalid">Please choose a GPU from the suggestions.</div>
-      </div>
-      <div class="list-group position-absolute w-100 shadow-sm d-none" data-role="list" role="listbox"
-           style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-      <div class="form-text" data-role="status" aria-live="polite">Leave blank if you use your CPU's built-in graphics.</div>
-    </div>
-
-    <!-- ===== RAM ===== -->
-    <div class="col-12 position-relative" data-field="ram">
-      <label class="form-label">Memory (RAM)</label>
-      <div class="input-group has-validation">
-        <span class="input-group-text">
-          <span class="spinner-border spinner-border-sm text-secondary d-none" data-role="spinner" role="status" aria-hidden="true"></span>
-          <span>💾</span>
-        </span>
-        <input type="text" class="form-control" data-role="input"
-               placeholder="e.g. 32GB DDR5-6000 CL30" autocomplete="off"
-               role="combobox" aria-autocomplete="list" aria-expanded="false" required>
-        <div class="invalid-feedback">Please enter your RAM kit.</div>
-      </div>
-      <div class="list-group position-absolute w-100 shadow-sm d-none" data-role="list" role="listbox"
-           style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-      <div class="form-text" data-role="status" aria-live="polite"></div>
-    </div>
-
-    <!-- ===== Storage ===== -->
-    <div class="col-12 position-relative" data-field="storage">
-      <label class="form-label">Storage</label>
-      <div class="input-group">
-        <span class="input-group-text">
-          <span class="spinner-border spinner-border-sm text-secondary d-none" data-role="spinner" role="status" aria-hidden="true"></span>
-          <span>🗄️</span>
-        </span>
-        <input type="text" class="form-control" data-role="input"
-               placeholder="e.g. 2TB NVMe Gen4" autocomplete="off"
-               role="combobox" aria-autocomplete="list" aria-expanded="false">
-      </div>
-      <div class="list-group position-absolute w-100 shadow-sm d-none" data-role="list" role="listbox"
-           style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
-      <div class="form-text" data-role="status" aria-live="polite"></div>
-    </div>
-
-    <!-- ===== Operating system (needed by the software-check API) ===== -->
-    <div class="col-12">
-      <label class="form-label">Operating system</label>
-      <select class="form-select" data-role="os" required>
-        <option value="Windows" selected>Windows</option>
-        <option value="macOS">macOS</option>
-        <option value="Linux">Linux</option>
-      </select>
-    </div>
-
-    <!-- ===== Build purpose ===== -->
-    <div class="col-12">
-      <label class="form-label">Primary use</label>
-      <select class="form-select" data-role="purpose" required>
-        <option selected disabled value="">Choose…</option>
-        <option>Gaming</option>
-        <option>Workstation / productivity</option>
-        <option>Content creation</option>
-        <option>Home server / NAS</option>
-        <option>General office</option>
-      </select>
-      <div class="invalid-feedback">Please select a use case.</div>
-    </div>
-
-    <!-- Errors from the API show here -->
-    <div class="col-12 d-none" data-role="error">
-      <div class="alert alert-danger mb-0" role="alert"></div>
-    </div>
-
-    <!-- Buttons -->
-    <div class="col-12 d-flex gap-2 pt-2">
-      <button type="submit" class="btn btn-primary px-4" data-role="submit">
-        <span class="spinner-border spinner-border-sm d-none" data-role="submitSpinner" aria-hidden="true"></span>
-        <span data-role="submitLabel">Check my system</span>
-      </button>
-      <button type="reset" class="btn btn-outline-secondary" data-role="reset">Reset</button>
-    </div>
-
-  </form>
-</template>
-
-
 <script>
-(() => {
-  'use strict';
+/* ==========================================================================
+   Hardware form logic.
+   Uses the same hardware API that test.html talks to.
+   - If these pages are served by the API itself (same place as test.html) leave API_BASE as "".
+   - If they are served from somewhere else, set it to the API address, e.g. "http://localhost:8080"
+     (the API then needs to allow requests from your site).
+   ========================================================================== */
+const API_BASE = location.protocol === "file:" ? "http://localhost:8080" : "";
 
-  /* =========================================================
-     CONFIG
-     The backend serves this website, so relative URLs work when
-     the page is opened at http://localhost:8080/hardware-form.html
-     (see the backend README). Only change this if the site is
-     hosted somewhere other than the API; the API must then list
-     the site in CORS_ORIGINS and we must send credentials.
-     ========================================================= */
-  const API_BASE = '';
-  const RESPONSE_PAGE = 'response.html';
-  const STORAGE_KEY = 'hardwareResult';   // response.html reads this
+const BRANDS = ["Acer", "Alienware", "Apple", "ASUS", "Dell", "HP", "Lenovo", "LG", "Microsoft", "MSI", "Samsung"];
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
 
-  /* =========================================================
-     LOCAL PART LISTS
-     The API has CPUs and GPUs only (GET /api/components). There is
-     no motherboard / RAM / storage endpoint yet, so these three keep
-     using local suggestions. When an endpoint exists, add a branch
-     for it in fetchSuggestions() below.
-     ========================================================= */
-  const PART_DB = {
-    mobo: [
-      "ASUS ROG Strix B650E-F Gaming", "MSI MAG B650 Tomahawk WiFi",
-      "Gigabyte B650 Aorus Elite AX", "ASRock B650M Pro RS",
-      "ASUS TUF Gaming X670E-Plus", "MSI MPG X670E Carbon WiFi",
-      "ASUS ROG Strix Z790-A Gaming", "MSI MAG Z790 Tomahawk WiFi",
-      "Gigabyte Z790 Aorus Elite AX", "ASRock Z790 Steel Legend",
-      "ASUS Prime B760M-A", "MSI PRO B760M-A WiFi",
-      "ASUS ROG Strix X870E-E Gaming", "MSI MPG X870E Carbon WiFi"
-    ],
-    ram: [
-      "16GB (2x8GB) DDR4-3200 CL16", "32GB (2x16GB) DDR4-3600 CL18",
-      "16GB (2x8GB) DDR5-5600 CL36", "32GB (2x16GB) DDR5-6000 CL30",
-      "32GB (2x16GB) DDR5-6400 CL32", "64GB (2x32GB) DDR5-6000 CL30",
-      "64GB (2x32GB) DDR5-5600 CL36", "128GB (4x32GB) DDR5-5200 CL40",
-      "48GB (2x24GB) DDR5-7200 CL36"
-    ],
-    storage: [
-      "500GB NVMe Gen3", "1TB NVMe Gen3", "1TB NVMe Gen4",
-      "2TB NVMe Gen4", "4TB NVMe Gen4", "2TB NVMe Gen5",
-      "1TB SATA SSD", "2TB SATA SSD", "4TB SATA SSD",
-      "2TB HDD 7200rpm", "4TB HDD 7200rpm", "8TB HDD 7200rpm"
-    ]
+async function api(method, url, body) {
+  const options = { method, headers: { Accept: "application/json" } };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  let response;
+  try { response = await fetch(API_BASE + url, options); }
+  catch (e) { throw new Error("Can't reach the hardware API. Check that it is running and that API_BASE is right."); }
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!response.ok) {
+    throw new Error((data && typeof data === "object" && (data.detail || data.title)) || ("Error " + response.status));
+  }
+  return data;
+}
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c !== null && c !== undefined) node.append(c);
+  return node;
+}
+
+/* ---------------------------------------------------------------- searchable part field
+   Type to search, pick a result, and it is added as a "chip" under the box.
+   cfg: { label, placeholder, hint, minChars, searchOnFocus, multiple, max, search(q) -> [{label, item}], onChange }  */
+let fieldCount = 0;
+function searchField(root, cfg) {
+  const id = "sf" + (++fieldCount);
+  const input = el("input", { type: "text", id, class: "form-control", placeholder: cfg.placeholder || "", autocomplete: "off", spellcheck: "false" });
+  const list = el("select", { class: "form-select mt-1 d-none", size: "5", "aria-label": cfg.label + " results" });
+  const status = el("div", { class: "form-text" }, cfg.hint || "");
+  const chosenBox = el("div", { class: "d-flex flex-wrap gap-2 mt-2" });
+  root.replaceChildren(el("label", { class: "form-label", for: id }, cfg.label), input, list, status, chosenBox);
+
+  let results = [], chosen = [], timer = null, request = 0;
+
+  function renderChosen() {
+    chosenBox.replaceChildren(...chosen.map((item, i) => el("span", { class: "badge text-bg-primary d-inline-flex align-items-center gap-2 fw-normal" },
+      item.name,
+      el("button", { type: "button", class: "btn-close btn-close-white", style: "font-size:.6rem", "aria-label": "Remove " + item.name,
+        onclick: () => { chosen.splice(i, 1); renderChosen(); if (cfg.onChange) cfg.onChange(); } }))));
+  }
+  function pick(item) {
+    if (cfg.multiple) {
+      if (chosen.some(c => (c.partId || c.componentId) === (item.partId || item.componentId))) return;
+      if (chosen.length >= (cfg.max || 99)) { status.textContent = "You can add at most " + cfg.max + " here."; return; }
+      chosen.push(item);
+    } else {
+      chosen = [item];
+    }
+    input.value = ""; results = []; list.replaceChildren(); list.classList.add("d-none");
+    status.textContent = cfg.hint || "";
+    renderChosen();
+    if (cfg.onChange) cfg.onChange();
+  }
+  async function run() {
+    const q = input.value.trim(), mine = ++request;
+    if (cfg.minChars && q.length < cfg.minChars) {
+      results = []; list.replaceChildren(); list.classList.add("d-none"); status.textContent = cfg.hint || ""; return;
+    }
+    status.textContent = "Searching…";
+    try {
+      const rows = await cfg.search(q);
+      if (mine !== request) return;                      // ignore answers to older keystrokes
+      results = rows;
+      list.replaceChildren(...rows.map((r, i) => el("option", { value: String(i) }, r.label)));
+      list.classList.toggle("d-none", rows.length === 0);
+      status.textContent = rows.length ? rows.length + " match(es). Pick one." : "No matches.";
+    } catch (e) {
+      if (mine === request) status.textContent = "Error: " + e.message;
+    }
+  }
+  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 250); });
+  if (cfg.searchOnFocus) input.addEventListener("focus", () => { if (!results.length && !input.value) run(); });
+  input.addEventListener("keydown", ev => {                // Enter picks the top match instead of submitting the form
+    if (ev.key === "Enter") { ev.preventDefault(); if (results[0]) pick(results[0].item); }
+  });
+  list.addEventListener("change", () => {
+    const r = results[list.selectedIndex];
+    list.selectedIndex = -1;
+    if (r) pick(r.item);
+  });
+
+  return { get value() { return chosen.slice(); } };
+}
+
+/* ---------------------------------------------------------------- searches against the API */
+// GET /api/components?q=&type=cpu|gpu  (the "CPU & GPU" search from test.html)
+function componentSearch(type) {
+  return async q => {
+    const rows = await api("GET", `/api/components?q=${enc(q)}&type=${type}&limit=30`);
+    return rows.map(r => ({
+      label: `${r.name}  (${type === "cpu" ? (r.cores ?? "?") + " cores" : (r.vramGb != null ? r.vramGb + " GB" : "shared memory")}, score ${Number(r.score).toLocaleString()})`,
+      item: { componentId: r.componentId, name: r.name, type }
+    }));
   };
+}
 
-  /* =========================================================
-     API HELPERS
-     Recommendation searches and component lookups are public GETs
-     (and the Q4 search is a POST that is exempt from CSRF), so no
-     CSRF token is needed here. If you later POST something that
-     changes data, send the XSRF-TOKEN cookie as X-XSRF-TOKEN.
-     ========================================================= */
-  async function apiRequest(path, { method = 'GET', body, signal } = {}) {
-    const res = await fetch(API_BASE + path, {
-      method,
-      signal,
-      credentials: 'include',
-      headers: {
-        'Accept': 'application/json',
-        ...(body ? { 'Content-Type': 'application/json' } : {})
-      },
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (!res.ok) {
-      // The API returns "problem details" JSON: { status, detail, errors? }
-      let detail = `Request failed (HTTP ${res.status})`;
-      try {
-        const problem = await res.json();
-        if (problem.detail) detail = problem.detail;
-        if (Array.isArray(problem.errors) && problem.errors.length) {
-          detail += ': ' + problem.errors.map(e => e.message || e).join('; ');
-        }
-      } catch (_) { /* body was not JSON */ }
-      const err = new Error(detail);
-      err.status = res.status;
-      throw err;
-    }
-    return res.status === 204 ? null : res.json();
-  }
+// GET /api/pc-parts?type=&q=  (the "Find a part" search from the PC builder in test.html)
+// extraParams() adds the parts already chosen, so only parts that fit them are listed.
+function partSearch(type, extraParams) {
+  return async q => {
+    const params = extraParams ? extraParams() : new URLSearchParams();
+    params.set("type", type);
+    if (q) params.set("q", q);
+    params.set("limit", "20");
+    params.set("offset", "0");
+    const page = await api("GET", "/api/pc-parts?" + params);
+    return page.items.map(m => ({
+      label: m.part.name + (m.verdict ? "  (" + m.verdict + ")" : ""),
+      item: { partId: m.part.partId, partType: type, name: m.part.name }
+    }));
+  };
+}
 
-  const BRAND_PREFIX = /^(amd|intel|nvidia)\s+/i;
+/* ---------------------------------------------------------------- app picker (GET /api/applications) */
+let appsPromise = null;
+function appPicker(root) {
+  const filter = el("input", { type: "search", class: "form-control form-control-sm mb-2", placeholder: "Filter apps…", "aria-label": "Filter apps" });
+  const box = el("div", { class: "border rounded p-2 bg-white", style: "max-height:200px;overflow:auto" }, el("div", { class: "text-muted small" }, "Loading apps…"));
+  const note = el("div", { class: "form-text" }, "None selected.");
+  root.replaceChildren(
+    el("label", { class: "form-label" }, "Apps you want to run (optional)"),
+    el("div", { class: "form-text mt-0 mb-1" }, "Pick some and we'll check your parts against them."),
+    filter, box, note);
 
-  async function searchComponents(type, query, limit, signal) {
-    const run = q => apiRequest(
-      `/api/components?q=${encodeURIComponent(q)}&type=${type}&limit=${limit}`, { signal });
-    let results = await run(query);
-    // Part names may leave the maker out ("Ryzen 5 3600"), and every word must
-    // match, so retry once without a leading AMD / Intel / NVIDIA.
-    if (!results.length && BRAND_PREFIX.test(query)) {
-      results = await run(query.replace(BRAND_PREFIX, ''));
-    }
-    return results;
-  }
-
-  /* =========================================================
-     SUGGESTIONS: real API for cpu / gpu, local lists for the rest
-     ========================================================= */
-  async function fetchSuggestions(category, query, signal) {
-    if (category === 'cpu' || category === 'gpu') {
-      const parts = await searchComponents(category, query, 8, signal);
-      return parts.map(p => ({
-        label: p.name,
-        sub: [p.brand, p.segment].filter(Boolean).join(' · '),
-        raw: p
-      }));
-    }
-    const q = query.toLowerCase();
-    return (PART_DB[category] || [])
-      .filter(item => item.toLowerCase().includes(q))
-      .slice(0, 8)
-      .map(label => ({ label, sub: '', raw: null }));
-  }
-
-  /* =========================================================
-     Generic autocomplete factory
-     onSelect(item) fires when a suggestion is picked,
-     onEdit() fires when the user types (so a stale pick is dropped).
-     ========================================================= */
-  function attachAutocomplete(inputEl, listEl, opts) {
-    const {
-      category, minChars = 1, debounceMs = 180, cacheTtlMs = 60000,
-      statusEl = null, spinnerEl = null, onSelect = () => {}, onEdit = () => {}
-    } = opts;
-
-    let activeIndex = -1;
-    let currentItems = [];
-    let debounceTimer = null;
-    let controller = null;
-    const cache = new Map();
-    const optId = i => `${listEl.id}-opt-${i}`;
-
-    const setStatus = msg => { if (statusEl && msg !== null) statusEl.textContent = msg; };
-    const setLoading = on => { if (spinnerEl) spinnerEl.classList.toggle('d-none', !on); };
-
-    function close() {
-      listEl.classList.add('d-none');
-      inputEl.setAttribute('aria-expanded', 'false');
-      inputEl.removeAttribute('aria-activedescendant');
-      activeIndex = -1;
-    }
-    function open() {
-      listEl.classList.remove('d-none');
-      inputEl.setAttribute('aria-expanded', 'true');
-    }
-    function highlight(index) {
-      const items = listEl.querySelectorAll('.list-group-item');
-      items.forEach((el, i) => {
-        const active = i === index;
-        el.classList.toggle('active', active);
-        el.setAttribute('aria-selected', active ? 'true' : 'false');
+  const selected = new Set();
+  let apps = [];
+  function render() {
+    const f = filter.value.trim().toLowerCase();
+    box.replaceChildren();
+    let category = null, shown = 0;
+    for (const app of apps) {
+      if (f && !app.appName.toLowerCase().includes(f) && !app.category.toLowerCase().includes(f)) continue;
+      if (app.category !== category) { category = app.category; box.append(el("div", { class: "small fw-bold text-muted mt-2" }, category)); }
+      const cb = el("input", { type: "checkbox", class: "form-check-input", value: app.appName });
+      cb.checked = selected.has(app.appName);
+      cb.addEventListener("change", () => {
+        cb.checked ? selected.add(app.appName) : selected.delete(app.appName);
+        note.textContent = selected.size ? selected.size + " selected: " + [...selected].join(", ") : "None selected.";
       });
-      if (items[index]) items[index].scrollIntoView({ block: 'nearest' });
+      box.append(el("label", { class: "form-check d-flex align-items-center gap-2" }, cb, el("span", { class: "form-check-label" }, app.appName)));
+      shown++;
     }
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
-
-    function render(items) {
-      currentItems = items;
-      activeIndex = -1;
-      listEl.innerHTML = '';
-      if (!items.length) { close(); return; }
-
-      const query = inputEl.value.trim();
-      items.forEach((item, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'list-group-item list-group-item-action';
-        btn.setAttribute('role', 'option');
-        btn.id = optId(i);
-        btn.setAttribute('aria-selected', 'false');
-
-        const idx = item.label.toLowerCase().indexOf(query.toLowerCase());
-        let html;
-        if (idx > -1 && query.length) {
-          html = escapeHtml(item.label.slice(0, idx)) +
-                 '<strong>' + escapeHtml(item.label.slice(idx, idx + query.length)) + '</strong>' +
-                 escapeHtml(item.label.slice(idx + query.length));
-        } else {
-          html = escapeHtml(item.label);
-        }
-        if (item.sub) html += ' <small class="text-muted ms-1">' + escapeHtml(item.sub) + '</small>';
-        btn.innerHTML = html;
-
-        btn.addEventListener('mousedown', e => { e.preventDefault(); select(i); });
-        listEl.appendChild(btn);
-      });
-      open();
-    }
-
-    function select(index) {
-      if (index < 0 || index >= currentItems.length) return;
-      const item = currentItems[index];
-      inputEl.value = item.label;
-      inputEl.setCustomValidity('');
-      onSelect(item);
-      setStatus('');
-      close();
-    }
-
-    inputEl.addEventListener('input', () => {
-      const query = inputEl.value.trim();
-      clearTimeout(debounceTimer);
-      if (controller) controller.abort();
-      inputEl.setCustomValidity('');
-      onEdit();
-
-      if (query.length < minChars) { close(); setStatus(''); setLoading(false); return; }
-
-      debounceTimer = setTimeout(async () => {
-        const key = `${category}:${query.toLowerCase()}`;
-        const hit = cache.get(key);
-        if (hit && Date.now() - hit.ts < cacheTtlMs) { render(hit.items); return; }
-
-        controller = new AbortController();
-        setLoading(true);
-        setStatus('Searching…');
-        try {
-          const items = await fetchSuggestions(category, query, controller.signal);
-          cache.set(key, { ts: Date.now(), items });
-          render(items);
-          setStatus(items.length ? '' : 'No matching parts found.');
-          setLoading(false);
-        } catch (err) {
-          if (err.name === 'AbortError') return;   // superseded by a newer keystroke
-          console.error(`Suggestion fetch failed for ${category}:`, err);
-          close();
-          setStatus('Could not load suggestions.');
-          setLoading(false);
-        }
-      }, debounceMs);
-    });
-
-    inputEl.addEventListener('keydown', e => {
-      const isOpen = !listEl.classList.contains('d-none');
-      if (!isOpen) {
-        if (e.key === 'ArrowDown' && currentItems.length) render(currentItems);
-        return;
-      }
-      const total = currentItems.length;
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        activeIndex = (activeIndex + 1) % total;
-        highlight(activeIndex);
-        inputEl.setAttribute('aria-activedescendant', optId(activeIndex));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        activeIndex = (activeIndex - 1 + total) % total;
-        highlight(activeIndex);
-        inputEl.setAttribute('aria-activedescendant', optId(activeIndex));
-      } else if (e.key === 'Enter') {
-        if (activeIndex > -1) { e.preventDefault(); select(activeIndex); }
-      } else if (e.key === 'Escape') {
-        close();
-      }
-    });
-
-    inputEl.addEventListener('blur', () => setTimeout(close, 150));
-    return { close };
+    if (!shown) box.append(el("div", { class: "text-muted small" }, "No apps match that filter."));
   }
+  filter.addEventListener("input", render);
+  filter.addEventListener("keydown", ev => { if (ev.key === "Enter") ev.preventDefault(); });
+  appsPromise = appsPromise || api("GET", "/api/applications");
+  appsPromise.then(list => { apps = list; render(); })
+             .catch(e => { box.replaceChildren(el("div", { class: "text-danger small" }, "Couldn't load the app list: " + e.message)); });
 
-  /* =========================================================
-     Turning the free-text RAM / storage fields into API filters
-     (used for the "similar computers" search, Q4)
-     ========================================================= */
-  function parseRamGb(text) {
-    const m = /(\d+(?:\.\d+)?)\s*gb/i.exec(text || '');
-    return m ? Math.round(parseFloat(m[1])) : null;
+  return { get value() { return [...selected]; } };
+}
+
+/* ---------------------------------------------------------------- small form helpers */
+function checkGroup(rootId, name, items) {
+  $(rootId).replaceChildren(...items.map(([value, label]) =>
+    el("label", { class: "form-check d-flex align-items-center gap-2" },
+      el("input", { type: "checkbox", class: "form-check-input", name, value }),
+      el("span", { class: "form-check-label" }, label))));
+}
+const ticked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+const showMsg = (id, text) => $(id).replaceChildren(el("div", { class: "alert alert-danger py-2" }, text));
+
+/* Save the submission in the browser (so the account page can list it later) and send it to response.html */
+function saveAndSend(submission) {
+  submission.id = Date.now();
+  submission.submittedAt = new Date().toISOString();
+  try {
+    const all = JSON.parse(localStorage.getItem("hardwareSubmissions") || "[]");
+    all.unshift(submission);
+    localStorage.setItem("hardwareSubmissions", JSON.stringify(all.slice(0, 25)));
+    localStorage.setItem("hardwareLastSubmission", JSON.stringify(submission));
+  } catch (e) {
+    return false;                                       // storage blocked or full
   }
-  function parseStorage(text) {
-    const m = /(\d+(?:\.\d+)?)\s*(tb|gb)/i.exec(text || '');
-    const gb = m ? Math.round(parseFloat(m[1]) * (m[2].toLowerCase() === 'tb' ? 1000 : 1)) : null;
-    // Any SSD type is acceptable as "at least this good"; HDD gives no type filter.
-    const types = /nvme|ssd/i.test(text || '') ? ['SSD', 'NVMe SSD'] : [];
-    return { gb, types };
-  }
+  window.location.href = "response.html";
+  return true;
+}
+const STORAGE_ERROR = "Your browser wouldn't let us save this. Turn off private browsing or allow site storage, then try again.";
 
-  /* =========================================================
-     Resolve a typed CPU / GPU to a real catalogue part
-     ========================================================= */
-  async function resolvePart(type, input, picked) {
-    const text = input.value.trim();
-    if (picked && picked.name.toLowerCase() === text.toLowerCase()) return picked;
+/* ================================================================ 1. EXISTING SYSTEM */
+const exCpu = searchField($("ex-cpu"), {
+  label: "Processor (CPU) *", placeholder: "e.g. i5-8500, Ryzen 5 3600", hint: "Type at least 2 letters to search.",
+  minChars: 2, search: componentSearch("cpu")
+});
+const exGpu = searchField($("ex-gpu"), {
+  label: "Graphics card (GPU)", placeholder: "e.g. RTX 3060, GTX 1650", hint: "Type at least 2 letters. Leave empty if you only have built-in graphics.",
+  minChars: 2, search: componentSearch("gpu")
+});
+const exMobo = searchField($("ex-mobo"), {
+  label: "Motherboard", placeholder: "e.g. B550, Z690", hint: "Click here to see the list, or type to search.",
+  searchOnFocus: true, search: partSearch("motherboard")
+});
+const exApps = appPicker($("ex-apps"));
 
-    const results = await searchComponents(type, text, 5);
-    const exact = results.find(p =>
-      p.name.toLowerCase() === text.toLowerCase() ||
-      `${p.brand} ${p.name}`.toLowerCase() === text.toLowerCase());
-    if (exact) return exact;
-    if (results.length === 1) return results[0];
-    return null;   // ambiguous or unknown: ask the user to pick from the list
-  }
+$("existing-form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  if (!exCpu.value.length) return showMsg("ex-msg", "Search for your processor (CPU) and pick it from the list.");
+  const input = {
+    cpu: exCpu.value[0],
+    gpu: exGpu.value[0] || null,
+    motherboard: exMobo.value[0] || null,
+    ramGb: $("ex-ram").value ? Number($("ex-ram").value) : null,
+    storageGb: $("ex-storage").value ? Number($("ex-storage").value) : null,
+    storageType: $("ex-storage-type").value || null,
+    os: $("ex-os").value,
+    apps: exApps.value
+  };
+  if (!saveAndSend({ type: "existing", input })) showMsg("ex-msg", STORAGE_ERROR);
+});
 
-  /* =========================================================
-     Build one live form
-     ========================================================= */
-  function mountForm(mount, formIndex) {
-    const systemType = mount.dataset.hwForm;     // "existing" | "prebuilt"
-    const form = document.getElementById('hwFormTemplate').content.firstElementChild.cloneNode(true);
-    const q = sel => form.querySelector(sel);
+/* ================================================================ 2. NEW SYSTEM */
+const NEW_SLOTS = [
+  { type: "cpu", label: "Processor (CPU)", placeholder: "e.g. 7600X, i5-12600K" },
+  { type: "motherboard", label: "Motherboard", placeholder: "e.g. B650, Z790" },
+  { type: "ram", label: "RAM", placeholder: "e.g. DDR5, Vengeance", multiple: true, max: 4 },
+  { type: "gpu", label: "Graphics card (GPU)", placeholder: "e.g. RTX 4070" },
+  { type: "psu", label: "Power supply", placeholder: "e.g. 750W" },
+  { type: "case", label: "Case", placeholder: "e.g. ATX mid tower" },
+  { type: "cooler", label: "CPU cooler", placeholder: "e.g. air, 240mm" },
+  { type: "storage", label: "Storage", placeholder: "e.g. 1TB NVMe", multiple: true, max: 12 }
+];
+const newFields = {};
+// The parts chosen so far, as ?cpu=…&ram=…&ram=… so each search only lists parts that fit
+function newBuildParams() {
+  const params = new URLSearchParams();
+  for (const s of NEW_SLOTS) if (newFields[s.type]) newFields[s.type].value.forEach(p => params.append(s.type, p.partId));
+  return params;
+}
+for (const s of NEW_SLOTS) {
+  newFields[s.type] = searchField($("nw-" + s.type), {
+    label: s.label, placeholder: s.placeholder, hint: "Click here to see the list, or type to search.",
+    searchOnFocus: true, multiple: !!s.multiple, max: s.max,
+    search: partSearch(s.type, newBuildParams)
+  });
+}
+const nwApps = appPicker($("nw-apps"));
 
-    // Give every field unique ids / aria wiring
-    const picked = { cpu: null, gpu: null };
-    const fields = {};
-    form.querySelectorAll('[data-field]').forEach(wrap => {
-      const name = wrap.dataset.field;
-      const input = wrap.querySelector('[data-role="input"]');
-      const list = wrap.querySelector('[data-role="list"]');
-      const label = wrap.querySelector('label');
-      const base = `${systemType}-${name}`;
-      input.id = base;
-      list.id = `${base}-suggestions`;
-      wrap.querySelector('[data-role="status"]').id = `${base}-status`;
-      label.setAttribute('for', base);
-      input.setAttribute('aria-controls', list.id);
-      fields[name] = { wrap, input, list };
+$("new-form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const parts = {};
+  let count = 0;
+  for (const s of NEW_SLOTS) { parts[s.type] = newFields[s.type].value; count += parts[s.type].length; }
+  if (!count) return showMsg("nw-msg", "Choose at least one part for your build.");
+  if (!saveAndSend({ type: "new", input: { parts, os: $("nw-os").value, apps: nwApps.value } })) showMsg("nw-msg", STORAGE_ERROR);
+});
 
-      const isApiPart = name === 'cpu' || name === 'gpu';
-      attachAutocomplete(input, list, {
-        category: name,
-        statusEl: wrap.querySelector('[data-role="status"]'),
-        spinnerEl: wrap.querySelector('[data-role="spinner"]'),
-        onSelect: item => { if (isApiPart) picked[name] = item.raw; },
-        onEdit: () => { if (isApiPart) picked[name] = null; }
-      });
-    });
-    ['os', 'purpose'].forEach(role => {
-      const el = q(`[data-role="${role}"]`);
-      el.id = `${systemType}-${role}`;
-      el.previousElementSibling.setAttribute('for', el.id);
-    });
+/* ================================================================ 3. PRE-BUILT SYSTEM */
+checkGroup("pb-brands", "brand", BRANDS.map(b => [b, b]));
+checkGroup("pb-os", "os", [["Windows", "Windows"], ["macOS", "macOS"]]);
+checkGroup("pb-ff", "ff", [["laptop", "Laptop"], ["desktop", "Desktop"]]);
+checkGroup("pb-st", "st", [["SSD", "SSD"], ["NVMe SSD", "NVMe SSD"], ["eMMC", "eMMC"]]);
+checkGroup("pb-ports", "port", [["usb-c", "USB-C"], ["thunderbolt", "Thunderbolt/USB4"], ["usb-a", "USB-A"], ["hdmi", "HDMI"],
+  ["displayport", "DisplayPort"], ["ethernet", "Ethernet"], ["sd-card", "SD card"], ["headphone", "Headphone"]]);
 
-    const osEl = q('[data-role="os"]');
-    const purposeEl = q('[data-role="purpose"]');
-    const errorBox = q('[data-role="error"]');
-    const submitBtn = q('[data-role="submit"]');
-    const submitSpinner = q('[data-role="submitSpinner"]');
-    const submitLabel = q('[data-role="submitLabel"]');
-
-    const showError = msg => {
-      errorBox.classList.toggle('d-none', !msg);
-      errorBox.querySelector('.alert').textContent = msg || '';
-    };
-    const setBusy = busy => {
-      submitBtn.disabled = busy;
-      submitSpinner.classList.toggle('d-none', !busy);
-      submitLabel.textContent = busy ? 'Checking…' : 'Check my system';
-    };
-    const markInvalid = (input, message) => {
-      input.setCustomValidity(message);
-      const fb = input.parentElement.querySelector('[data-role="invalid"]');
-      if (fb) fb.textContent = message;
-    };
-
-    /* ---------- Reset ---------- */
-    q('[data-role="reset"]').addEventListener('click', () => {
-      picked.cpu = picked.gpu = null;
-      showError('');
-      form.classList.remove('was-validated');
-      Object.values(fields).forEach(f => {
-        f.input.setCustomValidity('');
-        f.list.classList.add('d-none');
-        const s = f.wrap.querySelector('[data-role="status"]');
-        if (s && f.wrap.dataset.field !== 'gpu') s.textContent = '';
-      });
-    });
-
-    /* ---------- Submit: call the backend, then go to the response page ---------- */
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      event.stopPropagation();
-      showError('');
-
-      // Clear earlier part errors so checkValidity() reflects only the plain required fields
-      fields.cpu.input.setCustomValidity('');
-      fields.gpu.input.setCustomValidity('');
-
-      if (!form.checkValidity()) {
-        form.classList.add('was-validated');
-        return;
-      }
-
-      setBusy(true);
-      try {
-        // 1. Match the typed CPU / GPU to catalogue parts
-        const cpu = await resolvePart('cpu', fields.cpu.input, picked.cpu);
-        const gpuText = fields.gpu.input.value.trim();
-        const gpu = gpuText ? await resolvePart('gpu', fields.gpu.input, picked.gpu) : null;
-
-        let bad = false;
-        if (!cpu) { markInvalid(fields.cpu.input, 'We could not match that CPU. Please choose one from the suggestions.'); bad = true; }
-        if (gpuText && !gpu) { markInvalid(fields.gpu.input, 'We could not match that GPU. Please choose one from the suggestions.'); bad = true; }
-        if (bad) { form.classList.add('was-validated'); return; }
-
-        const os = osEl.value;
-        const ramGb = parseRamGb(fields.ram.input.value);
-        const storage = parseStorage(fields.storage.input.value);
-
-        // 2. How each part does with the catalogue's software
-        //    GET /api/components/{id}/software?os=...   (every app when none are named)
-        const softwareCalls = [
-          apiRequest(`/api/components/${encodeURIComponent(cpu.componentId)}/software?os=${encodeURIComponent(os)}`)
-        ];
-        if (gpu) {
-          softwareCalls.push(
-            apiRequest(`/api/components/${encodeURIComponent(gpu.componentId)}/software?os=${encodeURIComponent(os)}`));
-        }
-
-        // 3. Catalogue computers with similar or better specs (Q4). Nice to have, so a
-        //    failure here does not stop the main check.
-        const similarBody = { oses: [os === 'Linux' ? 'Windows' : os], formFactors: ['desktop'], limit: 5 };
-        if (ramGb) similarBody.minRamGb = ramGb;
-        if (storage.gb) similarBody.minStorageGb = storage.gb;
-        if (storage.types.length) similarBody.storageTypes = storage.types;
-        const similarCall = apiRequest('/api/recommendations/by-hardware', { method: 'POST', body: similarBody })
-          .catch(err => { console.warn('Similar computers unavailable:', err); return null; });
-
-        const [softwareResults, similarComputers] = await Promise.all([
-          Promise.all(softwareCalls), similarCall
-        ]);
-
-        // 4. Hand everything to the response page
-        const result = {
-          systemType,                                  // "existing" | "prebuilt"
-          submittedAt: new Date().toISOString(),
-          os,
-          purpose: purposeEl.value,
-          build: {                                     // what the user typed
-            cpu: fields.cpu.input.value.trim(),
-            motherboard: fields.mobo.input.value.trim(),
-            gpu: gpuText || null,
-            ram: fields.ram.input.value.trim(),
-            storage: fields.storage.input.value.trim() || null,
-            ramGb,
-            storageGb: storage.gb
-          },
-          parts: { cpu, gpu },                         // ComponentSummary from /api/components
-          software: {                                  // raw /api/components/{id}/software responses
-            cpu: softwareResults[0],
-            gpu: gpu ? softwareResults[1] : null
-          },
-          similarComputers                             // ComputerSummary[] from by-hardware, or null
-        };
-
-        try {
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result));
-        } catch (e) {
-          console.error('Could not store the result:', e);
-          showError('Your results were found but could not be passed to the next page. Please check your browser allows session storage.');
-          return;
-        }
-        window.location.href = RESPONSE_PAGE;
-      } catch (err) {
-        console.error(err);
-        showError(err.status
-          ? `The server could not check your system: ${err.message}`
-          : 'Could not reach the server. Make sure the backend is running and you opened this page at http://localhost:8080.');
-      } finally {
-        setBusy(false);
-      }
-    });
-
-    mount.appendChild(form);
-  }
-
-  document.querySelectorAll('[data-hw-form]').forEach(mountForm);
-})();
+$("prebuilt-form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  // Same request body test.html sends to POST /api/recommendations/by-hardware
+  const body = {};
+  if (ticked("brand").length) body.brands = ticked("brand");
+  if (ticked("os").length) body.oses = ticked("os");
+  if (ticked("ff").length) body.formFactors = ticked("ff");
+  if ($("pb-ram").value) body.minRamGb = Number($("pb-ram").value);
+  if ($("pb-storage").value) body.minStorageGb = Number($("pb-storage").value);
+  if (ticked("st").length) body.storageTypes = ticked("st");
+  if ($("pb-disp-min").value) body.minDisplayIn = Number($("pb-disp-min").value);
+  if ($("pb-disp-max").value) body.maxDisplayIn = Number($("pb-disp-max").value);
+  if ($("pb-battery").value) body.minBatteryWh = Number($("pb-battery").value);
+  if (ticked("port").length) body.ports = ticked("port");
+  if ($("pb-wifi").value) body.minWifi = $("pb-wifi").value;
+  if ($("pb-bt").value) body.minBluetooth = Number($("pb-bt").value);
+  if ($("pb-limit").value) body.limit = Number($("pb-limit").value);
+  if (!saveAndSend({ type: "prebuilt", input: { filters: body } })) showMsg("pb-msg", STORAGE_ERROR);
+});
 </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<script src="js/api.js"></script>
 <script src="js/script.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -44,48 +45,28 @@
 
   <div class="col-md-12">
     <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);">
-      <p>DEV NOTE: action button should lead to small window that takes you to delete user</p>
-      <input class="form-control" id="myInput" type="text" placeholder="Search..">
-      <br>
-
-      <table class="table table-sm table_custom">
-      <thead>
-      <tr>
-      <th scope="col">#</th>
-      <th scope="col">First</th>
-      <th scope="col">Last</th>
-      <th scope="col">Handle</th>
-      <th scope="col">Action</th>
-      </tr>
-      </thead>
-
-      <tbody id="UsersTable">
-      <tr>
-      <th scope="row">1</th>
-      <td>Mark</td>
-      <td>Otto</td>
-      <td>@mdo</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@mdo">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">2</th>
-      <td>Jacob</td>
-      <td>Thornton</td>
-      <td>@fat</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@fat">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">3</th>
-      <td>John</td>
-      <td>Doe</td>
-      <td>@social</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#usersModal" data-bs-whatever="@social">#</button></td>
-      </tr>
-
-      </tbody>
-      </table>
+      <form id="user-search" class="mb-3">
+        <label for="user-query" class="form-label">Search users</label>
+        <div class="input-group">
+          <input id="user-query" class="form-control" type="search">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+      </form>
+      <p id="user-status" role="status"></p>
+      <div class="table-responsive">
+        <table class="table table-sm table_custom" aria-label="User accounts">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="UsersTable"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -108,15 +89,40 @@
   </div>
 </div>
 
-    <script>
-$(document).ready(function(){
-  $("#myInput").on("keyup", function() {
-    var value = $(this).val().toLowerCase();
-    $("#UsersTable tr").filter(function() {
-      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-    });
-  });
+<script>
+const userRows = document.getElementById("UsersTable");
+const userStatus = document.getElementById("user-status");
+let latestSearch = 0;
+
+async function loadUsers() {
+  const searchId = ++latestSearch;
+  const query = document.getElementById("user-query").value.trim();
+  const url = query ? "/api/admin/users?q=" + encodeURIComponent(query) : "/api/admin/users";
+  userRows.replaceChildren();
+  userStatus.textContent = "Loading users…";
+
+  try {
+    const page = await api("GET", url);
+    if (searchId !== latestSearch) return;
+
+    for (const user of page.items) {
+      const row = userRows.insertRow();
+      const status = user.active ? "Active" : "Suspended or closed";
+      for (const value of [user.userId, user.displayName, user.email, user.role, status]) {
+        row.insertCell().textContent = value ?? "";
+      }
+    }
+    userStatus.textContent = page.items.length ? "" : "No users found.";
+  } catch (error) {
+    if (searchId === latestSearch) userStatus.textContent = error.message;
+  }
+}
+
+document.getElementById("user-search").addEventListener("submit", event => {
+  event.preventDefault();
+  loadUsers();
 });
+loadUsers();
 </script>
 
 <p id="footer"></p>

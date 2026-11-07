@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit log</title>
+  <link rel="stylesheet" href="CSS/bootstrap.min.css">
+  <link rel="stylesheet" href="CSS/style.css">
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script src="js/bootstrap.min.js"></script>
+</head>
+<body>
+  <p id="nav"></p>
+  <br><br><br><br><br><br>
+  <main class="container pb-5" id="admin-panel" hidden>
+    <a href="admin-index.html">Back to admin dashboard</a>
+    <h1 class="my-4">Audit log</h1>
+    <section class="p-4 rounded-5 border border-dark bg-light" aria-label="Audit entries">
+      <form id="audit-filters" class="row g-3 align-items-end mb-3">
+        <div class="col-sm">
+          <label for="audit-user" class="form-label">Account ID</label>
+          <input id="audit-user" name="userId" class="form-control">
+        </div>
+        <div class="col-sm">
+          <label for="audit-entry" class="form-label">Hardware entry ID</label>
+          <input id="audit-entry" name="submissionId" class="form-control">
+        </div>
+        <div class="col-sm-auto">
+          <button class="btn btn-primary" type="submit">Apply filters</button>
+        </div>
+      </form>
+      <p id="audit-status" role="status"></p>
+      <div class="table-responsive">
+        <table class="table table-sm" aria-label="Administrative actions">
+          <thead><tr>
+            <th scope="col">When</th><th scope="col">Administrator</th>
+            <th scope="col">Action</th><th scope="col">Account</th>
+            <th scope="col">Entry</th><th scope="col">Details</th>
+          </tr></thead>
+          <tbody id="audit-rows"></tbody>
+        </table>
+      </div>
+      <button id="audit-more" type="button" class="btn btn-outline-dark" hidden>Load more</button>
+    </section>
+  </main>
+  <p id="footer"></p>
+  <script>
+const panelElement = document.getElementById("admin-panel");
+const filters = document.getElementById("audit-filters");
+const rows = document.getElementById("audit-rows");
+const statusText = document.getElementById("audit-status");
+const more = document.getElementById("audit-more");
+let filterVersion = 0;
+let offset = 0;
+let activeFilters = new URLSearchParams();
+
+function person(account) {
+  return account?.displayName || account?.email ||
+    (account?.userId != null ? "#" + account.userId : "—");
+}
+
+function addEntry(entry) {
+  const date = new Date(entry.createdAt);
+  const when = entry.createdAt && !Number.isNaN(date.getTime())
+    ? date.toLocaleString() : "—";
+  const row = rows.insertRow();
+  for (const value of [
+    when, person(entry.admin), String(entry.action ?? "—").replaceAll("_", " "),
+    person(entry.target), entry.submissionId == null ? "—" : "#" + entry.submissionId,
+    entry.details ?? "—"
+  ]) {
+    row.insertCell().textContent = value;
+  }
+}
+
+async function loadPage() {
+  const version = filterVersion;
+  const params = new URLSearchParams(activeFilters);
+  params.set("limit", "25");
+  params.set("offset", String(offset));
+  more.disabled = true;
+  statusText.textContent = "Loading audit log…";
+  try {
+    const page = await api("GET", "/api/admin/audit?" + params);
+    if (version !== filterVersion) return;
+    page.items.forEach(addEntry);
+    offset += page.items.length;
+    statusText.textContent = offset
+      ? "Showing " + offset + " of " + page.total + " entries."
+      : "No audit entries found.";
+    more.textContent = "Load more";
+    more.hidden = !page.items.length || offset >= page.total;
+  } catch (error) {
+    if (version !== filterVersion) return;
+    statusText.textContent = error.message || "Could not load the audit log.";
+    more.textContent = "Retry";
+    more.hidden = false;
+  } finally {
+    if (version === filterVersion) more.disabled = false;
+  }
+}
+
+function applyFilters() {
+  filterVersion++;
+  activeFilters = new URLSearchParams();
+  for (const [key, value] of new FormData(filters)) {
+    if (value.trim()) activeFilters.set(key, value.trim());
+  }
+  offset = 0;
+  rows.replaceChildren();
+  more.hidden = true;
+  loadPage();
+}
+
+panelElement.addEventListener("admin-access-granted", () => {
+  filters.addEventListener("submit", event => {
+    event.preventDefault();
+    applyFilters();
+  });
+  more.addEventListener("click", loadPage);
+  applyFilters();
+}, { once: true });
+  </script>
+  <script src="js/admin-panel.js"></script>
+</body>
+</html>

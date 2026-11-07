@@ -15,6 +15,7 @@ async function checkAdminAccess() {
     } else {
       panel.hidden = false;
       notice.remove();
+      panel.dispatchEvent(new CustomEvent("admin-access-granted", { detail: { userId: account.userId } }));
     }
   } catch (error) {
     if (error.status === 401) {

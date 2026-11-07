@@ -30,37 +30,41 @@
   <div class="row px-1 gx-5 gy-5">
     <div class="col-md-12">
       <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
-        <form>
+        <form id="feedback-form">
         <div class="mb-3">
           <div class="mx-auto w-50 text-center">
-            <select class="form-select" aria-label="Default select example">
-            <option selected>Feedback type</option>
-            <option value="1">Complaint</option>
-            <option value="2">Suggestion</option>
-            <option value="3">Bug Report</option>
-            <option value="4">Other</option>
-            </select>
+            <select id="feedback-category" class="form-select" aria-label="Feedback type" required>
+            <option value="" selected disabled>Choose feedback type</option>
+            <option value="incorrect_result">A result looks wrong</option>
+            <option value="missing_software">Missing software</option>
+            <option value="missing_computer">Missing computer</option>
+            <option value="data_error">Wrong data (specs, scores…)</option>
+            <option value="website_bug">Website bug</option>
+            <option value="suggestion">Suggestion</option>
+            <option value="other">Something else</option>
+          </select>
           </div>
         </div>
 
         <div class="mb-3">
           <div class="mx-auto w-50 text-center">
             <label for="Subject" class="form-label">Subject:</label>
-            <input type="text" class="form-control" id="Subject">
+            <input type="text" class="form-control" id="Subject" minlength="3" maxlength="200" required>
           </div>
         </div>
 
         <div class="mb-3">
           <div class="mx-auto w-50 text-center">
             <label for="body" class="form-label">Body:</label>
-            <textarea class="form-control" id="body" rows="3"></textarea>
+            <textarea class="form-control" id="body" rows="3" maxlength="5000" required></textarea>
           </div>
         </div>
         </form>
 
         <div class="mb-3">
           <div class="mx-auto w-50 text-center">
-            <button type="submit" class="btn btn-primary">Submit</button>
+            <button type="submit" form="feedback-form" class="btn btn-primary">Submit</button>
+            <p id="feedback-result" class="mt-2" role="status"></p>
           </div>
         </div> 
       </div>
@@ -69,5 +73,39 @@
 </div>
 
 <p id="footer"></p>
+<script src="js/api.js"></script>
+<script>
+document.getElementById("feedback-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = document.querySelector('button[form="feedback-form"]');
+  const result = document.getElementById("feedback-result");
+  if (button.disabled) return;
+
+  const subject = document.getElementById("Subject").value.trim();
+  const message = document.getElementById("body").value.trim();
+  if (subject.length < 3 || !message) {
+    result.textContent = "Enter a subject of at least 3 characters and a message.";
+    return;
+  }
+
+  button.disabled = true;
+  result.textContent = "Sending feedback…";
+  try {
+    const sent = await api("POST", "/api/feedback", {
+      category: document.getElementById("feedback-category").value,
+      subject,
+      message,
+      pageUrl: location.pathname
+    });
+    form.reset();
+    result.textContent = "Feedback sent. Reference #" + sent.feedbackId + ".";
+  } catch (error) {
+    result.textContent = error.message || "Could not send feedback. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>

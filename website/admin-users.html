@@ -16,7 +16,7 @@
 <p id="nav"></p>
 <br><br><br><br><br><br>
 
-<div class ="container">
+<main class="container" id="admin-panel" hidden>
   <div class="row px-1 gx-5 gy-5">
     <div class="col-md-6">
       <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
@@ -46,6 +46,24 @@
   <div class="col-md-12">
     <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);">
       <form id="user-search" class="mb-3">
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="user-role-filter" class="form-label">Role</label>
+            <select id="user-role-filter" class="form-select">
+              <option value="">Any role</option>
+              <option value="user">User</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="user-status-filter" class="form-label">Account status</label>
+            <select id="user-status-filter" class="form-select">
+              <option value="all">All accounts</option>
+              <option value="active">Active</option>
+              <option value="inactive">Suspended or closed</option>
+            </select>
+          </div>
+        </div>
         <label for="user-query" class="form-label">Search users</label>
         <div class="input-group">
           <input id="user-query" class="form-control" type="search">
@@ -62,6 +80,7 @@
               <th scope="col">Email</th>
               <th scope="col">Role</th>
               <th scope="col">Status</th>
+              <th scope="col">Action</th>
             </tr>
           </thead>
           <tbody id="UsersTable"></tbody>
@@ -70,34 +89,250 @@
     </div>
   </div>
 
-  <div class="modal fade" id="usersModal" tabindex="-1" aria-labelledby="usersModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="usersModalLabel">User Actions</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <p>What would you like to do with this user?</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-danger">Delete User</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        </div>
+  <section id="user-detail" class="p-4 my-4 rounded-5 border bg-light"
+           aria-labelledby="user-detail-title" hidden>
+    <h2 id="user-detail-title" tabindex="-1">User profile</h2>
+    <p id="user-detail-status" role="status"></p>
+    <dl id="user-detail-fields"></dl>
+    <section id="user-history" class="my-4" aria-labelledby="user-history-title" hidden>
+      <h3 id="user-history-title">History</h3>
+      <p id="user-history-empty">No admin actions on this account.</p>
+      <div id="user-history-table" class="table-responsive" hidden>
+        <table class="table table-sm" aria-labelledby="user-history-title">
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Administrator</th>
+              <th scope="col">Action</th>
+              <th scope="col">Entry</th>
+              <th scope="col">Details</th>
+            </tr>
+          </thead>
+          <tbody id="user-history-rows"></tbody>
+        </table>
       </div>
-    </div>
-  </div>
-</div>
+    </section>
+    <section id="password-reset-controls" class="mb-4" hidden>
+      <button id="reset-password" type="button" class="btn btn-outline-danger">
+        Reset password
+      </button>
+      <p id="reset-message" class="mt-2" role="status"></p>
+      <div id="reset-result" hidden>
+        <label for="temporary-password" class="form-label">Temporary password</label>
+        <input id="temporary-password" class="form-control mb-2" readonly
+               autocomplete="off" spellcheck="false">
+        <button id="dismiss-password" type="button" class="btn btn-secondary">Done</button>
+      </div>
+    </section>
+    <form id="account-role-form" class="mb-4" hidden>
+      <label for="account-role" class="form-label">Account role</label>
+      <select id="account-role" class="form-select mb-2">
+        <option value="user">User</option>
+        <option value="admin">Administrator</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Save role</button>
+    </form>
+    <form id="account-status-form" class="mb-4" hidden>
+      <div id="suspend-reason-field" class="mb-2">
+        <label for="suspend-reason" class="form-label">Reason for suspension (optional)</label>
+        <input id="suspend-reason" class="form-control" maxlength="500">
+      </div>
+      <button id="account-status-button" class="btn" type="submit"></button>
+    </form>
+    <form id="edit-user-profile" hidden>
+      <label class="form-label" for="edit-user-name">Display name</label>
+      <input class="form-control mb-2" id="edit-user-name" maxlength="60" required>
+      <label class="form-label" for="edit-user-email">Email</label>
+      <input class="form-control mb-3" id="edit-user-email" type="email" required>
+      <button class="btn btn-primary" type="submit">Save name and email</button>
+    </form>
+  </section>
+</main>
 
 <script>
 const userRows = document.getElementById("UsersTable");
 const userStatus = document.getElementById("user-status");
 let latestSearch = 0;
+let latestProfile = 0;
+let adminUserId;
+let selectedUserId;
+let selectedAccountActive;
+const roleForm = document.getElementById("account-role-form");
+const roleSelect = document.getElementById("account-role");
+const statusForm = document.getElementById("account-status-form");
+const statusButton = document.getElementById("account-status-button");
+const reasonField = document.getElementById("suspend-reason-field");
+const reasonInput = document.getElementById("suspend-reason");
+const editForm = document.getElementById("edit-user-profile");
+const editName = document.getElementById("edit-user-name");
+const editEmail = document.getElementById("edit-user-email");
+const detail = document.getElementById("user-detail");
+const title = document.getElementById("user-detail-title");
+const detailStatus = document.getElementById("user-detail-status");
+const fields = document.getElementById("user-detail-fields");
+
+function showUserHistory(items) {
+  const rows = document.getElementById("user-history-rows");
+  rows.replaceChildren();
+  for (const item of items) {
+    const row = rows.insertRow();
+    const timestamp = new Date(item.createdAt);
+    const when = item.createdAt && !Number.isNaN(timestamp.getTime())
+      ? timestamp.toLocaleString() : "—";
+    const admin = item.admin?.displayName || item.admin?.email ||
+      (item.admin?.userId != null ? "#" + item.admin.userId : "—");
+    const action = String(item.action ?? "—").replaceAll("_", " ");
+    const entry = item.submissionId == null ? "—" : "#" + item.submissionId;
+    for (const value of [when, admin, action, entry, item.details ?? "—"]) {
+      row.insertCell().textContent = value;
+    }
+  }
+  document.getElementById("user-history-empty").hidden = items.length > 0;
+  document.getElementById("user-history-table").hidden = items.length === 0;
+  document.getElementById("user-history").hidden = false;
+}
+
+const resetControls = document.getElementById("password-reset-controls");
+const resetButton = document.getElementById("reset-password");
+const resetMessage = document.getElementById("reset-message");
+const resetResult = document.getElementById("reset-result");
+const temporaryPassword = document.getElementById("temporary-password");
+let resetAccountEmail = "";
+
+function clearPasswordResult() {
+  temporaryPassword.value = "";
+  resetResult.hidden = true;
+  resetMessage.textContent = "";
+}
+
+function closeResetControls() {
+  clearPasswordResult();
+  resetControls.hidden = true;
+  resetAccountEmail = "";
+}
+
+document.getElementById("dismiss-password").addEventListener("click", () => {
+  clearPasswordResult();
+  resetButton.focus();
+});
+window.addEventListener("pagehide", clearPasswordResult);
+
+resetButton.addEventListener("click", async () => {
+  const id = selectedUserId;
+  if (id == null || id === adminUserId || resetButton.disabled) return;
+
+  const confirmed = window.confirm(
+    "Reset the password for " + resetAccountEmail + "? " +
+    "This signs the user out of all sessions. They must choose a new password at next sign-in."
+  );
+  if (!confirmed) return;
+
+  const request = latestProfile;
+  clearPasswordResult();
+  resetButton.disabled = true;
+  resetMessage.textContent = "Resetting password…";
+  try {
+    const data = await api("POST", "/api/admin/users/" +
+      encodeURIComponent(id) + "/password-reset");
+    if (request !== latestProfile) return;
+    if (!data?.temporaryPassword) {
+      resetMessage.textContent = "The request succeeded, but no temporary password was returned.";
+      return;
+    }
+    temporaryPassword.value = data.temporaryPassword;
+    resetResult.hidden = false;
+    resetMessage.textContent = "Password reset. Copy the temporary password before leaving this profile.";
+    temporaryPassword.focus();
+    temporaryPassword.select();
+  } catch (error) {
+    if (request === latestProfile) {
+      resetMessage.textContent = error.message || "Could not reset the password.";
+    }
+  } finally {
+    resetButton.disabled = false;
+  }
+});
+
+async function openUser(id) {
+  const request = ++latestProfile;
+  closeResetControls();
+  document.getElementById("user-history").hidden = true;
+  roleForm.hidden = true;
+  statusForm.hidden = true;
+  selectedUserId = undefined;
+  editForm.hidden = true;
+  detail.hidden = false;
+  title.textContent = "User profile #" + id;
+  fields.replaceChildren();
+  detailStatus.textContent = "Loading profile…";
+  title.focus();
+
+  try {
+    const data = await api("GET", "/api/admin/users/" + encodeURIComponent(id));
+    if (request !== latestProfile) return;
+    const account = data.account;
+    showUserHistory(data.history ?? []);
+    title.textContent = account.displayName + " (#" + account.userId + ")";
+    const entries = [
+      ["Email", account.email],
+      ["Role", account.role],
+      ["Status", account.active ? "Active" : "Suspended or closed"],
+      ["Password change required", account.mustChangePassword ? "Yes" : "No"],
+      ["Joined", account.createdAt],
+      ["Last login", account.lastLoginAt],
+      ["Saved computers", data.savedComputers],
+      ["Saved apps", data.savedApps],
+      ["Feedback submitted", data.feedbackSent]
+    ];
+    for (const [label, value] of entries) {
+      const term = document.createElement("dt");
+      const description = document.createElement("dd");
+      term.textContent = label;
+      description.textContent = value ?? "—";
+      fields.append(term, description);
+    }
+    if (account.userId === adminUserId) {
+      detailStatus.textContent = "Use Account to edit your own profile.";
+    } else if (adminUserId != null) {
+      selectedUserId = account.userId;
+      resetAccountEmail = account.email;
+      resetControls.hidden = false;
+      selectedAccountActive = account.active;
+      roleSelect.value = account.role;
+      roleForm.hidden = false;
+      reasonInput.value = "";
+      reasonField.hidden = !account.active;
+      statusButton.textContent = account.active ? "Suspend account" : "Reactivate account";
+      statusButton.className = account.active ? "btn btn-outline-danger" : "btn btn-primary";
+      statusForm.hidden = false;
+      editName.value = account.displayName;
+      editEmail.value = account.email;
+      editForm.hidden = false;
+      detailStatus.textContent = "";
+    } else {
+      detailStatus.textContent = "Could not verify the current administrator.";
+    }
+  } catch (error) {
+    if (request === latestProfile) {
+      detailStatus.textContent = error.message || "Could not load this profile.";
+    }
+  }
+}
 
 async function loadUsers() {
   const searchId = ++latestSearch;
+  closeResetControls();
+  latestProfile++;
+  selectedUserId = undefined;
+  editForm.hidden = true;
+  detail.hidden = true;
   const query = document.getElementById("user-query").value.trim();
-  const url = query ? "/api/admin/users?q=" + encodeURIComponent(query) : "/api/admin/users";
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  const role = document.getElementById("user-role-filter").value;
+  if (role) params.set("role", role);
+  params.set("status", document.getElementById("user-status-filter").value);
+  const url = "/api/admin/users?" + params;
   userRows.replaceChildren();
   userStatus.textContent = "Loading users…";
 
@@ -111,6 +346,13 @@ async function loadUsers() {
       for (const value of [user.userId, user.displayName, user.email, user.role, status]) {
         row.insertCell().textContent = value ?? "";
       }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-info btn-sm";
+      button.textContent = "View user";
+      button.setAttribute("aria-label", "View user: " + user.email);
+      button.addEventListener("click", () => openUser(user.userId));
+      row.insertCell().append(button);
     }
     userStatus.textContent = page.items.length ? "" : "No users found.";
   } catch (error) {
@@ -118,13 +360,113 @@ async function loadUsers() {
   }
 }
 
-document.getElementById("user-search").addEventListener("submit", event => {
+roleForm.addEventListener("submit", async event => {
   event.preventDefault();
-  loadUsers();
+  const id = selectedUserId;
+  const button = roleForm.querySelector("button");
+  if (id == null || id === adminUserId || button.disabled) return;
+
+  const request = latestProfile;
+  const role = roleSelect.value;
+  button.disabled = true;
+  roleSelect.disabled = true;
+  detailStatus.textContent = "Saving role…";
+  try {
+    await api("PUT", "/api/admin/users/" + encodeURIComponent(id) + "/role", { role });
+    if (request !== latestProfile) return;
+    await loadUsers();
+    if (latestProfile === request + 1) {
+      userStatus.textContent = "Role saved." +
+        (userStatus.textContent ? " " + userStatus.textContent : "");
+    }
+  } catch (error) {
+    if (request === latestProfile) {
+      detailStatus.textContent = error.message || "Could not save the role.";
+    }
+  } finally {
+    button.disabled = false;
+    roleSelect.disabled = false;
+  }
 });
-loadUsers();
+
+statusForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const id = selectedUserId;
+  if (id == null || id === adminUserId || statusButton.disabled) return;
+
+  const request = latestProfile;
+  const action = selectedAccountActive ? "suspend" : "reactivate";
+  const url = "/api/admin/users/" + encodeURIComponent(id) + "/" + action;
+  statusButton.disabled = true;
+  detailStatus.textContent = "Updating account status…";
+  try {
+    if (action === "suspend") {
+      await api("POST", url, { reason: reasonInput.value.trim() });
+    } else {
+      await api("POST", url);
+    }
+    if (request !== latestProfile) return;
+    await loadUsers();
+    if (latestProfile === request + 1) {
+      const saved = action === "suspend" ? "Account suspended." : "Account reactivated.";
+      userStatus.textContent = saved + (userStatus.textContent ? " " + userStatus.textContent : "");
+    }
+  } catch (error) {
+    if (request === latestProfile) {
+      detailStatus.textContent = error.message || "Could not update account status.";
+    }
+  } finally {
+    statusButton.disabled = false;
+  }
+});
+
+editForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = editForm.querySelector("button");
+  if (selectedUserId == null || selectedUserId === adminUserId || button.disabled) return;
+
+  const displayName = editName.value.trim();
+  const email = editEmail.value.trim();
+  if (!displayName) {
+    detailStatus.textContent = "Enter a display name.";
+    editName.focus();
+    return;
+  }
+
+  const id = selectedUserId;
+  const profileRequest = latestProfile;
+  button.disabled = true;
+  detailStatus.textContent = "Saving…";
+  try {
+    await api("PATCH", "/api/admin/users/" + encodeURIComponent(id), { displayName, email });
+    if (profileRequest !== latestProfile) return;
+    await loadUsers();
+    if (latestProfile === profileRequest + 1) {
+      userStatus.textContent = "Profile saved." +
+        (userStatus.textContent ? " " + userStatus.textContent : "");
+    }
+  } catch (error) {
+    if (profileRequest === latestProfile) {
+      detailStatus.textContent = error.message || "Could not save the profile.";
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("admin-panel").addEventListener("admin-access-granted", event => {
+  adminUserId = event.detail.userId;
+  document.getElementById("user-role-filter").addEventListener("change", loadUsers);
+  document.getElementById("user-status-filter").addEventListener("change", loadUsers);
+  document.getElementById("user-search").addEventListener("submit", event => {
+    event.preventDefault();
+    loadUsers();
+  });
+  loadUsers();
+}, { once: true });
 </script>
 
 <p id="footer"></p>
+<script src="js/admin-panel.js"></script>
 </body>
 </html>

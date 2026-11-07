@@ -10,6 +10,46 @@
 <link rel="stylesheet" href="CSS/style.css">
 <script src="js/JQuery.js"></script>
 <script src="js/bootstrap.min.js"></script>
+<style>
+  @media (max-width: 575.98px) {
+    .user-list, .user-list tbody {
+      display: block;
+      width: 100%;
+    }
+    .user-list thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .user-list tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "name" "email" "id" "role" "status" "action";
+      gap: .25rem;
+      padding: .85rem 0;
+      border-top: 1px solid #ced4da;
+    }
+    .user-list tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .user-list td:nth-child(1) { grid-area: id; }
+    .user-list td:nth-child(2) { grid-area: name; font-weight: 600; }
+    .user-list td:nth-child(3) { grid-area: email; margin-bottom: .25rem; }
+    .user-list td:nth-child(4) { grid-area: role; }
+    .user-list td:nth-child(5) { grid-area: status; }
+    .user-list td:nth-child(6) { grid-area: action; margin-top: .25rem; }
+    .user-list td:nth-child(1)::before { content: "ID: "; }
+    .user-list td:nth-child(4)::before { content: "Role: "; }
+    .user-list td:nth-child(5)::before { content: "Status: "; }
+    .user-list button { min-height: 44px; }
+  }
+</style>
 </head>
 
 <body>
@@ -72,7 +112,7 @@
       </form>
       <p id="user-status" role="status"></p>
       <div class="table-responsive">
-        <table class="table table-sm table_custom" aria-label="User accounts">
+        <table class="table table-sm table_custom user-list" aria-label="User accounts">
           <thead>
             <tr>
               <th scope="col">ID</th>

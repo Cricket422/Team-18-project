@@ -9,6 +9,45 @@
   <script src="js/api.js"></script>
   <script src="js/script.js"></script>
   <script src="js/bootstrap.min.js"></script>
+<style>
+    @media (max-width: 575.98px) {
+      .audit-list, .audit-list tbody {
+        display: block;
+        width: 100%;
+      }
+      .audit-list thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .audit-list tbody tr {
+        display: flex;
+        flex-direction: column;
+        gap: .25rem;
+        padding: .85rem 0;
+        border-top: 1px solid #ced4da;
+      }
+      .audit-list tbody td {
+        display: block;
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .audit-list td:nth-child(3) {
+        order: -1;
+        font-weight: 600;
+      }
+      .audit-list td:nth-child(3)::first-letter { text-transform: uppercase; }
+      .audit-list td:nth-child(2)::before { content: "Administrator: "; }
+      .audit-list td:nth-child(4)::before { content: "Account: "; }
+      .audit-list td:nth-child(5)::before { content: "Hardware entry: "; }
+      .audit-list td:nth-child(6)::before { content: "Details: "; }
+      .audit-list tbody td.audit-empty { display: none; }
+    }
+  </style>
 </head>
 <body>
   <p id="nav"></p>
@@ -32,7 +71,7 @@
       </form>
       <p id="audit-status" role="status"></p>
       <div class="table-responsive">
-        <table class="table table-sm" aria-label="Administrative actions">
+        <table class="table table-sm audit-list" aria-label="Administrative actions">
           <thead><tr>
             <th scope="col">When</th><th scope="col">Administrator</th>
             <th scope="col">Action</th><th scope="col">Account</th>
@@ -70,7 +109,9 @@ function addEntry(entry) {
     person(entry.target), entry.submissionId == null ? "—" : "#" + entry.submissionId,
     entry.details ?? "—"
   ]) {
-    row.insertCell().textContent = value;
+    const cell = row.insertCell();
+    cell.textContent = value;
+    if (value === "—" || value === "") cell.classList.add("audit-empty");
   }
 }
 

@@ -10,12 +10,77 @@
 <link rel="stylesheet" href="CSS/style.css">
 <script src="js/JQuery.js"></script>
 <script src="js/bootstrap.min.js"></script>
+<style>
+  .software-scroll {
+    max-height: min(55vh, 32rem);
+    overflow: auto;
+    border: 1px solid #ced4da;
+    border-radius: .5rem;
+  }
+  .software-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #f8f9fa;
+    box-shadow: inset 0 -1px #ced4da;
+  }
+  .software-scroll:focus-visible {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+  }
+</style>
+<style>
+  @media (max-width: 575.98px) {
+    .hardware-list, .hardware-list tbody {
+      display: block;
+      width: 100%;
+    }
+    .hardware-list thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .hardware-list tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "model" "brand" "id" "status" "issues" "catalogue" "updated" "action";
+      gap: .25rem;
+      padding: .85rem 0;
+      border-top: 1px solid #ced4da;
+    }
+    .hardware-list tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .hardware-list td:nth-child(1) { grid-area: id; }
+    .hardware-list td:nth-child(2) { grid-area: brand; }
+    .hardware-list td:nth-child(3) { grid-area: model; font-weight: 600; }
+    .hardware-list td:nth-child(4) { grid-area: status; }
+    .hardware-list td:nth-child(5) { grid-area: issues; }
+    .hardware-list td:nth-child(6) { grid-area: catalogue; }
+    .hardware-list td:nth-child(7) { grid-area: updated; }
+    .hardware-list td:nth-child(8) { grid-area: action; margin-top: .25rem; }
+    .hardware-list td:nth-child(1)::before { content: "Entry ID: "; }
+    .hardware-list td:nth-child(2)::before { content: "Brand: "; }
+    .hardware-list td:nth-child(4)::before { content: "Status: "; }
+    .hardware-list td:nth-child(5)::before { content: "Issues: "; }
+    .hardware-list td:nth-child(6)::before { content: "Catalogue ID: "; }
+    .hardware-list td:nth-child(7)::before { content: "Updated: "; }
+    .hardware-list button { min-height: 44px; }
+  }
+</style>
 </head>
 <body>
 <p id="nav"></p>
 <br><br><br><br><br><br>
 
 <div class="container" id="admin-panel" hidden>
+  <a href="admin-index.html" class="d-inline-block mb-3">Back to admin dashboard</a>
   <div class="row px-1 gx-5 gy-5">
     <div class="col-md-6">
       <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
@@ -78,7 +143,7 @@
     </div>
     <p id="hardware-status" role="status"></p>
     <div class="table-responsive">
-      <table class="table table-sm table_custom" aria-labelledby="hardware-title">
+      <table class="table table-sm table_custom hardware-list" aria-labelledby="hardware-title">
         <thead><tr>
           <th scope="col">Entry ID</th><th scope="col">Brand</th>
           <th scope="col">Model</th><th scope="col">Status</th>
@@ -168,79 +233,26 @@
   </form>
 </section>
 
-<!--SOFTWARE TABLE-->
-
-  <br><br><br>
-  <div class="col-md-12">
-    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
-      <input class="form-control" id="SoftInput" type="text" placeholder="Search..">
-      <br>
-      <table class="table table-sm table_custom">
-      <thead>
-      <tr>
-      <th scope="col">#</th>
-      <th scope="col">Category</th>
-      <th scope="col">Name</th>
-      <th scope="col">Company</th>
-      <th scope="col">Action</th>
-      </tr>   
-      </thead>
-
-      <tbody id="SoftwareTable">
-      <tr>
-      <th scope="row">1</th>
-      <td>Video Software</td>
-      <td>DaVinci Resolve</td>
-      <td>Blackmagic Design</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="DaVinci Resolve">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">2</th>
-      <td>Photo Editing</td>
-      <td>Photoshop</td>
-      <td>Adobe</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="Photoshop">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">3</th>
-      <td>3D Modeling</td>
-      <td>Blender</td>
-      <td>Blender Foundation</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="Blender">#</button></td>
-      </tr>
-      </tbody>
+  <section class="p-4 my-4 rounded-5 border border-dark bg-light"
+           aria-labelledby="software-title">
+    <h2 id="software-title">Software catalogue</h2>
+    <label for="software-search" class="form-label">Search by name, category or ID</label>
+    <input id="software-search" class="form-control mb-3" type="search"
+           placeholder="For example, Autodesk Fusion">
+    <p id="software-status" role="status"></p>
+    <button id="software-retry" type="button" class="btn btn-outline-dark mb-2" hidden>
+      Retry
+    </button>
+    <div class="table-responsive software-scroll" tabindex="0"
+         role="region" aria-labelledby="software-title">
+      <table class="table table-sm table_custom mb-0" aria-labelledby="software-title">
+        <thead><tr>
+          <th scope="col">ID</th><th scope="col">Program</th><th scope="col">Category</th>
+        </tr></thead>
+        <tbody id="software-rows"></tbody>
       </table>
     </div>
-  </div>
-
-  <div class="modal fade" id="softwareModal" tabindex="-1" aria-labelledby="softwareModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="softwareModalLabel">Software Actions</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body"><form>
-          <div class="mb-3">
-            <label for="SoftwareName" class="form-label">Software Name</label>
-            <input type="text" class="form-control" id="SoftwareName">
-          </div>
-          <div class="mb-3">
-            <label for="CompanyName" class="form-label">Company</label>
-            <input type="text" class="form-control" id="CompanyName">
-          </div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Save Changes</button>
-          <button type="button" class="btn btn-danger">Delete Software</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  </section>
 
 </div>
 
@@ -792,14 +804,46 @@ document.getElementById("admin-panel").addEventListener("admin-access-granted", 
   reloadHardware();
 }, { once: true });
 
-$(document).ready(function(){
-  $("#SoftInput").on("keyup", function() {
-    var value = $(this).val().toLowerCase();
-    $("#SoftwareTable tr").filter(function() {
-      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-    });
-  });
-});
+const softwareSearch = document.getElementById("software-search");
+const softwareRows = document.getElementById("software-rows");
+const softwareStatus = document.getElementById("software-status");
+const softwareRetry = document.getElementById("software-retry");
+let softwareApps = [];
+
+function renderSoftware() {
+  const term = softwareSearch.value.trim().toLowerCase();
+  softwareRows.replaceChildren();
+  for (const app of softwareApps) {
+    const values = [app.appId, app.appName, app.category];
+    if (!values.some(value => String(value ?? "").toLowerCase().includes(term))) continue;
+    const row = softwareRows.insertRow();
+    for (const value of values) row.insertCell().textContent = value ?? "—";
+  }
+  if (!softwareApps.length) softwareStatus.textContent = "The catalogue is empty.";
+  else if (!softwareRows.rows.length) softwareStatus.textContent = "No matching programs.";
+  else softwareStatus.textContent = "Showing " + softwareRows.rows.length +
+    " of " + softwareApps.length + " programs.";
+}
+
+async function loadSoftware() {
+  softwareRetry.hidden = true;
+  softwareSearch.disabled = true;
+  softwareStatus.textContent = "Loading software catalogue…";
+  try {
+    softwareApps = await api("GET", "/api/applications");
+    renderSoftware();
+    softwareSearch.disabled = false;
+  } catch (error) {
+    softwareStatus.textContent = error.message || "Could not load the software catalogue.";
+    softwareRetry.hidden = false;
+  }
+}
+
+document.getElementById("admin-panel").addEventListener("admin-access-granted", () => {
+  softwareSearch.addEventListener("input", renderSoftware);
+  softwareRetry.addEventListener("click", loadSoftware);
+  loadSoftware();
+}, { once: true });
 </script>
 
 <p id="footer"></p>

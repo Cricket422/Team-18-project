@@ -10,6 +10,50 @@
 <link rel="stylesheet" href="CSS/style.css">
 <script src="js/JQuery.js"></script>
 <script src="js/bootstrap.min.js"></script>
+<style>
+  @media (max-width: 575.98px) {
+    .feedback-list,
+    .feedback-list tbody {
+      display: block;
+      width: 100%;
+    }
+    .feedback-list thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .feedback-list tbody tr {
+      display: grid;
+      gap: .45rem;
+      padding: .85rem 0;
+      border-top: 1px solid #ced4da;
+    }
+    .feedback-list tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .feedback-list tbody td:first-child {
+      font-weight: 600;
+    }
+    .feedback-list tbody td:nth-child(2)::before {
+      content: "From: ";
+      font-weight: 600;
+    }
+    .feedback-list tbody td:nth-child(3)::before {
+      content: "Status: ";
+      font-weight: 600;
+    }
+    .feedback-list tbody button {
+      min-height: 44px;
+      margin-top: .25rem;
+    }
+  }
+</style>
 </head>
 <body>
 <p id="nav"></p>
@@ -41,7 +85,7 @@
 
     <p id="feedback-status" role="status"></p>
     <div class="table-responsive">
-      <table class="table table-sm table_custom">
+      <table class="table table-sm table_custom feedback-list">
         <caption class="visually-hidden">User feedback submissions</caption>
         <thead>
           <tr>

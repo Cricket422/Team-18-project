@@ -98,6 +98,14 @@
   <h3 id="hardware-detail-title" tabindex="-1">Hardware entry</h3>
   <p id="hardware-detail-status" role="status"></p>
   <ul id="hardware-issues"></ul>
+  <button id="hardware-approve" type="button" class="btn btn-success me-2" hidden>
+    Approve entry
+  </button>
+  <p id="hardware-approve-status" role="status"></p>
+  <button id="hardware-delete" type="button" class="btn btn-outline-danger mb-2" hidden>
+    Delete entry
+  </button>
+  <p id="hardware-delete-status" role="status"></p>
   <button id="hardware-edit-toggle" type="button"
           class="btn btn-outline-primary" aria-controls="hardware-year-form"
           aria-expanded="false" hidden>Edit specifications</button>
@@ -381,8 +389,20 @@ editToggle.addEventListener("click", () => {
   if (editing) yearInput.focus();
 });
 
+const approveButton = document.getElementById("hardware-approve");
+const approveStatus = document.getElementById("hardware-approve-status");
+
+const deleteEntryButton = document.getElementById("hardware-delete");
+const deleteEntryStatus = document.getElementById("hardware-delete-status");
+
 async function openHardwareEntry(id) {
   const request = ++detailVersion;
+  deleteEntryButton.hidden = true;
+  deleteEntryButton.onclick = null;
+  deleteEntryStatus.textContent = "";
+  approveButton.hidden = true;
+  approveButton.onclick = null;
+  approveStatus.textContent = "";
   copyStatus.textContent = "";
   yearForm.hidden = true;
   yearForm.onsubmit = null;
@@ -402,7 +422,72 @@ async function openHardwareEntry(id) {
     const name = [data.entry.brand, data.entry.model].filter(Boolean).join(" ");
     hardwareDetailTitle.textContent = "Entry #" + data.submissionId + " · " + name;
 
+    if (data.status === "draft" || data.status === "approved") {
+      deleteEntryButton.hidden = false;
+      deleteEntryButton.disabled = false;
+      deleteEntryButton.onclick = async () => {
+        if (deleteEntryButton.disabled || request !== detailVersion) return;
+        if (!window.confirm("Delete entry #" + data.submissionId + " (" + name + ")?")) return;
+
+        const approvalWasDisabled = approveButton.disabled;
+        deleteEntryButton.disabled = true;
+        approveButton.disabled = true;
+        editToggle.disabled = true;
+        deleteEntryStatus.textContent = "Deleting entry…";
+        try {
+          await api("DELETE", "/api/admin/hardware/" + encodeURIComponent(id));
+        } catch (error) {
+          if (request === detailVersion) {
+            deleteEntryStatus.textContent = error.message || "Could not delete this entry.";
+            deleteEntryButton.disabled = false;
+            approveButton.disabled = approvalWasDisabled;
+          }
+          return;
+        } finally {
+          editToggle.disabled = false;
+        }
+        if (request !== detailVersion) return;
+        reloadHardware();
+        document.getElementById("draft-result").textContent =
+          "Deleted entry #" + data.submissionId + " (" + name + ").";
+      };
+    }
+
     if (data.status === "draft") {
+      approveButton.hidden = false;
+      approveButton.disabled = data.issues.length > 0;
+      approveButton.onclick = async () => {
+        if (approveButton.disabled || request !== detailVersion) return;
+        if (!yearForm.hidden) {
+          approveStatus.textContent = "Save your edits or reopen the entry before approving.";
+          return;
+        }
+        const confirmed = window.confirm(
+          "Approve entry #" + data.submissionId + " (" + name +
+          ") for the next catalogue export?"
+        );
+        if (!confirmed) return;
+
+        approveButton.disabled = true;
+        editToggle.disabled = true;
+        approveStatus.textContent = "Approving entry…";
+        try {
+          const url = "/api/admin/hardware/" + encodeURIComponent(id) + "/approve";
+          await api("POST", url);
+          if (request !== detailVersion) return;
+          hardwareFilter.value = "approved";
+          hardwareSearch.value = "";
+          reloadHardware();
+          await openHardwareEntry(id);
+        } catch (error) {
+          if (request === detailVersion) {
+            approveStatus.textContent = error.message || "Could not approve this entry.";
+            approveButton.disabled = false;
+          }
+        } finally {
+          editToggle.disabled = false;
+        }
+      };
       yearInput.value = data.entry.year ?? "";
       const initialYear = yearInput.value;
       const sourceInput = document.getElementById("hardware-source");

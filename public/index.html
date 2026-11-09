@@ -17,7 +17,7 @@
                     <div class="card-body p-4 p-md-5">
                         <h2 class="card-title mb-1">PC build planner</h2>
                         <p class="text-secondary mb-4">
-                            Plan a new build, or get an upgrade path for the one you already have.
+                            Plan a new build quickly or configure it part-by-part.
                         </p>
 
                         <!-- ===== Mode tabs ===== -->
@@ -31,11 +31,6 @@
                                 <button class="nav-link" id="tab-advanced" data-bs-toggle="pill"
                                     data-bs-target="#pane-advanced" type="button" role="tab"
                                     aria-controls="pane-advanced" aria-selected="false">New build (advanced)</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="tab-upgrade" data-bs-toggle="pill"
-                                    data-bs-target="#pane-upgrade" type="button" role="tab" aria-controls="pane-upgrade"
-                                    aria-selected="false">Upgrade</button>
                             </li>
                         </ul>
 
@@ -81,7 +76,7 @@
                                         <div class="invalid-feedback">Please fill this in.</div>
                                     </div>
 
-                                    <!-- Buttons (same style as the advanced form) -->
+                                    <!-- Buttons -->
                                     <div class="col-12 d-flex gap-2 pt-2">
                                         <button type="submit" class="btn btn-primary px-4" id="sSubmit">Suggest a
                                             build</button>
@@ -93,8 +88,6 @@
                                         <div class="alert alert-success mb-0 d-flex flex-wrap align-items-center gap-2"
                                             id="sSaveAlert" role="status">
                                             <span id="sSaveMsg"></span>
-                                            <button type="button" class="btn btn-sm btn-success d-none"
-                                                id="sGoUpgrade">Open the Upgrade tab</button>
                                         </div>
                                     </div>
 
@@ -107,7 +100,7 @@
                             </div>
 
                             <!-- =====================================================
-                   NEW BUILD (ADVANCED)  — the original form
+                   NEW BUILD (ADVANCED)
                    ===================================================== -->
                             <div class="tab-pane fade" id="pane-advanced" role="tabpanel"
                                 aria-labelledby="tab-advanced">
@@ -235,7 +228,7 @@
                                         <div class="invalid-feedback">Please select a use case.</div>
                                     </div>
 
-                                    <!-- ===== Specific workload (label changes with Primary use) ===== -->
+                                    <!-- ===== Specific workload ===== -->
                                     <div class="col-12 d-none" id="detailsGroup">
                                         <label for="details" class="form-label" id="detailsLabel">Details</label>
                                         <textarea class="form-control" id="details" rows="2"></textarea>
@@ -254,80 +247,9 @@
                                         <div class="alert alert-success mb-0 d-flex flex-wrap align-items-center gap-2"
                                             role="status">
                                             <span id="saveMsg"></span>
-                                            <button type="button" class="btn btn-sm btn-success" id="goUpgrade">Open the
-                                                Upgrade tab</button>
                                         </div>
                                     </div>
 
-                                </form>
-                            </div>
-
-                            <!-- =====================================================
-                   UPGRADE
-                   ===================================================== -->
-                            <div class="tab-pane fade" id="pane-upgrade" role="tabpanel" aria-labelledby="tab-upgrade">
-
-                                <div class="alert alert-warning d-none" id="upNoBuild" role="alert">
-                                    You don't have a saved build yet. Save one from <strong>New build (simple)</strong>
-                                    or
-                                    <strong>New build (advanced)</strong>, then come back here.
-                                    <button type="button" class="btn btn-sm btn-warning ms-2" id="goAdvanced">Open the
-                                        advanced form</button>
-                                </div>
-
-                                <div class="card bg-body-tertiary border-0 mb-3 d-none" id="upSaved">
-                                    <div class="card-body py-3">
-                                        <div class="d-flex justify-content-between align-items-start gap-2">
-                                            <h3 class="h6 mb-2">Your saved build</h3>
-                                            <small class="text-secondary" id="upSavedAt"></small>
-                                        </div>
-                                        <dl class="row mb-0 small" id="upSavedList"></dl>
-                                    </div>
-                                </div>
-
-                                <form id="upgradeForm" class="row g-3 needs-validation d-none" novalidate>
-                                    <div class="col-md-6">
-                                        <label for="uUse" class="form-label">What will you use it for?</label>
-                                        <select class="form-select" id="uUse" required>
-                                            <option selected disabled value="">Choose…</option>
-                                            <option>Gaming</option>
-                                            <option>Workstation / productivity</option>
-                                            <option>Content creation</option>
-                                            <option>Home server / NAS</option>
-                                            <option>General office</option>
-                                        </select>
-                                        <div class="invalid-feedback">Please select a use case.</div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="uBudget" class="form-label">Upgrade budget <span
-                                                class="text-secondary">(optional)</span></label>
-                                        <select class="form-select" id="uBudget">
-                                            <option selected value="">No set budget</option>
-                                            <option>Under £200</option>
-                                            <option>£200 – £500</option>
-                                            <option>£500 – £1,000</option>
-                                            <option>£1,000 or more</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-12 d-none" id="uDetailsGroup">
-                                        <label for="uDetails" class="form-label" id="uDetailsLabel">Details</label>
-                                        <textarea class="form-control" id="uDetails" rows="2"></textarea>
-                                        <div class="form-text" id="uDetailsHelp"></div>
-                                        <div class="invalid-feedback">Please fill this in.</div>
-                                    </div>
-
-                                    <div class="col-12 pt-2">
-                                        <button type="submit" class="btn btn-primary px-4" id="uSubmit">Get upgrade
-                                            path</button>
-                                    </div>
-
-                                    <div class="col-12 d-none" id="uResultWrap">
-                                        <h3 class="h6">Upgrade path</h3>
-                                        <div id="uResult" class="border rounded bg-body-tertiary p-3"
-                                            style="white-space: pre-wrap;" aria-live="polite"></div>
-                                    </div>
                                 </form>
                             </div>
 
@@ -504,8 +426,6 @@
 
             /* =========================================================
                Wire up every part field (advanced form)
-               Fields whose inputs aren't in the HTML are skipped.
-               These are also the ONLY categories the simple form saves.
                ========================================================= */
             const fields = [
                 { id: 'cpu', category: 'cpu', status: 'cpuStatus', spinner: 'cpuSpinner' },
@@ -526,20 +446,8 @@
                 });
             });
 
-            // Friendly names for every part key
-            const PART_LABELS = {
-                cpu: 'CPU', mobo: 'Motherboard', gpu: 'GPU', ram: 'Memory (RAM)',
-                storage: 'Storage', psu: 'Power supply', pcCase: 'Case', cooler: 'Cooler'
-            };
-            const labelFor = {};
-            fields.forEach(f => {
-                const l = document.querySelector(`label[for="${f.id}"]`);
-                labelFor[f.id] = l ? l.textContent.trim() : (PART_LABELS[f.id] || f.id);
-            });
-
             /* =========================================================
-               "Primary use" -> follow-up question (shared by all 3 forms)
-               The text of each key must match the <option> text.
+               "Primary use" -> follow-up question
                ========================================================= */
             const USE_DETAILS = {
                 'Gaming': {
@@ -572,7 +480,7 @@
             function wireUseDetails(selectEl, groupEl, inputEl, labelEl, helpEl) {
                 function hide() {
                     groupEl.classList.add('d-none');
-                    inputEl.required = false;   // hidden fields must not block the form
+                    inputEl.required = false;
                     inputEl.value = '';
                 }
                 selectEl.addEventListener('change', () => {
@@ -592,8 +500,6 @@
                 byId('detailsLabel'), byId('detailsHelp'));
             wireUseDetails(byId('sUse'), byId('sDetailsGroup'), byId('sDetails'),
                 byId('sDetailsLabel'), byId('sDetailsHelp'));
-            wireUseDetails(byId('uUse'), byId('uDetailsGroup'), byId('uDetails'),
-                byId('uDetailsLabel'), byId('uDetailsHelp'));
 
             /* =========================================================
                Forms: validate, then run the handler
@@ -607,12 +513,8 @@
                 });
             }
 
-            /* ---------- Saved build (kept in this browser) ---------- */
+            /* ---------- Local storage for builds ---------- */
             const STORAGE_KEY = 'pcBuildSaved';
-            function loadBuild() {
-                try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
-                catch (e) { return null; }
-            }
             function saveBuild(build) {
                 try { localStorage.setItem(STORAGE_KEY, JSON.stringify(build)); return true; }
                 catch (e) { console.error('Could not save build:', e); return false; }
@@ -621,8 +523,7 @@
                 return !!(build && build.parts && Object.keys(build.parts).length);
             }
 
-            /* ---------- Streamed AI answer ----------
-               Returns { ok, text } so callers know whether the answer is usable. */
+            /* ---------- Streamed AI answer ---------- */
             async function streamAdvice(payload, outEl, wrapEl, btn) {
                 wrapEl.classList.remove('d-none');
                 outEl.textContent = 'Working on it…';
@@ -659,12 +560,9 @@
                 }
             }
 
-            const showTab = id => bootstrap.Tab.getOrCreateInstance(byId(id)).show();
-
             /* =========================================================
                Tab 1: simple new build + "Save build"
                ========================================================= */
-            // Reads lines like "CPU: AMD Ryzen 5 7600X - good value" into { cpu: 'AMD Ryzen 5 7600X', ... }
             const LABEL_TO_KEY = [
                 [/^cpu$/i, 'cpu'],
                 [/^(motherboard|mobo)$/i, 'mobo'],
@@ -675,7 +573,6 @@
                 [/^(case|pc case)$/i, 'pcCase'],
                 [/^(cooler|cpu cooler)$/i, 'cooler']
             ];
-            // only categories that exist as boxes in the advanced form are kept
             const SAVEABLE = new Set(fields.map(f => f.id));
 
             function parseSuggestedParts(text) {
@@ -688,21 +585,19 @@
                     if (!entry) return;
                     const key = entry[1];
                     if (!SAVEABLE.has(key) || parts[key]) return;
-                    // part name comes first; the reason follows after " - " (a spaced dash)
                     const name = m[2].split(/\s[-–—]\s/)[0].trim();
                     if (name) parts[key] = name;
                 });
                 return parts;
             }
 
-            let lastSimple = null;   // the most recent finished suggestion
+            let lastSimple = null;
 
-            function showSaveMsg(text, ok, showUpgradeBtn) {
+            function showSaveMsg(text, ok) {
                 byId('sSaveMsg').textContent = text;
                 const alertEl = byId('sSaveAlert');
                 alertEl.classList.toggle('alert-success', ok);
                 alertEl.classList.toggle('alert-danger', !ok);
-                byId('sGoUpgrade').classList.toggle('d-none', !showUpgradeBtn);
                 byId('sSaveMsgWrap').classList.remove('d-none');
             }
 
@@ -732,13 +627,7 @@
 
                 const parts = parseSuggestedParts(lastSimple.text);
                 if (!Object.keys(parts).length) {
-                    showSaveMsg("Couldn't read the parts from this suggestion. Try Suggest a build again.", false, false);
-                    return;
-                }
-
-                const existing = loadBuild();
-                if (hasSavedParts(existing) &&
-                    !window.confirm('You already have a saved build. Replace it with this one?')) {
+                    showSaveMsg("Couldn't read the parts from this suggestion. Try Suggest a build again.", false);
                     return;
                 }
 
@@ -752,13 +641,11 @@
                 });
 
                 if (ok) {
-                    showSaveMsg('Build saved (' + Object.keys(parts).length + ' parts). You can now get an upgrade path for it.', true, true);
+                    showSaveMsg('Build saved (' + Object.keys(parts).length + ' parts).', true);
                 } else {
-                    showSaveMsg('Could not save the build in this browser (storage may be blocked).', false, false);
+                    showSaveMsg('Could not save the build in this browser (storage may be blocked).', false);
                 }
             });
-
-            byId('sGoUpgrade').addEventListener('click', () => showTab('tab-upgrade'));
 
             /* =========================================================
                Tab 2: advanced build -> "Save build"
@@ -777,12 +664,10 @@
                     savedAt: new Date().toISOString()
                 });
                 byId('saveMsg').textContent = ok
-                    ? 'Build saved. You can now get an upgrade path for it.'
+                    ? 'Build saved successfully.'
                     : 'Could not save the build in this browser (storage may be blocked).';
                 byId('saveMsgWrap').classList.remove('d-none');
             });
-
-            byId('goUpgrade').addEventListener('click', () => showTab('tab-upgrade'));
 
             byId('resetBtn').addEventListener('click', () => {
                 fields.forEach(f => {
@@ -793,59 +678,6 @@
                 advDetails.hide();
                 byId('advancedForm').classList.remove('was-validated');
                 byId('saveMsgWrap').classList.add('d-none');
-            });
-
-            /* =========================================================
-               Tab 3: upgrade (reads the saved build)
-               ========================================================= */
-            function refreshUpgrade() {
-                const build = loadBuild();
-                const hasBuild = hasSavedParts(build);
-
-                byId('upNoBuild').classList.toggle('d-none', hasBuild);
-                byId('upSaved').classList.toggle('d-none', !hasBuild);
-                byId('upgradeForm').classList.toggle('d-none', !hasBuild);
-                if (!hasBuild) return;
-
-                const list = byId('upSavedList');
-                list.innerHTML = '';
-                Object.entries(build.parts).forEach(([id, value]) => {
-                    const dt = document.createElement('dt');
-                    dt.className = 'col-sm-3';
-                    dt.textContent = labelFor[id] || PART_LABELS[id] || id;
-                    const dd = document.createElement('dd');
-                    dd.className = 'col-sm-9 mb-1';
-                    dd.textContent = value;
-                    list.append(dt, dd);
-                });
-
-                const when = build.savedAt ? 'Saved ' + new Date(build.savedAt).toLocaleString() : '';
-                const from = build.source === 'simple' ? ' · from the simple form' : '';
-                byId('upSavedAt').textContent = when + from;
-
-                // Pre-fill the use and details from the saved build, once
-                const uUse = byId('uUse');
-                if (!uUse.value && build.purpose) {
-                    uUse.value = build.purpose;
-                    uUse.dispatchEvent(new Event('change'));
-                    if (build.details) byId('uDetails').value = build.details;
-                }
-            }
-
-            byId('tab-upgrade').addEventListener('shown.bs.tab', refreshUpgrade);
-            byId('goAdvanced').addEventListener('click', () => showTab('tab-advanced'));
-            refreshUpgrade();
-
-            setupForm(byId('upgradeForm'), () => {
-                const build = loadBuild();
-                if (!hasSavedParts(build)) { refreshUpgrade(); return; }
-                streamAdvice({
-                    mode: 'upgrade',
-                    parts: build.parts,
-                    purpose: byId('uUse').value,
-                    budget: byId('uBudget').value,
-                    details: byId('uDetails').value.trim()
-                }, byId('uResult'), byId('uResultWrap'), byId('uSubmit'));
             });
         })();
     </script>

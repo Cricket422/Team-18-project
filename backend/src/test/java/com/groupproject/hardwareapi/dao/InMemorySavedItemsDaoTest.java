@@ -1,8 +1,10 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.BeforeEach;
 
 /** Runs the shared saved-items checks against {@link InMemorySavedItemsDao}. */
+@UnitTest
 class InMemorySavedItemsDaoTest extends SavedItemsDaoContractTest {
 
     private SavedItemsDao dao;

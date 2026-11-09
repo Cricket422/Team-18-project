@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.core.io.ClassPathResource;
@@ -17,6 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * (02_app_schema.sql). Each test starts with no accounts. Skipped without Docker.
  */
 @Testcontainers(disabledWithoutDocker = true)
+@IntegrationTest
 class SqlUserDaoTest extends UserDaoContractTest {
 
     @Container

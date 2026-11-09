@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.controller;
 
+import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -31,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("in-memory")
+@IntegrationTest
 class WishlistEndpointsTest {
 
     static final String CPU = "4dcfffec-423b-4052-8aca-db6c0f84bb43";          // AMD Ryzen 7 7800X3D (AM5)

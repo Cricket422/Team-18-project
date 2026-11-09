@@ -1,8 +1,10 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.BeforeEach;
 
 /** Runs the shared feedback checks against {@link InMemoryFeedbackDao}. */
+@UnitTest
 class InMemoryFeedbackDaoTest extends FeedbackDaoContractTest {
 
     private FeedbackDao dao;

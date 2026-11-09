@@ -1,9 +1,11 @@
-# Runs on every pull request and every push to main:
-#   1. "Tests": the backend's tests (including the SQL ones, in a throwaway PostgreSQL via Docker) and the
-#      Python build-check tests. A pull request should only be merged when this is green.
-#   2. "Docker image": builds the backend's image. On main it's also published as
-#      ghcr.io/cricket422/hardware-api:latest, for the team and the demo (see backend/README.md, Option D).
-# Nothing here needs a secret: publishing uses the token GitHub gives every run.
+# Runs on every pull request and every push to main. Each kind of test is its own check, so a pull request lists
+# them by name (TESTING.md at the top of the repository explains each one):
+#   Unit tests          one class or rule at a time, no Spring, database or Docker (Java and Python)
+#   Integration tests   through the Spring app (HTTP requests) and against a real PostgreSQL in Docker
+#   Regression tests    answers that must not change: fixed bugs, and results shared with the data pipeline
+#   Coverage            how much of the code the unit and integration tests run (summary on the run's page)
+#   Docker image        builds the backend image; on main it's also published as ghcr.io/cricket422/hardware-api
+# A pull request should only be merged when every check is green. Nothing here needs a secret.
 name: CI
 
 on:
@@ -17,40 +19,132 @@ concurrency:                  # a newer push to the same branch cancels the olde
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Tests
+  unit:
+    name: Unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
 
-      - name: Backend tests
+      - name: Java unit tests (@UnitTest)
         working-directory: backend
-        run: mvn -B verify
-
-      - name: Keep the test reports if a test failed
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-reports
-          path: backend/target/surefire-reports/
+        run: mvn -B verify -Dgroups=unit
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Python build-check tests
+      - name: Python unit tests (build checks)
         working-directory: backend/pipeline_source
         run: python -m unittest parts/test_build_checks.py -v
 
+      - name: Keep the coverage record
+        working-directory: backend
+        run: mkdir -p coverage && cp target/jacoco.exec coverage/unit.exec
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: backend/coverage/unit.exec
+
+      - name: Keep the test reports if a test failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: backend/target/surefire-reports/
+
+  integration:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Java integration tests (@IntegrationTest; GitHub's machines have Docker, so the PostgreSQL ones run)
+        working-directory: backend
+        run: mvn -B verify -Dgroups=integration
+
+      - name: Keep the coverage record
+        working-directory: backend
+        run: mkdir -p coverage && cp target/jacoco.exec coverage/integration.exec
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-integration
+          path: backend/coverage/integration.exec
+
+      - name: Keep the test reports if a test failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-reports
+          path: backend/target/surefire-reports/
+
+  regression:
+    name: Regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Java regression tests (@RegressionTest)
+        working-directory: backend
+        run: mvn -B verify -Dgroups=regression
+
+      - name: Keep the test reports if a test failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-test-reports
+          path: backend/target/surefire-reports/
+
+  coverage:
+    name: Coverage
+    needs: [unit, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Get the unit and integration coverage records
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: backend/target/coverage
+          merge-multiple: true
+
+      - name: Combine them into one report
+        working-directory: backend
+        run: mvn -B -DskipTests compile jacoco:merge@merge-ci jacoco:report@report-ci
+
+      - name: Show the summary on this run's page
+        run: python3 backend/tools/coverage_summary.py backend/target/site/jacoco-all/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: backend/target/site/jacoco-all/
+
   image:
     name: Docker image
-    needs: test
+    needs: [unit, integration, regression]
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -1,10 +1,12 @@
 package com.groupproject.hardwareapi.service;
 
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** How computers' upgrade notes are read: which CPUs fit a socket, and whether a part can be swapped at all. */
+@UnitTest
 class UpgradeRulesTest {
 
     private static final String LGA1151 = "Socketed: LGA1151 (Intel 8th–9th gen)";

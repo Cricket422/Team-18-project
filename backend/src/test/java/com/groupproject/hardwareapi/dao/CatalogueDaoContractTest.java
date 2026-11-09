@@ -7,6 +7,7 @@ import com.groupproject.hardwareapi.dto.CompatibilityResult;
 import com.groupproject.hardwareapi.dto.ComputerRecommendation;
 import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.dto.HardwareSearchRequest;
+import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * Sample: 8 apps; computers C007, C022, C042, C046, C048, C061, C063, and C065 (retired, is_active = false).
  */
+@RegressionTest
 abstract class CatalogueDaoContractTest {
 
     protected abstract CatalogueDao dao();

@@ -1,0 +1,25 @@
+package com.groupproject.hardwareapi.dao;
+
+import org.junit.jupiter.api.BeforeEach;
+
+/** Runs the shared wishlist checks against {@link InMemoryWishlistDao}. */
+class InMemoryWishlistDaoTest extends WishlistDaoContractTest {
+
+    private WishlistDao dao;
+    private long nextUser = 1;
+
+    @BeforeEach
+    void setUp() {
+        dao = new InMemoryWishlistDao();
+    }
+
+    @Override
+    protected WishlistDao dao() {
+        return dao;
+    }
+
+    @Override
+    protected long newUser() {
+        return nextUser++;
+    }
+}

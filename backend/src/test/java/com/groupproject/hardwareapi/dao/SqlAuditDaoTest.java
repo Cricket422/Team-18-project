@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * matches. Skipped without Docker.
  */
 @Testcontainers(disabledWithoutDocker = true)
+@IntegrationTest
 class SqlAuditDaoTest extends AuditDaoContractTest {
 
     @Container

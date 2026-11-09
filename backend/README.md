@@ -687,21 +687,24 @@ classDiagram
 
 ## CI
 
-`.github/workflows/ci.yml` runs on GitHub (the repository's **Actions** tab) for every pull request and every push to `main`:
+`.github/workflows/ci.yml` runs on GitHub (the repository's **Actions** tab) for every pull request and every push to `main`. Each kind of test is its own check (see `TESTING.md` at the top of the repository):
 
-1. **Tests:** `mvn verify` (every test below; GitHub's machines have Docker, so the PostgreSQL tests run too) and the Python build-check tests (`pipeline_source/parts/test_build_checks.py`).
-2. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
+1. **Unit tests:** `mvn verify -Dgroups=unit`, plus the Python build-check tests (`pipeline_source/parts/test_build_checks.py`).
+2. **Integration tests:** `mvn verify -Dgroups=integration`. GitHub's machines have Docker, so the PostgreSQL tests run too.
+3. **Regression tests:** `mvn verify -Dgroups=regression`.
+4. **Coverage:** combines the unit and integration runs' coverage. The run's summary page shows it by package, and the **coverage-report** artifact has the full report.
+5. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
 
 A red cross on a pull request means don't merge it yet: open **Details** to see which step failed. If a Java test failed, the run's **Artifacts** has the test reports.
 
 One-off settings on GitHub (repository admin):
 
-- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Tests** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
+- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Unit tests**, **Integration tests**, **Regression tests**, **Coverage** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
 - **Who can pull the image:** after the first run on `main`, the image is under the owner's *Packages*. It's linked to this repository, so it's as private as the repository. To let anyone (including the module leader) pull it without logging in, open the package's *Package settings → Change visibility → Public*. It contains only the backend, with no real passwords or keys.
 
 ## Tests
 
-Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All Tests'**.
+Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All Tests'**. Every test class is marked `@UnitTest` or `@IntegrationTest` (and tests that pin down a fixed bug also `@RegressionTest`), so one kind can be run on its own, e.g. `mvn test -Dgroups=unit`. `TESTING.md` at the top of the repository explains the kinds, how to run each, and the rules for new tests. `mvn verify` also writes a coverage report to `target/site/jacoco/index.html`.
 
 - **`ApiEndpointsTest`** sends HTTP requests through the whole app, with the in-memory DAO. It covers every endpoint, status code and error body.
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:

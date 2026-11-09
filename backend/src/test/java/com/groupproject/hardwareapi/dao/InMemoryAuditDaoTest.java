@@ -1,8 +1,10 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.BeforeEach;
 
 /** Runs the shared audit-log checks against {@link InMemoryAuditDao}. */
+@UnitTest
 class InMemoryAuditDaoTest extends AuditDaoContractTest {
 
     private AuditDao dao;

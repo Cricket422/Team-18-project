@@ -2,6 +2,7 @@ package com.groupproject.hardwareapi.service;
 
 import com.groupproject.hardwareapi.dto.BuildCheck;
 import com.groupproject.hardwareapi.dto.PcPart;
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Every rule in {@link BuildChecks}, with made-up parts. The same cases as RuleTests in
  * pipeline_source/parts/test_build_checks.py, so the Java and Python versions answer alike.
  */
+@UnitTest
 class BuildChecksTest {
 
     // ------------------------------------------------------------------ made-up parts

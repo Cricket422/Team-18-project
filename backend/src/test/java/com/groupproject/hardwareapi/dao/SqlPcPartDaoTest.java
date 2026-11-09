@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,6 +13,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** Runs the shared PC part checks against the real SQL in PostgreSQL 16 (Docker). Skipped without Docker. */
 @Testcontainers(disabledWithoutDocker = true)
+@IntegrationTest
 class SqlPcPartDaoTest extends PcPartDaoContractTest {
 
     @Container

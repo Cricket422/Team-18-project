@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.security;
 
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -9,6 +10,7 @@ import java.time.ZoneId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@UnitTest
 class RateLimiterTest {
 
     /** A clock the test moves by hand. */

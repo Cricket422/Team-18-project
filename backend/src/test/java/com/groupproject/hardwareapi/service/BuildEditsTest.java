@@ -2,6 +2,7 @@ package com.groupproject.hardwareapi.service;
 
 import com.groupproject.hardwareapi.model.BuildEdit;
 import com.groupproject.hardwareapi.model.BuildPartRef;
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Working out what changed between two versions of a saved build. */
+@UnitTest
 class BuildEditsTest {
 
     static BuildPartRef p(String slot, int position, String id) {

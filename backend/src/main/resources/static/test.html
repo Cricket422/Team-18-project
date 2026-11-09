@@ -376,6 +376,12 @@
         <h3>My PC builds</h3>
         <div id="my-builds"><div class="empty">Loading…</div></div>
 
+        <h3>My wishlist</h3>
+        <div class="row" style="margin-top:0">
+          <label>Check against <select id="wl-build" aria-label="Saved build to check the wishlist against"></select></label>
+        </div>
+        <div id="my-wishlist"><div class="empty">Loading…</div></div>
+
         <details class="settings">
           <summary>Account settings</summary>
           <form id="rename" class="inline-form" style="margin-top:8px">
@@ -1401,6 +1407,7 @@ async function showPartDetail(id) {
            p.makerUrl ? el("a", { href: p.makerUrl, target: "_blank", rel: "noopener" }, "maker's page") : ""),
         el("dl", { class: "kv" }, ...rows),
         el("div", { class: "row" }, el("button", { type: "button", class: "primary", onclick: () => addPart(p) }, "Add to build"),
+           el("button", { type: "button", class: "secondary", onclick: ev => addToWishlist(p, ev.target) }, "Add to wishlist"),
            el("button", { type: "button", class: "link", onclick: showBuildCheck }, "Back to the build check")));
   } catch (e) { showError(box, e.message); }
 }
@@ -1622,6 +1629,7 @@ async function loadMyStuff() {
       api("GET", "/api/me/builds", undefined, { quiet: true })]);
     renderMyStuff();
     renderMyBuilds();
+    await loadWishlist();
   } catch (e) { showError($("my-computers"), loggedOutCheck(e) || "Couldn't load your computers"); }
 }
 
@@ -1680,6 +1688,51 @@ function renderMyBuilds() {
             el("button", { class: "link", type: "button", style: "color:var(--bad)",
                 onclick: () => myComputerAction("DELETE", `/api/me/builds/${b.buildId}`) }, "Delete")));
   }));
+}
+
+// ---- my wishlist (GET/POST/PATCH/DELETE /api/me/wishlist; ?build= checks each part against a saved build)
+async function loadWishlist() {
+  const pick = $("wl-build");
+  const chosen = pick.value;
+  pick.replaceChildren(el("option", { value: "" }, "no build"),
+      ...account.builds.map(b => el("option", { value: b.buildId }, b.name)));
+  pick.value = account.builds.some(b => String(b.buildId) === chosen) ? chosen : "";
+  const box = $("my-wishlist");
+  try {
+    const items = await api("GET", "/api/me/wishlist" + (pick.value ? "?build=" + pick.value : ""), undefined, { quiet: true });
+    if (!items.length) {
+      box.replaceChildren(el("div", { class: "empty" }, "Nothing yet. Use \u201cAdd to wishlist\u201d on a part's details in the PC builder tab."));
+      return;
+    }
+    box.replaceChildren(...items.map(i => el("div", { class: "acct-item" },
+        el("b", {}, i.part.name), " ", el("span", { class: "pill" }, i.part.partType),
+        i.retired ? el("span", { class: "pill", style: "color:var(--warn)" }, "no longer sold new") : null,
+        i.note ? el("div", { style: "font-size:13px" }, "\u201c" + i.note + "\u201d") : null,
+        i.fit ? el("div", { class: "muted", style: "font-size:13px" },
+            (i.fit.action === "add" ? "Would add to " : i.fit.action === "in build" ? "Already in " : "Would replace " + i.fit.replaces.join(", ") + " in ") + i.fit.buildName + ": ",
+            i.fit.verdict ? pcVerdictBadge(i.fit.verdict) : "nothing to compare it with yet",
+            ...i.fit.checks.filter(c => c.status !== "ok").map(c => el("div", {}, c.message))) : null,
+        el("div", { class: "muted", style: "font-size:12px" }, "Added " + new Date(i.addedAt).toLocaleDateString()),
+        el("div", { class: "actions" },
+            el("button", { class: "link", type: "button", onclick: () => { addPart(i.part); selectTab("pcbuild"); } }, "Add to PC builder"),
+            el("button", { class: "link", type: "button", onclick: () => editWishlistNote(i) }, i.note ? "Edit note" : "Add a note"),
+            el("button", { class: "link", type: "button", style: "color:var(--bad)",
+                onclick: () => myComputerAction("DELETE", `/api/me/wishlist/${i.itemId}`) }, "Remove")))));
+  } catch (e) { showError(box, loggedOutCheck(e)); }
+}
+
+function editWishlistNote(i) {
+  const note = prompt("Note for " + i.part.name + " (leave empty to remove it)", i.note || "");
+  if (note === null) return;
+  myComputerAction("PATCH", `/api/me/wishlist/${i.itemId}`, { note });
+}
+
+async function addToWishlist(part, button) {
+  try {
+    const item = await api("POST", "/api/me/wishlist", { partId: part.partId });
+    button.replaceWith(el("span", { class: "notice" }, "On My wishlist (Account tab)" + (item.note ? ": \u201c" + item.note + "\u201d" : ".")));
+    if (account.me) loadWishlist();
+  } catch (e) { alertBuild(loggedOutCheck(e) || e.message); }
 }
 
 function openSavedBuild(b) {
@@ -1805,6 +1858,8 @@ $("add-app").addEventListener("submit", async ev => {
   if (!$("ma-app").value) return;
   await myComputerAction("POST", "/api/me/apps", { appName: $("ma-app").value });
 });
+
+$("wl-build").addEventListener("change", loadWishlist);
 
 // ---- check my apps (GET /api/me/check)
 $("check-mine").addEventListener("click", async () => {

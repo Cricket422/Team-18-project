@@ -70,6 +70,7 @@ class SecurityRulesTest {
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.detail").value("You need to log in to do that"));
         mvc.perform(get("/api/me/computers")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me/wishlist")).andExpect(status().isUnauthorized());
     }
 
     @Test

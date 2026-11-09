@@ -185,7 +185,8 @@ public class SavedBuildServiceImpl implements SavedBuildService {
         return new SavedBuild(row.buildId(), row.name(), check, retired, row.createdAt(), row.updatedAt());
     }
 
-    private static BuildRequest request(SavedBuildRow row) {
+    /** The saved build as a build check request (also used by the wishlist's "fits my build"). */
+    static BuildRequest request(SavedBuildRow row) {
         return new BuildRequest(one(row, "cpu"), one(row, "motherboard"), all(row, "ram"), one(row, "gpu"),
                 one(row, "psu"), one(row, "case"), one(row, "cooler"), all(row, "storage"));
     }

@@ -10,7 +10,7 @@ window.onload = function() {
     </button>
 <div class="collapse navbar-collapse " id="navbarNavAltMarkup">
       <div class="navbar-nav ms-auto" style="font-size: 20px;">
-        <a class="nav-link" href="registraition.html">Register</a>
+        <a class="nav-link" href="registration.html">Register</a>
         <a class="nav-link" href="login.html">Login</a>
         <a class="nav-link" href="hardware-form.html">Hardware Form</a>
         <a class="nav-link" href="feedback.html">Feedback</a>

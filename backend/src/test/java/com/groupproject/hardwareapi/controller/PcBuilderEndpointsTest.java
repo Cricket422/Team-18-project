@@ -1,7 +1,5 @@
 package com.groupproject.hardwareapi.controller;
 
-import com.groupproject.hardwareapi.testing.IntegrationTest;
-import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,7 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("in-memory")
-@IntegrationTest
 class PcBuilderEndpointsTest {
 
     // the "good" build in known_builds.json
@@ -331,8 +328,6 @@ class PcBuilderEndpointsTest {
                 .andExpect(jsonPath("$.apps[0].verdict").value("Can't tell"));
     }
 
-    // Data fix: Ryzen 7000/9000 built-in graphics had no benchmark, so apps were "Can't tell".
-    @RegressionTest
     @Test
     void software_ryzen7000BuiltInGraphics_areScored() throws Exception {
         mvc.perform(post("/api/pc-builds/software").contentType(MediaType.APPLICATION_JSON).content("""

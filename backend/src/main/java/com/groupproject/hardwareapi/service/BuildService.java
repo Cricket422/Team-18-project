@@ -3,7 +3,6 @@ package com.groupproject.hardwareapi.service;
 import com.groupproject.hardwareapi.dto.BuildCheckResult;
 import com.groupproject.hardwareapi.dto.BuildRequest;
 import com.groupproject.hardwareapi.dto.PcPart;
-import com.groupproject.hardwareapi.dto.PcPartMatch;
 import com.groupproject.hardwareapi.dto.PcPartPage;
 
 /** "Build your own PC": finding parts in the PC parts data and checking how they fit together. */
@@ -29,10 +28,4 @@ public interface BuildService {
      * Throws InvalidFieldException (400) for a chosen ID that doesn't exist or is the wrong type.
      */
     PcPartPage search(String partType, String q, BuildRequest chosen, boolean showAll, int limit, int offset);
-
-    /**
-     * One part checked against {@code build} as if it took its slot, by the same rule as {@link #search} (and,
-     * unlike it, returned even when it won't work). Throws InvalidFieldException (400) for a bad ID in the build.
-     */
-    PcPartMatch fit(PcPart part, BuildRequest build);
 }

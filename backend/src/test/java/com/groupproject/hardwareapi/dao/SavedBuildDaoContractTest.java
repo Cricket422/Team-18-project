@@ -4,7 +4,6 @@ import com.groupproject.hardwareapi.model.BuildChangeRow;
 import com.groupproject.hardwareapi.model.BuildEdit;
 import com.groupproject.hardwareapi.model.BuildPartRef;
 import com.groupproject.hardwareapi.model.SavedBuildRow;
-import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -113,8 +112,6 @@ abstract class SavedBuildDaoContractTest {
         assertThat(history.get(0).changedAt()).isNotNull();
     }
 
-    // Bug fixed: the edits of one save could come back out of order in PostgreSQL.
-    @RegressionTest
     @Test
     void updateBuild_recordsEveryEdit_newestSaveFirst() {
         long sam = newUser();

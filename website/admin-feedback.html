@@ -45,164 +45,77 @@
   <br><br><br>
   <div class="col-md-12">
     <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);">
-      <div  id="message"></div>
-      <select id="statusFilter" class="form-select mb-3" style="max-width: 250px">
-<option value="open">Open (new and in review)</option>
-<option value="new">New</option><option value="in_review">In review</option>
-<option value="resolved">Resolved</option><option value="dismissed">Dismissed</option>
-<option value="all">All</option>
-</select>
-
-
+      <p>DEV NOTE: view feedback button should lead to a window displaying the feedback details</p>
       <input class="form-control" id="myInput" type="text" placeholder="Search..">
       <br>
-      <table class="table table-sm table-hover table_custom">
-<thead><tr><th>Subject</th><th>Category</th><th>Status</th>
-<th>Priority</th><th>From</th><th>Assigned to</th></tr></thead>
+      <table class="table table-sm table_custom">
+      <thead>
+      <tr>
+      <th scope="col">#</th>
+      <th scope="col">User</th>
+      <th scope="col">Feedback</th>
+      <th scope="col">Submission count</th>
+      <th scope="col">Action</th>
+      </tr>
+      </thead>
 
-  <tbody id="queue"></tbody> </table>
-  <p id="total"></p>
+      <tbody id="FeedbackTable">
+      <tr>
+      <th scope="row">1</th>
+      <td>Mark</td>
+      <td><a href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal" data-bs-whatever="1">View Feedback</a></td>
+      <td>1</td>
+      <td><button type="button" class="btn btn-danger">X</button></td>
+      </tr>
+
+      <tr>
+      <th scope="row">2</th>
+      <td>Jacob</td>
+      <td><a href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal" data-bs-whatever="2">View Feedback</a></td>
+      <td>1</td>
+      <td><button type="button" class="btn btn-danger">X</button></td>
+      </tr>
+
+      <tr>
+      <th scope="row">3</th>
+      <td>John</td>
+      <td><a href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal" data-bs-whatever="3">View Feedback</a></td>
+      <td>1</td>
+      <td><button type="button" class="btn btn-danger">X</button></td>
+      </tr>
+      </tbody>
+      </table>
     </div>
   </div>
-<br>
-    <div id="detail" class="col-md-12" hidden>
-    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247);">
-      
-      <h2 class="h4" id="detailSubject"></h2>
-<p id="detailInfo" class="text-muted small"></p>
-<p id="detailMessage"></p>
-<div class="row g-2 mb-3">
-<div class="col-auto">
-<select id="detailStatus" class="form-select">
-<option value="new">New</option><option value="in_review">In review</option>
-<option value="resolved">Resolved</option><option value="dismissed">Dismissed</option>
-</select>
-</div>
-<div class="col-auto">
-<select id="detailPriority" class="form-select">
-<option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option>
-</select>
-</div>
-<div class="col-auto"><button id="saveStatus" class="btn btnprimary">Save</button></div>
-<div class="col-auto"><button id="assignMe" class="btn btn-outlinesecondary">Assign to me</button></div>
-</div>
-<div id="comments"></div>
-<textarea id="commentBody" class="form-control mb-2" rows="3"
-placeholder="Write a reply or a note"></textarea>
-<label class="me-3"><input type="checkbox" id="internal"> Internal note
-(the sender won't see it)</label>
-<button id="sendComment" class="btn btn-primary btn-sm">Send</button>
 
-
-</div></div>
+  <div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="feedbackModalLabel">Feedback Actions</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>This user said:</p>
+          <p>sample feedback from user</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<script src="js/api.js"></script>
-<script>
+    <script>
 $(document).ready(function(){
   $("#myInput").on("keyup", function() {
     var value = $(this).val().toLowerCase();
-    $("#queue tr").filter(function() {
+    $("#FeedbackTable tr").filter(function() {
       $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
     });
   });
 });
-
-const message = document.getElementById("message");
-let me = null; // the logged-in admin
-let openId = null; // the report shown in the detail box
-function showError(err) {
-if (err.status === 401) { window.location.href = "login.html"; return; }
-if (err.status === 403) { message.innerHTML = '<div class="alert alert-danger">Admins only.</div>'; return; }
-message.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
-</div>`;
-}
-
-async function loadQueue() {
-try {
-const status = document.getElementById("statusFilter").value;
-const page = await api("GET", "/api/admin/feedback?status=" + status + "&limit=50");
-document.getElementById("total").textContent = page.total + " reports";
-document.getElementById("queue").innerHTML = page.items.map(f => `<tr data-id="${f.feedbackId}" style="cursor: pointer">
-<td>${esc(f.subject)}</td>
-<td>${esc(f.category)}</td>
-<td>${esc(f.status)}</td>
-<td>${esc(f.priority)}</td>
-<td>${esc(f.sender ? (f.sender.displayName ?? f.sender.email ?? "") :"Anonymous")}</td>
-<td>${esc(f.assignedTo ? f.assignedTo.displayName : "")}</td>
-</tr>`).join("");
-} catch (err) {
-showError(err);
-}
-}
-
-async function start() {
-try {
-me = await api("GET", "/api/me");
-loadQueue();
-} catch (err) {
-showError(err);
-}}
-
-start();
-document.getElementById("statusFilter").addEventListener("change", loadQueue);
-document.getElementById("queue").addEventListener("click", (event) => {const row = event.target.closest("tr[data-id]");
-if (row) openReport(row.dataset.id);
-});
-
-
-
-async function openReport(id) {
-try {
-showReport(await api("GET", "/api/admin/feedback/" + id));
-} catch (err) {
-showError(err);
-}}
-
-function showReport(f) {
-openId = f.feedbackId;
-document.getElementById("detail").hidden = false;
-document.getElementById("detailSubject").textContent = f.subject;
-document.getElementById("detailInfo").textContent = `From ${f.sender ? (f.sender.email ?? "") : "anonymous"} · ${f.category}` + (f.computerId ? ` · computer ${f.computerId}` : "") + (f.appName ? ` · ${f.appName}` : "");
-document.getElementById("detailMessage").textContent = f.message;
-document.getElementById("detailStatus").value = f.status;
-document.getElementById("detailPriority").value = f.priority;
-document.getElementById("comments").innerHTML = f.comments.map(c => `<div class="border-start ps-2 mb-2 ${c.internal ? "bg-warning-subtle" :""}"><small>${esc(c.author.displayName)}${c.internal ? " (internal note)" :""}</small><br>${esc(c.body)}</div>`).join("");
-}
-
-document.getElementById("saveStatus").addEventListener("click", async () => {
-try {
-await api("PATCH", "/api/admin/feedback/" + openId, {
-status: document.getElementById("detailStatus").value,
-priority: document.getElementById("detailPriority").value
-});
-openReport(openId);
-loadQueue();
-} catch (err) { showError(err); }
-});
-
-document.getElementById("assignMe").addEventListener("click", async () => {
-try {
-await api("PUT", `/api/admin/feedback/${openId}/assignee`, { adminId: me.userId });
-openReport(openId);
-loadQueue();
-} catch (err) { showError(err); }
-});
-
-document.getElementById("sendComment").addEventListener("click", async () =>
-{
-try {
-const report = await api("POST",
-`/api/admin/feedback/${openId}/comments`, {
-body: document.getElementById("commentBody").value,
-internal: document.getElementById("internal").checked
-});
-document.getElementById("commentBody").value = "";
-showReport(report); // the answer is the whole report, comments included
-} catch (err) { showError(err); }
-});
-
-
 </script>
 
 <p id="footer"></p>

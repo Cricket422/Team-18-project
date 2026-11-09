@@ -68,30 +68,18 @@ public class BuildServiceImpl implements BuildService {
 
         List<PcPartMatch> matches = new ArrayList<>();
         for (PcPart candidate : parts.searchParts(partType, words)) {
-            PcPartMatch match = match(others, before, candidate);
-            if (showAll || !BuildChecks.WONT_WORK.equals(match.verdict())) {
-                matches.add(match);
+            List<BuildCheck> checks = new ArrayList<>(BuildChecks.run(with(others, partType, candidate)));
+            checks.removeAll(before);                                  // keep only the checks this part changes
+            checks.removeIf(c -> c.check().equals("display"));         // a graphics card can still be added
+            String verdict = checks.isEmpty() ? null : BuildChecks.verdict(checks);
+            if (showAll || !BuildChecks.WONT_WORK.equals(verdict)) {
+                matches.add(new PcPartMatch(candidate, verdict, List.copyOf(checks)));
             }
         }
         matches.sort(Comparator.comparingInt(m -> m.verdict() == null ? 0 : RANK.get(m.verdict())));   // stable
         int from = Math.min(offset, matches.size());
         int to = Math.min(from + limit, matches.size());
         return new PcPartPage(matches.size(), limit, offset, List.copyOf(matches.subList(from, to)));
-    }
-
-    @Override
-    public PcPartMatch fit(PcPart part, BuildRequest build) {
-        BuildChecks.Parts others = with(resolve(build), part.partType(), null);
-        return match(others, BuildChecks.run(others), part);
-    }
-
-    /** {@code candidate} in its slot among {@code others}, keeping only the checks it changes. */
-    private static PcPartMatch match(BuildChecks.Parts others, List<BuildCheck> before, PcPart candidate) {
-        List<BuildCheck> checks = new ArrayList<>(BuildChecks.run(with(others, candidate.partType(), candidate)));
-        checks.removeAll(before);                                  // keep only the checks this part changes
-        checks.removeIf(c -> c.check().equals("display"));         // a graphics card can still be added
-        String verdict = checks.isEmpty() ? null : BuildChecks.verdict(checks);
-        return new PcPartMatch(candidate, verdict, List.copyOf(checks));
     }
 
     private static final Map<String, Integer> RANK = Map.of(

@@ -108,18 +108,6 @@ CREATE TABLE app.saved_build_change (
 );
 CREATE INDEX ix_saved_build_change_build ON app.saved_build_change (build_id);
 
--- ============================================================ wishlist
--- PC parts a user likes and might buy later, each with an optional note. Like saved builds, the parts point at
--- catalogue.part, which the parts reload never deletes from, so an item always resolves (a dropped part is retired).
-CREATE TABLE app.wishlist_item (
-    item_id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id   bigint NOT NULL REFERENCES app.user_account(user_id) ON DELETE CASCADE,
-    part_id   uuid   NOT NULL REFERENCES catalogue.part(part_id),
-    note      text   CHECK (note IS NULL OR length(note) BETWEEN 1 AND 200),
-    added_at  timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (user_id, part_id)
-);
-
 -- ============================================================ feedback
 CREATE TABLE app.feedback (
     feedback_id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

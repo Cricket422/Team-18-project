@@ -3,7 +3,6 @@ package com.groupproject.hardwareapi.service;
 import com.groupproject.hardwareapi.dto.AppPartCheck;
 import com.groupproject.hardwareapi.dto.ComponentSummary;
 import com.groupproject.hardwareapi.model.PartRequirement;
-import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -11,7 +10,6 @@ import java.math.BigDecimal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** The part-only rules, one case each. Requirements are built by hand so each test shows exactly what it checks. */
-@UnitTest
 class PartChecksTest {
 
     private static final ComponentSummary I5_8500 = new ComponentSummary("cpu-i5-8500", "cpu",

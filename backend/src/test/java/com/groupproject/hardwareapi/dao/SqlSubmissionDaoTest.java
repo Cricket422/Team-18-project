@@ -1,6 +1,5 @@
 package com.groupproject.hardwareapi.dao;
 
-import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.core.io.ClassPathResource;
@@ -20,7 +19,6 @@ import java.util.UUID;
  * submission can point at a real computer. Skipped without Docker.
  */
 @Testcontainers(disabledWithoutDocker = true)
-@IntegrationTest
 class SqlSubmissionDaoTest extends SubmissionDaoContractTest {
 
     @Container

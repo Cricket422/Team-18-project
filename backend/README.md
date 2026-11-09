@@ -91,7 +91,7 @@ The first start loads the data, which takes a minute or two. After that it start
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and how to upgrade it for an app (**Use this** swaps the part in), and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it; and **My wishlist**: notes, and how each part fits a saved build; parts are added with **Add to wishlist** on a part's details in the PC builder), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and how to upgrade it for an app (**Use this** swaps the part in), and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -464,29 +464,6 @@ The newest save comes first; the changes from one save share a time and are in b
 
 The database also refuses a part saved in the wrong slot (a foreign key on the part ID and its type), and more than one CPU, board, card, power supply, case or cooler. The demo user Sam has one saved build, "Gaming PC idea", in the Docker data, saved 30 days ago.
 
-### My wishlist
-
-PC parts the user likes and might buy later (any of the PC builder's eight types), each with an optional note. Logged in, with the CSRF token for changes. Users only ever reach their own items: another user's item ID is a **404**.
-
-| Request | What it does |
-|---|---|
-| `GET /api/me/wishlist` | Your items, the most recently added first. |
-| `GET /api/me/wishlist?build={id}` | The same, plus how each part would fit one of your saved builds (`fit`, below). **404** if it isn't your build. |
-| `POST /api/me/wishlist` | Body `{"partId": "...", "note": "wait for a sale"}` (the note is optional, up to 200 characters). **201** with the new item; **200** with the existing one if the part is already on your wishlist; **400** (field `partId`) for an unknown part or more than 100 items. |
-| `PATCH /api/me/wishlist/{id}` | Body `{"note": "..."}`: replaces the note. A blank or missing note clears it. |
-| `DELETE /api/me/wishlist/{id}` | **204**. |
-
-Each item is `{"itemId", "part", "note", "addedAt", "retired", "fit"}`. `part` is the whole part, as `GET /api/pc-parts/{id}`, with its type's own fields. `retired` is `true` when a newer data release dropped the part (it's no longer sold new). `fit` is `null` unless you ask with `?build=`:
-
-```json
-{ "itemId": 1, "part": { "partId": "d2fa0e60-…", "partType": "gpu", "name": "Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black", "…": "…" },
-  "note": "If it ever goes on sale", "addedAt": "2026-10-20T10:00:00Z", "retired": false,
-  "fit": { "buildId": 1, "buildName": "Gaming PC idea", "action": "replace", "replaces": ["ASUS Dual GeForce RTX 4070 12GB GDDR6X"],
-           "verdict": "check the notes", "checks": [ { "check": "psu_wattage", "status": "warning", "message": "…" } ] } }
-```
-
-The part is checked as if it took its slot in that build, the same rule as `GET /api/pc-parts`: a graphics card replaces the build's card, and a RAM kit or drive is checked as the build's only one. `action` is `add` when the build has nothing in that slot, `in build` when the build already has this very part, otherwise `replace` (with the names of the parts it would replace). `verdict` is `works`, `check the notes`, `won't work`, or `null` when nothing in the build can be compared with it; `checks` are only the checks this part takes part in. The items are stored in `app.wishlist_item`, one row per part per user. The demo user Sam has three items.
-
 ### Feedback
 
 Anyone can send feedback; logged-in users can follow up on theirs (`app.feedback` and `app.feedback_comment`).
@@ -687,31 +664,27 @@ classDiagram
 
 ## CI
 
-`.github/workflows/ci.yml` runs on GitHub (the repository's **Actions** tab) for every pull request and every push to `main`. Each kind of test is its own check (see `TESTING.md` at the top of the repository):
+`.github/workflows/ci.yml` runs on GitHub (the repository's **Actions** tab) for every pull request and every push to `main`:
 
-1. **Unit tests:** `mvn verify -Dgroups=unit`, plus the Python build-check tests (`pipeline_source/parts/test_build_checks.py`).
-2. **Integration tests:** `mvn verify -Dgroups=integration`. GitHub's machines have Docker, so the PostgreSQL tests run too.
-3. **Regression tests:** `mvn verify -Dgroups=regression`.
-4. **Coverage:** combines the unit and integration runs' coverage. The run's summary page shows it by package, and the **coverage-report** artifact has the full report.
-5. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
+1. **Tests:** `mvn verify` (every test below; GitHub's machines have Docker, so the PostgreSQL tests run too) and the Python build-check tests (`pipeline_source/parts/test_build_checks.py`).
+2. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
 
 A red cross on a pull request means don't merge it yet: open **Details** to see which step failed. If a Java test failed, the run's **Artifacts** has the test reports.
 
 One-off settings on GitHub (repository admin):
 
-- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Unit tests**, **Integration tests**, **Regression tests**, **Coverage** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
+- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Tests** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
 - **Who can pull the image:** after the first run on `main`, the image is under the owner's *Packages*. It's linked to this repository, so it's as private as the repository. To let anyone (including the module leader) pull it without logging in, open the package's *Package settings → Change visibility → Public*. It contains only the backend, with no real passwords or keys.
 
 ## Tests
 
-Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All Tests'**. Every test class is marked `@UnitTest` or `@IntegrationTest` (and tests that pin down a fixed bug also `@RegressionTest`), so one kind can be run on its own, e.g. `mvn test -Dgroups=unit`. `TESTING.md` at the top of the repository explains the kinds, how to run each, and the rules for new tests. `mvn verify` also writes a coverage report to `target/site/jacoco/index.html`.
+Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All Tests'**.
 
 - **`ApiEndpointsTest`** sends HTTP requests through the whole app, with the in-memory DAO. It covers every endpoint, status code and error body.
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
-- **`WishlistEndpointsTest`** and **`WishlistDaoContractTest`** (run by `InMemoryWishlistDaoTest` and `SqlWishlistDaoTest`) cover the wishlist: adding (including twice), notes, removing, users only reaching their own items, and how parts fit a saved build.
 - **`SavedBuildEndpointsTest`** and **`SavedBuildDaoContractTest`** (run by `InMemorySavedBuildDaoTest` and `SqlSavedBuildDaoTest`) cover saved PC builds: saving, listing, replacing and deleting, the limits, users only reaching their own builds, checking a build against your saved apps, and the history. **`BuildEditsTest`** covers working out what changed between two versions of a build. **`PcBuildUpgradeEndpointsTest`** covers build upgrades: the least powerful parts that are enough, cards the power supply can't run, RAM of the board's type, adding to the RAM you have, CPUs that don't fit the board, and bad input.
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.

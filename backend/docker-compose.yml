@@ -1,46 +1,35 @@
 # The database and the backend, for running the site on your own computer.
-#
-#   docker compose pull            get the latest backend that GitHub built from main (no building needed)
-#   docker compose up -d           start both (the first start loads the data: a minute or two)
-#   docker compose up -d --build   start both, building the backend from your own copy of the code instead
-#   docker compose up -d db        start only the database (when you run the backend from IntelliJ instead)
-#   docker compose down            stop them (data is kept)
-#   docker compose down -v         stop them and delete the data (next "up" reloads from docker/initdb)
-#
-# Then open http://localhost:8080/index.html. The backend also serves the website/ folder,
-# so changes to the website show after a browser refresh (no rebuild needed).
-# The API's defaults in application.properties already match this database (user web_app, password change-me).
 services:
   db:
     image: postgres:16-alpine
     container_name: hardware-db
     environment:
       POSTGRES_DB: hardware
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: web_app       # <-- Change back to web_app
+      POSTGRES_PASSWORD: change-me   # <-- Change back to change-me
     ports:
       - "5432:5432"
     volumes:
       - ./docker/initdb:/docker-entrypoint-initdb.d:ro
       - hardware-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d hardware"]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U web_app -d hardware"] # <-- Update check user
       interval: 2s
       timeout: 3s
       retries: 30
 
   app:
-    image: ghcr.io/cricket422/hardware-api:latest   # built by GitHub from main (.github/workflows/ci.yml)
-    build: .                                         # used instead with --build
+    build: .
     container_name: hardware-api
     depends_on:
       db:
         condition: service_healthy
     environment:
       DB_URL: jdbc:postgresql://db:5432/hardware
-      DB_USER: web_app
-      DB_PASSWORD: change-me
+      DB_USER: web_app             # <-- Change back to web_app
+      DB_PASSWORD: change-me       # <-- Change back to change-me
       WEBSITE_DIR: /website/
+      GEMINI_API_KEY: AQ.Ab8RN6L35CbOimDTWoyLfKtn5VnbbEzEu7vjE7t6lI_QAWCmyQ
     ports:
       - "8080:8080"
     volumes:
@@ -48,4 +37,4 @@ services:
     restart: on-failure
 
 volumes:
-  hardware-db-data:
+  hardware-db-data: {}

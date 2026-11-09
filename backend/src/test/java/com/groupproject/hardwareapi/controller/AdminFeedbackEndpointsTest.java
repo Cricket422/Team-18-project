@@ -1,6 +1,5 @@
 package com.groupproject.hardwareapi.controller;
 
-import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -34,7 +33,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = "api.feedback.max-per-hour=1000")
 @AutoConfigureMockMvc
 @ActiveProfiles("in-memory")
-@IntegrationTest
 class AdminFeedbackEndpointsTest {
 
     private static final long DEMO_ADMIN_ID = 1;

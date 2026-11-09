@@ -8,8 +8,6 @@ import com.groupproject.hardwareapi.dto.BuildCheck;
 import com.groupproject.hardwareapi.dto.BuildCheckResult;
 import com.groupproject.hardwareapi.dto.BuildRequest;
 import com.groupproject.hardwareapi.dto.PcPart;
-import com.groupproject.hardwareapi.testing.RegressionTest;
-import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
@@ -28,8 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * and expected answers as pipeline_source/parts/test_build_checks.py, so the Java and Python checks must agree.
  * Each part is checked by name too, so a changed sample file fails here rather than silently changing an answer.
  */
-@UnitTest
-@RegressionTest
 class KnownBuildsTest {
 
     private static final PcPartDao PARTS = new InMemoryPcPartDao();

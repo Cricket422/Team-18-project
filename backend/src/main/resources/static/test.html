@@ -73,6 +73,34 @@
   .error { background: var(--bad-soft); color: var(--bad); border-radius: 6px; padding: 10px 12px; margin: 8px 0; }
   .muted { color: var(--muted); }
   #details { margin-top: 16px; }
+  .recommend, .aibox { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; margin: 0 0 14px; }
+  .aibox { margin: 12px 0 0; }
+  .recommend .label, .aibox .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .recommend h3 { margin: 2px 0 4px; font-size: 17px; color: var(--text); }
+  .recommend .why, .aibox .why { white-space: pre-wrap; margin-top: 8px; }
+  .cmp { margin: 6px 0 0; }
+  .cmp td.ok { color: var(--ok); font-weight: 600; width: 1.5rem; }
+  .cmp td.unk { color: var(--muted); width: 1.5rem; }
+  .shops { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 2px; font-size: 13px; }
+  .buy-note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .shops a { display: inline-block; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); background: transparent; text-decoration: none; line-height: 1.4; }
+  .shops a:visited { color: var(--accent); }
+  .shops a:hover, .shops a:focus-visible { background: var(--accent-soft); border-color: var(--accent); }
+  .shops { align-items: center; gap: 6px 8px; }
+  .shops button.link { border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; color: var(--accent); background: var(--accent-soft); cursor: pointer; font: inherit; line-height: 1.4; }
+  .shops button.link:hover:not(:disabled) { filter: brightness(1.15); }
+  .shops button.link:disabled { opacity: .6; cursor: progress; }
+  .partshop { margin: 0 0 12px; }
+  .partshop b { font-weight: 600; }
+  .listings .found { margin: 6px 0 4px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; }
+  .listings .label, .found .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  iframe.suggest { width: 100%; height: 56px; border: 0; margin-top: 6px; color-scheme: light; background: #fff; border-radius: 6px; }
+  .rating { white-space: nowrap; }
+  .stars { position: relative; display: inline-block; letter-spacing: 1px; color: var(--line); }
+  .stars::after { content: "\2605\2605\2605\2605\2605"; position: absolute; left: 0; top: 0; width: var(--pct, 0%); overflow: hidden; white-space: nowrap; color: #f5b301; }
+  .rating-num { font-size: 13px; color: var(--muted); }
+  .best { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); margin-left: 6px; }
+
   details.log { margin-top: 16px; }
   details.log summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   pre { font: 12px/1.45 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; max-height: 320px; margin: 6px 0; }
@@ -375,12 +403,6 @@
 
         <h3>My PC builds</h3>
         <div id="my-builds"><div class="empty">Loading…</div></div>
-
-        <h3>My wishlist</h3>
-        <div class="row" style="margin-top:0">
-          <label>Check against <select id="wl-build" aria-label="Saved build to check the wishlist against"></select></label>
-        </div>
-        <div id="my-wishlist"><div class="empty">Loading…</div></div>
 
         <details class="settings">
           <summary>Account settings</summary>
@@ -697,6 +719,7 @@ $("form-software").addEventListener("submit", async ev => {
       { label: "Type", key: "formFactor" },
       { label: "OS", key: "os" },
       { label: "At recommended spec", render: r => r.appsAtRecommended + " of " + body.apps.length },
+      { label: "Match", render: r => starsEl(rateComputerRow(r, body.apps.length)) },
     ], rows, showComputer));
   } catch (e) {
     showError($("results"), e.message);
@@ -711,13 +734,16 @@ $("sw-build").addEventListener("click", async () => {
   box.replaceChildren(el("div", { class: "empty" }, "Working out a build…"));
   try {
     const r = await api("POST", "/api/recommendations/pc-build", body);
+    const ratings = r.builds.map(rateBuild);
+    const labels = matchLabels(ratings);
     box.replaceChildren(
         el("h2", { style: "margin-top:8px" }, `A PC to build for ${body.apps.length} app(s), at ${r.target} spec`),
         el("ul", { class: "muted", style: "font-size:13px;margin:4px 0" }, ...r.needs.why.map(w => el("li", {}, w))),
         ...r.notPossible.map(n => el("div", { class: "error" }, "No PC can run " + n)),
         ...r.notes.map(n => el("p", { class: "muted", style: "font-size:13px" }, n)),
-        ...r.builds.map(b => el("div", { class: "partcard" },
-            el("h3", {}, b.brand + " build · ", pcVerdictBadge(b.check.verdict)),
+        ...r.builds.map((b, i) => el("div", { class: "partcard" },
+            el("h3", {}, b.brand + " build · ", pcVerdictBadge(b.check.verdict), " ", starsEl(ratings[i]),
+              labels[i] ? el("span", { class: "best" }, labels[i]) : null),
             table([
               { label: "Part", render: p => el("b", {}, SLOTS.find(s => s.type === p.slot).label) },
               { label: "Choice", render: p => el("div", {}, p.part.name, specLine(p.part)) },
@@ -726,6 +752,10 @@ $("sw-build").addEventListener("click", async () => {
             el("div", { class: "chips-row" }, ...Object.entries(b.software.summary).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n))),
             b.shortfalls.length ? el("ul", { class: "issues" }, ...b.shortfalls.map(x => el("li", {}, x))) : null,
             ...b.notes.map(n => el("p", { class: "muted", style: "font-size:13px" }, n)),
+            el("p", { class: "muted", style: "font-size:13px;margin:6px 0 0" }, ratings[i].stars == null ? "" : "Rating: " + ratings[i].text + "."),
+            buildAiBox(b, body, r, ratings[i]),
+            buildCompare(b, body),
+            buildBuy(b),
             el("div", { class: "row" },
                el("button", { type: "button", class: "secondary", onclick: () => openInBuilder(b) }, "Open in PC builder"),
                el("button", { type: "button", class: "link", onclick: ev => saveSuggestion(b, ev.target) }, "Save to My PC builds")))));
@@ -741,6 +771,289 @@ function openInBuilder(suggestion) {
   $("results-title").textContent = "Suggested build";
   $("results").replaceChildren(el("div", { class: "empty" }, "Use Find (or Change) next to a part to swap it."));
   buildChanged();
+}
+
+// ---------------------------------------------------------------- short "why this suits you" text (POST /api/ai/explain)
+// The backend asks the AI service (Gemini) and sends back { explanation }. It needs GEMINI_API_KEY set on the backend.
+const clip = (text, n = 390) => String(text).length > n ? String(text).slice(0, n - 1) + "\u2026" : String(text);
+
+async function explainInto(out, kind, needs, system) {
+  out.textContent = "Writing a short explanation\u2026";
+  try {
+    const r = await api("POST", "/api/ai/explain", {
+      kind,
+      needs: needs.slice(0, 20).map(n => clip(n, 190)),
+      system: system.slice(0, 40).map(l => clip(l)),
+    }, { quiet: true });
+    out.textContent = r.explanation;
+  } catch (e) {
+    out.textContent = "The explanation isn't available: " + e.message;
+  }
+}
+
+// The filters the user set in the Hardware tab, in plain words
+function hardwareNeeds(b) {
+  const n = [];
+  if (b.brands) n.push("brand: " + b.brands.join(" or "));
+  if (b.oses) n.push("operating system: " + b.oses.join(" or "));
+  if (b.formFactors) n.push("type: " + b.formFactors.join(" or "));
+  if (b.minRamGb) n.push("at least " + b.minRamGb + " GB of RAM");
+  if (b.minStorageGb) n.push("at least " + (b.minStorageGb >= 1000 ? (b.minStorageGb / 1000) + " TB" : b.minStorageGb + " GB") + " of storage");
+  if (b.storageTypes) n.push("storage type: " + b.storageTypes.join(" or "));
+  if (b.minDisplayIn) n.push("a screen of at least " + b.minDisplayIn + " inches");
+  if (b.maxDisplayIn) n.push("a screen of at most " + b.maxDisplayIn + " inches");
+  if (b.minBatteryWh) n.push("a battery of at least " + b.minBatteryWh + " Wh");
+  if (b.ports) n.push("must have these ports: " + b.ports.join(", "));
+  if (b.minWifi) n.push("Wi-Fi " + String(b.minWifi).replace(/^Wi-Fi\s*/, "") + " or newer");
+  if (b.minBluetooth) n.push("Bluetooth " + b.minBluetooth + " or newer");
+  return n;
+}
+
+// One pre-built computer as lines of facts
+function computerLines(c) {
+  const f = c.features || {};
+  const ports = f.ports ? Object.entries(f.ports).filter(([, count]) => count > 0).map(([name, count]) => count + "\u00d7 " + name) : [];
+  return [
+    "Name: " + c.brand + " " + c.model,
+    "Year: " + c.year,
+    "Type: " + c.formFactor,
+    "Operating system: " + c.os,
+    "RAM: " + c.ramGb + " GB" + (c.ramUpgrade ? " (upgrade: " + c.ramUpgrade + ")" : ""),
+    "Storage: " + (c.storageGb == null ? "not listed" : sizeText(c.storageGb) + " " + c.storageType),
+    "Screen: " + (f.displayIn ? f.displayIn + " inches" : "not listed"),
+    "Battery: " + (f.batteryWh ? f.batteryWh + " Wh" : "not listed") + (f.batteryClaimedHours ? " (maker's claim: " + f.batteryClaimedHours + " hours)" : ""),
+    "Ports: " + (ports.length ? ports.join(", ") : "not listed"),
+    "Wi-Fi: " + (f.wifi || "not listed") + ", Bluetooth: " + (f.bluetooth || "not listed"),
+  ];
+}
+
+// ---------------------------------------------------------------- star rating (1 to 5)
+// A fixed formula, so the same system always gets the same stars. Each program counts: meets the recommended spec = 1,
+// only the minimum = 0.6, can't tell = 0.5, doesn't run = 0. The average becomes 1 to 5 stars (in half steps), each
+// shortfall takes off half a star, and a build the check says "won't work" gets 1 star.
+const VERDICT_SCORE = v =>
+  /^Meets recommended/.test(v) || /^(Runs in browser|No specific requirement)/.test(v) ? 1
+  : /^Meets minimum/.test(v) ? 0.6
+  : /^(Can't tell|Inconclusive)/.test(v) ? 0.5 : 0;
+
+function rateFrom(verdicts, shortfalls = 0, blocked = false) {
+  const n = verdicts.length;
+  if (!n) return { stars: null, text: "nothing to rate against" };
+  const avg = verdicts.reduce((sum, v) => sum + VERDICT_SCORE(v), 0) / n;
+  let stars = 1 + 4 * avg - 0.5 * shortfalls;
+  if (blocked) stars = 1;
+  stars = Math.max(1, Math.min(5, Math.round(stars * 2) / 2));
+  const rec = verdicts.filter(v => /^Meets recommended/.test(v)).length;
+  const min = verdicts.filter(v => /^Meets minimum/.test(v)).length;
+  const bad = verdicts.filter(v => VERDICT_SCORE(v) === 0).length;
+  const parts = [rec + " of " + n + " programs meet the recommended spec"];
+  if (min) parts.push(min + " only the minimum");
+  if (bad) parts.push(bad + " don't run");
+  if (shortfalls) parts.push(shortfalls + " shortfall" + (shortfalls > 1 ? "s" : ""));
+  if (blocked) parts.push("the build check says it won't work");
+  return { stars, text: parts.join(", ") };
+}
+
+function rateBuild(b) {
+  const apps = (b.software && b.software.apps) || [];
+  const verdicts = apps.length ? apps.map(a => a.verdict)
+    : Object.entries((b.software && b.software.summary) || {}).flatMap(([v, n]) => Array(n).fill(v));
+  return rateFrom(verdicts, (b.shortfalls || []).length, b.check && b.check.verdict === "won't work");
+}
+
+// A pre-built computer from the Software tab: it runs all the programs, some at the recommended spec
+function rateComputerRow(row, total) {
+  const rec = Math.min(row.appsAtRecommended, total);
+  return rateFrom(Array(rec).fill("Meets recommended").concat(Array(total - rec).fill("Meets minimum")));
+}
+
+// 1 to 5 stars drawn with CSS, so half stars work and the colours follow the theme
+function starsEl(rating) {
+  if (!rating || rating.stars == null) return el("span", { class: "muted" }, "not rated");
+  return el("span", { class: "rating", title: rating.text },
+    el("span", { class: "stars", role: "img", "aria-label": rating.stars + " out of 5 stars", style: "--pct:" + (rating.stars / 5 * 100) + "%" }, "\u2605\u2605\u2605\u2605\u2605"),
+    el("span", { class: "rating-num" }, " " + rating.stars.toFixed(1) + " / 5"));
+}
+
+// "Best match" for the highest rating, or "Equal match" when several builds share it
+function matchLabels(ratings) {
+  const top = Math.max(...ratings.map(r => r.stars == null ? 0 : r.stars));
+  const winners = ratings.filter(r => r.stars === top).length;
+  return ratings.map(r => r.stars === top && top > 0 ? (winners === 1 ? "Best match" : "Equal match") : null);
+}
+
+// ---------------------------------------------------------------- where to buy: plain search links
+// Each link opens a search on a well-known UK shop for the exact name. There are no affiliate codes, and no prices or
+// stock are shown. If a shop changes its search address, fix it here: this is the only place these are listed.
+const SHOPS_PARTS = [
+  { name: "Scan", url: q => "https://www.scan.co.uk/search?q=" + q },
+  { name: "Overclockers UK", url: q => "https://www.overclockers.co.uk/search?sSearch=" + q },
+  { name: "Ebuyer", url: q => "https://www.ebuyer.com/search?q=" + q },
+  { name: "Amazon UK", url: q => "https://www.amazon.co.uk/s?k=" + q },
+  { name: "Compare on Google Shopping", url: q => "https://www.google.co.uk/search?tbm=shop&q=" + q },
+];
+const SHOPS_COMPUTERS = [
+  { name: "Currys", url: q => "https://www.currys.co.uk/search?q=" + q },
+  { name: "Amazon UK", url: q => "https://www.amazon.co.uk/s?k=" + q },
+  { name: "John Lewis", url: q => "https://www.johnlewis.com/search?search-term=" + q },
+  { name: "eBay UK", url: q => "https://www.ebay.co.uk/sch/i.html?_nkw=" + q },
+  { name: "Compare on Google Shopping", url: q => "https://www.google.co.uk/search?tbm=shop&q=" + q },
+];
+const BUY_NOTE = "These links open a search on each shop's site for the exact name. We show no prices or stock, a shop may not have an exact match, and the links carry no affiliate codes.";
+
+function shopLinks(shops, query, kind) {
+  const q = encodeURIComponent(String(query).slice(0, 90));
+  const out = el("div", { class: "listings" });
+  const row = el("div", { class: "shops" },
+    ...shops.map(shop => el("a", { href: shop.url(q), target: "_blank", rel: "noopener noreferrer" }, shop.name)),
+    kind ? el("button", { type: "button", class: "link", onclick: ev => findListings(ev.currentTarget, kind, query, out) }, "\u2728 Find current listings with AI") : null);
+  return el("div", {}, row, out);
+}
+
+// The optional AI search: the backend asks Gemini with Google Search and sends back the pages it found
+async function findListings(btn, kind, product, out) {
+  btn.disabled = true;
+  out.replaceChildren(el("div", { class: "muted", style: "font-size:13px" }, "Searching the web\u2026"));
+  try {
+    const r = await api("POST", "/api/ai/find-listings", { kind, product: clip(product, 140) }, { quiet: true });
+    const pages = (r.sources || []).filter(x => /^https:\/\//i.test(x.url));   // only ever link to https pages
+    out.replaceChildren(el("div", { class: "found" },
+      el("div", { class: "label" }, "AI search results (from Google Search)"),
+      r.summary ? el("p", { style: "margin:6px 0" }, r.summary) : null,
+      pages.length ? el("div", { class: "shops" }, ...pages.map(x => el("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.title)))
+                   : el("p", { class: "muted", style: "margin:6px 0" }, "The search didn't return any pages."),
+      r.suggestionsHtml ? el("iframe", { class: "suggest", sandbox: "allow-popups allow-popups-to-escape-sandbox", srcdoc: r.suggestionsHtml, title: "Google Search suggestions" }) : null,
+      el("p", { class: "buy-note" }, "The AI can be wrong. Check the seller, price, stock and returns policy before you buy.")));
+  } catch (e) {
+    out.replaceChildren(el("div", { class: "error" }, "The AI search isn't available: " + e.message));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// "Dell Latitude 5420 (i5-1145G7, 16 GB, 256 GB)" -> "Dell Latitude 5420" (the configuration in brackets rarely matches a shop's listing)
+function computerSearch(c) {
+  return (c.brand + " " + String(c.model).replace(/\s*\(.*$/, "")).trim();
+}
+
+// ---------------------------------------------------------------- compare the request with the match
+// One row per filter the person set: [what, what they asked for, what this system has]
+function compareHardware(b, c) {
+  const f = c.features || {};
+  const rows = [];
+  const portCount = want => {
+    const key = Object.keys(f.ports || {}).find(k => k.toLowerCase() === String(want).replace(/[^a-z0-9]/gi, "").toLowerCase());
+    return key === undefined ? null : f.ports[key];
+  };
+  if (b.brands) rows.push(["Brand", b.brands.join(" or "), c.brand]);
+  if (b.oses) rows.push(["Operating system", b.oses.join(" or "), c.os]);
+  if (b.formFactors) rows.push(["Type", b.formFactors.join(" or "), c.formFactor]);
+  if (b.minRamGb) rows.push(["RAM", "at least " + b.minRamGb + " GB", c.ramGb + " GB"]);
+  if (b.minStorageGb) rows.push(["Storage size", "at least " + sizeText(b.minStorageGb), c.storageGb == null ? "not listed" : sizeText(c.storageGb)]);
+  if (b.storageTypes) rows.push(["Storage type", b.storageTypes.join(" or "), c.storageType || "not listed"]);
+  if (b.minDisplayIn) rows.push(["Screen", "at least " + b.minDisplayIn + "\u2033", f.displayIn ? f.displayIn + "\u2033" : "not listed"]);
+  if (b.maxDisplayIn) rows.push(["Screen", "at most " + b.maxDisplayIn + "\u2033", f.displayIn ? f.displayIn + "\u2033" : "not listed"]);
+  if (b.minBatteryWh) rows.push(["Battery", "at least " + b.minBatteryWh + " Wh", f.batteryWh ? f.batteryWh + " Wh" : "not listed"]);
+  (b.ports || []).forEach(p => {
+    const n = portCount(p);
+    rows.push(["Port: " + p, "must have one", n === null ? "not listed" : (n > 0 ? n + "\u00d7" : "none")]);
+  });
+  if (b.minWifi) rows.push(["Wi-Fi", String(b.minWifi) + " or newer", f.wifi || "not listed"]);
+  if (b.minBluetooth) rows.push(["Bluetooth", String(b.minBluetooth) + " or newer", f.bluetooth ? String(f.bluetooth) : "not listed"]);
+  return rows;
+}
+
+function compareTable(rows) {
+  return el("table", { class: "cmp" },
+    el("thead", {}, el("tr", {}, el("th", {}, "Requirement"), el("th", {}, "You asked for"), el("th", {}, "This system"), el("th", {}, ""))),
+    el("tbody", {}, ...rows.map(r => {
+      const unknown = r[2] === "not listed" || r[2] === "none";
+      return el("tr", {}, el("td", {}, r[0]), el("td", {}, r[1]), el("td", {}, r[2]),
+        el("td", { class: unknown ? "unk" : "ok", title: unknown ? "can't be confirmed from the data" : "matches" }, unknown ? "?" : "\u2713"));
+    })));
+}
+
+// The top Hardware match, shown above the table with its short explanation
+function recommendedCard(c, body) {
+  const needs = hardwareNeeds(body);
+  const rows = compareHardware(body, c);
+  const f = c.features || {};
+  const bits = [c.year, c.formFactor, c.os, c.ramGb + " GB RAM",
+    c.storageGb == null ? null : sizeText(c.storageGb) + " " + c.storageType,
+    f.displayIn ? f.displayIn + "\u2033 screen" : null,
+    f.batteryWh ? f.batteryWh + " Wh battery" : null,
+    f.wifi || null].filter(Boolean);
+  const confirmed = rows.filter(r => r[2] !== "not listed" && r[2] !== "none").length;
+  const rating = rows.length ? { stars: Math.round((1 + 4 * confirmed / rows.length) * 2) / 2,
+    text: confirmed + " of " + rows.length + " requirements confirmed from the data" } : null;
+  const why = el("div", { class: "why" });
+  const card = el("div", { class: "recommend" },
+    el("div", { class: "label" }, "Recommended system"),
+    el("h3", {}, c.brand + " " + c.model),
+    rating ? el("div", { title: rating.text }, starsEl(rating), el("span", { class: "rating-num" }, " \u00b7 " + rating.text)) : null,
+    el("div", { class: "muted", style: "font-size:13px" }, bits.join(" \u00b7 ")),
+    rows.length ? el("div", { class: "label", style: "margin-top:12px" }, "How it compares with what you asked for") : null,
+    rows.length ? compareTable(rows) : null,
+    el("div", { class: "label", style: "margin-top:12px" }, "Why this suits you"),
+    why,
+    el("div", { class: "label", style: "margin-top:12px" }, "Where to buy"),
+    shopLinks(SHOPS_COMPUTERS, computerSearch(c), "computer"),
+    el("p", { class: "buy-note" }, BUY_NOTE + " Older models may only be sold refurbished, so check the seller's returns policy."),
+    el("div", { class: "row", style: "margin:8px 0 0" },
+      el("button", { class: "secondary", type: "button", onclick: () => showComputer(c) }, "Show full specs")));
+  if (needs.length) {
+    explainInto(why, "computer", needs,
+      [...computerLines(c), ...rows.map(r => "Compared: " + r[0] + " - asked " + r[1] + ", has " + r[2]),
+        ...(rating ? ["Our rating: " + rating.stars.toFixed(1) + " out of 5 (" + rating.text + ")"] : [])]);
+  } else {
+    why.textContent = "Choose at least one preference above (for example RAM, ports or screen size) and we'll explain why this system fits what you asked for.";
+  }
+  return card;
+}
+
+// Per program: what was asked for and how the chosen parts do
+function buildCompare(b, body) {
+  const apps = (b.software && b.software.apps) || [];
+  return el("details", { style: "margin-top:10px", open: "" },
+    el("summary", {}, "How it compares with what you asked for"),
+    el("p", { class: "muted", style: "font-size:13px;margin:6px 0 0" },
+      "You asked for: " + body.apps.join(", ") + " at " + body.target + " spec" + (body.os ? " on " + body.os : "") + "."),
+    apps.length ? el("table", { class: "cmp" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Program"), el("th", {}, "Result"), el("th", {}, "Why"))),
+      el("tbody", {}, ...apps.map(a => el("tr", {},
+        el("td", {}, a.appName), el("td", {}, verdictBadge(a.verdict)),
+        el("td", { class: "muted" }, (a.reasons || []).slice(0, 2).join("; ")))))) : null);
+}
+
+// Search links for every part in the build
+function buildBuy(b) {
+  const items = (b.parts || []).filter(p => p.part && p.part.name).map(p =>
+    el("li", { class: "partshop" },
+      el("div", {}, el("span", { class: "muted" }, (SLOTS.find(x => x.type === p.slot) || { label: p.slot }).label + ": "), el("b", {}, p.part.name)),
+      shopLinks(SHOPS_PARTS, p.part.name, "part")));
+  return el("details", { style: "margin-top:10px" },
+    el("summary", {}, "Where to buy these parts (and search for listings with AI)"),
+    el("ul", { style: "list-style:none;padding:0;margin:8px 0 0" }, ...items),
+    el("p", { class: "buy-note" }, BUY_NOTE));
+}
+
+// The same kind of box under each PC build suggested in the Software tab
+function buildAiBox(b, body, r, rating) {
+  const out = el("div", { class: "why" });
+  const box = el("div", { class: "aibox" }, el("div", { class: "label" }, "Why this build suits you"), out);
+  const slotName = slot => (SLOTS.find(s => s.type === slot) || { label: slot }).label;
+  const needs = ["Runs: " + body.apps.join(", "), "Spec level: " + body.target, ...(r.needs.why || []).slice(0, 15)];
+  const system = [b.brand + " CPU build",
+    ...b.parts.map(p => slotName(p.slot) + ": " + p.part.name + (p.why ? " (" + p.why + ")" : "")),
+    "Build check: " + b.check.verdict,
+    ...(rating && rating.stars != null ? ["Our rating: " + rating.stars.toFixed(1) + " out of 5 (" + rating.text + ")"] : []),
+    ...Object.entries(b.software.summary).map(([v, n]) => "Programs " + v + ": " + n),
+    ...((b.software && b.software.apps) || []).slice(0, 12).map(a => "Program " + a.appName + ": " + a.verdict +
+      ((a.reasons || []).length ? " (" + a.reasons.slice(0, 2).join("; ") + ")" : "")),
+    ...b.shortfalls.map(x => "Falls short: " + x),
+    ...b.notes.map(x => "Note: " + x)];
+  explainInto(out, "build", needs, system);
+  return box;
 }
 
 // ---------------------------------------------------------------- POST /api/recommendations/by-hardware
@@ -771,7 +1084,7 @@ $("form-hardware").addEventListener("submit", async ev => {
   state.lastSoftwareApps = [];
   try {
     const rows = await api("POST", "/api/recommendations/by-hardware", body);
-    $("results").replaceChildren(table([
+    const resultsTable = table([
       { label: "ID", key: "computerId" },
       { label: "Computer", render: r => r.brand + " " + r.model },
       { label: "Year", key: "year" },
@@ -782,7 +1095,8 @@ $("form-hardware").addEventListener("submit", async ev => {
       { label: "Screen", render: r => r.features?.displayIn ? r.features.displayIn + "\u2033" : "" },
       { label: "Battery", render: r => r.features?.batteryWh ? r.features.batteryWh + " Wh" : "" },
       { label: "Wireless", render: r => r.features ? [r.features.wifi, r.features.bluetooth ? "BT " + r.features.bluetooth : null].filter(Boolean).join(", ") : "" },
-    ], rows, showComputer));
+    ], rows, showComputer);
+    $("results").replaceChildren(...(rows.length ? [recommendedCard(rows[0], body)] : []), resultsTable);
   } catch (e) {
     showError($("results"), e.message);
   }
@@ -1407,7 +1721,6 @@ async function showPartDetail(id) {
            p.makerUrl ? el("a", { href: p.makerUrl, target: "_blank", rel: "noopener" }, "maker's page") : ""),
         el("dl", { class: "kv" }, ...rows),
         el("div", { class: "row" }, el("button", { type: "button", class: "primary", onclick: () => addPart(p) }, "Add to build"),
-           el("button", { type: "button", class: "secondary", onclick: ev => addToWishlist(p, ev.target) }, "Add to wishlist"),
            el("button", { type: "button", class: "link", onclick: showBuildCheck }, "Back to the build check")));
   } catch (e) { showError(box, e.message); }
 }
@@ -1629,7 +1942,6 @@ async function loadMyStuff() {
       api("GET", "/api/me/builds", undefined, { quiet: true })]);
     renderMyStuff();
     renderMyBuilds();
-    await loadWishlist();
   } catch (e) { showError($("my-computers"), loggedOutCheck(e) || "Couldn't load your computers"); }
 }
 
@@ -1688,51 +2000,6 @@ function renderMyBuilds() {
             el("button", { class: "link", type: "button", style: "color:var(--bad)",
                 onclick: () => myComputerAction("DELETE", `/api/me/builds/${b.buildId}`) }, "Delete")));
   }));
-}
-
-// ---- my wishlist (GET/POST/PATCH/DELETE /api/me/wishlist; ?build= checks each part against a saved build)
-async function loadWishlist() {
-  const pick = $("wl-build");
-  const chosen = pick.value;
-  pick.replaceChildren(el("option", { value: "" }, "no build"),
-      ...account.builds.map(b => el("option", { value: b.buildId }, b.name)));
-  pick.value = account.builds.some(b => String(b.buildId) === chosen) ? chosen : "";
-  const box = $("my-wishlist");
-  try {
-    const items = await api("GET", "/api/me/wishlist" + (pick.value ? "?build=" + pick.value : ""), undefined, { quiet: true });
-    if (!items.length) {
-      box.replaceChildren(el("div", { class: "empty" }, "Nothing yet. Use \u201cAdd to wishlist\u201d on a part's details in the PC builder tab."));
-      return;
-    }
-    box.replaceChildren(...items.map(i => el("div", { class: "acct-item" },
-        el("b", {}, i.part.name), " ", el("span", { class: "pill" }, i.part.partType),
-        i.retired ? el("span", { class: "pill", style: "color:var(--warn)" }, "no longer sold new") : null,
-        i.note ? el("div", { style: "font-size:13px" }, "\u201c" + i.note + "\u201d") : null,
-        i.fit ? el("div", { class: "muted", style: "font-size:13px" },
-            (i.fit.action === "add" ? "Would add to " : i.fit.action === "in build" ? "Already in " : "Would replace " + i.fit.replaces.join(", ") + " in ") + i.fit.buildName + ": ",
-            i.fit.verdict ? pcVerdictBadge(i.fit.verdict) : "nothing to compare it with yet",
-            ...i.fit.checks.filter(c => c.status !== "ok").map(c => el("div", {}, c.message))) : null,
-        el("div", { class: "muted", style: "font-size:12px" }, "Added " + new Date(i.addedAt).toLocaleDateString()),
-        el("div", { class: "actions" },
-            el("button", { class: "link", type: "button", onclick: () => { addPart(i.part); selectTab("pcbuild"); } }, "Add to PC builder"),
-            el("button", { class: "link", type: "button", onclick: () => editWishlistNote(i) }, i.note ? "Edit note" : "Add a note"),
-            el("button", { class: "link", type: "button", style: "color:var(--bad)",
-                onclick: () => myComputerAction("DELETE", `/api/me/wishlist/${i.itemId}`) }, "Remove")))));
-  } catch (e) { showError(box, loggedOutCheck(e)); }
-}
-
-function editWishlistNote(i) {
-  const note = prompt("Note for " + i.part.name + " (leave empty to remove it)", i.note || "");
-  if (note === null) return;
-  myComputerAction("PATCH", `/api/me/wishlist/${i.itemId}`, { note });
-}
-
-async function addToWishlist(part, button) {
-  try {
-    const item = await api("POST", "/api/me/wishlist", { partId: part.partId });
-    button.replaceWith(el("span", { class: "notice" }, "On My wishlist (Account tab)" + (item.note ? ": \u201c" + item.note + "\u201d" : ".")));
-    if (account.me) loadWishlist();
-  } catch (e) { alertBuild(loggedOutCheck(e) || e.message); }
 }
 
 function openSavedBuild(b) {
@@ -1858,8 +2125,6 @@ $("add-app").addEventListener("submit", async ev => {
   if (!$("ma-app").value) return;
   await myComputerAction("POST", "/api/me/apps", { appName: $("ma-app").value });
 });
-
-$("wl-build").addEventListener("change", loadWishlist);
 
 // ---- check my apps (GET /api/me/check)
 $("check-mine").addEventListener("click", async () => {

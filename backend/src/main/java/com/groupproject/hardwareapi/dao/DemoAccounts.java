@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 
 /**
- * The same example accounts (with Sam's saved computers, apps and wishlist, and the example feedback) as
+ * The same example accounts (with Sam's saved computers and apps, and the example feedback) as
  * docker/initdb/06_test_data.sql, so you can log in straight away in the "in-memory" profile. All use the password {@value #PASSWORD}.
  * For trying the site only; never use these in production.
  */
@@ -19,8 +19,7 @@ class DemoAccounts {
     /** BCrypt hash of {@value #PASSWORD} (also used in 06_test_data.sql). */
     static final String PASSWORD_HASH = "$2a$10$hmwGgNB18KfYiv2dPfkxEu8P96PuKXwIs8Y2Qw1idUVeWaGgeWOwG";
 
-    DemoAccounts(InMemoryUserDao users, InMemorySavedItemsDao saved, InMemoryFeedbackDao feedback,
-                 InMemoryWishlistDao wishlist) {
+    DemoAccounts(InMemoryUserDao users, InMemorySavedItemsDao saved, InMemoryFeedbackDao feedback) {
         var admin = users.create("admin@example.ac.uk", PASSWORD_HASH, "Site admin");
         users.makeAdmin(admin.userId());
         var sam = users.create("sam@example.com", PASSWORD_HASH, "Sam");
@@ -32,11 +31,6 @@ class DemoAccounts {
         for (int appId : new int[] {53, 7, 69, 65, 111}) {   // Blender, Word, Steam, Docker Desktop, Flight Simulator 2024
             saved.addApp(sam.userId(), appId);
         }
-
-        // Sam's wishlist: a graphics card upgrade, a bigger drive and a case he likes (the last added is listed first)
-        wishlist.addItem(sam.userId(), "d2fa0e60-8fa4-4703-a741-ced72bac4e74", "If it ever goes on sale");
-        wishlist.addItem(sam.userId(), "00274e77-58c3-4fec-a978-180eaa79bee8", "More space for games");
-        wishlist.addItem(sam.userId(), "0000caee-142c-48f6-99be-9c6f4dd18845", null);
 
         // Feedback: one logged-in report about a verdict (with an internal note and a reply), one anonymous request
         var report = feedback.create(new NewFeedback(sam.userId(), null, "incorrect_result", "C063", 111, "Windows",

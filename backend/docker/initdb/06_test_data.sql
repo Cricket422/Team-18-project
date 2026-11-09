@@ -23,12 +23,6 @@ INSERT INTO saved_build_part (build_id, slot, position, part_id) VALUES
   (1, 'cooler', 0, '0b849da6-5d34-4623-b50d-8565cbbfdefe'), (1, 'storage', 0, '6dd0af31-deb3-4af5-9f94-a234c4426f95');
 INSERT INTO saved_build_change (build_id, changed_at, change, new_name) VALUES (1, now() - interval '30 days', 'created', 'Gaming PC idea');
 
--- Sam's wishlist: a graphics card upgrade for that build, a bigger drive and a case he likes
-INSERT INTO wishlist_item (user_id, part_id, note, added_at) VALUES
-  (2, 'd2fa0e60-8fa4-4703-a741-ced72bac4e74', 'If it ever goes on sale', now() - interval '20 days'),
-  (2, '00274e77-58c3-4fec-a978-180eaa79bee8', 'More space for games', now() - interval '10 days'),
-  (2, '0000caee-142c-48f6-99be-9c6f4dd18845', NULL, now() - interval '2 days');
-
 -- Feedback: one logged-in report about a verdict, one anonymous suggestion
 INSERT INTO feedback (user_id, category, computer_id, app_id, os, subject, message, priority)
 SELECT 2, 'incorrect_result', 'C063', app_id, 'Windows', 'Flight Simulator verdict looks wrong',

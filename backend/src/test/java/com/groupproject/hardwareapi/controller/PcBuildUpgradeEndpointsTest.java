@@ -1,7 +1,5 @@
 package com.groupproject.hardwareapi.controller;
 
-import com.groupproject.hardwareapi.testing.IntegrationTest;
-import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,7 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("in-memory")
-@IntegrationTest
 class PcBuildUpgradeEndpointsTest {
 
     static final String CPU = "4dcfffec-423b-4052-8aca-db6c0f84bb43";          // AMD Ryzen 7 7800X3D
@@ -74,8 +71,6 @@ class PcBuildUpgradeEndpointsTest {
                 .andExpect(jsonPath("$.message", containsString("no upgrade needed")));
     }
 
-    // Bug fixed: the same graphics chip was suggested several times (one per card maker).
-    @RegressionTest
     @Test
     void noCard_suggestsTheLeastPowerfulCardsThatAreEnough_oneOfEachModel() throws Exception {
         upgrades(build(CPU, BOARD, RAM_32, null, PSU, ", \"app\": \"" + FLIGHT_SIM + "\", \"target\": \"recommended\""))
@@ -105,8 +100,6 @@ class PcBuildUpgradeEndpointsTest {
                 .andExpect(jsonPath("$.parts[1].options", not(empty())));
     }
 
-    // Bug fixed: "add another of your kit" was offered for DDR4 RAM in a DDR5 board.
-    @RegressionTest
     @Test
     void ram_replaceWithTheBoardsType_andTheOtherPartsTooAtOnce() throws Exception {
         // DDR4 in a DDR5 board, too little for the recommended 32 GB: replacing it with DDR5 is offered; adding
@@ -131,8 +124,6 @@ class PcBuildUpgradeEndpointsTest {
                 .andExpect(jsonPath("$.parts[2].options[0].why", containsString("32 GB in all")));
     }
 
-    // Bug fixed: a build with only a CPU crashed with a 500 error.
-    @RegressionTest
     @Test
     void justACpu_stillAnswers_andRamWaitsForTheBoard() throws Exception {
         // no board, RAM, card, power supply, case or drive yet

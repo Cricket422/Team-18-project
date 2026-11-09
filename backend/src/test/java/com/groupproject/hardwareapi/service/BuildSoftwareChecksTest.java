@@ -5,7 +5,6 @@ import com.groupproject.hardwareapi.dto.ComponentSummary;
 import com.groupproject.hardwareapi.model.PartRequirement;
 import com.groupproject.hardwareapi.service.BuildSoftwareChecks.Graphics;
 import com.groupproject.hardwareapi.service.BuildSoftwareChecks.GraphicsKind;
-import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -21,7 +20,6 @@ import static com.groupproject.hardwareapi.service.PartChecks.NO_REQUIREMENT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** The build-level software rules, with made-up parts and requirements. The per-part rules are in PartChecksTest. */
-@UnitTest
 class BuildSoftwareChecksTest {
 
     static final ComponentSummary CPU = new ComponentSummary("cpu-x", "cpu", "Test CPU", "X", "Desktop", 20000, 8, 16,

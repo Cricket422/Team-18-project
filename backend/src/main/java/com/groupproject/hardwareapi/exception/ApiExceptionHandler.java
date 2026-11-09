@@ -74,11 +74,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(TooManyRequestsException.class)
-    public ProblemDetail tooMany(TooManyRequestsException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    /**
+     * The AI service isn't set up, or didn't answer (sent as 503). The rest of the
+     * site works without it.
+     */
+    @ExceptionHandler(AiUnavailableException.class)
+    public ProblemDetail aiUnavailable(AiUnavailableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
     }
-
     /** The database is down or unreachable. */
     @ExceptionHandler(DataAccessResourceFailureException.class)
     public ProblemDetail databaseUnavailable(DataAccessResourceFailureException ex) {

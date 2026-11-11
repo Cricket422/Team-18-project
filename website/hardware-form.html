@@ -363,7 +363,7 @@ function componentSearch(type) {
   return async q => {
     const rows = await api("GET", `/api/components?q=${enc(q)}&type=${type}&limit=30`);
     return rows.map(r => ({
-      label: `${r.name}  (${type === "cpu" ? (r.cores ?? "?") + " cores" : (r.vramGb != null ? r.vramGb + " GB" : "shared memory")}, score ${Number(r.score).toLocaleString()})`,
+      label: `${r.name}  (${type === "cpu" ? (r.cores ?? "?") + " cores" : (r.vramGb != null ? r.vramGb + " GB" : "shared memory")})`,
       item: { componentId: r.componentId, name: r.name, type }
     }));
   };

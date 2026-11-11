@@ -19,7 +19,9 @@
         <div class="col-md-12">
             <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
                 <h1>Response</h1>
+                <div id="loginNote" class="mb-2"></div>
                 <div id="summary"><p>Loading your response…</p></div>
+                <div id="wishMsg"></div>
                 <div class="mt-3"><a href="hardware-form.html" class="btn btn-outline-dark btn-sm">Back to the form</a></div>
             </div>
         </div>
@@ -28,22 +30,25 @@
 
 <br>
 
-<!-- Build check and per-app results (only shown for a new system) -->
+<!-- The two result cards below are ordered per submission type by the script -->
+<div id="stack" class="d-flex flex-column">
+
 <div class ="container d-none" id="detailsContainer">
     <div class="row px-1 gx-5 gy-5">
         <div class="col-md-12">
             <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);" id="details"></div>
         </div>
     </div>
+    <br>
 </div>
-
-<br>
 
 <div class ="container d-none" id="tableContainer">
     <div class="row px-1 gx-5 gy-5">
         <div class="col-md-12">
             <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
                 <h4 id="tableTitle"></h4>
+                <p class="text-muted small" id="tableNote"></p>
+                <div class="table-responsive">
                 <table class="table table-sm table_custom">
                 <thead>
                 <tr>
@@ -51,15 +56,19 @@
                 <th scope="col">Type</th>
                 <th scope="col">Name</th>
                 <th scope="col">Company</th>
-                <th scope="col">add to wishlist?</th>
+                <th scope="col" id="actionHead">add to wishlist?</th>
                 </tr>
                 </thead>
                 <tbody id="HardwareTable">
                 </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>
+    <br>
+</div>
+
 </div>
 
 
@@ -68,18 +77,36 @@
 <script>
 /* ==========================================================================
    Response page.
-   Reads the submission saved by hardware-form.html and asks the hardware API
-   (the same one test.html uses) for the results.
-   API_BASE must match the one in hardware-form.html.
+   Reads the submission saved by hardware-form.html and shows the results the
+   same way test.html does, using the same hardware API.
+   - API_BASE must match the one in hardware-form.html (blank = same address as test.html).
+   - Wishlist, saved builds and saved computers are stored on the user's account
+     (/api/me/...), so they need a logged-in user and show up on account.html.
    ========================================================================== */
 const API_BASE = location.protocol === "file:" ? "http://localhost:8080" : "";
+const LOGIN_PAGE = "login.html";
+const ACCOUNT_PAGE = "account.html";
 const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
 
+/* ---------------------------------------------------------------- talking to the API */
+function csrfCookie() {
+  const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+async function csrfToken() {
+  if (!csrfCookie()) await fetch(API_BASE + "/api/auth/csrf", { credentials: API_BASE ? "include" : "same-origin" });
+  return csrfCookie();
+}
 async function api(method, url, body) {
-  const options = { method, headers: { Accept: "application/json" } };
+  const options = { method, headers: { Accept: "application/json" }, credentials: API_BASE ? "include" : "same-origin" };
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
+  }
+  // Same rule as test.html: everything that changes data needs the CSRF token, except the read-only searches and checks
+  if (method !== "GET" && !/^\/api\/(recommendations|pc-builds)\b/.test(url)) {
+    options.headers["X-XSRF-TOKEN"] = await csrfToken();
   }
   let response;
   try { response = await fetch(API_BASE + url, options); }
@@ -88,7 +115,8 @@ async function api(method, url, body) {
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
   if (!response.ok) {
-    throw new Error((data && typeof data === "object" && (data.detail || data.title)) || ("Error " + response.status));
+    const msg = (data && typeof data === "object" && (data.detail || data.title)) || ("Error " + response.status);
+    throw Object.assign(new Error(msg), { status: response.status, data });
   }
   return data;
 }
@@ -107,9 +135,210 @@ function el(tag, attrs = {}, ...children) {
 const sizeText = gb => gb == null ? "" : gb >= 1000 ? (gb / 1000) + " TB" : gb + " GB";
 const TYPE_NAMES = { existing: "Existing system", new: "New system", prebuilt: "Pre-built system" };
 const SLOT_LABELS = { cpu: "CPU", motherboard: "Motherboard", ram: "RAM", gpu: "GPU", psu: "Power supply", case: "Case", cooler: "CPU cooler", storage: "Storage" };
+const loading = text => el("div", { class: "text-muted" }, text || "Loading…");
+const errorBox = text => el("div", { class: "alert alert-danger py-2 my-2" }, text);
 
-/* ---------------------------------------------------------------- verdict helpers */
-// Turns a list of app verdicts for one part into one word for the summary
+/* ---------------------------------------------------------------- badges and tables (same wording as test.html) */
+function verdictBadge(verdict) {
+  const cls = /^Meets recommended/.test(verdict) ? "text-bg-success"
+      : /^(Meets minimum|Runs in browser|No specific requirement)/.test(verdict) ? "text-bg-warning"
+      : /^(Can't tell|Inconclusive)/.test(verdict) ? "text-bg-secondary" : "text-bg-danger";
+  return el("span", { class: "badge fw-normal " + cls }, verdict);
+}
+function pcVerdictBadge(verdict) {
+  if (verdict == null) return el("span", { class: "badge fw-normal text-bg-secondary", title: "Nothing in your build to compare it with" }, "not checked");
+  const cls = verdict === "works" ? "text-bg-success" : verdict === "won't work" ? "text-bg-danger" : "text-bg-warning";
+  return el("span", { class: "badge fw-normal " + cls }, verdict);
+}
+function checkBadge(status) {
+  const cls = { ok: "text-bg-success", warning: "text-bg-warning", problem: "text-bg-danger", cant_check: "text-bg-secondary" }[status] || "text-bg-secondary";
+  return el("span", { class: "badge fw-normal " + cls }, status === "cant_check" ? "can't check" : status);
+}
+function possibleBadge(value) {
+  const cls = value === "Yes" ? "text-bg-success" : value === "Possibly" ? "text-bg-warning" : value === "No" ? "text-bg-danger" : "text-bg-secondary";
+  return el("span", { class: "badge fw-normal " + cls }, value);
+}
+function simpleTable(columns, rows, onRowClick) {
+  if (!rows.length) return el("div", { class: "text-muted my-2" }, "No matches. An empty list is a normal answer, not an error.");
+  const tbody = el("tbody");
+  for (const row of rows) {
+    const tr = el("tr", onRowClick ? { style: "cursor:pointer", title: "Show details" } : {},
+      ...columns.map(c => el("td", {}, c.render ? c.render(row) : String(row[c.key] ?? ""))));
+    if (onRowClick) tr.addEventListener("click", () => {
+      tbody.querySelectorAll("tr").forEach(r => r.classList.remove("table-active"));
+      tr.classList.add("table-active");
+      onRowClick(row);
+    });
+    tbody.append(tr);
+  }
+  return el("div", { class: "table-responsive" }, el("table", { class: "table table-sm table_custom" },
+    el("thead", {}, el("tr", {}, ...columns.map(c => el("th", { scope: "col" }, c.label)))), tbody));
+}
+function chipsRow(counts) {
+  return el("div", { class: "d-flex flex-wrap gap-3 my-2" }, ...Object.entries(counts).map(([v, n]) => el("span", {}, verdictBadge(v), " " + n)));
+}
+function countVerdicts(apps) {
+  const counts = {};
+  for (const a of apps) counts[a.verdict] = (counts[a.verdict] || 0) + 1;
+  return counts;
+}
+const sectionTitle = (text, extra) => el("h4", { class: "mt-4 mb-2" }, text, extra || null);
+
+// Short facts about a PC part, so results can be told apart (as on test.html)
+function partSpecs(p) {
+  const n = (v, unit) => v == null ? "?" : v + unit;
+  switch (p.partType) {
+    case "cpu": return [p.socket, n(p.tdpW, " W"), p.integratedGraphics ? "has graphics" : "no graphics"];
+    case "motherboard": return [p.socket, p.chipset, p.boardSize, p.ramType + " × " + p.ramSlots];
+    case "ram": return [p.ramType, p.capacityGb + " GB (" + p.sticks + " × " + p.stickGb + ")", p.speedMts + " MT/s"];
+    case "gpu": return [n(p.tdpW, " W"), n(p.lengthMm, " mm long")];
+    case "psu": return [n(p.wattage, " W"), p.psuSize, p.efficiency];
+    case "case": return [(p.boardSizes || []).join(", "), "GPU ≤ " + n(p.maxGpuMm, " mm"), "cooler ≤ " + n(p.maxCoolerMm, " mm")];
+    case "cooler": return [p.waterCooled ? "water, " + n(p.radiatorMm, " mm radiator") : "air, " + n(p.heightMm, " mm tall"), (p.sockets || []).length + " sockets"];
+    case "storage": return [p.storageType, p.capacityGb + " GB", p.bus, p.driveSize];
+    default: return [];
+  }
+}
+const specLine = p => el("div", { class: "small text-muted" }, partSpecs(p).filter(Boolean).join(" · "));
+
+/* ---------------------------------------------------------------- the user's account: wishlist, builds, computers */
+const account = { me: null, wishlist: new Map(), computers: new Set() };   // wishlist: partId -> itemId
+const syncers = new Set();
+const syncAll = () => syncers.forEach(fn => fn());
+
+function showWishMsg(node) { $("wishMsg").replaceChildren(node); node.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+function loginNeeded() {
+  showWishMsg(el("div", { class: "alert alert-warning py-2 mt-2" }, "Log in to save things to your account. ",
+    el("a", { href: LOGIN_PAGE, class: "alert-link" }, "Go to login")));
+}
+function notLoggedInOrFail(e) {
+  if (e.status === 401) { account.me = null; loginNeeded(); }
+  else showWishMsg(errorBox(e.message));
+}
+
+async function refreshAccountLists() {
+  const [wl, pcs] = await Promise.allSettled([api("GET", "/api/me/wishlist"), api("GET", "/api/me/computers")]);
+  account.wishlist = new Map(wl.status === "fulfilled" ? wl.value.map(i => [i.part.partId, i.itemId]) : []);
+  account.computers = new Set(pcs.status === "fulfilled" ? pcs.value.map(c => c.computerId) : []);
+}
+async function checkLogin() {
+  try { account.me = await api("GET", "/api/me"); } catch (e) { account.me = null; }
+  const note = $("loginNote");
+  if (account.me) {
+    note.replaceChildren(el("div", { class: "small text-muted" }, "Signed in as " + (account.me.displayName || account.me.email) + ". Anything you add goes on your ",
+      el("a", { href: ACCOUNT_PAGE }, "account page"), "."));
+    await refreshAccountLists();
+  } else {
+    note.replaceChildren(el("div", { class: "alert alert-warning py-2 mb-0" }, "Log in to save parts to your wishlist, and to save builds and computers to your account. ",
+      el("a", { href: LOGIN_PAGE, class: "alert-link" }, "Log in")));
+  }
+}
+
+// "Add to wishlist" for one PC part (POST /api/me/wishlist). Click again to take it off.
+function wishlistButton(part) {
+  const btn = el("button", { type: "button", class: "btn btn-sm btn-success" });
+  const sync = () => {
+    const on = account.wishlist.has(part.partId);
+    btn.textContent = on ? "✓ On wishlist" : "Add to wishlist";
+    btn.className = "btn btn-sm " + (on ? "btn-secondary" : "btn-success");
+    btn.title = on ? "Click to take it off your wishlist" : "Add to your wishlist";
+  };
+  btn.addEventListener("click", async ev => {
+    ev.stopPropagation();
+    if (!account.me) return loginNeeded();
+    btn.disabled = true;
+    try {
+      if (account.wishlist.has(part.partId)) await api("DELETE", "/api/me/wishlist/" + account.wishlist.get(part.partId));
+      else await api("POST", "/api/me/wishlist", { partId: part.partId });
+      await refreshAccountLists();
+      $("wishMsg").replaceChildren();
+    } catch (e) { notLoggedInOrFail(e); }
+    btn.disabled = false;
+    syncAll();
+  });
+  syncers.add(sync);
+  sync();
+  return btn;
+}
+
+// "Save to My computers" for a pre-built computer (POST /api/me/computers)
+function saveComputerButton(computer) {
+  const btn = el("button", { type: "button", class: "btn btn-sm btn-success" });
+  const sync = () => {
+    const on = account.computers.has(computer.computerId);
+    btn.textContent = on ? "✓ Saved" : "Save to My computers";
+    btn.className = "btn btn-sm " + (on ? "btn-secondary" : "btn-success");
+    btn.disabled = on;
+  };
+  btn.addEventListener("click", async ev => {
+    ev.stopPropagation();
+    if (!account.me) return loginNeeded();
+    btn.disabled = true;
+    try {
+      await api("POST", "/api/me/computers", { computerId: computer.computerId });
+      account.computers.add(computer.computerId);
+      $("wishMsg").replaceChildren();
+    } catch (e) { notLoggedInOrFail(e); }
+    syncAll();
+    if (!account.computers.has(computer.computerId)) btn.disabled = false;
+  });
+  syncers.add(sync);
+  sync();
+  return btn;
+}
+
+// The result table card (# / Type / Name / Company / button)
+// rows: [{type, name, company, detail, button: () => node, onClick}]
+function showTable(title, rows, opts = {}) {
+  $("tableTitle").textContent = title;
+  $("tableNote").textContent = opts.note || "";
+  $("actionHead").textContent = opts.actionHead || "add to wishlist?";
+  const body = $("HardwareTable");
+  body.replaceChildren(...rows.map((r, i) => {
+    const tr = el("tr", opts.clickable ? { style: "cursor:pointer", title: "Show details" } : {},
+      el("th", { scope: "row" }, String(i + 1)),
+      el("td", {}, r.type),
+      el("td", {}, r.name, r.detail ? el("div", { class: "small text-muted" }, r.detail) : null),
+      el("td", {}, r.company || ""),
+      el("td", {}, r.button ? r.button() : ""));
+    if (opts.clickable) tr.addEventListener("click", () => {
+      body.querySelectorAll("tr").forEach(x => x.classList.remove("table-active"));
+      tr.classList.add("table-active");
+      opts.clickable(r);
+    });
+    return tr;
+  }));
+  $("tableContainer").classList.toggle("d-none", rows.length === 0);
+}
+const showDetails = (...nodes) => { $("details").replaceChildren(...nodes); $("detailsContainer").classList.remove("d-none"); };
+
+/* ---------------------------------------------------------------- one PC part, every field (GET /api/pc-parts/{id}) */
+async function partDetailBox(partId) {
+  const box = el("div", {}, loading());
+  try {
+    const p = await api("GET", "/api/pc-parts/" + enc(partId));
+    const rows = Object.entries(p).filter(([k]) => !["name", "partId", "makerUrl"].includes(k))
+      .flatMap(([k, v]) => [el("dt", { class: "col-sm-4 text-muted fw-normal" }, k),
+                            el("dd", { class: "col-sm-8 mb-1" }, v == null ? "not known" : Array.isArray(v) ? v.join(", ") || "none listed" : String(v))]);
+    box.replaceChildren(el("dl", { class: "row small mb-1" }, ...rows),
+      p.makerUrl ? el("a", { href: p.makerUrl, target: "_blank", rel: "noopener", class: "small" }, "Maker's page") : null);
+  } catch (e) { box.replaceChildren(errorBox(e.message)); }
+  return box;
+}
+
+/* ================================================================ 1. EXISTING SYSTEM
+   Per part: GET /api/components/{id}/software?os=  (what test.html shows on the CPU & GPU tab) */
+function lineBox(label) {
+  let node = el("p", { class: "mb-1" }, label + ": ", el("span", { class: "text-muted" }, "checking…"));
+  return {
+    get node() { return node; },
+    set(c, extra) {
+      const next = el("p", { class: "mb-1" }, label + ": ", el("strong", { class: c.cls }, c.label), extra ? el("span", { class: "text-muted" }, "  " + extra) : null);
+      node.replaceWith(next); node = next;
+    }
+  };
+}
+// Turns the verdicts for one part into one word for the summary
 function classify(verdicts) {
   const v = verdicts.filter(x => x && !/^Not available/.test(x));
   if (!v.length) return { label: "NOT CHECKED", cls: "text-muted" };
@@ -118,160 +347,271 @@ function classify(verdicts) {
   if (v.some(x => /^Meets minimum/.test(x))) return { label: "OK (minimum)", cls: "text-warning-emphasis" };
   return { label: "GOOD", cls: "text-success" };
 }
-function verdictLine(name, c, extra) {
-  return el("p", { class: "mb-1" }, name + ": ", el("strong", { class: c.cls }, c.label), extra ? el("span", { class: "text-muted" }, "  " + extra) : null);
-}
-const infoLine = (name, text) => el("p", { class: "mb-1" }, name + ": ", el("strong", {}, text));
 
-/* ---------------------------------------------------------------- wishlist (saved in the browser) */
-function getWishlist() { try { return JSON.parse(localStorage.getItem("wishlist") || "[]"); } catch (e) { return []; } }
-function setWishlist(list) { try { localStorage.setItem("wishlist", JSON.stringify(list)); } catch (e) { /* storage blocked */ } }
-function wishlistButton(item) {
-  const btn = el("button", { type: "button", class: "btn btn-success" }, "+");
-  const sync = () => {
-    const on = getWishlist().some(w => w.key === item.key);
-    btn.textContent = on ? "✓" : "+";
-    btn.className = "btn " + (on ? "btn-secondary" : "btn-success");
-    btn.title = on ? "On your wishlist (click to remove)" : "Add to wishlist";
-  };
-  btn.addEventListener("click", () => {
-    const list = getWishlist();
-    const i = list.findIndex(w => w.key === item.key);
-    if (i >= 0) list.splice(i, 1); else list.push({ ...item, addedAt: new Date().toISOString() });
-    setWishlist(list);
-    sync();
-  });
-  sync();
-  return btn;
-}
-// rows: [{key, type, name, company, detail}]
-function showTable(title, rows) {
-  $("tableTitle").textContent = title;
-  const body = $("HardwareTable");
-  body.replaceChildren(...rows.map((r, i) => el("tr", {},
-    el("th", { scope: "row" }, String(i + 1)),
-    el("td", {}, r.type),
-    el("td", {}, r.name, r.detail ? el("div", { class: "small text-muted" }, r.detail) : null),
-    el("td", {}, r.company || ""),
-    el("td", {}, wishlistButton(r)))));
-  $("tableContainer").classList.toggle("d-none", rows.length === 0);
+function partPanel(part, wanted, startOs, onVerdict) {
+  const os = el("select", { class: "form-select form-select-sm w-auto", "aria-label": "Operating system" },
+    ...["Windows", "macOS", "Linux"].map(o => el("option", { value: o }, o)));
+  os.value = startOs;
+  const mine = el("input", { type: "checkbox", class: "form-check-input", id: "mine-" + part.componentId });
+  mine.checked = wanted.size > 0;
+  const problems = el("input", { type: "checkbox", class: "form-check-input", id: "prob-" + part.componentId });
+  const summary = el("div"), out = el("div", {}, loading());
+  let last = null;
+
+  function render() {
+    let rows = last.apps;
+    if (mine.checked && wanted.size) rows = rows.filter(a => wanted.has(a.appName.toLowerCase()));
+    if (problems.checked) rows = rows.filter(a => a.verdict === "Below minimum" || a.verdict === "Can't tell");
+    summary.replaceChildren(chipsRow(countVerdicts(rows)));
+    out.replaceChildren(simpleTable([
+      { label: "App", key: "appName" },
+      { label: "Category", key: "category" },
+      { label: "Verdict", render: a => verdictBadge(a.verdict) },
+      { label: "Vendor minimum", render: a => a.minimum ?? "" },
+      { label: "Why", render: a => [...a.reasons, ...a.caveats].join("; ") },
+      { label: "Not checked", render: a => (a.notChecked || []).join(", ") },
+    ], rows));
+  }
+  async function load() {
+    out.replaceChildren(loading());
+    try {
+      last = await api("GET", `/api/components/${enc(part.componentId)}/software?os=${enc(os.value)}`);
+      render();
+      const picked = wanted.size ? last.apps.filter(a => wanted.has(a.appName.toLowerCase())) : [];
+      const short = picked.filter(a => /^Below minimum/.test(a.verdict)).map(a => a.appName);
+      onVerdict(wanted.size ? classify(picked.map(a => a.verdict)) : { label: "NOT CHECKED", cls: "text-muted" },
+        part.name + (wanted.size ? "" : " (pick apps on the form to score it)") +
+        (short.length ? " falls short on: " + short.slice(0, 5).join(", ") + (short.length > 5 ? "…" : "") : ""));
+    } catch (e) {
+      out.replaceChildren(errorBox(e.message));
+      onVerdict({ label: "NOT CHECKED", cls: "text-muted" }, part.name + " (" + e.message + ")");
+    }
+  }
+  os.addEventListener("change", load);
+  mine.addEventListener("change", () => last && render());
+  problems.addEventListener("change", () => last && render());
+  load();
+
+  return el("div", {},
+    el("h5", { class: "mb-1" }, part.name),
+    el("p", { class: "text-muted small" }, part.type.toUpperCase() + " · how it does with each app"),
+    el("div", { class: "d-flex flex-wrap align-items-center gap-3" },
+      el("label", { class: "d-flex align-items-center gap-2" }, "Operating system", os),
+      wanted.size ? el("label", { class: "form-check d-flex align-items-center gap-2 mb-0" }, mine, el("span", { class: "form-check-label" }, "Only the apps I picked")) : null,
+      el("label", { class: "form-check d-flex align-items-center gap-2 mb-0" }, problems, el("span", { class: "form-check-label" }, "Only apps it falls short on"))),
+    summary, out);
 }
 
-function simpleTable(columns, rows) {
-  return el("div", { class: "table-responsive" }, el("table", { class: "table table-sm table_custom" },
-    el("thead", {}, el("tr", {}, ...columns.map(c => el("th", { scope: "col" }, c.label)))),
-    el("tbody", {}, ...rows.map(r => el("tr", {}, ...columns.map(c => el("td", {}, c.render ? c.render(r) : String(r[c.key] ?? ""))))))));
-}
-
-/* ---------------------------------------------------------------- 1. existing system */
 async function renderExisting(input) {
   const summary = $("summary");
   const os = input.os || "Windows";
   const wanted = new Set((input.apps || []).map(a => a.toLowerCase()));
   summary.replaceChildren(el("p", {}, "Here's what we found for your current system:"));
 
-  // GET /api/components/{id}/software?os=  (what test.html shows on the CPU & GPU tab)
-  async function partVerdict(label, part) {
-    if (!part) { summary.append(infoLine(label, "none chosen")); return; }
-    if (!wanted.size) { summary.append(verdictLine(label, { label: "NOT CHECKED", cls: "text-muted" }, part.name + " (pick apps on the form to check it)")); return; }
-    try {
-      const r = await api("GET", `/api/components/${encodeURIComponent(part.componentId)}/software?os=${encodeURIComponent(os)}`);
-      const apps = r.apps.filter(a => wanted.has(a.appName.toLowerCase()));
-      const short = apps.filter(a => /^Below minimum/.test(a.verdict)).map(a => a.appName);
-      summary.append(verdictLine(label, classify(apps.map(a => a.verdict)),
-        part.name + (short.length ? " falls short on: " + short.slice(0, 5).join(", ") + (short.length > 5 ? "…" : "") : "")));
-    } catch (e) {
-      summary.append(verdictLine(label, { label: "NOT CHECKED", cls: "text-muted" }, part.name + " (" + e.message + ")"));
-    }
-  }
-  await partVerdict("CPU", input.cpu);
-  await partVerdict("GPU", input.gpu);
+  const cpuLine = lineBox("CPU"), gpuLine = lineBox("GPU");
+  summary.append(cpuLine.node);
+  if (input.gpu) summary.append(gpuLine.node); else summary.append(el("p", { class: "mb-1" }, "GPU: ", el("strong", {}, "none chosen")));
+  summary.append(el("p", { class: "mb-1" }, "MOTHERBOARD: ", el("strong", {}, input.motherboard ? input.motherboard.name : "none chosen")),
+    el("p", { class: "mb-1" }, "RAM: ", el("strong", {}, input.ramGb ? input.ramGb + " GB" : "not entered")),
+    el("p", { class: "mb-1" }, "STORAGE: ", el("strong", {}, input.storageGb ? sizeText(input.storageGb) + (input.storageType ? " " + input.storageType : "") : "not entered")),
+    el("p", { class: "text-muted small mt-2 mb-0" }, "Your motherboard, RAM and storage are saved with this submission but aren't scored yet."
+      + (wanted.size ? " Apps checked: " + input.apps.join(", ") + "." : "")));
 
-  summary.append(infoLine("MOTHERBOARD", input.motherboard ? input.motherboard.name : "none chosen"));
-  summary.append(infoLine("RAM", input.ramGb ? input.ramGb + " GB" : "not entered"));
-  summary.append(infoLine("STORAGE", input.storageGb ? sizeText(input.storageGb) + (input.storageType ? " " + input.storageType : "") : "not entered"));
-  summary.append(el("p", { class: "text-muted small mt-2 mb-0" },
-    "Operating system: " + os + (wanted.size ? " · Apps checked: " + input.apps.join(", ") : "") + ". Your motherboard, RAM and storage are saved with this submission but aren't scored yet."));
+  const nodes = [sectionTitle("Your processor"), partPanel(input.cpu, wanted, os, (c, extra) => cpuLine.set(c, extra))];
+  if (input.gpu) nodes.push(sectionTitle("Your graphics card"), partPanel(input.gpu, wanted, os, (c, extra) => gpuLine.set(c, extra)));
+  if (input.motherboard) nodes.push(sectionTitle("Your motherboard"), el("p", { class: "mb-1" }, input.motherboard.name), await partDetailBox(input.motherboard.partId));
+  nodes[0].className = "mt-0 mb-2";
+  showDetails(...nodes);
 }
 
-/* ---------------------------------------------------------------- 2. new system */
+/* ================================================================ 2. NEW SYSTEM
+   POST /api/pc-builds/check, /software, /upgrades  (the PC builder on test.html) */
 async function renderNew(input) {
-  const summary = $("summary"), details = $("details");
+  const summary = $("summary");
   const os = input.os || "Windows";
+  const wanted = new Set((input.apps || []).map(a => a.toLowerCase()));
 
-  // Same body test.html sends to /api/pc-builds/*: single parts as a string, RAM and storage as lists
+  // Single parts as a string, RAM and storage as lists
   const body = {};
   for (const [type, parts] of Object.entries(input.parts)) {
     if (!parts.length) continue;
     body[type] = (type === "ram" || type === "storage") ? parts.map(p => p.partId) : parts[0].partId;
   }
-  summary.replaceChildren(el("p", {}, "Here's what we found for your new build:"),
-    ...Object.entries(input.parts).filter(([, p]) => p.length).map(([type, p]) => infoLine(SLOT_LABELS[type].toUpperCase(), p.map(x => x.name).join(", "))));
+  summary.replaceChildren(el("p", {}, "Here's what we found for your new build:"));
 
-  // POST /api/pc-builds/check
   let check;
   try { check = await api("POST", "/api/pc-builds/check", body); }
-  catch (e) { summary.append(el("div", { class: "alert alert-danger mt-2" }, e.message)); return; }
-
+  catch (e) { summary.append(errorBox(e.message)); return; }
   const compat = check.verdict === "works" ? { label: "GOOD", cls: "text-success" }
                : check.verdict === "won't work" ? { label: "BAD", cls: "text-danger" }
                : { label: String(check.verdict || "NOT CHECKED").toUpperCase(), cls: "text-secondary" };
-  summary.append(el("hr"), verdictLine("PARTS FIT TOGETHER", compat));
-  if (check.missing && check.missing.length) summary.append(el("p", { class: "mb-1" }, "STILL NEEDED: " + check.missing.join(", ")));
-
-  details.replaceChildren(el("h4", {}, "Build check"),
-    check.checks.length
-      ? simpleTable([{ label: "Check", key: "check" }, { label: "Result", render: c => c.status === "cant_check" ? "can't check" : c.status }, { label: "Details", key: "message" }], check.checks)
-      : el("p", { class: "text-muted" }, "No checks yet: add parts that go together, e.g. a CPU and a motherboard."));
-  $("detailsContainer").classList.remove("d-none");
-
-  // POST /api/pc-builds/software (needs a CPU) then /api/pc-builds/upgrades for apps that fall short
-  const wanted = new Set((input.apps || []).map(a => a.toLowerCase()));
-  if (!wanted.size) { summary.append(el("p", { class: "text-muted small mt-2 mb-0" }, "Pick apps on the form to see how each part copes with them.")); return; }
-  if (!body.cpu) { summary.append(el("p", { class: "text-muted small mt-2 mb-0" }, "Add a CPU to see what software this build can run.")); return; }
-
-  let sw;
-  try { sw = await api("POST", "/api/pc-builds/software", { ...body, os }); }
-  catch (e) { summary.append(el("div", { class: "alert alert-danger mt-2" }, e.message)); return; }
-  const apps = sw.apps.filter(a => wanted.has(a.appName.toLowerCase()));
-
+  const compatLine = lineBox("PARTS FIT TOGETHER"); summary.append(compatLine.node); compatLine.set(compat);
+  if (check.missing && check.missing.length) summary.append(el("p", { class: "mb-1" }, "STILL NEEDED: ", el("strong", {}, check.missing.join(", "))));
+  const lines = {};
   for (const [key, label] of [["cpu", "CPU"], ["gpu", "GPU"], ["ram", "RAM"], ["storage", "STORAGE"]]) {
-    summary.append(verdictLine(label, body[key] ? classify(apps.map(a => a[key] && a[key].verdict)) : { label: "NOT CHOSEN", cls: "text-muted" }));
+    lines[key] = lineBox(label);
+    if (body[key]) { summary.append(lines[key].node); lines[key].set({ label: "NOT CHECKED", cls: "text-muted" }, wanted.size ? "" : "(pick apps on the form to score it)"); }
   }
 
-  const verdictCell = v => el("span", {}, v || "");
-  details.append(el("h4", { class: "mt-4" }, "How the build does with your apps"),
-    simpleTable([
-      { label: "App", key: "appName" },
-      { label: "Verdict", render: a => verdictCell(a.verdict) },
-      { label: "CPU", render: a => verdictCell(a.cpu && a.cpu.verdict) },
-      { label: "Graphics", render: a => verdictCell(a.gpu && a.gpu.verdict) },
-      { label: "RAM", render: a => verdictCell(a.ram && a.ram.verdict) },
-      { label: "Storage", render: a => verdictCell(a.storage && a.storage.verdict) },
-      { label: "Why", render: a => [...(a.reasons || []), ...(a.caveats || [])].join("; ") },
-    ], apps));
+  // ---- details card: your parts, build check, software, save build
+  const partsBox = el("div");
+  const chosen = Object.entries(input.parts).flatMap(([type, list]) => list.map(p => ({ ...p, partType: type })));
+  partsBox.replaceChildren(...chosen.map(p => {
+    const more = el("div", { class: "d-none mt-1" });
+    let loaded = false;
+    const toggle = el("button", { type: "button", class: "btn btn-link btn-sm p-0", onclick: async () => {
+      more.classList.toggle("d-none");
+      if (!loaded) { loaded = true; more.append(await partDetailBox(p.partId)); }
+    } }, "Details");
+    return el("div", { class: "border rounded bg-white p-2 mb-2" },
+      el("div", { class: "d-flex justify-content-between align-items-center gap-2 flex-wrap" },
+        el("div", {}, el("strong", {}, SLOT_LABELS[p.partType] + ": "), p.name, " ", toggle),
+        wishlistButton(p)), more);
+  }));
 
-  // Recommendations: upgrades for up to 3 apps the build can't run well enough
-  const weak = apps.filter(a => /^Below minimum/.test(a.verdict)).slice(0, 3);
-  const rows = [], seen = new Set();
-  for (const a of weak) {
+  const checkBox = el("div", {},
+    el("div", { class: "mb-2" }, "Build check: ", pcVerdictBadge(check.verdict)),
+    check.missing.length ? el("p", { class: "text-muted" }, "A complete build still needs: " + check.missing.join(", ") + ".") : el("p", { class: "text-muted" }, "Nothing missing."),
+    check.checks.length
+      ? simpleTable([{ label: "Check", key: "check" }, { label: "Result", render: c => checkBadge(c.status) }, { label: "Details", key: "message" }], check.checks)
+      : el("div", { class: "text-muted" }, "No checks yet: add parts that go together, e.g. a CPU and a motherboard."));
+
+  const saveBox = saveBuildBox(body);
+  const softBox = el("div");
+  showDetails(el("h4", { class: "mb-2" }, "Your parts"), partsBox,
+    sectionTitle("Build check"), checkBox, saveBox, softBox);
+
+  // ---- software: what the build can run, app by app
+  if (!body.cpu) { softBox.replaceChildren(sectionTitle("What can this build run?"), el("p", { class: "text-muted" }, "Add a CPU to see what software this build can run.")); return; }
+  let firstTime = true;
+  const osSel = el("select", { class: "form-select form-select-sm w-auto", "aria-label": "Operating system" }, ...["Windows", "Linux"].map(o => el("option", { value: o }, o)));
+  osSel.value = ["Windows", "Linux"].includes(os) ? os : "Windows";
+  const mine = el("input", { type: "checkbox", class: "form-check-input", id: "nw-mine" }); mine.checked = wanted.size > 0;
+  const out = el("div", {}, loading("Checking…")), upgradeBox = el("div");
+  softBox.replaceChildren(sectionTitle("What can this build run?"),
+    el("div", { class: "d-flex flex-wrap align-items-center gap-3" },
+      el("label", { class: "d-flex align-items-center gap-2" }, "Operating system", osSel),
+      wanted.size ? el("label", { class: "form-check d-flex align-items-center gap-2 mb-0" }, mine, el("span", { class: "form-check-label" }, "Only the apps I picked")) : null),
+    out, upgradeBox);
+  let sw = null;
+
+  const amount = a => a.haveGb == null ? "none" : a.haveGb + " GB" + (a.minGb != null ? ` of ${a.minGb}+` : "");
+  const SHORT = { "Meets recommended": "recommended", "Meets minimum": "minimum", "Below minimum": "below", "Can't tell": "can't tell",
+                  "No specific requirement": "—", "Runs in browser": "browser", "Not available on this OS": "n/a" };
+  const partCell = (v, extra) => { const b = verdictBadge(v); b.textContent = SHORT[v] ?? v; b.title = v;
+    return el("div", {}, b, extra ? el("div", { class: "small text-muted" }, extra) : null); };
+
+  function renderSoftware() {
+    let apps = sw.apps;
+    if (mine.checked && wanted.size) apps = apps.filter(a => wanted.has(a.appName.toLowerCase()));
+    out.replaceChildren(chipsRow(countVerdicts(apps)),
+      ...(sw.notes || []).map(n => el("p", { class: "small text-muted" }, n)),
+      sw.buildVerdict === "won't work" ? errorBox("The parts don't fit together yet, so fix the build check first.") : "",
+      simpleTable([
+        { label: "App", key: "appName" },
+        { label: "Verdict", render: a => verdictBadge(a.verdict) },
+        { label: "CPU", render: a => partCell(a.cpu.verdict) },
+        { label: "Graphics", render: a => partCell(a.gpu.verdict) },
+        { label: "RAM", render: a => partCell(a.ram.verdict, amount(a.ram)) },
+        { label: "Storage", render: a => partCell(a.storage.verdict, amount(a.storage)) },
+        { label: "Why", render: a => el("span", { class: "small" }, [...a.reasons, ...a.caveats].join("; ")
+              + ((a.notChecked || []).length ? " Not checked: " + a.notChecked.join(", ") + "." : "")) },
+        { label: "", render: a => /^(Not available|Runs in browser)/.test(a.verdict) ? "" :
+              el("button", { type: "button", class: "btn btn-link btn-sm p-0", onclick: ev => {
+                ev.target.closest("tbody").querySelectorAll("tr").forEach(tr => tr.classList.remove("table-active"));
+                ev.target.closest("tr").classList.add("table-active");
+                upgradesPanel(a.appName, osSel.value, body, upgradeBox);
+              } }, "How to upgrade") },
+      ], apps));
+  }
+  async function loadSoftware() {
+    out.replaceChildren(loading("Checking…"));
+    upgradeBox.replaceChildren();
     try {
-      const u = await api("POST", "/api/pc-builds/upgrades", { ...body, app: a.appName, os, target: "recommended" });
-      for (const p of u.parts.filter(p => p.upgradeNeeded)) {
-        for (const o of p.options.slice(0, 3)) {
+      sw = await api("POST", "/api/pc-builds/software", { ...body, os: osSel.value });
+      renderSoftware();
+      if (firstTime) { firstTime = false; await afterFirstSoftware(); }
+    } catch (e) { out.replaceChildren(errorBox(e.message)); }
+  }
+  osSel.addEventListener("change", loadSoftware);
+  mine.addEventListener("change", () => sw && renderSoftware());
+
+  // Top-of-page verdicts and the suggested-upgrades table come from the first result
+  async function afterFirstSoftware() {
+    const picked = wanted.size ? sw.apps.filter(a => wanted.has(a.appName.toLowerCase())) : [];
+    if (wanted.size) for (const key of Object.keys(lines)) if (body[key]) lines[key].set(classify(picked.map(a => a[key] && a[key].verdict)));
+    const weak = picked.filter(a => /^Below minimum/.test(a.verdict)).slice(0, 3);
+    if (!weak.length) { if (wanted.size) summary.append(el("p", { class: "mt-2 mb-0" }, "RECOMMENDATIONS: ", el("strong", {}, "none needed"))); return; }
+    const rows = [], seen = new Set();
+    for (const a of weak) {
+      try {
+        const u = await api("POST", "/api/pc-builds/upgrades", { ...body, app: a.appName, os: osSel.value, target: "recommended" });
+        for (const p of u.parts.filter(p => p.upgradeNeeded)) for (const o of p.options.slice(0, 3)) {
           if (seen.has(o.part.partId)) continue;
           seen.add(o.part.partId);
-          rows.push({ key: "part:" + o.part.partId, type: SLOT_LABELS[p.slot] || p.slot, name: o.part.name,
-                      company: o.part.brand || o.part.manufacturer || "", detail: "Helps with " + a.appName });
+          rows.push({ part: o.part, type: SLOT_LABELS[p.slot] || p.slot, name: o.part.name, company: o.part.brand || o.part.manufacturer || "",
+                      detail: "Helps with " + a.appName, button: () => wishlistButton(o.part) });
         }
-      }
-    } catch (e) { /* skip this app's suggestions */ }
+      } catch (e) { /* skip this app's suggestions */ }
+    }
+    summary.append(el("p", { class: "mt-2 mb-0" }, "RECOMMENDATIONS: ", el("strong", {}, rows.length ? rows.map(r => r.name).join(", ") : "none found")));
+    showTable("Suggested upgrades", rows, { note: "Parts that would help the apps your build falls short on. Add the ones you like to your wishlist." });
   }
-  summary.append(el("p", { class: "mt-2 mb-0" }, "RECOMMENDATIONS: ", el("strong", {}, rows.length ? rows.map(r => r.name).join(", ") : (weak.length ? "none found" : "none needed"))));
-  showTable("Suggested upgrades", rows);
+  await loadSoftware();
 }
 
-/* ---------------------------------------------------------------- 3. pre-built system */
+// POST /api/pc-builds/upgrades: what to upgrade in the build for one app
+async function upgradesPanel(appName, os, body, box) {
+  const target = el("select", { class: "form-select form-select-sm w-auto", "aria-label": "Aim for" },
+    el("option", { value: "minimum" }, "to just run it (minimum)"), el("option", { value: "recommended" }, "to run it well (recommended)"));
+  const out = el("div", {}, loading("Working out upgrades…"));
+  box.replaceChildren(el("div", { class: "border rounded bg-white p-3 mt-3" },
+    el("h5", {}, "Upgrades for " + appName), el("label", { class: "d-flex align-items-center gap-2 mb-2" }, "Aim ", target), out));
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const label = { cpu: "CPU", gpu: "Graphics card", ram: "RAM", storage: "Storage" };
+  async function load() {
+    out.replaceChildren(loading("Working out upgrades…"));
+    try {
+      const r = await api("POST", "/api/pc-builds/upgrades", { ...body, app: appName, os, target: target.value });
+      out.replaceChildren(el("p", {}, el("strong", {}, r.message), " ", verdictBadge(r.verdictNow)),
+        ...r.parts.filter(p => p.upgradeNeeded).map(p => el("div", { class: "border rounded p-2 mb-2" },
+          el("h6", {}, label[p.slot] + " · ", verdictBadge(p.verdictNow), p.needs ? " needs " + p.needs : ""),
+          p.note ? el("p", { class: "small text-muted" }, p.note) : null,
+          p.options.length ? simpleTable([
+            { label: "", render: o => o.action === "add" ? "Add" : "Replace with" },
+            { label: "Part", render: o => el("div", {}, o.part.name, specLine(o.part)) },
+            { label: "Why", render: o => el("span", { class: "small" }, o.why + (o.notes.length ? " Note: " + o.notes.map(n => n.message).join(" ") : "")) },
+            { label: "App then", render: o => verdictBadge(o.appVerdictAfter) },
+            { label: "", render: o => wishlistButton(o.part) },
+          ], p.options) : null)));
+    } catch (e) { out.replaceChildren(errorBox(e.message)); }
+  }
+  target.addEventListener("change", load);
+  load();
+}
+
+// Save the whole build to the account (POST /api/me/builds)
+function saveBuildBox(body) {
+  const name = el("input", { type: "text", class: "form-control", maxlength: "60", placeholder: "Name, e.g. Gaming PC", value: "My new build", "aria-label": "Build name" });
+  const msg = el("div");
+  const btn = el("button", { type: "submit", class: "btn btn-success" }, "Save this build to my account");
+  const form = el("form", { class: "d-flex flex-wrap gap-2 mt-2" }, el("div", { style: "min-width:220px;flex:1" }, name), btn);
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (!account.me) return loginNeeded();
+    btn.disabled = true;
+    try {
+      const saved = await api("POST", "/api/me/builds", { name: name.value.trim() || "My new build", ...body });
+      msg.replaceChildren(el("div", { class: "alert alert-success py-2 mt-2 mb-0" }, "Saved “" + saved.name + "”. You can see it on your ",
+        el("a", { href: ACCOUNT_PAGE, class: "alert-link" }, "account page"), "."));
+    } catch (e) { notLoggedInOrFail(e); msg.replaceChildren(); }
+    btn.disabled = false;
+  });
+  return el("div", {}, sectionTitle("Save this build"), form, msg);
+}
+
+/* ================================================================ 3. PRE-BUILT SYSTEM
+   POST /api/recommendations/by-hardware, then GET /api/computers/{id}/... for the one you click */
 function filterLines(f) {
   const out = [];
   if (f.brands) out.push(["Brands", f.brands.join(", ")]);
@@ -288,15 +628,127 @@ function filterLines(f) {
   if (f.minBluetooth) out.push(["Bluetooth at least", String(f.minBluetooth)]);
   return out;
 }
+function portsText(p) {
+  const names = [["usbA", "USB-A"], ["hdmi", "HDMI"], ["displayPort", "DisplayPort"], ["ethernet", "Ethernet"], ["sdCard", "SD card"], ["headphone", "headphone"]];
+  const parts = [];
+  if (p.usbC) parts.push(p.usbC + "× USB-C" + (p.thunderbolt ? " (" + p.thunderbolt + " Thunderbolt/USB4)" : ""));
+  for (const [k, label] of names) if (p[k]) parts.push(p[k] + "× " + label);
+  return parts.join(", ");
+}
+
+let allApps = null;
+async function loadAllApps() { allApps = allApps || await api("GET", "/api/applications"); return allApps; }
+
+// GET /api/computers/{id}/upgrades?app=&target=
+function computerUpgradeControls(computerId, appName) {
+  const box = el("div");
+  const toRun = el("button", { type: "button", class: "btn btn-outline-primary btn-sm" }, "Suggest upgrades to run it");
+  const toRunWell = el("button", { type: "button", class: "btn btn-outline-primary btn-sm" }, "Suggest upgrades to run it well");
+  toRun.addEventListener("click", () => showComputerUpgrades(computerId, appName, "minimum", box));
+  toRunWell.addEventListener("click", () => showComputerUpgrades(computerId, appName, "recommended", box));
+  return el("div", {}, el("div", { class: "d-flex flex-wrap gap-2 my-2" }, toRun, toRunWell), box);
+}
+async function showComputerUpgrades(computerId, appName, target, box) {
+  box.replaceChildren(loading());
+  try {
+    const u = await api("GET", `/api/computers/${enc(computerId)}/upgrades?app=${enc(appName)}&target=${target}`);
+    const out = [el("h6", {}, (target === "minimum" ? "To run " : "To run well: ") + u.appName + " on the " + u.computerName)];
+    if (u.message) out.push(el("p", {}, u.message));
+    for (const p of u.parts) {
+      const label = p.component === "cpu" ? "CPU" : "Graphics";
+      const card = el("div", { class: "border rounded bg-white p-2 mb-2" },
+        el("p", { class: "mb-1" }, el("strong", {}, label + ": "), p.currentName + (p.currentVramGb != null ? ` (${p.currentVramGb} GB)` : "")));
+      if (!p.needsUpgrade) {
+        card.append(el("p", { class: "text-muted mb-0" }, "Already good enough for this target."));
+      } else {
+        const needs = p.requiredVramGb != null ? p.requiredVramGb + " GB video memory" : "";
+        card.append(el("p", { class: "mb-1" }, "Needs " + (needs || "a better part") + (p.requirement ? ` (vendor: ${p.requirement})` : "")),
+          el("p", { class: "mb-1" }, "Can it be upgraded? ", possibleBadge(p.upgradePossible), el("span", { class: "text-muted" }, p.upgradeNote ? "  " + p.upgradeNote : "")));
+        if (p.suggestions.length) {
+          card.append(el("p", { class: "text-muted mb-1" }, "Least powerful part that's enough first:"),
+            simpleTable([
+              { label: "Part", key: "name" },
+              { label: p.component === "cpu" ? "Cores" : "VRAM", render: s => p.component === "cpu" ? String(s.cores ?? "") : (s.vramGb != null ? s.vramGb + " GB" : "") },
+            ], p.suggestions));
+        } else if (p.upgradePossible !== "No") {
+          card.append(el("p", { class: "text-muted mb-0" }, "No suitable parts found in the catalogue."));
+        }
+      }
+      out.push(card);
+    }
+    if (u.otherIssues.length) out.push(el("h6", {}, "Other things that fall short"),
+      simpleTable([{ label: "Part", key: "component" }, { label: "Problem", key: "problem" }, { label: "How", key: "upgradeNote" }], u.otherIssues));
+    box.replaceChildren(...out);
+  } catch (e) { box.replaceChildren(errorBox(e.message)); }
+}
+
+// The details of one computer, as on test.html: specs, apps that run on it, and a check for one app
+function showComputer(computer) {
+  const appsBox = el("div", {}, loading());
+  const linux = el("input", { type: "checkbox", class: "form-check-input", id: "linux-" + computer.computerId });
+  const checkSelect = el("select", { class: "form-select", "aria-label": "App to check" }, el("option", { value: "" }, "Choose an app…"));
+  const checkBox = el("div"), specsBox = el("div", {}, loading());
+  loadAllApps().then(list => list.forEach(a => checkSelect.append(el("option", { value: a.appName }, a.appName)))).catch(() => {});
+
+  showDetails(
+    el("div", { class: "d-flex flex-wrap justify-content-between align-items-center gap-2" },
+      el("h4", { class: "mb-0" }, computer.brand + " " + computer.model), saveComputerButton(computer)),
+    sectionTitle("Specs"), specsBox,
+    sectionTitle("Apps that run on it (top 20)"),
+    el("label", { class: "form-check d-flex align-items-center gap-2" }, linux, el("span", { class: "form-check-label" }, "Include Linux verdicts")),
+    appsBox,
+    sectionTitle("Does a particular app run?"), checkSelect, checkBox);
+
+  async function loadApps() {
+    try {
+      const rows = await api("GET", `/api/computers/${enc(computer.computerId)}/apps?includeLinux=${linux.checked}&limit=20`);
+      appsBox.replaceChildren(simpleTable([
+        { label: "App", key: "appName" }, { label: "Category", key: "category" }, { label: "OS", key: "os" },
+        { label: "Verdict", render: r => verdictBadge(r.verdict) }, { label: "Note", key: "caveats" },
+      ], rows));
+    } catch (e) { appsBox.replaceChildren(errorBox(e.message)); }
+  }
+  async function check(appName) {
+    if (!appName) { checkBox.replaceChildren(); return; }
+    try {
+      const r = await api("GET", `/api/computers/${enc(computer.computerId)}/compatibility?app=${enc(appName)}`);
+      const parts = [el("p", { class: "mt-2" }, appName + ": ", verdictBadge(r.verdict),
+        r.upgradePath ? el("span", { class: "text-muted" }, "  · can be fixed by upgrading: " + r.upgradePath) : null)];
+      if (r.issues.length) parts.push(simpleTable([
+        { label: "Part", key: "component" }, { label: "Needs", key: "required" }, { label: "Has", key: "computerHas" },
+        { label: "Upgrade?", key: "upgradePossible" }, { label: "How", key: "upgradeNote" }], r.issues));
+      parts.push(computerUpgradeControls(computer.computerId, appName));
+      checkBox.replaceChildren(...parts);
+    } catch (e) { checkBox.replaceChildren(errorBox(e.message)); }
+  }
+  async function loadSpecs() {
+    try {
+      const c = await api("GET", `/api/computers/${enc(computer.computerId)}`);
+      const f = c.features;
+      const items = [["RAM", c.ramGb + " GB (" + c.ramUpgrade + ")"], ["Storage", sizeText(c.storageGb) + " " + c.storageType]];
+      if (f) {
+        if (f.displayIn) items.push(["Screen", f.displayIn + " inches"]);
+        if (f.batteryWh) items.push(["Battery", f.batteryWh + " Wh" + (f.batteryClaimedHours ? " (maker claims up to " + f.batteryClaimedHours + " hours)" : "")]);
+        items.push(["Ports", portsText(f.ports) || "none recorded"]);
+        items.push(["Wireless", [f.wifi || "no Wi-Fi", f.bluetooth ? "Bluetooth " + f.bluetooth : "no Bluetooth"].join(", ")]);
+      }
+      specsBox.replaceChildren(el("dl", { class: "row mb-0" }, ...items.flatMap(([k, v]) => [el("dt", { class: "col-sm-3 text-muted fw-normal" }, k), el("dd", { class: "col-sm-9 mb-1" }, v)])));
+    } catch (e) { specsBox.replaceChildren(errorBox(e.message)); }
+  }
+  linux.addEventListener("change", loadApps);
+  checkSelect.addEventListener("change", () => check(checkSelect.value));
+  loadSpecs().then(loadApps);
+  $("detailsContainer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 
 async function renderPrebuilt(input) {
   const summary = $("summary");
   const lines = filterLines(input.filters);
   summary.replaceChildren(el("p", {}, "Here's what we found for your search:"),
-    lines.length ? el("p", { class: "text-muted small" }, lines.map(([k, v]) => k + ": " + v).join(" · ")) : el("p", { class: "text-muted small" }, "No filters chosen."));
+    el("p", { class: "text-muted small" }, lines.length ? lines.map(([k, v]) => k + ": " + v).join(" · ") : "No filters chosen."));
   let rows;
-  try { rows = await api("POST", "/api/recommendations/by-hardware", input.filters); }   // same request as the Hardware tab in test.html
-  catch (e) { summary.append(el("div", { class: "alert alert-danger" }, e.message)); return; }
+  try { rows = await api("POST", "/api/recommendations/by-hardware", input.filters); }
+  catch (e) { summary.append(errorBox(e.message)); return; }
 
   summary.append(el("p", { class: "mb-0" }, "RECOMMENDATIONS: ", el("strong", {}, rows.length + " computer" + (rows.length === 1 ? "" : "s") + " match")));
   if (!rows.length) summary.append(el("p", { class: "text-muted small mt-2 mb-0" }, "Nothing matched. Try loosening a filter on the form."));
@@ -306,8 +758,8 @@ async function renderPrebuilt(input) {
                   r.storageGb != null ? sizeText(r.storageGb) + " " + (r.storageType || "") : null,
                   f.displayIn ? f.displayIn + " in screen" : null, f.batteryWh ? f.batteryWh + " Wh battery" : null,
                   [f.wifi, f.bluetooth ? "BT " + f.bluetooth : null].filter(Boolean).join(", ") || null].filter(Boolean);
-    return { key: "computer:" + r.computerId, type: r.formFactor, name: r.model, company: r.brand, detail: bits.join(" · ") };
-  }));
+    return { computer: r, type: r.formFactor, name: r.model, company: r.brand, detail: bits.join(" · "), button: () => saveComputerButton(r) };
+  }), { actionHead: "save to my computers?", note: "Click a computer to see what it can run.", clickable: r => showComputer(r.computer) });
 }
 
 /* ---------------------------------------------------------------- start */
@@ -316,18 +768,23 @@ async function renderPrebuilt(input) {
   try { sub = JSON.parse(localStorage.getItem("hardwareLastSubmission") || "null"); } catch (e) { /* ignore */ }
   const summary = $("summary");
   if (!sub || !sub.input) {
+    $("loginNote").replaceChildren();
     summary.replaceChildren(el("p", {}, "We don't have a submission to show yet."),
       el("a", { href: "hardware-form.html", class: "btn btn-primary" }, "Fill in the hardware form"));
     return;
   }
   document.title = "Response · " + (TYPE_NAMES[sub.type] || "Hardware");
+  // Order of the two result cards: prebuilt shows the list first, then the details of the one you pick
+  $("detailsContainer").style.order = sub.type === "prebuilt" ? "2" : "1";
+  $("tableContainer").style.order = sub.type === "prebuilt" ? "1" : "2";
+  await checkLogin();
   try {
     if (sub.type === "existing") await renderExisting(sub.input);
     else if (sub.type === "new") await renderNew(sub.input);
     else if (sub.type === "prebuilt") await renderPrebuilt(sub.input);
     else summary.replaceChildren(el("p", {}, "We couldn't read that submission. Please fill in the form again."));
   } catch (e) {
-    summary.append(el("div", { class: "alert alert-danger mt-2" }, "Something went wrong: " + e.message));
+    summary.append(errorBox("Something went wrong: " + e.message));
   }
   if (sub.submittedAt) summary.append(el("p", { class: "text-muted small mt-2 mb-0" }, TYPE_NAMES[sub.type] + " · submitted " + new Date(sub.submittedAt).toLocaleString()));
 })();

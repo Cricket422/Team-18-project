@@ -1,6 +1,7 @@
 package com.groupproject.hardwareapi.controller;
 
 import com.groupproject.hardwareapi.dao.CatalogueDao;
+import com.groupproject.hardwareapi.dao.ComponentDao;
 import com.groupproject.hardwareapi.service.HardwareEntryFixtures;
 import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -48,6 +50,9 @@ class AdminHardwareEndpointsTest {
 
     @MockitoSpyBean
     private CatalogueDao catalogue;
+
+    @MockitoSpyBean
+    private ComponentDao components;
 
     private MockHttpSession admin() throws Exception {
         return (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -219,5 +224,64 @@ class AdminHardwareEndpointsTest {
                 .andExpect(jsonPath("$.formFactors", hasSize(2)))
                 .andExpect(jsonPath("$.ramUpgrades.2D").value("Two desktop DIMM slots"))
                 .andExpect(jsonPath("$.wifi", hasItem("Wi-Fi 6E")));
+    }
+
+    // ------------------------------------------------------------ edge cases
+
+    @Test
+    void approvingTwice_changesNothing_andIsLoggedOnce() throws Exception {
+        MockHttpSession admin = admin();
+        long id = id(send(admin, post("/api/admin/hardware"), laptop(unique("Approved twice"))));
+        String first = send(admin, post("/api/admin/hardware/" + id + "/approve"), null)
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String approvedAt = first.replaceAll(".*\"approvedAt\":\"([^\"]+)\".*", "$1");
+
+        send(admin, post("/api/admin/hardware/" + id + "/approve"), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("approved"))
+                .andExpect(jsonPath("$.approvedAt").value(approvedAt));
+        mvc.perform(get("/api/admin/audit").param("submissionId", String.valueOf(id)).session(admin))
+                .andExpect(jsonPath("$.items[?(@.action == 'hardware_approve')]", hasSize(1)));
+    }
+
+    @Test
+    void changingOrDeletingAnEntryThatDoesntExist_is404() throws Exception {
+        MockHttpSession admin = admin();
+        send(admin, put("/api/admin/hardware/999999"), laptop(unique("Nowhere"))).andExpect(status().isNotFound());
+        send(admin, delete("/api/admin/hardware/999999"), null).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void export_skipsApprovedEntriesThatNoLongerPass_andSaysWhy() throws Exception {
+        MockHttpSession admin = admin();
+        String model = unique("Stale");
+        long id = id(send(admin, post("/api/admin/hardware"), laptop(model)));
+        send(admin, post("/api/admin/hardware/" + id + "/approve"), null).andExpect(status().isOk());
+
+        // since approval, a data release dropped the CPU it names
+        doReturn(Optional.empty()).when(components).findComponent("cpu-i5-8350u");
+
+        mvc.perform(get("/api/admin/hardware/export").session(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.submissions[*].submissionId", not(hasItem((int) id))))
+                .andExpect(jsonPath("$.skipped[?(@.submissionId == %d)].model".formatted(id)).value(model))
+                .andExpect(jsonPath("$.skipped[?(@.submissionId == %d)].issues[0].field".formatted(id))
+                        .value("cpuComponentId"));
+        mvc.perform(get("/api/admin/audit").param("limit", "1").session(admin))           // the newest entry
+                .andExpect(jsonPath("$.items[0].action").value("hardware_export"))
+                .andExpect(jsonPath("$.items[0].details", containsString("skipped")));
+    }
+
+    @Test
+    void theList_showsNoIssuesForImportedEntries() throws Exception {
+        MockHttpSession admin = admin();
+        String model = unique("Imported list");
+        long id = id(send(admin, post("/api/admin/hardware"), laptop(model)));
+        send(admin, post("/api/admin/hardware/" + id + "/approve"), null).andExpect(status().isOk());
+        doReturn(Optional.of("C112")).when(catalogue).findComputerIdByModel(model);
+
+        mvc.perform(get("/api/admin/hardware").param("status", "imported").param("limit", "100").session(admin))
+                .andExpect(jsonPath("$.items[?(@.submissionId == %d)].issueCount".formatted(id)).value(0))
+                .andExpect(jsonPath("$.items[?(@.submissionId == %d)].computerId".formatted(id)).value("C112"));
     }
 }

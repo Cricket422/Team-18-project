@@ -342,6 +342,34 @@ class BuildChecksTest {
     }
 
     @Test
+    void aCaseWithItsOwnPowerSupply_isCheckedForWattage() {
+        // no separate power supply: the case's built-in one (here 300 W) powers the build
+        var smallCase = pcCase(List.of("Mini-ITX"), 350, 165, List.of(), 300);
+        var cpuOnly = new BuildChecks.Parts(cpu(), null, List.of(), null, null, smallCase, null, List.of());
+        assertThat(BuildChecks.run(cpuOnly)).filteredOn(c -> c.check().equals("psu_wattage"))
+                .singleElement()
+                .satisfies(c -> assertThat(c.message()).startsWith("The case's included power supply gives 300 W"));
+        var withACard = new BuildChecks.Parts(cpu(), null, List.of(), gpu(), null, smallCase, null, List.of());
+        assertThat(statuses(BuildChecks.run(withACard))).containsEntry("psu_wattage", PROBLEM);
+        // a separate power supply wins over the case's
+        var both = new BuildChecks.Parts(cpu(), null, List.of(), null, psu(), smallCase, null, List.of());
+        assertThat(BuildChecks.run(both)).filteredOn(c -> c.check().equals("psu_wattage"))
+                .singleElement()
+                .satisfies(c -> assertThat(c.message()).startsWith("The power supply gives 750 W"));
+    }
+
+    @Test
+    void m2SataDrives_getAnExtraNote() {
+        List<BuildCheck> checks = BuildChecks.storage(List.of(drive("M.2", "SATA", "2280"), drive("M.2", "NVMe", "2242")),
+                board());
+        assertThat(checks).singleElement().satisfies(c -> {
+            assertThat(c.status()).isEqualTo(BuildChecks.CANT_CHECK);
+            assertThat(c.message()).contains("2 free M.2 slot(s) for 2242, 2280 drives")
+                    .endsWith("Check the slots take M.2 SATA drives too.");
+        });
+    }
+
+    @Test
     void numbersPrintLikePython() {
         assertThat(BuildChecks.n(new BigDecimal("267.010"))).isEqualTo("267.01");
         assertThat(BuildChecks.n(new BigDecimal("300.00"))).isEqualTo("300");

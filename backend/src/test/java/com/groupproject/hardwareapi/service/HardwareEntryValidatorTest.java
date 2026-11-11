@@ -149,4 +149,100 @@ class HardwareEntryValidatorTest {
         assertThat(fields(laptop(n -> n.withObject("/features").put("confidence", "sure")))).containsExactly("features.confidence");
         assertThat(fields(laptop(n -> n.remove("features")))).containsExactly("features");
     }
+
+    // ------------------------------------------------------------ each rule on its own (each one, when broken, is
+    // reported against the right field and nothing else, so an admin knows exactly what to fix)
+
+    @Test
+    void identity_lengthsAndYears() {
+        assertThat(fields(laptop(n -> n.put("model", "Abc")))).containsExactly("model");               // under 5
+        assertThat(fields(laptop(n -> n.put("model", "x".repeat(151))))).containsExactly("model");
+        assertThat(fields(laptop(n -> n.put("brand", "B".repeat(41))))).containsExactly("brand");
+        assertThat(fields(laptop(n -> n.put("year", java.time.Year.now().getValue() + 2)))).containsExactly("year");
+        assertThat(validator.check(laptop(n -> n.put("year", java.time.Year.now().getValue() + 1)))).isEmpty();
+    }
+
+    @Test
+    void windows_needsItsHighestVersion() {
+        assertThat(validator.check(laptop(n -> n.remove("osVersionMax"))))
+                .extracting(EntryIssue::field, EntryIssue::message)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("osVersionMax", "is required"));
+    }
+
+    @Test
+    void numbers_outsideTheirRange() {
+        assertThat(fields(laptop(n -> n.put("boostGhz", 9)))).containsExactly("boostGhz");
+        assertThat(fields(laptop(n -> n.put("storageGb", 8)))).containsExactly("storageGb");
+        assertThat(fields(laptop(n -> n.withObject("/features").put("bluetooth", 3.0)))).containsExactly("features.bluetooth");
+        assertThat(fields(laptop(n -> n.withObject("/features").put("batteryClaimedHours", 50))))
+                .containsExactly("features.batteryClaimedHours");
+    }
+
+    @Test
+    void links_mustBeHttpWithAHost() {
+        assertThat(fields(laptop(n -> n.put("source", "https:///no-host")))).containsExactly("source");
+        assertThat(fields(laptop(n -> n.put("source", "http://exa mple.com")))).containsExactly("source");   // can't parse
+        assertThat(fields(laptop(n -> n.withObject("/features").putArray("sources").add("mailto:a@b.com"))))
+                .containsExactly("features.sources");
+        assertThat(validator.check(laptop(n -> n.put("source", "http://example.com/spec")))).isEmpty();
+    }
+
+    @Test
+    void graphics_mustBeARealSeparateCard() {
+        assertThat(fields(laptop(n -> n.put("gpuComponentId", "gpu-made-up").put("vramGb", 4))))
+                .containsExactly("gpuComponentId");
+        assertThat(fields(laptop(n -> n.put("gpuComponentId", "cpu-i5-8350u").put("vramGb", 4))))   // a CPU, not a GPU
+                .containsExactly("gpuComponentId");
+        assertThat(fields(laptop(n -> n.put("gpuComponentId", "gpu-rtx-3060").put("vramGb", 99))))
+                .containsExactly("vramGb");
+        HardwareEntry macWithACard = laptop(n -> {
+            n.put("brand", "Apple").put("os", "macOS").put("osVersionMax", 27).put("cpuComponentId", "cpu-m4-10")
+                    .put("gpuComponentId", "gpu-rtx-3060").put("vramGb", 12);
+            n.remove("windowsEdition");
+            n.remove("upgrades");
+        });
+        assertThat(validator.check(macWithACard)).extracting(EntryIssue::message)
+                .containsExactly("must be left out: Apple silicon has its own graphics");
+    }
+
+    @Test
+    void upgrades_cpuAndSolderedRam() {
+        assertThat(fields(laptop(n -> n.withObject("/upgrades").remove("cpu")))).containsExactly("upgrades.cpu");
+        HardwareEntry desktopWithAVagueSocket = laptop(n -> {
+            n.put("formFactor", "desktop").put("cpuComponentId", "cpu-ryzen-5-1600")
+                    .put("gpuComponentId", "gpu-rtx-3060").put("vramGb", 12);
+            n.withObject("/upgrades").put("ram", "4D").put("gpu", "F").put("cpu", "AM");
+            n.withObject("/features").putNull("displayIn").putNull("batteryWh").putNull("batteryClaimedHours").putNull("wifi");
+        });
+        assertThat(fields(desktopWithAVagueSocket)).containsExactly("upgrades.cpu");
+        // soldered RAM: the maximum is what's fitted, or left out
+        assertThat(fields(laptop(n -> n.withObject("/upgrades").put("ram", "S").put("ramMaxGb", 32))))
+                .containsExactly("upgrades.ramMaxGb");
+        assertThat(validator.check(laptop(n -> n.withObject("/upgrades").put("ram", "S").put("ramMaxGb", 16)))).isEmpty();
+        assertThat(validator.check(laptop(n -> n.withObject("/upgrades").put("ram", "S").remove("ramMaxGb")))).isEmpty();
+        assertThat(fields(laptop(n -> n.withObject("/upgrades").put("ramMaxGb", 2048)))).containsExactly("upgrades.ramMaxGb");
+    }
+
+    @Test
+    void ports_presentAndSensible() {
+        assertThat(fields(laptop(n -> n.withObject("/features").remove("ports")))).containsExactly("features.ports");
+        assertThat(fields(laptop(n -> n.withObject("/features/ports").put("usbA", 21)))).containsExactly("features.ports.usbA");
+        assertThat(fields(laptop(n -> n.withObject("/features/ports").put("hdmi", -1)))).containsExactly("features.ports.hdmi");
+        assertThat(validator.check(laptop(n -> n.withObject("/features/ports").put("usbC", 0).put("thunderbolt", 0)))).isEmpty();
+    }
+
+    @Test
+    void desktops_allInOnesMayHaveAScreen() {
+        HardwareEntry allInOne = laptop(n -> {
+            n.put("formFactor", "desktop");
+            n.withObject("/upgrades").put("ram", "2");
+            n.withObject("/features").put("displayIn", 24).putNull("batteryWh").putNull("batteryClaimedHours");
+        });
+        assertThat(validator.check(allInOne)).isEmpty();
+        HardwareEntry tinyScreen = laptop(n -> {
+            n.put("formFactor", "desktop");
+            n.withObject("/features").put("displayIn", 12).putNull("batteryWh").putNull("batteryClaimedHours");
+        });
+        assertThat(fields(tinyScreen)).containsExactly("features.displayIn");
+    }
 }

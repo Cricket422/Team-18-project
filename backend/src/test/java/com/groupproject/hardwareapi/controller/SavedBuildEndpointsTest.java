@@ -225,4 +225,17 @@ class SavedBuildEndpointsTest {
         send(newUser(), get("/api/me/builds/" + id + "/upgrades").param("app", "Blender"), null)
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void history_recordsARemovedPart() throws Exception {
+        MockHttpSession s = newUser();
+        long id = save(s, GOOD_BUILD);
+        String noCard = GOOD_BUILD.replace("\"gpu\": \"" + GPU + "\",", "");
+        send(s, put("/api/me/builds/" + id), noCard).andExpect(status().isOk());
+        send(s, get("/api/me/builds/" + id + "/history"), null)
+                .andExpect(jsonPath("$[0].change").value("removed"))
+                .andExpect(jsonPath("$[0].slot").value("gpu"))
+                .andExpect(jsonPath("$[0].newPart").doesNotExist())
+                .andExpect(jsonPath("$[0].summary").value("Graphics card: removed ASUS Dual GeForce RTX 4070 12GB GDDR6X"));
+    }
 }

@@ -71,6 +71,23 @@ To run it yourself, start the app (`docker compose up -d` in `backend`, or from 
 
 On every pull request, the **Coverage** check combines the unit and integration runs. Its summary page shows the percentage of lines and branches covered, by package. The run's **coverage-report** artifact has the full report, with every class and line: download it and open `index.html`. Locally, `mvn verify` writes the same kind of report to `backend/target/site/jacoco/index.html`.
 
+**Where it stands** (unit and integration tests together, PostgreSQL included):
+
+| | Before the coverage work | After |
+|---|---|---|
+| Lines | 97% | 98% |
+| Branches | 81% | 85.5% |
+| Branches in `service` (the business rules) | 79% | 84% |
+| Classes never used by a test | 1 | 0 |
+
+**How the gaps were chosen.** Coverage shows what no test runs, not what matters, so tests were only added where an untested branch is a real behaviour someone could break: rules an admin's hardware entry must pass, what gets skipped when approved entries are exported, when a computer needs a CPU or graphics upgrade and which parts are suggested, a case with its own power supply, a part removed from a saved build, role changes, the rate limiter's memory clean-up, and the error answers when the database is down or something unexpected fails (which must not leak internal details). Each new test checks a result, not just that the code ran.
+
+**What's still not covered, and why:**
+
+- **Branches the sample data can't reach.** The in-memory parts sample has 69 parts, so some explanations in the PC build upgrade and suggested build services (for example "no RAM kit fits this board" or "no case fits these parts") never happen with it. They're reached with the full data the Docker image loads.
+- **Paths that can't happen through the API.** For example, a suggested PC build for an app that only runs on Apple silicon: `macOS` isn't allowed for a PC build, so the request is refused before that branch.
+- **Defensive code.** Null checks inside one-line helpers (`cores == null ? 0 : cores`), "can't happen" error handlers for reading stored JSON, and the `main` method. Testing these would raise the numbers without making anything safer.
+
 ## In CI
 
 `.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
@@ -84,7 +101,7 @@ On every pull request, the **Coverage** check combines the unit and integration 
 | Computers for chosen software | `InMemoryCatalogueDaoTest` | `SqlCatalogueDaoTest`, `ApiEndpointsTest` |
 | Hardware filters | `InMemoryHardwareFilterTest` | `SqlHardwareFilterTest`, `HardwareFilterEndpointsTest` |
 | One computer: details, apps, compatibility | `InMemoryCatalogueDaoTest` | `SqlCatalogueDaoTest`, `ApiEndpointsTest` |
-| Upgrades for a computer | `UpgradeRulesTest` | `ComponentEndpointsTest` |
+| Upgrades for a computer | `UpgradeRulesTest`, `UpgradeServiceTest` | `ComponentEndpointsTest` |
 | CPUs and GPUs: search and software check | `PartChecksTest`, `InMemoryComponentDaoTest` | `SqlComponentDaoTest`, `ComponentEndpointsTest` |
 | Accounts and logging in | `InMemoryUserDaoTest` | `SqlUserDaoTest`, `AuthEndpointsTest`, `AccountEndpointsTest`, `SecurityRulesTest` |
 | My computers and apps | `UpgradeAdjustmentsTest`, `InMemorySavedItemsDaoTest` | `SqlSavedItemsDaoTest`, `SavedItemsEndpointsTest` |

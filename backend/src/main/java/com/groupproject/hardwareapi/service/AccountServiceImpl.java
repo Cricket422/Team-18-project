@@ -69,7 +69,19 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public void closeAccount(long userId, String password) {
         checkPassword(load(userId), "password", password);
-        users.deactivate(userId);
+        users.deactivate(userId, Clocks.now());   // also ends its logins in every browser
+    }
+
+    @Override
+    public boolean reactivateOnLogin(String email, String password) {
+        if (email == null || password == null) {
+            return false;
+        }
+        return users.findByEmail(email.trim())
+                .filter(UserAccount::selfDeactivated)                       // never a suspended or deleted account
+                .filter(a -> passwordEncoder.matches(password, a.passwordHash()))
+                .map(a -> users.reactivateSelf(a.userId()))
+                .orElse(false);
     }
 
     @Override

@@ -31,10 +31,18 @@ public interface AccountService {
     void changePassword(long userId, String currentPassword, String newPassword);
 
     /**
-     * Deactivates the account after checking the password: it can't log in, but nothing is deleted, and an admin can
-     * reactivate it. Throws InvalidFieldException (400) if the password is wrong.
+     * Deactivates the account after checking the password: nothing is deleted, every login ends, and logging in again
+     * with the right password reactivates it (as can an admin). Throws InvalidFieldException (400) if the password is
+     * wrong.
      */
     void closeAccount(long userId, String password);
+
+    /**
+     * Called by the login endpoint before the usual login checks: if this email belongs to an account its user
+     * deactivated, and the password is right, reactivates it so the login can go ahead. True if it did. Accounts an
+     * admin suspended, and deleted accounts, are never reactivated here.
+     */
+    boolean reactivateOnLogin(String email, String password);
 
     /**
      * Deletes the account permanently (UK GDPR erasure, see AccountErasure) after checking the password.

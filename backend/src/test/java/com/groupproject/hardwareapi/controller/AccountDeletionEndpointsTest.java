@@ -105,12 +105,46 @@ class AccountDeletionEndpointsTest {
         mvc.perform(get("/api/admin/users/" + sam.id()).session(admin))
                 .andExpect(jsonPath("$.account.active").value(false))
                 .andExpect(jsonPath("$.account.deleted").value(false))
+                .andExpect(jsonPath("$.account.deactivatedByUser").value(true))
                 .andExpect(jsonPath("$.account.email").value(sam.email()))
                 .andExpect(jsonPath("$.savedComputers").value(1))
                 .andExpect(jsonPath("$.savedApps").value(1))
                 .andExpect(jsonPath("$.feedbackSent").value(1));
-        send(admin, post("/api/admin/users/" + sam.id() + "/reactivate"), null).andExpect(status().isOk());
-        login(sam.email(), PASSWORD).andExpect(status().isOk());
+        send(admin, post("/api/admin/users/" + sam.id() + "/reactivate"), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.account.deactivatedByUser").value(false));
+        login(sam.email(), PASSWORD).andExpect(status().isOk()).andExpect(jsonPath("$.reactivated").value(false));
+    }
+
+    @Test
+    void aSuspendedAccount_cantReactivateItselfByLoggingIn() throws Exception {
+        Account sam = register("Sam Suspended");
+        MockHttpSession admin = admin();
+        send(admin, post("/api/admin/users/" + sam.id() + "/suspend"), "{\"reason\": \"spam\"}")
+                .andExpect(status().isOk());
+        login(sam.email(), PASSWORD)
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("Email or password is incorrect"));
+    }
+
+    @Test
+    void anAdminSuspendingADeactivatedAccount_stopsItReactivatingItself() throws Exception {
+        Account sam = register("Sam Locked");
+        closeMe(sam, "{\"password\": \"" + PASSWORD + "\"}").andExpect(status().isNoContent());
+        MockHttpSession admin = admin();
+        send(admin, post("/api/admin/users/" + sam.id() + "/suspend"), "{\"reason\": \"abuse reports\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.account.deactivatedByUser").value(false))
+                .andExpect(jsonPath("$.history[0].action").value("suspend"));
+        login(sam.email(), PASSWORD).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void aDeletedAccount_cantComeBackByLoggingIn() throws Exception {
+        Account sam = register("Sam Gone");
+        closeMe(sam, "{\"password\": \"" + PASSWORD + "\", \"permanent\": true}").andExpect(status().isNoContent());
+        login(sam.email(), PASSWORD).andExpect(status().isUnauthorized());
+        login("deleted-" + sam.id() + "@deleted.invalid", PASSWORD).andExpect(status().isUnauthorized());
     }
 
     @Test

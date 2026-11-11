@@ -187,13 +187,55 @@ abstract class UserDaoContractTest {
     @Test
     void deactivate_closesTheAccount_butKeepsIt() {
         UserAccount sam = dao().create("sam@example.com", "h", "Sam");
-        dao().deactivate(sam.userId());
+        assertThat(sam.selfDeactivated()).isFalse();
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        dao().deactivate(sam.userId(), at);
         UserAccount after = dao().findByEmail("sam@example.com").orElseThrow();
         assertThat(after.active()).isFalse();
+        assertThat(after.selfDeactivated()).isTrue();
+        assertThat(after.sessionsValidFrom()).isEqualTo(at);      // every login ends
         assertThat(after.email()).isEqualTo("sam@example.com");
         // the email stays taken, so nobody can register as the closed account
         assertThatThrownBy(() -> dao().create("sam@example.com", "h", "New Sam"))
                 .isInstanceOf(EmailAlreadyUsedException.class);
+    }
+
+    @Test
+    void reactivateSelf_onlyForAnAccountTheUserDeactivated() {
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        dao().deactivate(sam.userId(), at);
+
+        assertThat(dao().reactivateSelf(sam.userId())).isTrue();
+        UserAccount back = dao().findById(sam.userId()).orElseThrow();
+        assertThat(back.active()).isTrue();
+        assertThat(back.selfDeactivated()).isFalse();
+        assertThat(back.sessionsValidFrom()).isEqualTo(at);       // logins from before deactivating stay ended
+        assertThat(dao().reactivateSelf(sam.userId())).isFalse();  // already active
+
+        UserAccount priya = dao().create("priya@example.com", "h", "Priya");
+        assertThat(dao().reactivateSelf(priya.userId())).isFalse();
+        dao().setActive(priya.userId(), false, at);                // suspended by an admin
+        assertThat(dao().findById(priya.userId()).orElseThrow().selfDeactivated()).isFalse();
+        assertThat(dao().reactivateSelf(priya.userId())).isFalse();
+        assertThat(dao().findById(priya.userId()).orElseThrow().active()).isFalse();
+        assertThat(dao().reactivateSelf(999_999)).isFalse();
+    }
+
+    @Test
+    void anAdminSuspendingOrDeleting_aSelfDeactivatedAccount_stopsItReactivatingItself() {
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        UserAccount priya = dao().create("priya@example.com", "h", "Priya");
+        dao().deactivate(sam.userId(), at);
+        dao().deactivate(priya.userId(), at);
+
+        dao().setActive(sam.userId(), false, at);
+        dao().erase(priya.userId(), at);
+
+        assertThat(dao().reactivateSelf(sam.userId())).isFalse();
+        assertThat(dao().reactivateSelf(priya.userId())).isFalse();
+        assertThat(dao().findById(priya.userId()).orElseThrow().selfDeactivated()).isFalse();
     }
 
     @Test

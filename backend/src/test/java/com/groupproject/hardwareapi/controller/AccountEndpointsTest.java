@@ -143,16 +143,30 @@ class AccountEndpointsTest {
     // ------------------------------------------------------------ DELETE /api/me
 
     @Test
-    void close_logsOut_andTheAccountCanNoLongerLogIn() throws Exception {
+    void close_logsOut_andLoggingInAgainWithTheRightPassword_reactivates() throws Exception {
         String email = newEmail();
         MockHttpSession session = newAccount(email);
+        MockHttpSession phone = (MockHttpSession) login(email, PASSWORD).andReturn().getRequest().getSession(false);
 
         close(session, PASSWORD).andExpect(status().isNoContent());
-
         mvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
-        login(email, PASSWORD)
+
+        // a wrong password doesn't reactivate it, and the answer doesn't say the account exists
+        login(email, "not my password")
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.detail").value("Email or password is incorrect"));
+
+        MockHttpSession back = (MockHttpSession) login(email, PASSWORD)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.reactivated").value(true))
+                .andReturn().getRequest().getSession(false);
+        mvc.perform(get("/api/me").session(back))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reactivated").value(false));
+        // logins from before deactivating stay ended
+        mvc.perform(get("/api/me").session(phone)).andExpect(status().isUnauthorized());
+        login(email, PASSWORD).andExpect(jsonPath("$.reactivated").value(false));   // a normal login now
     }
 
     @Test

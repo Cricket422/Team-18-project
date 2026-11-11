@@ -87,7 +87,8 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public AdminUserDetail suspend(long adminId, long userId, String reason) {
         UserAccount target = checkAllowed(adminId, userId, SUSPEND);
-        if (target.active()) {
+        // a self-deactivated account is suspended too, so logging in again can't reactivate it
+        if (target.active() || target.selfDeactivated()) {
             transactions.run(() -> {
                 users.setActive(userId, false, Clocks.now());
                 return audit.record(adminId, SUSPEND, userId, null, reason == null ? null : "reason: " + reason);

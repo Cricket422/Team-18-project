@@ -27,7 +27,11 @@ CREATE TABLE app.user_account (
     -- Set when the account was deleted (UK GDPR erasure): the row stays, so feedback and the audit log still point
     -- somewhere, but the email, name and password are replaced and everything the user saved is deleted.
     erased_at          timestamptz,
-    CHECK (erased_at IS NULL OR NOT is_active)
+    -- true when the user deactivated the account themselves (they can reactivate it by logging in again); false when
+    -- it's active, suspended by an admin, or deleted
+    deactivated_by_user boolean NOT NULL DEFAULT false,
+    CHECK (erased_at IS NULL OR NOT is_active),
+    CHECK (NOT deactivated_by_user OR (NOT is_active AND erased_at IS NULL))
 );
 CREATE UNIQUE INDEX ux_user_email ON app.user_account (lower(email));
 CREATE TRIGGER trg_user_updated BEFORE UPDATE ON app.user_account FOR EACH ROW EXECUTE FUNCTION app.set_updated_at();

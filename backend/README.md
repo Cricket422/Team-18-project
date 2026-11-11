@@ -375,7 +375,7 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 |---|---|
 | `GET /api/auth/csrf` | A CSRF token (see above). |
 | `POST /api/auth/register` | Body `{"email", "password", "displayName"}`. Creates the account and logs in: **201** with the account. **400** lists every invalid field; **409** if the email already has an account (any upper/lower case). |
-| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
+| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email, or a suspended or deleted account alike, so it doesn't reveal who has an account. An account the user deactivated is reactivated by logging in, and the answer then has `"reactivated": true`. |
 | `GET /api/me` | The logged-in account, or **401**. |
 | `PATCH /api/me` | Body `{"displayName"}`. **200** with the updated account. |
 | `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token, and the account is logged out in every other browser. |
@@ -395,7 +395,7 @@ Every POST here needs the CSRF token. An account looks like this (never the pass
 - **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
 - **Temporary passwords:** after an admin resets a password, logging in returns `"mustChangePassword": true`. Until the user chooses a new password (`POST /api/me/password`, with the temporary one as `currentPassword`), every other `/api/me` request gets **403** with `"passwordChangeRequired": true`, so the frontend can send them to a "choose a new password" page.
 - **Logins can be ended from elsewhere:** changing your password, or an admin suspending you, resetting your password, or changing your role or email, ends your other logins (their next request gets **401**). Each account records a `sessions_valid_from` time, and every `/api/me` and `/api/admin` request checks its login started after it.
-- **Deactivating an account** (`DELETE /api/me` without `"permanent"`) sets `is_active = false` and deletes nothing, so an admin can reactivate it. It can't log in, and any other browser still logged in to it gets **401** on its next request. **Deleting** it is different: see below.
+- **Deactivating an account** (`DELETE /api/me` without `"permanent"`) sets `is_active = false`, marks it as deactivated by the user (`deactivated_by_user`) and deletes nothing. Every browser logged in to it gets **401** on its next request. Logging in again with the right password reactivates it; the old logins stay ended. **Deleting** it is different: see below.
 - **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
 - **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
 
@@ -406,11 +406,11 @@ Users have two choices, and admins can delete an account for someone who asks (f
 | | Deactivate | Delete |
 |---|---|---|
 | **How** | `DELETE /api/me` with `{"password": "..."}` | `DELETE /api/me` with `{"password": "...", "permanent": true}`, or an admin's `DELETE /api/admin/users/{id}` |
-| **Logging in** | Not allowed; every login ends | Not allowed; every login ends |
+| **Logging in** | Every login ends. Logging in again with the right password **reactivates** it (the login answer has `"reactivated": true`) | Every login ends, and it can't log in again |
 | **Email, name, password** | Kept | Replaced: the email becomes `deleted-<id>@deleted.invalid`, the name `Deleted user`, and no password can match. The real email is free to register again. |
 | **Saved computers, apps, builds, wishlist** | Kept | Deleted |
 | **Feedback they sent** | Kept, linked to the account | Kept but anonymised (below) |
-| **Undo** | An admin can reactivate it | Can't be undone |
+| **Undo** | The user logs in again, or an admin reactivates it | Can't be undone |
 
 **Why the account row isn't deleted:** the audit log, feedback replies and hardware submissions point at accounts by ID. Keeping the row with its personal details replaced (anonymising) leaves those records intact while nothing in them identifies the person any more.
 
@@ -422,6 +422,8 @@ Users have two choices, and admins can delete an account for someone who asks (f
 Feedback they sent while logged out with the same email as their contact address is treated the same way. If they were an admin, feedback assigned to them goes back to the queue unassigned.
 
 **The audit log** keeps a record that the account was deleted, by ID only (`account_delete`, with counts of what was removed). Earlier entries about the account whose details could hold its personal data (`account_edit` with an old name or email, `suspend` with a reason) have their details replaced with `[removed: account deleted]`. The website's database login still can't change the log any other way: only the `app.erase_audit_details()` function can, and only for a deleted account (`02_app_schema.sql`, `04_roles.sql`).
+
+**Deactivated by the user or suspended by an admin?** Both make the account inactive, but only one the user deactivated can be reactivated by logging in. A suspended account still gets "Email or password is incorrect", so suspension can't be undone by the user, and an admin who suspends an account the user had deactivated stops it reactivating itself. Admins see which it is from `"deactivatedByUser"` on each account. Accounts deactivated before this was added count as suspended (an admin can reactivate them).
 
 **Rules:** the last admin can't delete their own account (**409**); admins can't delete their own account from the admin pages, or another admin's (remove their admin role first); a deleted account can't be reactivated, edited, suspended or have its password reset (**409**). Deleting an already deleted account is accepted and changes nothing.
 

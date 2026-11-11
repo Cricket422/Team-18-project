@@ -13,10 +13,14 @@ import java.time.OffsetDateTime;
  * @param sessionsValidFrom  logins from before this time are ended (null = no cut-off)
  * @param erasedAt           when the account was deleted (UK GDPR erasure), or null. A deleted account keeps its
  *                           row and ID, but its email, name and password have been replaced
+ * @param selfDeactivated    true when the user deactivated the account themselves, so logging in with the right
+ *                           password reactivates it; false for an active account, one an admin suspended, or a
+ *                           deleted one
  */
 public record UserAccount(long userId, String email, String passwordHash, String displayName, String role,
                           boolean active, OffsetDateTime createdAt, OffsetDateTime lastLoginAt,
-                          boolean mustChangePassword, OffsetDateTime sessionsValidFrom, OffsetDateTime erasedAt) {
+                          boolean mustChangePassword, OffsetDateTime sessionsValidFrom, OffsetDateTime erasedAt,
+                          boolean selfDeactivated) {
 
     public static final String ROLE_USER = "user";
     public static final String ROLE_ADMIN = "admin";

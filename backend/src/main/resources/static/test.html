@@ -396,7 +396,7 @@
           </form>
           <form id="close-account">
             <h3>Deactivate or delete account</h3>
-            <p class="muted" style="font-size:13px;margin:0"><b>Deactivate:</b> you can't log in, but nothing is deleted and an admin can turn it back on.
+            <p class="muted" style="font-size:13px;margin:0"><b>Deactivate:</b> you're logged out and nothing is deleted; log in again any time to reactivate it.
               <b>Delete:</b> your email, name and everything you saved are removed for good; feedback you sent is kept without your details.</p>
             <label class="field">Password <input type="password" id="close-password" autocomplete="current-password" required></label>
             <div class="row">
@@ -1597,7 +1597,8 @@ $("login-form").addEventListener("submit", async ev => {
     $("login-password").value = "";
     $("acct-out-msg").replaceChildren();
     showAccount(me);
-    if (!me.mustChangePassword) notice($("acct-msg"), "Welcome back, " + me.displayName + ".");
+    if (me.reactivated) notice($("acct-msg"), "Welcome back, " + me.displayName + ". Your account has been reactivated.");
+    else if (!me.mustChangePassword) notice($("acct-msg"), "Welcome back, " + me.displayName + ".");
   } catch (e) { showError($("acct-out-msg"), e.message); }
 });
 
@@ -1916,13 +1917,14 @@ $("close-account").addEventListener("submit", async ev => {
   const permanent = ev.submitter && ev.submitter.id === "delete-account";
   const question = permanent
     ? "Delete your account permanently? Your email, name and everything you saved will be removed. This can't be undone."
-    : "Deactivate your account? You won't be able to log in until an admin turns it back on.";
+    : "Deactivate your account? You'll be logged out everywhere. Log in again any time to reactivate it.";
   if (!confirm(question)) return;
   try {
     await api("DELETE", "/api/me", { password: $("close-password").value, permanent });
     ev.target.reset();
     showAccount(null);
-    notice($("acct-out-msg"), permanent ? "Your account has been deleted." : "Your account has been deactivated.");
+    notice($("acct-out-msg"), permanent ? "Your account has been deleted."
+        : "Your account has been deactivated. Log in again to reactivate it.");
   } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
 });
 
@@ -2075,7 +2077,7 @@ async function loadUsers(keepDetails) {
     $("results").replaceChildren(table([
       { label: "#", key: "userId" }, { label: "Name", key: "displayName" }, { label: "Email", key: "email" },
       { label: "Role", key: "role" },
-      { label: "Status", render: r => el("span", { class: "pill " + (r.active ? "ok" : "bad") }, r.deleted ? "deleted" : r.active ? "active" : "suspended/deactivated") },
+      { label: "Status", render: r => el("span", { class: "pill " + (r.active ? "ok" : "bad") }, r.deleted ? "deleted" : r.active ? "active" : r.deactivatedByUser ? "deactivated by user" : "suspended") },
       { label: "Last login", render: r => when(r.lastLoginAt) }], page.items, r => openUser(r.userId)), pageNote(page));
     if (keepDetails !== true) $("details").replaceChildren();
   } catch (e) { adminFail(e); }
@@ -2099,14 +2101,14 @@ async function openUser(id, message) {
   role.value = a.role;
   $("details").replaceChildren(el("h3", {}, a.displayName + " (#" + a.userId + ")"),
     el("div", { class: "info" },
-      el("div", {}, a.email + " · " + a.role + " · " + (a.deleted ? "deleted" : a.active ? "active" : "suspended or deactivated") + (a.mustChangePassword ? " · must change password" : "")),
+      el("div", {}, a.email + " · " + a.role + " · " + (a.deleted ? "deleted" : a.active ? "active" : a.deactivatedByUser ? "deactivated by the user (logging in reactivates it)" : "suspended") + (a.mustChangePassword ? " · must change password" : "")),
       el("div", {}, "Joined " + when(a.createdAt) + " · last login " + when(a.lastLoginAt)),
       el("div", {}, d.savedComputers + " saved computer(s), " + d.savedApps + " saved app(s), " + d.feedbackSent + " feedback report(s)")),
     self ? el("div", { class: "notice" }, "This is your own account. Use the Account tab to change it.")
     : a.deleted ? el("div", { class: "notice" }, "This account has been deleted, so it can't be changed.") : el("div", {},
-      el("div", { class: "inline-form" }, ...(a.active
+      el("div", { class: "inline-form" }, ...(a.active || a.deactivatedByUser
         ? [reason, button("Suspend", () => act("POST", "/api/admin/users/" + id + "/suspend", { reason: reason.value }))]
-        : [button("Reactivate", () => act("POST", "/api/admin/users/" + id + "/reactivate"))])),
+        : []), ...(a.active ? [] : [button("Reactivate", () => act("POST", "/api/admin/users/" + id + "/reactivate"))])),
       el("div", { class: "inline-form" }, role, button("Change role", () => act("PUT", "/api/admin/users/" + id + "/role", { role: role.value }))),
       el("div", { class: "inline-form" }, name, email,
         button("Save name/email", () => act("PATCH", "/api/admin/users/" + id, { displayName: name.value, email: email.value }))),

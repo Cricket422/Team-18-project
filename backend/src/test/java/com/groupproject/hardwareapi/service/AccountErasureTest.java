@@ -206,4 +206,21 @@ class AccountErasureTest {
         assertThat(closed.email()).isEqualTo("sam.smith@example.com");
         assertThat(saved.findApps(sam)).hasSize(1);
     }
+
+    @Test
+    void reactivateOnLogin_needsTheRightPassword_andOnlyWorksForSelfDeactivation() {
+        long sam = sam().userId();
+        assertThat(accounts.reactivateOnLogin("sam.smith@example.com", PASSWORD)).isFalse();   // already active
+        accounts.closeAccount(sam, PASSWORD);
+        assertThat(accounts.reactivateOnLogin("sam.smith@example.com", "not my password")).isFalse();
+        assertThat(users.findById(sam).orElseThrow().active()).isFalse();
+        assertThat(accounts.reactivateOnLogin("  SAM.SMITH@example.com ", PASSWORD)).isTrue();
+        assertThat(users.findById(sam).orElseThrow().active()).isTrue();
+
+        long priya = users.create("priya@example.com", encoder.encode(PASSWORD), "Priya").userId();
+        users.setActive(priya, false, null);                                                // suspended
+        assertThat(accounts.reactivateOnLogin("priya@example.com", PASSWORD)).isFalse();
+        assertThat(accounts.reactivateOnLogin("nobody@example.com", PASSWORD)).isFalse();
+        assertThat(accounts.reactivateOnLogin(null, null)).isFalse();
+    }
 }

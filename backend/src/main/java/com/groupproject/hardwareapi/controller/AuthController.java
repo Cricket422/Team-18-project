@@ -75,12 +75,15 @@ public class AuthController {
 
     /**
      * Logs in. 200 with the account; 401 "Email or password is incorrect" for a wrong password, an unknown email
-     * or a closed account alike, so the response doesn't reveal who has an account.
+     * or a suspended or deleted account alike, so the response doesn't reveal who has an account.
+     * An account the user deactivated themselves is reactivated by logging in with the right password: the answer
+     * then has "reactivated": true.
      * Example body: {"email": "sam@example.com", "password": "..."}
      */
     @PostMapping("/login")
     public AccountResponse login(@Valid @RequestBody LoginRequest body,
                                  HttpServletRequest request, HttpServletResponse response) {
+        boolean reactivated = accounts.reactivateOnLogin(body.email(), body.password());
         Authentication authentication;
         try {
             authentication = authenticationManager.authenticate(
@@ -90,6 +93,6 @@ public class AuthController {
         }
         sessionLogin.logIn(authentication, request, response);
         long userId = ((AccountPrincipal) authentication.getPrincipal()).userId();
-        return AccountResponse.of(accounts.recordLogin(userId));
+        return AccountResponse.of(accounts.recordLogin(userId), reactivated);
     }
 }

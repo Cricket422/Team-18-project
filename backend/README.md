@@ -693,13 +693,14 @@ classDiagram
 2. **Integration tests:** `mvn verify -Dgroups=integration`. GitHub's machines have Docker, so the PostgreSQL tests run too.
 3. **Regression tests:** `mvn verify -Dgroups=regression`.
 4. **Coverage:** combines the unit and integration runs' coverage. The run's summary page shows it by package, and the **coverage-report** artifact has the full report.
-5. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
+5. **Smoke test:** builds the image, starts it with a fresh database using `docker-compose.yml`, and runs `tests/smoke/smoke_test.py` against it: the app answers, the website is served, the data loaded, the searches work, and logins and the security rules are on. See `TESTING.md`.
+6. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches, but only once every other check has passed. Pull requests only check that it builds.
 
 A red cross on a pull request means don't merge it yet: open **Details** to see which step failed. If a Java test failed, the run's **Artifacts** has the test reports.
 
 One-off settings on GitHub (repository admin):
 
-- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Unit tests**, **Integration tests**, **Regression tests**, **Coverage** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
+- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
 - **Who can pull the image:** after the first run on `main`, the image is under the owner's *Packages*. It's linked to this repository, so it's as private as the repository. To let anyone (including the module leader) pull it without logging in, open the package's *Package settings → Change visibility → Public*. It contains only the backend, with no real passwords or keys.
 
 ## Tests

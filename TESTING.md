@@ -10,7 +10,7 @@ How the project is tested: the kinds of test, where each lives, how to run it, a
 | **Integration** | Parts work together: HTTP requests through the controllers, services and DAOs; the SQL against a real PostgreSQL | `backend/src/test/java`, marked `@IntegrationTest` | `mvn test -Dgroups=integration` (Docker needed for the PostgreSQL ones) | Integration tests | In place (about 300 tests) |
 | **Regression** | Answers that must not change by accident: fixed bugs, and results agreed with the data pipeline | Tests also marked `@RegressionTest` | `mvn test -Dgroups=regression` | Regression tests | In place (about 50 tests) |
 | **Coverage** | How much of the code the unit and integration tests run | JaCoCo, set up in `backend/pom.xml` | `mvn verify`, then open `backend/target/site/jacoco/index.html` | Coverage | In place |
-| **Build / smoke** | The app builds, starts, and the basics answer | CI builds the Docker image; start-up checks planned in `tests/smoke` | | Docker image | Partly (build only) |
+| **Build / smoke** | The app builds, starts with a fresh database, and the basics answer | `tests/smoke/smoke_test.py` | Start the app (`docker compose up -d` in `backend`), then `python tests/smoke/smoke_test.py` | Smoke test, Docker image | In place (8 checks) |
 | **System** | The finished app works as a whole, as delivered (Docker, full data) | `tests/system` | | | Planned |
 | **End-to-end** | A user can complete tasks through the website in a real browser | `tests/e2e` | | | Planned |
 | **Performance** | The heaviest requests are fast enough | `tests/performance` | | | Planned |
@@ -45,13 +45,35 @@ A class or single test that pins down a fixed bug or an agreed answer also carri
 | `PcBuilderEndpointsTest`: one test | Ryzen 7000/9000 built-in graphics had no benchmark, so apps showed "Can't tell" |
 | `SavedBuildDaoContractTest`: one test (in memory and in PostgreSQL) | The changes from one save could come back out of order in PostgreSQL |
 
+## The smoke test
+
+A smoke test answers one question quickly: does the app, as built, basically work? It doesn't test details (the unit and integration tests do that). It catches the failures that break everything at once: the image won't build, the app won't start, the database didn't load, or a setting is wrong.
+
+In CI, the **Smoke test** check builds the Docker image, starts it with a brand new PostgreSQL exactly as the team does (`docker compose up`), and runs `tests/smoke/smoke_test.py` against it from the outside, over HTTP:
+
+| Check | What a failure would mean |
+|---|---|
+| The app answers (waits up to 5 minutes for the first start) | It didn't start: a crash, a bad setting, or it can't reach the database |
+| The website is served (`index.html`, `test.html`) | The website folder or static files aren't being served |
+| The software catalogue loaded (at least 50 apps, including Blender) | The database scripts failed or loaded nothing |
+| Search by software finds computers | The computer and requirement data, or the main search, is broken |
+| Search by hardware finds computers | The hardware filter is broken |
+| The PC builder's parts loaded | The PC parts data didn't load |
+| Private pages need a login (`/api/me`, `/api/admin/users` give 401) | The security rules aren't switched on |
+| Changes need a CSRF token (a POST without one gives 403) | CSRF protection is off |
+| The demo admin can log in and open an admin page | Logins, sessions, password hashing or the test data are broken |
+
+The **Docker image** check only publishes the image to `ghcr.io` after the smoke test (and every other check) has passed, so the image the team pulls has been started and checked. If the smoke test fails, the run shows the app's and database's logs.
+
+To run it yourself, start the app (`docker compose up -d` in `backend`, or from IntelliJ), then from the top of the repository: `python tests/smoke/smoke_test.py` (`python3` on a Mac). It takes a few seconds. Give another address to check a different copy, e.g. `python tests/smoke/smoke_test.py http://localhost:8081`. It needs Python 3.9 or later and nothing else.
+
 ## Coverage
 
 On every pull request, the **Coverage** check combines the unit and integration runs. Its summary page shows the percentage of lines and branches covered, by package. The run's **coverage-report** artifact has the full report, with every class and line: download it and open `index.html`. Locally, `mvn verify` writes the same kind of report to `backend/target/site/jacoco/index.html`.
 
 ## In CI
 
-`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
+`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
 
 ## What each feature is tested by
 

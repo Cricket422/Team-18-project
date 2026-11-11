@@ -4,6 +4,7 @@ import com.groupproject.hardwareapi.dto.AdminCommentRequest;
 import com.groupproject.hardwareapi.dto.AdminFeedbackDetail;
 import com.groupproject.hardwareapi.dto.AdminFeedbackPage;
 import com.groupproject.hardwareapi.dto.AssignFeedbackRequest;
+import com.groupproject.hardwareapi.dto.EditCommentRequest;
 import com.groupproject.hardwareapi.dto.UpdateFeedbackRequest;
 import com.groupproject.hardwareapi.model.FeedbackFilter;
 import com.groupproject.hardwareapi.security.AccountPrincipal;
@@ -55,11 +56,13 @@ public class AdminFeedbackController {
      *
      * @param status   repeatable: new, in_review, resolved, dismissed, or "open" (new + in_review, the default) or "all"
      * @param assignee "me", "none" (nobody's handling it) or an admin's user ID
+     * @param privacyCheck "needed": only reports from deleted accounts still waiting for an admin to check them for
+     *                 personal details. With this, status defaults to "all" instead of "open"
      */
     @GetMapping
     public AdminFeedbackPage queue(
             @AuthenticationPrincipal AccountPrincipal me,
-            @RequestParam(name = "status", defaultValue = "open")
+            @RequestParam(name = "status", required = false)
             List<@Pattern(regexp = "open|all|new|in_review|resolved|dismissed",
                           message = "status must be open, all, new, in_review, resolved or dismissed") String> status,
             @RequestParam(name = "priority", required = false)
@@ -69,6 +72,8 @@ public class AdminFeedbackController {
                      message = "category is not a feedback category") String category,
             @RequestParam(name = "assignee", required = false)
             @Pattern(regexp = "me|none|[0-9]{1,18}", message = "assignee must be me, none or a user ID") String assignee,
+            @RequestParam(name = "privacyCheck", required = false)
+            @Pattern(regexp = "needed", message = "privacyCheck must be needed") String privacyCheck,
             @RequestParam(name = "limit", defaultValue = "50")
             @Min(value = 1, message = "limit must be 1 to 100") @Max(value = 100, message = "limit must be 1 to 100")
             int limit,
@@ -76,6 +81,10 @@ public class AdminFeedbackController {
             int offset,
             HttpServletRequest req, HttpServletResponse res) {
         long adminId = currentUser.requireAdmin(me, req, res).userId();
+        boolean privacyCheckOnly = privacyCheck != null;
+        if (status == null || status.isEmpty()) {
+            status = List.of(privacyCheckOnly ? "all" : "open");
+        }
         Set<String> statuses = new HashSet<>();
         for (String s : status) {
             switch (s) {
@@ -87,7 +96,7 @@ public class AdminFeedbackController {
         Long assigneeId = assignee == null || assignee.equals("none") ? null
                 : assignee.equals("me") ? adminId : Long.parseLong(assignee);
         return feedback.queue(new FeedbackFilter(statuses, priority, category, assigneeId, "none".equals(assignee),
-                limit, offset));
+                privacyCheckOnly, limit, offset));
     }
 
     /** One report with everything: the sender's contact details, the replies and the internal notes. */
@@ -98,7 +107,10 @@ public class AdminFeedbackController {
         return feedback.detail(id);
     }
 
-    /** Changes the status and/or priority, e.g. {"status": "resolved"}. */
+    /**
+     * Changes the status and/or priority, e.g. {"status": "resolved"}; or, for a report from a deleted account, the
+     * subject and message with personal details blanked, and "privacyChecked": true once it's been checked.
+     */
     @PatchMapping("/{id}")
     public AdminFeedbackDetail update(@AuthenticationPrincipal AccountPrincipal me, @PathVariable("id") long id,
                                       @Valid @RequestBody UpdateFeedbackRequest body,
@@ -134,5 +146,18 @@ public class AdminFeedbackController {
                                        HttpServletRequest req, HttpServletResponse res) {
         long adminId = currentUser.requireAdmin(me, req, res).userId();
         return feedback.comment(id, adminId, body);
+    }
+
+    /**
+     * Replaces the text of a reply or internal note, e.g. {"body": "Thanks [name removed], we've fixed it."}, to blank
+     * personal details on a report from a deleted account. 404 if the report has no such comment.
+     */
+    @PatchMapping("/{id}/comments/{commentId}")
+    public AdminFeedbackDetail editComment(@AuthenticationPrincipal AccountPrincipal me, @PathVariable("id") long id,
+                                           @PathVariable("commentId") long commentId,
+                                           @Valid @RequestBody EditCommentRequest body,
+                                           HttpServletRequest req, HttpServletResponse res) {
+        currentUser.requireAdmin(me, req, res);
+        return feedback.editComment(id, commentId, body.body());
     }
 }

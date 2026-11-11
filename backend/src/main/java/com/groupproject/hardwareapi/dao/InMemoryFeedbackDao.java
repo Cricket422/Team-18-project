@@ -34,7 +34,7 @@ public class InMemoryFeedbackDao implements FeedbackDao {
         OffsetDateTime now = now();
         FeedbackRow row = new FeedbackRow(nextFeedbackId++, f.userId(), f.contactEmail(), f.category(),
                 f.computerId(), f.appId(), f.os(), f.subject(), f.message(), f.pageUrl(), FeedbackRow.STATUS_NEW,
-                FeedbackRow.PRIORITY_NORMAL, null, now, now, null);
+                FeedbackRow.PRIORITY_NORMAL, null, now, now, null, false);
         feedback.add(row);
         return row;
     }
@@ -78,7 +78,8 @@ public class InMemoryFeedbackDao implements FeedbackDao {
                 .filter(r -> f.priority() == null || f.priority().equals(r.priority()))
                 .filter(r -> f.category() == null || f.category().equals(r.category()))
                 .filter(r -> f.assigneeId() == null || f.assigneeId().equals(r.assignedAdminId()))
-                .filter(r -> !f.unassignedOnly() || r.assignedAdminId() == null);
+                .filter(r -> !f.unassignedOnly() || r.assignedAdminId() == null)
+                .filter(r -> !f.privacyCheckOnly() || r.privacyCheckNeeded());
     }
 
     private static int priorityRank(String priority) {
@@ -113,14 +114,60 @@ public class InMemoryFeedbackDao implements FeedbackDao {
         boolean closed = status.equals("resolved") || status.equals("dismissed");
         return replace(feedbackId, r -> new FeedbackRow(r.feedbackId(), r.userId(), r.contactEmail(), r.category(),
                 r.computerId(), r.appId(), r.os(), r.subject(), r.message(), r.pageUrl(), status, priority,
-                r.assignedAdminId(), r.createdAt(), now(), closed ? Objects.requireNonNullElse(r.resolvedAt(), now()) : null));
+                r.assignedAdminId(), r.createdAt(), now(), closed ? Objects.requireNonNullElse(r.resolvedAt(), now()) : null,
+                r.privacyCheckNeeded()));
     }
 
     @Override
     public synchronized Optional<FeedbackRow> setAssignee(long feedbackId, Long adminId) {
         return replace(feedbackId, r -> new FeedbackRow(r.feedbackId(), r.userId(), r.contactEmail(), r.category(),
                 r.computerId(), r.appId(), r.os(), r.subject(), r.message(), r.pageUrl(), r.status(), r.priority(),
-                adminId, r.createdAt(), now(), r.resolvedAt()));
+                adminId, r.createdAt(), now(), r.resolvedAt(), r.privacyCheckNeeded()));
+    }
+
+    @Override
+    public synchronized Optional<FeedbackRow> updateText(long feedbackId, String subject, String message) {
+        return replace(feedbackId, r -> new FeedbackRow(r.feedbackId(), r.userId(), r.contactEmail(), r.category(),
+                r.computerId(), r.appId(), r.os(), subject, message, r.pageUrl(), r.status(), r.priority(),
+                r.assignedAdminId(), r.createdAt(), now(), r.resolvedAt(), r.privacyCheckNeeded()));
+    }
+
+    @Override
+    public synchronized Optional<FeedbackRow> setPrivacyCheckNeeded(long feedbackId, boolean needed) {
+        return replace(feedbackId, r -> new FeedbackRow(r.feedbackId(), r.userId(), r.contactEmail(), r.category(),
+                r.computerId(), r.appId(), r.os(), r.subject(), r.message(), r.pageUrl(), r.status(), r.priority(),
+                r.assignedAdminId(), r.createdAt(), now(), r.resolvedAt(), needed));
+    }
+
+    @Override
+    public synchronized void updateCommentBody(long commentId, String body) {
+        comments.replaceAll(c -> c.commentId() != commentId ? c
+                : new FeedbackCommentRow(c.commentId(), c.feedbackId(), c.authorId(), body, c.internal(), c.createdAt()));
+    }
+
+    @Override
+    public synchronized List<FeedbackRow> findBySender(long userId, String email) {
+        return feedback.stream()
+                .filter(f -> Objects.equals(f.userId(), userId)
+                        || (email != null && f.contactEmail() != null && f.contactEmail().equalsIgnoreCase(email)))
+                .sorted(Comparator.comparing(FeedbackRow::createdAt).thenComparingLong(FeedbackRow::feedbackId)
+                        .reversed())
+                .toList();
+    }
+
+    @Override
+    public synchronized Optional<FeedbackRow> anonymise(long feedbackId, String subject, String message) {
+        return replace(feedbackId, r -> new FeedbackRow(r.feedbackId(), null, null, r.category(), r.computerId(),
+                r.appId(), r.os(), subject, message, r.pageUrl(), r.status(), r.priority(), r.assignedAdminId(),
+                r.createdAt(), now(), r.resolvedAt(), true));
+    }
+
+    @Override
+    public synchronized int unassignAdmin(long adminId) {
+        List<Long> ids = feedback.stream().filter(f -> Objects.equals(f.assignedAdminId(), adminId))
+                .map(FeedbackRow::feedbackId).toList();
+        ids.forEach(id -> setAssignee(id, null));
+        return ids.size();
     }
 
     private Optional<FeedbackRow> replace(long feedbackId, UnaryOperator<FeedbackRow> change) {

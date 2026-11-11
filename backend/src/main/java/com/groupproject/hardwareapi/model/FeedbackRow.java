@@ -16,11 +16,13 @@ import java.time.OffsetDateTime;
  * @param priority        low, normal or high
  * @param assignedAdminId the admin handling it, if any
  * @param resolvedAt      set exactly when the status is resolved or dismissed
+ * @param privacyCheckNeeded true once the sender deleted their account: the obvious personal details were blanked
+ *                        automatically, and an admin should check the rest of the text
  */
 public record FeedbackRow(long feedbackId, Long userId, String contactEmail, String category, String computerId,
                           Integer appId, String os, String subject, String message, String pageUrl, String status,
                           String priority, Long assignedAdminId, OffsetDateTime createdAt, OffsetDateTime updatedAt,
-                          OffsetDateTime resolvedAt) {
+                          OffsetDateTime resolvedAt, boolean privacyCheckNeeded) {
 
     public static final String STATUS_NEW = "new";
     public static final String PRIORITY_NORMAL = "normal";

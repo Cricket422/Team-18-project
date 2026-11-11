@@ -51,4 +51,31 @@ public interface FeedbackDao {
 
     /** Assigns the report to an admin, or to nobody ({@code null}). Empty if there's no such report. */
     Optional<FeedbackRow> setAssignee(long feedbackId, Long adminId);
+
+    /** Replaces the subject and message (an admin blanking personal details). Empty if there's no such report. */
+    Optional<FeedbackRow> updateText(long feedbackId, String subject, String message);
+
+    /** Marks the report as needing, or no longer needing, a privacy check. Empty if there's no such report. */
+    Optional<FeedbackRow> setPrivacyCheckNeeded(long feedbackId, boolean needed);
+
+    /** Replaces a comment's text (for blanking personal details). */
+    void updateCommentBody(long commentId, String body);
+
+    // ------------------------------------------------------------------ when an account is deleted
+
+    /**
+     * Everything a person sent: reports from their account, and reports sent while logged out that left their email
+     * as the contact address (ignoring case). Newest first.
+     */
+    List<FeedbackRow> findBySender(long userId, String email);
+
+    /**
+     * Keeps a report but cuts it off from its sender: replaces the subject and message (already blanked), removes
+     * the link to the account and the contact email, and marks it as needing a privacy check.
+     * Empty if there's no such report.
+     */
+    Optional<FeedbackRow> anonymise(long feedbackId, String subject, String message);
+
+    /** Unassigns every report assigned to this admin, so it goes back to the queue. How many there were. */
+    int unassignAdmin(long adminId);
 }

@@ -30,6 +30,15 @@ public interface AccountService {
      */
     void changePassword(long userId, String currentPassword, String newPassword);
 
-    /** Closes the account after checking the password. Throws InvalidFieldException (400) if it's wrong. */
+    /**
+     * Deactivates the account after checking the password: it can't log in, but nothing is deleted, and an admin can
+     * reactivate it. Throws InvalidFieldException (400) if the password is wrong.
+     */
     void closeAccount(long userId, String password);
+
+    /**
+     * Deletes the account permanently (UK GDPR erasure, see AccountErasure) after checking the password.
+     * Throws InvalidFieldException (400) if the password is wrong, or ConflictException (409) for the last admin.
+     */
+    AccountErasure.Result deleteAccount(long userId, String password);
 }

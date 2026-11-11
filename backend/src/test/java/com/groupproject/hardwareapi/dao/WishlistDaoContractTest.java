@@ -87,4 +87,19 @@ abstract class WishlistDaoContractTest {
         assertThat(dao().removeItem(priya, row.itemId())).isFalse();
         assertThat(dao().findItem(sam, row.itemId()).orElseThrow().note()).isEqualTo("mine");
     }
+
+    @Test
+    void deleteAllForUser_removesOnlyThatUsersItems() {
+        long sam = newUser();
+        long priya = newUser();
+        dao().addItem(sam, GPU, null);
+        dao().addItem(sam, HDD, "a note");
+        WishlistRow priyas = dao().addItem(priya, GPU, null);
+
+        assertThat(dao().deleteAllForUser(sam)).isEqualTo(2);
+
+        assertThat(dao().findItems(sam)).isEmpty();
+        assertThat(dao().findItems(priya)).containsExactly(priyas);
+        assertThat(dao().deleteAllForUser(sam)).isZero();
+    }
 }

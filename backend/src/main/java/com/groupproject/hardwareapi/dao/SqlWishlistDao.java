@@ -79,4 +79,9 @@ public class SqlWishlistDao implements WishlistDao {
     public boolean removeItem(long userId, long itemId) {
         return jdbc.update(DELETE, params(userId).addValue("id", itemId)) == 1;
     }
+
+    @Override
+    public int deleteAllForUser(long userId) {
+        return jdbc.update("DELETE FROM app.wishlist_item WHERE user_id = :userId", params(userId));
+    }
 }

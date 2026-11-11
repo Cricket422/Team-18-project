@@ -195,4 +195,35 @@ abstract class UserDaoContractTest {
         assertThatThrownBy(() -> dao().create("sam@example.com", "h", "New Sam"))
                 .isInstanceOf(EmailAlreadyUsedException.class);
     }
+
+    @Test
+    void erase_replacesThePersonalDetails_keepsTheRow_andFreesTheEmail() {
+        UserAccount sam = dao().create("sam@example.com", "$2a$10$hash", "Sam Smith");
+        dao().recordLogin(sam.userId());
+        dao().setRole(sam.userId(), "admin", null);
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+
+        dao().erase(sam.userId(), at);
+
+        UserAccount erased = dao().findById(sam.userId()).orElseThrow();
+        assertThat(erased.email()).isEqualTo("deleted-" + sam.userId() + "@deleted.invalid");
+        assertThat(erased.displayName()).isEqualTo("Deleted user");
+        assertThat(erased.passwordHash()).isEqualTo(UserAccount.ERASED_PASSWORD_HASH);
+        assertThat(erased.role()).isEqualTo("user");
+        assertThat(erased.active()).isFalse();
+        assertThat(erased.lastLoginAt()).isNull();
+        assertThat(erased.mustChangePassword()).isFalse();
+        assertThat(erased.sessionsValidFrom()).isEqualTo(at);
+        assertThat(erased.erasedAt()).isEqualTo(at);
+        assertThat(erased.isErased()).isTrue();
+        assertThat(erased.createdAt()).isEqualTo(sam.createdAt());
+        assertThat(dao().findByEmail("sam@example.com")).isEmpty();
+        assertThat(dao().create("sam@example.com", "h", "New Sam").userId()).isNotEqualTo(sam.userId());
+        assertThat(dao().countActiveAdmins()).isZero();
+    }
+
+    @Test
+    void newAccounts_arentErased() {
+        assertThat(dao().create("sam@example.com", "h", "Sam").erasedAt()).isNull();
+    }
 }

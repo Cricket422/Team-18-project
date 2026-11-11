@@ -71,4 +71,12 @@ public class SqlAuditDao implements AuditDao {
         Integer n = jdbc.queryForObject(COUNT, filter(targetUserId, submissionId, adminId), Integer.class);
         return n == null ? 0 : n;
     }
+
+    @Override
+    public int eraseDetails(long userId) {
+        // app.erase_audit_details() (02_app_schema.sql) is the only way the website's login may change the log
+        Integer n = jdbc.queryForObject("SELECT app.erase_audit_details(:id)", new MapSqlParameterSource("id", userId),
+                Integer.class);
+        return n == null ? 0 : n;
+    }
 }

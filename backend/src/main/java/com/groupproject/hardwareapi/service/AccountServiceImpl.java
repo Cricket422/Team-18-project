@@ -2,6 +2,7 @@ package com.groupproject.hardwareapi.service;
 
 import com.groupproject.hardwareapi.dao.UserDao;
 import com.groupproject.hardwareapi.dto.RegisterRequest;
+import com.groupproject.hardwareapi.exception.ConflictException;
 import com.groupproject.hardwareapi.exception.InvalidFieldException;
 import com.groupproject.hardwareapi.exception.NotFoundException;
 import com.groupproject.hardwareapi.model.UserAccount;
@@ -20,10 +21,12 @@ public class AccountServiceImpl implements AccountService {
 
     private final UserDao users;
     private final PasswordEncoder passwordEncoder;
+    private final AccountErasure erasure;
 
-    public AccountServiceImpl(UserDao users, PasswordEncoder passwordEncoder) {
+    public AccountServiceImpl(UserDao users, PasswordEncoder passwordEncoder, AccountErasure erasure) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.erasure = erasure;
     }
 
     @Override
@@ -67,6 +70,17 @@ public class AccountServiceImpl implements AccountService {
     public void closeAccount(long userId, String password) {
         checkPassword(load(userId), "password", password);
         users.deactivate(userId);
+    }
+
+    @Override
+    public AccountErasure.Result deleteAccount(long userId, String password) {
+        UserAccount account = load(userId);
+        checkPassword(account, "password", password);
+        if (account.isAdmin() && account.active() && users.countActiveAdmins() <= 1) {
+            throw new ConflictException("You're the last admin, so your account can't be deleted. "
+                    + "Make someone else an admin first.");
+        }
+        return erasure.erase(userId);
     }
 
     private UserAccount load(long userId) {

@@ -45,7 +45,7 @@ public class InMemoryUserDao implements UserDao {
             throw new EmailAlreadyUsedException(email);
         }
         UserAccount account = new UserAccount(nextId++, email, passwordHash, displayName, UserAccount.ROLE_USER,
-                true, now(), null, false, null);
+                true, now(), null, false, null, null);
         accounts.put(account.userId(), account);
         return account;
     }
@@ -58,26 +58,33 @@ public class InMemoryUserDao implements UserDao {
     @Override
     public void recordLogin(long userId) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
-                a.active(), a.createdAt(), now(), a.mustChangePassword(), a.sessionsValidFrom()));
+                a.active(), a.createdAt(), now(), a.mustChangePassword(), a.sessionsValidFrom(), a.erasedAt()));
     }
 
     @Override
     public void updateDisplayName(long userId, String displayName) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), displayName, a.role(),
-                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom()));
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom(), a.erasedAt()));
     }
 
     @Override
     public void updatePasswordHash(long userId, String passwordHash, boolean mustChangePassword,
                                    OffsetDateTime sessionsValidFrom) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), passwordHash, a.displayName(), a.role(),
-                a.active(), a.createdAt(), a.lastLoginAt(), mustChangePassword, sessionsValidFrom));
+                a.active(), a.createdAt(), a.lastLoginAt(), mustChangePassword, sessionsValidFrom, a.erasedAt()));
     }
 
     @Override
     public void deactivate(long userId) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
-                false, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom()));
+                false, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom(), a.erasedAt()));
+    }
+
+    @Override
+    public synchronized void erase(long userId, OffsetDateTime at) {
+        change(userId, a -> new UserAccount(a.userId(), UserAccount.erasedEmail(a.userId()),
+                UserAccount.ERASED_PASSWORD_HASH, UserAccount.ERASED_NAME, UserAccount.ROLE_USER, false, a.createdAt(),
+                null, false, at, at));
     }
 
     private Stream<UserAccount> matching(UserFilter f) {
@@ -108,13 +115,13 @@ public class InMemoryUserDao implements UserDao {
     @Override
     public void setActive(long userId, boolean active, OffsetDateTime sessionsValidFrom) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
-                active, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+                active, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom, a.erasedAt()));
     }
 
     @Override
     public void setRole(long userId, String role, OffsetDateTime sessionsValidFrom) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), role,
-                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom, a.erasedAt()));
     }
 
     @Override
@@ -123,7 +130,7 @@ public class InMemoryUserDao implements UserDao {
             throw new EmailAlreadyUsedException(email);
         }
         change(userId, a -> new UserAccount(a.userId(), email, a.passwordHash(), a.displayName(), a.role(),
-                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom, a.erasedAt()));
     }
 
     /** Only for the demo accounts: makes an existing account an admin. */

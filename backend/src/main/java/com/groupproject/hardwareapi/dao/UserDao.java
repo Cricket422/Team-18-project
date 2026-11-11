@@ -45,6 +45,15 @@ public interface UserDao {
     /** Closes the account (is_active = false). The row is kept, so feedback the user sent stays linked to it. */
     void deactivate(long userId);
 
+    /**
+     * Deletes the account's personal details (UK GDPR erasure) but keeps the row, so feedback and the audit log still
+     * point somewhere: the email becomes {@link UserAccount#erasedEmail}, the name {@link UserAccount#ERASED_NAME},
+     * and the password can never match again. The account is made an inactive ordinary user, its logins end, its
+     * one-time email/password tokens are deleted and erased_at is set to {@code at}. Its saved items are deleted by
+     * their own DAOs (see AccountErasure).
+     */
+    void erase(long userId, OffsetDateTime at);
+
     // ------------------------------------------------------------------ for admins
 
     /** Accounts matching the filter, oldest first. Applies the filter's limit and offset. */

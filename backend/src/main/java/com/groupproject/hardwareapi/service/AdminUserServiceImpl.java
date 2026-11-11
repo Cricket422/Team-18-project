@@ -35,6 +35,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     static final String ROLE_CHANGE = "role_change";
     static final String PASSWORD_RESET = "password_reset";
     static final String ACCOUNT_EDIT = "account_edit";
+    static final String ACCOUNT_DELETE = "account_delete";
 
     /** Letters and digits that can't be mistaken for each other when read aloud or copied (no 0/O, 1/l/I). */
     private static final String TEMP_PASSWORD_CHARS = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -46,15 +47,17 @@ public class AdminUserServiceImpl implements AdminUserService {
     private final FeedbackDao feedback;
     private final PasswordEncoder passwordEncoder;
     private final Transactions transactions;
+    private final AccountErasure erasure;
 
     public AdminUserServiceImpl(UserDao users, AuditDao audit, SavedItemsDao saved, FeedbackDao feedback,
-                                PasswordEncoder passwordEncoder, Transactions transactions) {
+                                PasswordEncoder passwordEncoder, Transactions transactions, AccountErasure erasure) {
         this.users = users;
         this.audit = audit;
         this.saved = saved;
         this.feedback = feedback;
         this.passwordEncoder = passwordEncoder;
         this.transactions = transactions;
+        this.erasure = erasure;
     }
 
     // ------------------------------------------------------------------ reading
@@ -161,6 +164,22 @@ public class AdminUserServiceImpl implements AdminUserService {
         return user(userId);
     }
 
+    @Override
+    public AdminUserDetail delete(long adminId, long userId) {
+        UserAccount target = checkAllowed(adminId, userId, ACCOUNT_DELETE);
+        if (!target.isErased()) {
+            transactions.run(() -> {
+                AccountErasure.Result removed = erasure.erase(userId);
+                // counts only: the log must not hold the details that were just deleted
+                return audit.record(adminId, ACCOUNT_DELETE, userId, null, "deleted on request: "
+                        + removed.savedItems() + " saved computers/apps, " + removed.builds() + " builds, "
+                        + removed.wishlistItems() + " wishlist items removed; " + removed.feedbackAnonymised()
+                        + " feedback reports anonymised");
+            });
+        }
+        return user(userId);
+    }
+
     // ------------------------------------------------------------------ rules and helpers
 
     private UserAccount find(long userId) {
@@ -172,6 +191,9 @@ public class AdminUserServiceImpl implements AdminUserService {
         UserAccount target = find(userId);
         if (userId == adminId) {
             throw new ConflictException("You can't do this to your own account. Use your account settings instead.");
+        }
+        if (target.isErased() && !action.equals(ACCOUNT_DELETE)) {
+            throw new ConflictException("This account has been deleted, so it can't be changed.");
         }
         if (target.isAdmin() && !action.equals(ROLE_CHANGE)) {
             throw new ConflictException(target.displayName() + " is an admin. Remove their admin role first.");

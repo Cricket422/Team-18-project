@@ -22,7 +22,7 @@ public class SqlFeedbackDao implements FeedbackDao {
 
     static final String FEEDBACK_COLUMNS = """
             feedback_id, user_id, contact_email, category, computer_id, app_id, os, subject, message, page_url,
-            status, priority, assigned_admin_id, created_at, updated_at, resolved_at""";
+            status, priority, assigned_admin_id, created_at, updated_at, resolved_at, privacy_check_needed""";
 
     private static final String INSERT = """
             INSERT INTO app.feedback (user_id, contact_email, category, computer_id, app_id, os, subject, message,
@@ -58,6 +58,7 @@ public class SqlFeedbackDao implements FeedbackDao {
               AND (CAST(:category AS text) IS NULL OR category = :category)
               AND (CAST(:assigneeId AS bigint) IS NULL OR assigned_admin_id = :assigneeId)
               AND (NOT :unassignedOnly OR assigned_admin_id IS NULL)
+              AND (NOT :privacyCheckOnly OR privacy_check_needed)
             """;
 
     private static final String SEARCH = """
@@ -84,13 +85,40 @@ public class SqlFeedbackDao implements FeedbackDao {
             UPDATE app.feedback SET assigned_admin_id = :adminId WHERE feedback_id = :id RETURNING %s
             """.formatted(FEEDBACK_COLUMNS);
 
+    private static final String UPDATE_TEXT = """
+            UPDATE app.feedback SET subject = :subject, message = :message WHERE feedback_id = :id RETURNING %s
+            """.formatted(FEEDBACK_COLUMNS);
+
+    private static final String SET_PRIVACY_CHECK = """
+            UPDATE app.feedback SET privacy_check_needed = :needed WHERE feedback_id = :id RETURNING %s
+            """.formatted(FEEDBACK_COLUMNS);
+
+    private static final String UPDATE_COMMENT = "UPDATE app.feedback_comment SET body = :body WHERE comment_id = :id";
+
+    private static final String BY_SENDER = """
+            SELECT %s FROM app.feedback
+            WHERE user_id = :userId OR (CAST(:email AS text) IS NOT NULL AND lower(contact_email) = lower(:email))
+            ORDER BY created_at DESC, feedback_id DESC
+            """.formatted(FEEDBACK_COLUMNS);
+
+    private static final String ANONYMISE = """
+            UPDATE app.feedback
+            SET subject = :subject, message = :message, user_id = NULL, contact_email = NULL,
+                privacy_check_needed = true
+            WHERE feedback_id = :id
+            RETURNING %s
+            """.formatted(FEEDBACK_COLUMNS);
+
+    private static final String UNASSIGN_ADMIN =
+            "UPDATE app.feedback SET assigned_admin_id = NULL WHERE assigned_admin_id = :adminId";
+
     static final RowMapper<FeedbackRow> FEEDBACK = (rs, n) -> new FeedbackRow(
             rs.getLong("feedback_id"), rs.getObject("user_id", Long.class), rs.getString("contact_email"),
             rs.getString("category"), rs.getString("computer_id"), rs.getObject("app_id", Integer.class),
             rs.getString("os"), rs.getString("subject"), rs.getString("message"), rs.getString("page_url"),
             rs.getString("status"), rs.getString("priority"), rs.getObject("assigned_admin_id", Long.class),
             rs.getObject("created_at", OffsetDateTime.class), rs.getObject("updated_at", OffsetDateTime.class),
-            rs.getObject("resolved_at", OffsetDateTime.class));
+            rs.getObject("resolved_at", OffsetDateTime.class), rs.getBoolean("privacy_check_needed"));
 
     private static final RowMapper<FeedbackCommentRow> COMMENT = (rs, n) -> new FeedbackCommentRow(
             rs.getLong("comment_id"), rs.getLong("feedback_id"), rs.getLong("author_id"), rs.getString("body"),
@@ -150,6 +178,7 @@ public class SqlFeedbackDao implements FeedbackDao {
                 .addValue("category", f.category())
                 .addValue("assigneeId", f.assigneeId())
                 .addValue("unassignedOnly", f.unassignedOnly())
+                .addValue("privacyCheckOnly", f.privacyCheckOnly())
                 .addValue("limit", f.limit())
                 .addValue("offset", f.offset());
     }
@@ -181,5 +210,39 @@ public class SqlFeedbackDao implements FeedbackDao {
     public Optional<FeedbackRow> setAssignee(long feedbackId, Long adminId) {
         var params = new MapSqlParameterSource("id", feedbackId).addValue("adminId", adminId);
         return jdbc.query(SET_ASSIGNEE, params, FEEDBACK).stream().findFirst();
+    }
+
+    @Override
+    public Optional<FeedbackRow> updateText(long feedbackId, String subject, String message) {
+        var params = new MapSqlParameterSource("id", feedbackId).addValue("subject", subject).addValue("message", message);
+        return jdbc.query(UPDATE_TEXT, params, FEEDBACK).stream().findFirst();
+    }
+
+    @Override
+    public Optional<FeedbackRow> setPrivacyCheckNeeded(long feedbackId, boolean needed) {
+        var params = new MapSqlParameterSource("id", feedbackId).addValue("needed", needed);
+        return jdbc.query(SET_PRIVACY_CHECK, params, FEEDBACK).stream().findFirst();
+    }
+
+    @Override
+    public void updateCommentBody(long commentId, String body) {
+        jdbc.update(UPDATE_COMMENT, new MapSqlParameterSource("id", commentId).addValue("body", body));
+    }
+
+    @Override
+    public List<FeedbackRow> findBySender(long userId, String email) {
+        var params = new MapSqlParameterSource("userId", userId).addValue("email", email);
+        return jdbc.query(BY_SENDER, params, FEEDBACK);
+    }
+
+    @Override
+    public Optional<FeedbackRow> anonymise(long feedbackId, String subject, String message) {
+        var params = new MapSqlParameterSource("id", feedbackId).addValue("subject", subject).addValue("message", message);
+        return jdbc.query(ANONYMISE, params, FEEDBACK).stream().findFirst();
+    }
+
+    @Override
+    public int unassignAdmin(long adminId) {
+        return jdbc.update(UNASSIGN_ADMIN, new MapSqlParameterSource("adminId", adminId));
     }
 }

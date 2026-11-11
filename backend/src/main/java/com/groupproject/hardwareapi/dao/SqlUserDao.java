@@ -22,7 +22,7 @@ public class SqlUserDao implements UserDao {
 
     private static final String COLUMNS = """
             user_id, email, password_hash, display_name, role, is_active, created_at, last_login_at,
-            must_change_password, sessions_valid_from""";
+            must_change_password, sessions_valid_from, erased_at""";
 
     private static final String BY_EMAIL =
             "SELECT " + COLUMNS + " FROM app.user_account WHERE lower(email) = lower(:email)";
@@ -51,6 +51,16 @@ public class SqlUserDao implements UserDao {
 
     private static final String DEACTIVATE =
             "UPDATE app.user_account SET is_active = false WHERE user_id = :id";
+
+    private static final String ERASE = """
+            UPDATE app.user_account
+            SET email = :email, password_hash = :hash, display_name = :name, role = 'user', is_active = false,
+                email_verified_at = NULL, last_login_at = NULL, must_change_password = false,
+                sessions_valid_from = :at, erased_at = :at
+            WHERE user_id = :id
+            """;
+
+    private static final String DELETE_TOKENS = "DELETE FROM app.auth_token WHERE user_id = :id";
 
     // Search text is matched anywhere in the email or name; % and _ in it are matched literally.
     private static final String FILTER = """
@@ -89,7 +99,8 @@ public class SqlUserDao implements UserDao {
             rs.getObject("created_at", OffsetDateTime.class),
             rs.getObject("last_login_at", OffsetDateTime.class),
             rs.getBoolean("must_change_password"),
-            rs.getObject("sessions_valid_from", OffsetDateTime.class));
+            rs.getObject("sessions_valid_from", OffsetDateTime.class),
+            rs.getObject("erased_at", OffsetDateTime.class));
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -144,6 +155,14 @@ public class SqlUserDao implements UserDao {
     @Override
     public void deactivate(long userId) {
         jdbc.update(DEACTIVATE, id(userId));
+    }
+
+    @Override
+    public void erase(long userId, OffsetDateTime at) {
+        jdbc.update(ERASE, id(userId).addValue("email", UserAccount.erasedEmail(userId))
+                .addValue("hash", UserAccount.ERASED_PASSWORD_HASH).addValue("name", UserAccount.ERASED_NAME)
+                .addValue("at", at));
+        jdbc.update(DELETE_TOKENS, id(userId));
     }
 
     private static MapSqlParameterSource filterParams(UserFilter f) {

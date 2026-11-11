@@ -19,6 +19,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -125,6 +126,17 @@ public class AdminUserController {
                                 @Valid @RequestBody AdminEditUserRequest body,
                                 HttpServletRequest req, HttpServletResponse res) {
         return admin.edit(adminId(me, req, res), id, body);
+    }
+
+    /**
+     * Deletes the account permanently, for example when the person emails to ask (UK GDPR erasure): the same as
+     * DELETE /api/me with "permanent": true, plus an audit-log entry. 200 with the deleted account (its email and
+     * name are now placeholders, and "deleted" is true). 409 for your own account or another admin.
+     */
+    @DeleteMapping("/api/admin/users/{id}")
+    public AdminUserDetail delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable("id") long id,
+                                  HttpServletRequest req, HttpServletResponse res) {
+        return admin.delete(adminId(me, req, res), id);
     }
 
     /**

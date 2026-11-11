@@ -11,3 +11,9 @@ body {
 
  .table_custom { --bs-table-bg: transparent !important;
 --bs-table-border-color: transparent !important; }
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/Poppins/Poppins-Regular.ttf') format('woff');
+    src: url('/fonts/Poppins/Poppins-Regular.ttf') format('truetype');
+}

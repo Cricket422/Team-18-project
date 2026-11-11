@@ -1,9 +1,9 @@
 window.onload = function() {
     document.getElementById("nav").innerHTML = `<nav class="navbar sticky-top navbar-expand-lg">
   <div class="container container-fluid">
-    <a class="navbar-brand" href="index.html" style="color:green;font-weight:bold; font-size: 30px;">
-      <img src="images/Recycle.png" alt="Logo" width="30" height="30" class="d-inline-block align-text-top">
-      Hardware E-Waste
+    <a class="navbar-brand" href="index.html" style="font-family: 'Poppins', sans-serif; font-weight: bold; font-size: 25px;">
+      <img src="images/Logo.svg" alt="Logo" width="35" height="35" class="d-inline-block align-text-top">
+      <font color="#0f766e">re</font><font color="#000000">compute</font>
     </a>
      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>

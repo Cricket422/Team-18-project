@@ -223,4 +223,14 @@ class AdminFeedbackEndpointsTest {
         send(admin, post("/api/admin/feedback/999999/comments"), "{\"body\": \"Hello\"}")
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void assigningAReportThatDoesntExist_is404() throws Exception {
+        MockHttpSession admin = admin();
+        mvc.perform(put("/api/admin/feedback/999999/assignee").with(csrf()).session(admin)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"adminId\": 1}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/admin/feedback/999999/assignee").with(csrf()).session(admin))
+                .andExpect(status().isNotFound());
+    }
 }

@@ -13,12 +13,14 @@ form.addEventListener("submit", async (event) => {
       email: document.getElementById("user-email").value.trim(),
       password: document.getElementById("PasswordLogin").value
     });
-    if (account.role !== "user") {
-      message.textContent = "Please use the administrator sign-in page for an admin account.";
-    } else if (account.mustChangePassword) {
-      message.textContent = "Change your password before opening your account.";
-    } else {
+    if (account.mustChangePassword) {
+      message.textContent = "Change your password before continuing.";
+    } else if (account.role === "admin") {
+      window.location.replace("admin-index.html");
+    } else if (account.role === "user") {
       window.location.replace("account.html");
+    } else {
+      message.textContent = "Your account role could not be recognised.";
     }
   } catch (error) {
     message.textContent = error.message;

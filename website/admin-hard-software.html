@@ -41,74 +41,25 @@
 
   <br><br><br>
 
-  <div class="col-md-12">
-    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
-      <input class="form-control" id="HardInput" type="text" placeholder="Search..">
-      <br>
-      <table class="table table-sm table_custom">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+<form id="searchForm">
+<div class="col-md-5"><input id="q" class="form-control" placeholder="e.g. rtx 3060 or i5 8500"></div><br>
+<div class="col-md-5">
+<select id="type" class="form-select">
+<option value="">CPUs and GPUs</option><option value="cpu">CPUs</option><option value="gpu">GPUs</option>
+</select>
+</div><br>
+<div class="col-auto"><button type="submit"  class="btn btn-primary">Search</button></div>
+</form><br>
+<div id="matches" class="mt-3"></div>
 
-      <thead>
-      <tr>
-      <th scope="col">#</th>
-      <th scope="col">Type</th>
-      <th scope="col">Name</th>
-      <th scope="col">Company</th>
-      <th scope="col">Action</th>
-      </tr>
-      </thead>
-
-      <tbody id="HardwareTable">
-      <tr>
-      <th scope="row">1</th>
-      <td>GPU</td>
-      <td>RTX 3080</td>
-      <td>NVIDIA</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="RTX 3080">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">2</th>
-      <td>CPU</td>
-      <td>i9-12900K</td>
-      <td>Intel</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="I9-12900K">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">3</th>
-      <td>Motherboard</td>
-      <td>Z690</td>
-      <td>ASUS</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="Z690">#</button></td>
-      </tr>
-      </tbody>
-      </table>
+      </div>
     </div>
-  </div>
-
-  <div class="modal fade" id="hardwareModal" tabindex="-1" aria-labelledby="hardwareModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="hardwareModalLabel">Hardware Actions</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body"><form>
-          <div class="mb-3">
-            <label for="HardwareName" class="form-label">Hardware Name</label>
-            <input type="text" class="form-control" id="HardwareName">
-          </div>
-          <div class="mb-3">
-            <label for="CompanyName" class="form-label">Company</label>
-            <input type="text" class="form-control" id="CompanyName">
-          </div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Save Changes</button>
-          <button type="button" class="btn btn-danger">Delete Hardware</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        </div>
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+        <div id="report" class="mt-4"></div>
       </div>
     </div>
   </div>
@@ -116,98 +67,167 @@
 <!--SOFTWARE TABLE-->
 
   <br><br><br>
-  <div class="col-md-12">
-    <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
-      <input class="form-control" id="SoftInput" type="text" placeholder="Search..">
-      <br>
-      <table class="table table-sm table_custom">
-      <thead>
-      <tr>
-      <th scope="col">#</th>
-      <th scope="col">Category</th>
-      <th scope="col">Name</th>
-      <th scope="col">Company</th>
-      <th scope="col">Action</th>
-      </tr>   
-      </thead>
-
-      <tbody id="SoftwareTable">
-      <tr>
-      <th scope="row">1</th>
-      <td>Video Software</td>
-      <td>DaVinci Resolve</td>
-      <td>Blackmagic Design</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="DaVinci Resolve">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">2</th>
-      <td>Photo Editing</td>
-      <td>Photoshop</td>
-      <td>Adobe</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="Photoshop">#</button></td>
-      </tr>
-
-      <tr>
-      <th scope="row">3</th>
-      <td>3D Modeling</td>
-      <td>Blender</td>
-      <td>Blender Foundation</td>
-      <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#softwareModal" data-bs-whatever="Blender">#</button></td>
-      </tr>
-      </tbody>
-      </table>
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+        <form id="appForm">
+          <div class="row">
+            <div class="col-md-6">
+        <input type="search" id="app-filter" placeholder="Filter apps…" aria-label="Filter apps">
+        </div>
+        <div class="col-md-6">
+          <button type="submit" class="btn btn-primary">Find computers</button>
+        </div></div>
+        <div id="appList" class="mb-3">Loading apps…</div>
+        <button type="submit" class="btn btn-primary">Find computers</button>
+        </form>
+      </div>
     </div>
-  </div>
-
-  <div class="modal fade" id="softwareModal" tabindex="-1" aria-labelledby="softwareModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="softwareModalLabel">Software Actions</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body"><form>
-          <div class="mb-3">
-            <label for="SoftwareName" class="form-label">Software Name</label>
-            <input type="text" class="form-control" id="SoftwareName">
-          </div>
-          <div class="mb-3">
-            <label for="CompanyName" class="form-label">Company</label>
-            <input type="text" class="form-control" id="CompanyName">
-          </div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Save Changes</button>
-          <button type="button" class="btn btn-danger">Delete Software</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        </div>
+    <div class="col-md-6">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+        <div id="results" class="mt-4"></div>
       </div>
     </div>
   </div>
 
+
 </div>
 
-  <script>
-$(document).ready(function(){
-  $("#HardInput").on("keyup", function() {
-    var value = $(this).val().toLowerCase();
-    $("#HardwareTable tr").filter(function() {
-      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-    });
-  });
+<script src="js/api.js"></script>
+<script>
+
+const matches = document.getElementById("matches");
+
+document.getElementById("searchForm").addEventListener("submit", async (event) => {
+event.preventDefault();
+const params = new URLSearchParams(); // builds ?q=...&type=...safely
+params.set("q", document.getElementById("q").value);
+const type = document.getElementById("type").value;
+if (type !== "") params.set("type", type);
+params.set("limit", "10");
+try {
+const parts = await api("GET", "/api/components?" + params);
+if (parts.length === 0) { matches.textContent = "Nothing matches."; return; }
+matches.innerHTML = '<div class="list-group">' + parts.map(p => `<button type="button" class="list-group-item list-group-item-action" data-id="${esc(p.componentId)}">
+${esc(p.name)} <small class="text-muted">score ${p.score}</small> </button>`).join("") + "</div>";
+} catch (err) {
+matches.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
+</div>`;
+}
+});
+// One listener for all the result buttons: find which one was clicked
+matches.addEventListener("click", (event) => {
+const button = event.target.closest("button[data-id]");
+if (button) loadReport(button.dataset.id);
 });
 
-$(document).ready(function(){
-  $("#SoftInput").on("keyup", function() {
-    var value = $(this).val().toLowerCase();
-    $("#SoftwareTable tr").filter(function() {
-      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-    });
-  });
+//break
+
+async function loadReport(componentId) {
+const report = document.getElementById("report");
+report.textContent = "Checking every app…";
+try {
+const result = await api("GET",`/api/components/${encodeURIComponent(componentId)}/software?os=Windows`);
+// summary is an object like { "Meets recommended": 40, "Below minimum": 12 }
+const counts = Object.entries(result.summary)
+.map(([verdict, count]) => `<li>${esc(verdict)}: ${count} </li>`).join("");
+const rows = result.apps.map(a => `
+<tr>
+<td>${esc(a.appName)}</td>
+<td>${esc(a.verdict)}</td>
+<td>${esc(a.reasons.join(" "))}</td>
+</tr>`).join("");
+report.innerHTML = `
+<h2>${esc(result.component.name)}</h2>
+<ul>${counts}</ul>
+<table class="table table-sm">
+<thead><tr><th>App</th><th>Verdict</th><th>Why</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>`;
+} catch (err) {
+report.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
+</div>`;
+}
+}
+
+
+// ---------------------------------------------------------------- app picker (GET /api/applications)
+
+// steps 3, 4 and 5 go here, one after another
+const appList = document.getElementById("appList");
+const results = document.getElementById("results");
+
+// Fills the form with a tick box for every app, grouped by category.
+async function loadApps() {
+try {
+const apps = await api("GET", "/api/applications");
+let html = "";
+let lastCategory = "";
+for (const app of apps) {
+if (app.category !== lastCategory) { // apps come sorted by category
+html += `<h5 class="mt-3">${esc(app.category)}</h5>`;
+lastCategory = app.category;
+}
+html += `<div class="form-check">
+<input class="form-check-input" type="checkbox" name="app"
+id="app-${app.appId}" value="${esc(app.appName)}">
+<label class="form-check-label"
+for="app-${app.appId}">${esc(app.appName)}</label>
+</div>`;
+}
+appList.innerHTML = html;
+} catch (err) {
+appList.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+}
+}
+loadApps(); // run it when the page opens
+
+document.getElementById("appForm").addEventListener("submit", async (event)=> {
+event.preventDefault(); // stop the browser reloading the page
+// The names of every ticked box
+const ticked = document.querySelectorAll('input[name="app"]:checked');
+const apps = Array.from(ticked).map(box => box.value);
+if (apps.length === 0) {
+results.innerHTML = `<div class="alert alert-warning">Tick at least one app.</div>`;
+return;
+}
+results.textContent = "Searching…";
+try {
+const computers = await api("POST", "/api/recommendations/by-software", { apps: apps, limit: 10 });
+showComputers(computers);
+} catch (err) {
+results.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
+</div>`;
+}
 });
+
+function showComputers(computers) {
+if (computers.length === 0) {
+results.innerHTML = "<p>No computer in our list runs all of those apps.</p>";
+return;
+}
+let rows = "";
+for (const c of computers) {
+rows += `<tr>
+<td><a href="computer.html?id=${encodeURIComponent(c.computerId)}">
+${esc(c.brand)} ${esc(c.model)}</a></td>
+<td>${c.year}</td>
+<td>${esc(c.formFactor)}</td>
+<td>${esc(c.os)}</td>
+<td>${c.appsAtRecommended}</td>
+</tr>`;
+}
+results.innerHTML = `
+<table class="table">
+<thead><tr><th>Computer</th><th>Year</th><th>Type</th><th>OS</th>
+<th>Apps at recommended spec</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>`;
+}
+
+
 </script>
+
 
 <p id="footer"></p>
 </body>

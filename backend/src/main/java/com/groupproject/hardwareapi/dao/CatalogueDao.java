@@ -6,6 +6,7 @@ import com.groupproject.hardwareapi.dto.CompatibilityResult;
 import com.groupproject.hardwareapi.dto.ComputerRecommendation;
 import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.dto.HardwareSearchRequest;
+import com.groupproject.hardwareapi.model.CatalogueApp;
 
 import java.util.Collection;
 import java.util.List;
@@ -61,4 +62,12 @@ public interface CatalogueDao {
      * (users may have saved them). Empty if it doesn't exist.
      */
     Optional<ComputerSummary> findComputer(String computerId);
+
+    /** The ID of the app with this name (ignoring case), including retired ones. */
+    Optional<Integer> findAppIdByName(String appName);
+
+    /**
+     * One app with its requirement rows (sorted by OS name), including retired apps. Empty if it doesn't exist.
+     */
+    Optional<CatalogueApp> findApp(int appId);
 }

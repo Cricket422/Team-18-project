@@ -7,6 +7,8 @@ import com.groupproject.hardwareapi.dto.CompatibilityResult;
 import com.groupproject.hardwareapi.dto.ComputerRecommendation;
 import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.dto.HardwareSearchRequest;
+import com.groupproject.hardwareapi.model.AppRequirementRow;
+import com.groupproject.hardwareapi.model.CatalogueApp;
 import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 
@@ -186,5 +188,30 @@ abstract class CatalogueDaoContractTest {
         assertThat(pc.ramUpgrade()).isEqualTo("4 DIMM slots");
         assertThat(dao().findComputer("C065")).isPresent();
         assertThat(dao().findComputer("C999")).isEmpty();
+    }
+
+    @Test
+    void findAppIdByName_ignoresCase() {
+        assertThat(dao().findAppIdByName("Blender")).contains(53);
+        assertThat(dao().findAppIdByName("visual studio code")).contains(58);
+        assertThat(dao().findAppIdByName("Not A Real App")).isEmpty();
+    }
+
+    @Test
+    void findApp_withItsRequirements_sortedByOs() {
+        CatalogueApp blender = dao().findApp(53).orElseThrow();
+        assertThat(blender.appName()).isEqualTo("Blender");
+        assertThat(blender.category()).isEqualTo("Creative");
+        assertThat(blender.active()).isTrue();
+        assertThat(blender.requirements()).extracting(AppRequirementRow::os).containsExactly("Linux", "Windows", "macOS");
+        AppRequirementRow mac = blender.requirements().get(2);
+        assertThat(mac.availability()).isEqualTo("Native");
+        assertThat(mac.osVersions()).isEqualTo("macOS 13+ (Apple silicon only)");
+        assertThat(mac.minCpu()).isEqualTo("Apple silicon");
+        assertThat(mac.minRamGb()).isEqualByComparingTo("8");
+        assertThat(mac.recRamGb()).isEqualByComparingTo("32");
+        assertThat(mac.minVramGb()).isNull();
+        assertThat(mac.sourceUrl()).isEqualTo("https://www.blender.org/download/requirements/");
+        assertThat(dao().findApp(99_999)).isEmpty();
     }
 }

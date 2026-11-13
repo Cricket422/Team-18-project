@@ -9,6 +9,7 @@ from bench_data import CPUS, GPUS, CPU_MAP, CPU_MAP_NOTES, GPU_MAP, GPU_MAP_NOTE
 import bench_extra as BX
 import extra_fields as XF
 import json, os
+from dropped_apps import DROPPED
 _PO = json.load(open("reverify/platform_overrides.json", encoding="utf-8")) if os.path.exists("reverify/platform_overrides.json") else {}
 for _n, (_st, _nt, _src) in _PO.get("windows_arm", {}).items():
     if _n not in XF.WIN_ARM and _st in ("Native", "Emulated", "Not supported"):
@@ -68,6 +69,15 @@ for c, g in BX.IGPU.items():
     assert g in GPU_SCORE, g
 missing_cores = [n for n in CPU_SCORE if n not in BX.CORES]
 assert not missing_cores, missing_cores
+# Requirements added or edited by admins on the website name benchmark parts directly (software/import_software.py)
+_SW = "software/benchmark_map.json"
+if os.path.exists(_SW):
+    for _table, _map in json.load(open(_SW, encoding="utf-8")).items():
+        target = CPU_MAP if _table == "cpu" else GPU_MAP
+        for _text, _names in _map.items():
+            if target.get(_text, _names) != _names:
+                print(f"  note: '{_text}' already has a benchmark mapping; keeping it")
+            target.setdefault(_text, _names)
 for v in CPU_MAP.values():
     for n in v: assert n in CPU_SCORE, n
 for v in GPU_MAP.values():
@@ -139,10 +149,6 @@ def opengl(text):
 req = pd.read_csv("requirements_by_os.csv")
 apps = pd.read_csv("applications.csv")
 
-# Apps dropped 25 Oct 2026: vendor publishes no current requirements we could confirm
-DROPPED = ["World of Warcraft", "Battle.net", "Adobe Illustrator", "Signal Desktop", "GIMP", "Inkscape",
-           "IBM SPSS Statistics", "Affinity", "Pro Tools", "GOG Galaxy", "Apple Music / iTunes", "Bitwarden",
-           "Avast", "CCleaner", "ShareX"]
 assert set(DROPPED) <= set(apps.app_name), set(DROPPED) - set(apps.app_name)
 apps = apps[~apps.app_name.isin(DROPPED)].reset_index(drop=True)
 req = req[~req.app_name.isin(DROPPED)].reset_index(drop=True)
@@ -201,10 +207,10 @@ for _, r in req.iterrows():
     new_cols["requires_avx2"].append(flag(mc, r"AVX2|6th gen|Ryzen 1000"))
     new_cols["requires_sse42"].append(flag(mc, r"SSE4\.2"))
     new_cols["requires_virtualisation"].append(flag(mc, r"virtualisation|VT-x|AMD-V"))
-    apple_only = (r["os"] == "macOS" and native and isinstance(mc, str) and (
-        (mc.strip().startswith("Apple silicon") and "Intel" not in mc and " or " not in mc)
-        or re.search(r"Intel Macs not supported|Resolve 21", mc)
-        or (isinstance(osv, str) and "Apple silicon only" in osv)))
+    apple_only = (r["os"] == "macOS" and native and (
+        (isinstance(mc, str) and ((mc.strip().startswith("Apple silicon") and "Intel" not in mc and " or " not in mc)
+                                  or re.search(r"Intel Macs not supported|Resolve 21", mc)))
+        or (isinstance(osv, str) and "Apple silicon only" in osv)))     # even with no CPU stated
     new_cols["requires_apple_silicon"].append(True if apple_only else None)
     new_cols["min_directx"].append(dx(mg) if r["os"] == "Windows" else None)
     new_cols["min_opengl"].append(opengl(mg))

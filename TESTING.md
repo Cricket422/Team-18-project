@@ -109,6 +109,7 @@ On every pull request, the **Coverage** check combines the unit and integration 
 | Admin: feedback queue | | `AdminFeedbackEndpointsTest` |
 | Admin: users and audit log | `InMemoryAuditDaoTest`, `InMemoryUserDaoTest` | `SqlAuditDaoTest`, `AdminUserEndpointsTest` |
 | Admin: adding hardware | `InMemorySubmissionDaoTest` | `HardwareEntryValidatorTest`, `SqlSubmissionDaoTest`, `AdminHardwareEndpointsTest` |
+| Admin: adding and editing software | `InMemorySoftwareSubmissionDaoTest`, `SoftwareTextTest` | `SoftwareEntryValidatorTest`, `SqlSoftwareSubmissionDaoTest`, `AdminSoftwareEndpointsTest` |
 | PC builder: parts and build check | `BuildChecksTest`, `KnownBuildsTest`, `InMemoryPcPartDaoTest` | `SqlPcPartDaoTest`, `PcBuilderEndpointsTest` |
 | What a build can run | `BuildSoftwareChecksTest` | `PcBuilderEndpointsTest` |
 | Suggested PC builds | `BuildRecommendationRulesTest` | `PcBuildRecommendationEndpointsTest` |

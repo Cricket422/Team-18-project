@@ -441,6 +441,7 @@
         <button type="button" id="ad-feedback" aria-pressed="true">Feedback queue</button>
         <button type="button" id="ad-users" aria-pressed="false">Users</button>
         <button type="button" id="ad-hardware" aria-pressed="false">Hardware</button>
+        <button type="button" id="ad-software" aria-pressed="false">Software</button>
         <button type="button" id="ad-audit" aria-pressed="false">Audit log</button>
       </div>
 
@@ -474,6 +475,22 @@
         </div>
         <p class="muted" style="font-size:13px">Approved entries go into the catalogue when the export file is saved in
           <code>pipeline_source/computers/submissions/</code> and the pipeline is run. See the README.</p>
+      </div>
+
+      <div id="adm-software" class="hidden">
+        <div class="acct-grid">
+          <label class="field">Status <select id="as-status"><option value="all">All</option><option value="draft">Draft</option>
+            <option value="approved">Approved</option><option value="imported">Imported</option></select></label>
+          <label class="field">App ID to edit <input type="number" id="as-app" min="1" placeholder="e.g. 53 (Blender)"></label>
+        </div>
+        <div class="row">
+          <button class="primary" type="button" id="as-load">Show entries</button>
+          <button class="secondary" type="button" id="as-new">New app</button>
+          <button class="secondary" type="button" id="as-edit">Edit this app</button>
+          <button class="secondary" type="button" id="as-export">Export approved</button>
+        </div>
+        <p class="muted" style="font-size:13px">Approved entries go into the catalogue when the export file is saved in
+          <code>pipeline_source/software/submissions/</code> and the pipeline is run. Find app IDs on the Software tab.</p>
       </div>
 
       <div id="adm-audit" class="hidden">
@@ -1974,7 +1991,7 @@ function showMyFeedback(f) {
 }
 
 // ---------------------------------------------------------------- admin
-const ADMIN_SECTIONS = ["feedback", "users", "hardware", "audit"];
+const ADMIN_SECTIONS = ["feedback", "users", "hardware", "software", "audit"];
 function adminSection(name) {
   for (const s of ADMIN_SECTIONS) {
     $("ad-" + s).setAttribute("aria-pressed", String(s === name));
@@ -2217,6 +2234,130 @@ $("ah-export").addEventListener("click", async () => {
     notice($("adm-msg"), "Downloaded " + name + " with " + file.submissions.length + " entr" + (file.submissions.length === 1 ? "y" : "ies")
         + (file.skipped.length ? " (" + file.skipped.length + " skipped because they no longer pass the checks)" : "")
         + ". Save it in pipeline_source/computers/submissions/ and run the pipeline.");
+  } catch (e) { adminFail(e); }
+});
+
+// ---- software entries
+const SOFTWARE_TEMPLATE = {
+  kind: "new", appName: "", category: "", appType: "Desktop app", notes: null, sourceUrl: "",
+  platforms: ["Windows", "macOS", "Linux"].map(os => ({
+    os, availability: "Native", osVersions: "", minOsVersion: null, appleSiliconOnly: null,
+    minimum: { cpuComponentIds: [], cpuCores: null, avx2: null, ramGb: null, gpuComponentIds: [], vramGb: null,
+               directX: null, storageGb: null, ssd: null },
+    recommended: null, notes: null, sourceUrl: null }))
+};
+
+async function loadSoftware(keepDetails) {
+  try {
+    const page = await api("GET", "/api/admin/software" + query({ status: $("as-status").value }));
+    $("results-title").textContent = "Software entries";
+    $("results").replaceChildren(table([
+      { label: "#", key: "submissionId" }, { label: "Kind", key: "kind" }, { label: "App", key: "appName" },
+      { label: "Category", key: "category" },
+      { label: "Status", render: r => el("span", { class: "pill " + (r.status === "draft" ? "" : "ok") }, r.status) },
+      { label: "Issues", render: r => r.issueCount ? el("span", { class: "pill bad" }, String(r.issueCount)) : "0" },
+      { label: "App ID", render: r => r.appId || "" }, { label: "Updated", render: r => when(r.updatedAt) }],
+      page.items, r => openSoftware(r.submissionId)), pageNote(page));
+    if (keepDetails !== true) $("details").replaceChildren();
+  } catch (e) { adminFail(e); }
+}
+$("as-load").addEventListener("click", () => loadSoftware());
+$("as-new").addEventListener("click", () => openSoftware(null));
+$("as-edit").addEventListener("click", async () => {
+  const appId = $("as-app").value;
+  if (!appId) return showError($("adm-msg"), "Type the ID of the app to edit.");
+  try { openSoftware(null, null, await api("GET", "/api/admin/software/current/" + appId)); } catch (e) { adminFail(e); }
+});
+
+let softwareOptions = null;
+async function softwareOptionsBox() {
+  try { softwareOptions = softwareOptions || await api("GET", "/api/admin/software/options", undefined, { quiet: true }); }
+  catch { return null; }
+  const o = softwareOptions;
+  return el("details", { class: "settings" }, el("summary", {}, "Allowed values"),
+    el("div", { class: "info", style: "font-size:13px" },
+      el("div", {}, "kind: " + o.kinds.join(", ")), el("div", {}, "category: " + o.categories.join(", ")),
+      el("div", {}, "appType: " + o.appTypes.join(", ")), el("div", {}, "platforms[].os: one each of " + o.oses.join(", ")),
+      el("div", {}, "platforms[].availability: " + o.availabilities.join(", ")),
+      el("div", {}, "directX (Windows only): " + o.directXVersions.join(", ")),
+      el("div", {}, "cpuComponentIds / gpuComponentIds: up to 3 component IDs from the Parts tab; or cpuText / gpuText in the vendor's words")));
+}
+
+/** The requirement rows the pipeline will write (or the catalogue has now). */
+function requirementRows(title, rows) {
+  if (!rows || !rows.length) return null;
+  const req = (cpu, ram, gpu, vram, disk) => [cpu, ram != null ? ram + " GB RAM" : null, gpu,
+    vram != null ? vram + " GB VRAM" : null, disk != null ? disk + " GB disk" : null].filter(Boolean).join(" · ");
+  return el("div", {}, el("b", {}, title), table([
+    { label: "OS", key: "os" }, { label: "Availability", key: "availability" }, { label: "Versions", key: "osVersions" },
+    { label: "Minimum", render: r => req(r.minCpu, r.minRamGb, r.minGpu, r.minVramGb, r.minStorageGb) },
+    { label: "Recommended", render: r => req(r.recCpu, r.recRamGb, r.recGpu, r.recVramGb, r.recStorageGb) }], rows));
+}
+
+async function openSoftware(id, message, startFrom) {
+  let d = null;
+  if (id) { try { d = await api("GET", "/api/admin/software/" + id); } catch (e) { return adminFail(e, $("details")); } }
+  const locked = d && d.status === "imported";
+  const editor = el("textarea", { class: "json", spellcheck: "false", "aria-label": "Software entry JSON", id: "software-json" });
+  editor.value = JSON.stringify(d ? d.entry : startFrom || SOFTWARE_TEMPLATE, null, 2);
+  if (locked) editor.setAttribute("readonly", "");
+  const msg = el("div");
+  if (message) msg.append(message);
+  const parse = () => { try { return JSON.parse(editor.value); } catch (e) { showError(msg, "That isn't valid JSON: " + e.message); return null; } };
+  const refreshList = () => { if (/^Software entries/.test($("results-title").textContent)) loadSoftware(true); };
+  const save = async () => {
+    const body = parse(); if (!body) return;
+    try {
+      const saved = await api(d ? "PUT" : "POST", "/api/admin/software" + (d ? "/" + d.submissionId : ""), body);
+      openSoftware(saved.submissionId, el("div", { class: "notice" }, "Saved as a draft."));
+      refreshList();
+    } catch (e) { showError(msg, failMessage(e)); }
+  };
+  const approve = async () => {
+    try { await api("POST", "/api/admin/software/" + d.submissionId + "/approve"); openSoftware(d.submissionId); refreshList(); }
+    catch (e) { showError(msg, e.status === 422 ? e.message : failMessage(e)); }
+  };
+  const remove = async () => {
+    if (!confirm("Delete entry #" + d.submissionId + " (" + d.entry.appName + ")?")) return;
+    try { await api("DELETE", "/api/admin/software/" + d.submissionId); $("details").replaceChildren(el("div", { class: "notice" }, "Entry deleted.")); refreshList(); }
+    catch (e) { showError(msg, failMessage(e)); }
+  };
+  const opts = await softwareOptionsBox();
+  const title = d ? "Entry #" + d.submissionId + " · " + d.kind + " · " + d.status
+    : startFrom ? "Edit " + startFrom.appName + " (app " + startFrom.appId + ")" : "New app";
+  $("details").replaceChildren(
+    el("h3", {}, title),
+    d ? el("div", { class: "info", style: "font-size:13px" },
+      el("div", {}, "Created by " + who(d.createdBy) + " " + when(d.createdAt) + " · last changed by " + who(d.updatedBy) + " " + when(d.updatedAt)),
+      d.approvedAt ? el("div", {}, "Approved by " + who(d.approvedBy) + " " + when(d.approvedAt)) : null,
+      locked ? el("div", {}, "In the catalogue as app " + d.appId + (d.importedAt ? " since " + when(d.importedAt) : "")) : null) : null,
+    locked ? el("div", { class: "notice" }, "This entry is in the catalogue now, so it can't be changed here. Start a new edit of the app instead.")
+      : d && d.status === "approved" ? el("div", { class: "notice" }, "Approved and passes every check. It will be in the next export.")
+      : d ? issuesList(d.issues)
+      : el("p", { class: "muted", style: "font-size:13px" }, startFrom
+          ? "This is the app as the catalogue has it. Change what you need and save it as a draft. The name can't change."
+          : "Fill in the JSON and save it as a draft. Only kind and appName are needed to save; everything must pass the checks before it can be approved."),
+    d && !locked ? requirementRows("What the pipeline will write", d.preview) : null,
+    d && d.current ? requirementRows("What the catalogue has now", d.current) : null,
+    opts,
+    editor,
+    locked ? null : el("div", { class: "row" },
+      button(d ? "Save changes" : "Save draft", save, "primary"),
+      d && d.status === "draft" ? button("Approve", approve) : null,
+      d ? button("Delete", remove) : null,
+      d && d.status === "approved" ? el("span", { class: "muted", style: "font-size:13px" }, "Saving changes puts it back to draft.") : null),
+    msg);
+}
+
+$("as-export").addEventListener("click", async () => {
+  try {
+    const file = await api("GET", "/api/admin/software/export");
+    const name = "software-" + new Date().toISOString().slice(0, 10) + ".json";
+    const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(file, null, 2) + "\n"], { type: "application/json" })), download: name });
+    document.body.append(link); link.click(); link.remove();
+    notice($("adm-msg"), "Downloaded " + name + " with " + file.submissions.length + " entr" + (file.submissions.length === 1 ? "y" : "ies")
+        + (file.skipped.length ? " (" + file.skipped.length + " skipped because they no longer pass the checks)" : "")
+        + ". Save it in pipeline_source/software/submissions/ and run the pipeline.");
   } catch (e) { adminFail(e); }
 });
 

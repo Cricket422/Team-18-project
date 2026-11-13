@@ -1,219 +1,328 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-<script src="js/script.js"></script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Account</title>
-<link rel="stylesheet" href="CSS/bootstrap.min.css">
-<link rel="stylesheet" href="CSS/style.css">
-<script src="js/bootstrap.min.js"></script>
+  <script src="js/script.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account</title>
+  <link rel="stylesheet" href="CSS/bootstrap.min.css">
+  <link rel="stylesheet" href="CSS/style.css">
+  <script src="js/bootstrap.min.js"></script>
 </head>
 
 
 <body>
-<p id="nav"></p>
-<br><br><br><br><br><br>
+  <p id="nav"></p>
+  <br><br><br><br><br><br>
 
-<div class="container">
-  <div class="row px-1 gx-5 gy-5">
-    <div class="col-md-9 d-flex flex-column gap-5">
-      <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
-        <p>Welcome to your account!</p>
+  <div class="container">
+    <div class="row px-1 gx-5 gy-5">
+      <div class="col-md-9 d-flex flex-column gap-5">
+        <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
+          <p>Welcome to your account!</p>
+        </div>
       </div>
-    </div>
-    <div class="col-md-3 d-flex">
-      <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100" style="background-color: rgb(247, 247, 247);">
-        <h3>Account Information</h3>
-        <p>Username: john_doe</p>
-        <p>Email: john.doe@example.com</p>
+      <div class="col-md-3 d-flex">
+        <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100"
+          style="background-color: rgb(247, 247, 247);">
+          <h3>Account Information</h3>
+          <p>Username: john_doe</p>
+          <p>Email: john.doe@example.com</p>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<br>
+  <br>
 
-<div class="container">
-  <div class="row px-1 gx-5 gy-5">
-    <!-- Left Column: Contains 'a' and 'c' stacked vertically -->
-    <div class="col-md-9 d-flex flex-column gap-5">
-      <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
-        <p>HARDWARE</p>
+  <div class="container">
+    <div class="row px-1 gx-5 gy-5">
+      <!-- Left Column: Contains 'a' and 'c' stacked vertically -->
+      <div class="col-md-9 d-flex flex-column gap-5">
+        <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
+          <p>HARDWARE</p>
 
-        <table class="table table-sm table_custom">
-        <thead>
-        <tr>
-        <th scope="col">#</th>
-        <th scope="col">Type</th>
-        <th scope="col">Name</th>
-        <th scope="col">Company</th>
-        <th scope="col">Action</th>
-        </tr>
-        </thead>
+          <table class="table table-sm table_custom">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Type</th>
+                <th scope="col">Name</th>
+                <th scope="col">Company</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
 
-        <tbody id="HardwareTable">
-        <tr>
-        <th scope="row">1</th>
-        <td>GPU</td>
-        <td>RTX 3080</td>
-        <td>NVIDIA</td>
-        <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="RTX 3080">#</button></td>
-        </tr>
+            <tbody id="HardwareTable">
+              <tr>
+                <th scope="row">1</th>
+                <td>GPU</td>
+                <td>RTX 3080</td>
+                <td>NVIDIA</td>
+                <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal"
+                    data-bs-whatever="RTX 3080">#</button></td>
+              </tr>
 
-        <tr>
-        <th scope="row">2</th>
-        <td>CPU</td>
-        <td>i9-12900K</td>
-        <td>Intel</td>
-        <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="I9-12900K">#</button></td>
-        </tr>
+              <tr>
+                <th scope="row">2</th>
+                <td>CPU</td>
+                <td>i9-12900K</td>
+                <td>Intel</td>
+                <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal"
+                    data-bs-whatever="I9-12900K">#</button></td>
+              </tr>
 
-        <tr>
-        <th scope="row">3</th>
-        <td>Motherboard</td>
-        <td>Z690</td>
-        <td>ASUS</td>
-        <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal" data-bs-whatever="Z690">#</button></td>
-        </tr>
-        </tbody>
-        </table>
+              <tr>
+                <th scope="row">3</th>
+                <td>Motherboard</td>
+                <td>Z690</td>
+                <td>ASUS</td>
+                <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal"
+                    data-bs-whatever="Z690">#</button></td>
+              </tr>
+            </tbody>
+          </table>
 
-      </div>
+        </div>
         <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
           <div class="d-flex align-items-center justify-content-center mb-4">
             <p class="mb-0 me-3">SOFTWARE</p>
 
-            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSoftwareModal" data-bs-whatever="Add Software">+</button>
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSoftwareModal"
+              data-bs-whatever="Add Software">+</button>
           </div>
           <table class="table table-sm table_custom">
-          <thead>
-          <tr>
-          <th scope="col">#</th>
-          <th scope="col">Category</th>
-          <th scope="col">Name</th>
-          <th scope="col">Company</th>
-          <th scope="col">Action</th>
-          </tr>
-          </thead>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Category</th>
+                <th scope="col">Name</th>
+                <th scope="col">Company</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
 
-          <tbody id="SoftwareTable">
-          <tr>
-          <th scope="row">1</th>
-          <td>Video Software</td>
-          <td>DaVinci Resolve</td>
-          <td>Blackmagic Design</td>
-          <td><button type="button" class="btn btn-danger">X</button></td>
-          </tr>
-          </tbody>
+            <tbody id="SoftwareTable">
+              <tr>
+                <th scope="row">1</th>
+                <td>Video Software</td>
+                <td>DaVinci Resolve</td>
+                <td>Blackmagic Design</td>
+                <td><button type="button" class="btn btn-danger">X</button></td>
+              </tr>
+            </tbody>
           </table>
         </div>
-    </div>
-
-    <!-- Right Column: Contains 'b', set to stretch full height -->
-    <div class="col-md-3 d-flex">
-      <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100" style="background-color: rgb(247, 247, 247);">
-        <p>WISHLIST</p>
-        <table class="table table-sm table_custom">
-        <thead>
-        <tr>
-        <th scope="col">Name</th>
-        <th scope="col">Action</th>
-        </tr>
-        </thead>
-        <tbody id="HardwareTable">
-        <tr>
-        <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="1">RTX 4090</a></td>
-        <td><button type="button" class="btn btn-danger">X</button></td>
-        </tr>
-        <tr>
-        <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="2">Ryzen 9 5950X</a></td>
-        <td><button type="button" class="btn btn-danger">X</button></td>
-        </tr>
-        </tbody>
-        </table>
       </div>
-    </div>
 
+      <!-- Right Column: Contains 'b', set to stretch full height -->
+      <div class="col-md-3 d-flex">
+        <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100"
+          style="background-color: rgb(247, 247, 247);">
+          <p>WISHLIST</p>
+          <table class="table table-sm table_custom">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="HardwareTable">
+              <tr>
+                <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="1">RTX 4090</a>
+                </td>
+                <td><button type="button" class="btn btn-danger">X</button></td>
+              </tr>
+              <tr>
+                <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="2">Ryzen 9
+                    5950X</a></td>
+                <td><button type="button" class="btn btn-danger">X</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
   </div>
-</div>
 
 
 
 
-<div class="modal fade" id="hardwareModal" tabindex="-1" aria-labelledby="hardwareModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="hardwareModalLabel">Hardware Actions</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body"><form>
-              <div class="mb-3">
+  <div class="modal fade" id="hardwareModal" tabindex="-1" aria-labelledby="hardwareModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="hardwareModalLabel">Hardware Actions</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
               <label for="HardwareName" class="form-label">Hardware Name</label>
               <input type="text" class="form-control" id="HardwareName">
             </div>
-      <div class="mb-3">
-        <label for="CompanyName" class="form-label">Company</label>
-        <input type="text" class="form-control" id="CompanyName">
-      </div>
-      </form>
-      </div>
-      <div class="modal-footer">
-        <button type="submit" class="btn btn-success">Save Changes</button>
-        <button type="button" class="btn btn-danger">Delete Hardware</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <div class="mb-3">
+              <label for="CompanyName" class="form-label">Company</label>
+              <input type="text" class="form-control" id="CompanyName">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save Changes</button>
+          <button type="button" class="btn btn-danger">Delete Hardware</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
 
-<div class="modal fade" id="addSoftwareModal" tabindex="-1" aria-labelledby="addSoftwareModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addSoftwareModalLabel">Add Software</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body"><form>
-              <div class="mb-3">
+  <div class="modal fade" id="addSoftwareModal" tabindex="-1" aria-labelledby="addSoftwareModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="addSoftwareModalLabel">Add Software</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
               <label for="SoftwareName" class="form-label">Software Name</label>
               <input type="text" class="form-control" id="SoftwareName">
             </div>
-      </form>
-      </div>
-      <div class="modal-footer">
-        <button type="submit" class="btn btn-success">Add to List</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Add to List</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="modal fade" id="wishlistModal" tabindex="-1" aria-labelledby="wishlistModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="wishlistModalLabel">Where to buy</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body"><form>
-              <div class="mb-3">
+  <div class="modal fade" id="wishlistModal" tabindex="-1" aria-labelledby="wishlistModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="wishlistModalLabel">Where to buy</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
               <label for="wishlistvendors" class="form-label">AI RESPONSE HERE</label>
             </div>
-      </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
       </div>
     </div>
   </div>
+<!-- Account Settings -->
+<section class="container my-5" id="account-settings">
+  <div class="p-4 rounded-3 border border-dark bg-light">
+
+    <h2>Account Settings</h2>
+    <p>Manage your account and personal data.</p>
+
+    <hr>
+
+    <h3 class="h5">Deactivate Account</h3>
+    <p>
+      Temporarily deactivate your account.
+      Your data will be saved.
+      You can reactivate your account by logging in again.
+    </p>
+
+    <button type="button" id="deactivate-account-btn" class="btn btn-warning">
+      Deactivate Account
+    </button>
+
+    <hr>
+
+    <h3 class="h5 text-danger">Delete Account Permanently</h3>
+    <p>
+      Permanently delete your account and associated personal data.
+      This action cannot be undone.
+    </p>
+
+    <button type="button" id="delete-account-btn" class="btn btn-danger">
+      Delete Account Permanently
+    </button>
+
+    <p id="account-action-status" class="mt-3" role="status" aria-live="polite"></p>
+
+  </div>
+</section>
+<!-- End Account Settings -->
+
+
+<!-- Account Confirmation Modal -->
+<div class="modal fade" id="accountActionModal" tabindex="-1" aria-labelledby="accountActionModalLabel"
+  aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <form id="account-action-form">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="accountActionModalLabel">
+            Confirm Account Action
+          </h5>
+
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+          </button>
+        </div>
+
+        <div class="modal-body">
+
+          <p id="accountActionDescription"></p>
+
+          <div class="mb-3">
+            <label for="accountActionPassword" class="form-label">
+              Enter your password to confirm
+            </label>
+
+            <input type="password" id="accountActionPassword" class="form-control" autocomplete="current-password"
+              required>
+          </div>
+
+          <p id="accountModalStatus" class="text-danger" role="alert" aria-live="polite"></p>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Cancel
+          </button>
+
+          <button type="submit" id="confirmAccountAction" class="btn btn-danger">
+            Confirm
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
 </div>
+<!-- End Account Confirmation Modal -->
 
 
 
+  <p id="footer"></p>
 
-<p id="footer"></p>
+  <script src="js/api.js"></script>
+  <script src="js/account-settings.js"></script>
+
 </body>
+
 </html>

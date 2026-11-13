@@ -12,6 +12,7 @@
   let queueVersion = 0;
   const queueStatus = document.getElementById("queue-status");
   const queueAssignee = document.getElementById("queue-assignee");
+  const privacyReviewFilter = document.getElementById("privacy-review-filter");
   let selection = 0;
   let adminId;
 
@@ -97,6 +98,76 @@
       body.style.whiteSpace = "pre-wrap";
       body.textContent = comment.body;
       entry.append(meta, body);
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "btn btn-outline-secondary btn-sm mb-2";
+      editButton.textContent = "Edit comment";
+
+      editButton.addEventListener("click", () => {
+        editButton.hidden = true;
+
+        const editor = document.createElement("div");
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "form-control mb-2";
+        textarea.rows = 3;
+        textarea.maxLength = 5000;
+        textarea.value = comment.body;
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.className = "btn btn-success btn-sm me-2";
+        saveButton.textContent = "Save changes";
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "btn btn-secondary btn-sm";
+        cancelButton.textContent = "Cancel";
+
+        const editStatus = document.createElement("p");
+        editStatus.className = "mt-2";
+        editStatus.setAttribute("role", "status");
+
+        editor.append(textarea, saveButton, cancelButton, editStatus);
+        entry.append(editor);
+
+        cancelButton.addEventListener("click", () => {
+          editor.remove();
+          editButton.hidden = false;
+        });
+
+        saveButton.addEventListener("click", async () => {
+          const updatedBody = textarea.value.trim();
+
+          if (!updatedBody) {
+            editStatus.textContent = "Comment cannot be empty.";
+            return;
+          }
+
+          saveButton.disabled = true;
+          editStatus.textContent = "Saving changes...";
+
+          try {
+            await api(
+              "PATCH",
+              "/api/admin/feedback/" +
+                encodeURIComponent(feedback.feedbackId) +
+                "/comments/" +
+                encodeURIComponent(comment.commentId),
+              { body: updatedBody },
+            );
+
+            await openFeedback(feedback.feedbackId);
+          } catch (error) {
+            editStatus.textContent =
+              error.message || "Could not update comment.";
+            saveButton.disabled = false;
+          }
+        });
+      });
+
+      entry.append(editButton);
       section.append(entry);
     }
 
@@ -199,6 +270,104 @@
       }
     });
   }
+function showPrivacyEditor(feedback) {
+  detail.querySelector(".privacy-editor")?.remove();
+
+  if (!feedback.privacyCheckNeeded) return;
+
+  const section = document.createElement("section");
+  section.className = "privacy-editor mt-4 p-3 border rounded bg-light";
+
+  const heading = document.createElement("h3");
+  heading.className = "h5";
+  heading.textContent = "GDPR Privacy Review";
+
+  const description = document.createElement("p");
+  description.textContent =
+    "Review the feedback and comments for personal information. " +
+    "Remove any personal details before marking the review as complete.";
+
+  const form = document.createElement("form");
+
+  const subjectLabel = document.createElement("label");
+  subjectLabel.className = "form-label";
+  subjectLabel.textContent = "Subject";
+
+  const subjectInput = document.createElement("input");
+  subjectInput.className = "form-control mb-3";
+  subjectInput.value = feedback.subject || "";
+  subjectInput.required = true;
+  subjectInput.maxLength = 200;
+
+  const messageLabel = document.createElement("label");
+  messageLabel.className = "form-label";
+  messageLabel.textContent = "Message";
+
+  const messageInput = document.createElement("textarea");
+  messageInput.className = "form-control mb-3";
+  messageInput.rows = 5;
+  messageInput.maxLength = 5000;
+  messageInput.required = true;
+  messageInput.value = feedback.message || "";
+
+  const saveButton = document.createElement("button");
+  saveButton.type = "submit";
+  saveButton.className = "btn btn-success";
+  saveButton.textContent = "Save and Mark as Privacy Reviewed";
+
+  const result = document.createElement("p");
+  result.className = "mt-2";
+  result.setAttribute("role", "status");
+
+  form.append(
+    subjectLabel,
+    subjectInput,
+    messageLabel,
+    messageInput,
+    saveButton,
+    result,
+  );
+
+  section.append(heading, description, form);
+  detail.append(section);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (saveButton.disabled) return;
+
+    const confirmed = confirm(
+      "Have you reviewed the feedback and its comments " +
+        "and removed any remaining personal information?",
+    );
+
+    if (!confirmed) return;
+
+    saveButton.disabled = true;
+    result.textContent = "Saving privacy review...";
+
+    try {
+      await api(
+        "PATCH",
+        "/api/admin/feedback/" + encodeURIComponent(feedback.feedbackId),
+        {
+          subject: subjectInput.value.trim(),
+          message: messageInput.value.trim(),
+          privacyChecked: true,
+        },
+      );
+
+      result.textContent = "Privacy review completed successfully.";
+
+      await reloadQueue();
+    } catch (error) {
+      result.textContent =
+        error.message || "Could not complete privacy review.";
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+}
 
   async function openFeedback(id) {
     const request = ++selection;
@@ -212,6 +381,7 @@
       showFeedbackEditor(feedback);
       showAssignment(feedback);
       showComments(feedback);
+      showPrivacyEditor(feedback);
       detail.hidden = false;
       status.textContent = "";
       subject.focus();
@@ -267,6 +437,10 @@
       offset: String(loaded.length)
     });
     if (queueAssignee.value) params.set("assignee", queueAssignee.value);
+    
+    if (privacyReviewFilter.checked) {
+      params.set("privacyCheck", "needed");
+    }
     more.disabled = true;
     status.textContent = "Loading feedback…";
     try {
@@ -295,6 +469,7 @@
     adminId = event.detail.userId;
     queueStatus.addEventListener("change", reloadQueue);
     queueAssignee.addEventListener("change", reloadQueue);
+    privacyReviewFilter.addEventListener("change", reloadQueue);
     loadMore();
   }, { once: true });
 })();

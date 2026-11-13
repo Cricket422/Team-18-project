@@ -8,9 +8,10 @@ import java.util.Set;
  * @param statuses       e.g. {new, in_review}; empty = every status
  * @param assigneeId     only reports assigned to this admin
  * @param unassignedOnly only reports nobody is handling
+ * @param privacyCheckOnly only reports from deleted accounts that still need an admin's privacy check
  */
 public record FeedbackFilter(Set<String> statuses, String priority, String category, Long assigneeId,
-                             boolean unassignedOnly, int limit, int offset) {
+                             boolean unassignedOnly, boolean privacyCheckOnly, int limit, int offset) {
 
     public static final Set<String> ALL_STATUSES = Set.of("new", "in_review", "resolved", "dismissed");
     public static final Set<String> OPEN_STATUSES = Set.of("new", "in_review");

@@ -30,7 +30,7 @@ docker compose up -d db
 
 This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, 35,150 verdicts and 11,428 PC parts for "build your own PC" (see `pipeline_source/parts/README.md`), plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
 
-**Already had the database before the PC parts or saved PC builds were added?** The new tables are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
+**Already had the database before the PC parts, saved PC builds, wishlist or account deletion were added?** New tables and columns are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
 
 | Command | What it does |
 |---|---|
@@ -91,7 +91,7 @@ The first start loads the data, which takes a minute or two. After that it start
 
 When it's running:
 
-- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and how to upgrade it for an app (**Use this** swaps the part in), and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
+- **http://localhost:8080/test.html** is a simple test page with the app picker (with **Suggest a PC to build**, which can open the suggestion in the PC builder), hardware filters (including screen, battery, ports and wireless), results, computer details with full specs, a **CPU & GPU** tab, a **PC builder** tab (pick parts, see which ones fit, check the whole build, see what software it can run and how to upgrade it for an app (**Use this** swaps the part in), and save it to your account; **Fill in demo build** loads a working one), upgrade suggestions, an **Account** tab (including **My PC builds**: open one in the PC builder, see what it can run or its history, or delete it; and **My wishlist**: notes, and how each part fits a saved build; parts are added with **Add to wishlist** on a part's details in the PC builder), a **Feedback** tab (anyone can send feedback; logged-in users see their reports and replies) and, for admins only, an **Admin** tab (feedback queue, users, hardware entries and the audit log). Log in as `admin@example.ac.uk` / `demo-password` to see it. It shows every request and response, so frontend developers can see exactly what to send. The page is `src/main/resources/static/test.html`.
   - The **Account** tab logs in (use **Fill in demo user Sam**) or registers. Once logged in, it shows **My computers** and **My software**, a **Check my apps** button, and settings for your name, password and closing the account. Computer details on the other tabs get a **Save to My computers** button.
   - Its `api()` function shows how a frontend should send the CSRF token: read the `XSRF-TOKEN` cookie and send it as the `X-XSRF-TOKEN` header on every POST, PUT, PATCH or DELETE (only the recommendation searches don't need it). The website's `website/js/api.js` does the same, for every page to use.
 - **http://localhost:8080/swagger-ui.html** is interactive documentation where you can try every endpoint.
@@ -375,11 +375,11 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 |---|---|
 | `GET /api/auth/csrf` | A CSRF token (see above). |
 | `POST /api/auth/register` | Body `{"email", "password", "displayName"}`. Creates the account and logs in: **201** with the account. **400** lists every invalid field; **409** if the email already has an account (any upper/lower case). |
-| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
+| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email, or a suspended or deleted account alike, so it doesn't reveal who has an account. An account the user deactivated is reactivated by logging in, and the answer then has `"reactivated": true`. |
 | `GET /api/me` | The logged-in account, or **401**. |
 | `PATCH /api/me` | Body `{"displayName"}`. **200** with the updated account. |
 | `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token, and the account is logged out in every other browser. |
-| `DELETE /api/me` | Body `{"password"}`. Closes the account and logs out: **204**; **400** if the password is wrong. |
+| `DELETE /api/me` | Body `{"password"}` to **deactivate** the account, or `{"password", "permanent": true}` to **delete** it (see [Deactivating or deleting an account](#deactivating-or-deleting-an-account)). Logs out: **204**; **400** if the password is wrong; **409** if you're the last admin and asked to delete. |
 | `POST /api/auth/logout` | Ends the session: **204**. |
 
 Every POST here needs the CSRF token. An account looks like this (never the password or its hash):
@@ -395,9 +395,37 @@ Every POST here needs the CSRF token. An account looks like this (never the pass
 - **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
 - **Temporary passwords:** after an admin resets a password, logging in returns `"mustChangePassword": true`. Until the user chooses a new password (`POST /api/me/password`, with the temporary one as `currentPassword`), every other `/api/me` request gets **403** with `"passwordChangeRequired": true`, so the frontend can send them to a "choose a new password" page.
 - **Logins can be ended from elsewhere:** changing your password, or an admin suspending you, resetting your password, or changing your role or email, ends your other logins (their next request gets **401**). Each account records a `sessions_valid_from` time, and every `/api/me` and `/api/admin` request checks its login started after it.
-- **Closing an account** sets `is_active = false` instead of deleting the row, so feedback it sent stays intact and the email can't be re-registered by someone else. It can't log in again, and any other browser still logged in to it gets **401** on its next request.
+- **Deactivating an account** (`DELETE /api/me` without `"permanent"`) sets `is_active = false`, marks it as deactivated by the user (`deactivated_by_user`) and deletes nothing. Every browser logged in to it gets **401** on its next request. Logging in again with the right password reactivates it; the old logins stay ended. **Deleting** it is different: see below.
 - **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
 - **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
+
+### Deactivating or deleting an account
+
+Users have two choices, and admins can delete an account for someone who asks (for example by email). Deleting is how the site meets the UK GDPR "right to erasure".
+
+| | Deactivate | Delete |
+|---|---|---|
+| **How** | `DELETE /api/me` with `{"password": "..."}` | `DELETE /api/me` with `{"password": "...", "permanent": true}`, or an admin's `DELETE /api/admin/users/{id}` |
+| **Logging in** | Every login ends. Logging in again with the right password **reactivates** it (the login answer has `"reactivated": true`) | Every login ends, and it can't log in again |
+| **Email, name, password** | Kept | Replaced: the email becomes `deleted-<id>@deleted.invalid`, the name `Deleted user`, and no password can match. The real email is free to register again. |
+| **Saved computers, apps, builds, wishlist** | Kept | Deleted |
+| **Feedback they sent** | Kept, linked to the account | Kept but anonymised (below) |
+| **Undo** | The user logs in again, or an admin reactivates it | Can't be undone |
+
+**Why the account row isn't deleted:** the audit log, feedback replies and hardware submissions point at accounts by ID. Keeping the row with its personal details replaced (anonymising) leaves those records intact while nothing in them identifies the person any more.
+
+**Feedback from a deleted account** is kept, because it can still help fix the data, but:
+1. The obvious personal details are blanked automatically: the person's name (and each word of it 3 letters or longer), their email, any other email address, phone numbers and UK postcodes, e.g. `"call me on 07700 900123"` becomes `"call me on [phone removed]"`. The same goes for replies and notes on it.
+2. The link to the account and any contact email are removed.
+3. It's marked `"privacyCheckNeeded": true`, so an admin checks the rest by hand: the automatic blanking can't spot another person's name or an address written out in words. Text is never sent to an AI service to check, because that would mean handing the personal data to another company.
+
+Feedback they sent while logged out with the same email as their contact address is treated the same way. If they were an admin, feedback assigned to them goes back to the queue unassigned.
+
+**The audit log** keeps a record that the account was deleted, by ID only (`account_delete`, with counts of what was removed). Earlier entries about the account whose details could hold its personal data (`account_edit` with an old name or email, `suspend` with a reason) have their details replaced with `[removed: account deleted]`. The website's database login still can't change the log any other way: only the `app.erase_audit_details()` function can, and only for a deleted account (`02_app_schema.sql`, `04_roles.sql`).
+
+**Deactivated by the user or suspended by an admin?** Both make the account inactive, but only one the user deactivated can be reactivated by logging in. A suspended account still gets "Email or password is incorrect", so suspension can't be undone by the user, and an admin who suspends an account the user had deactivated stops it reactivating itself. Admins see which it is from `"deactivatedByUser"` on each account. Accounts deactivated before this was added count as suspended (an admin can reactivate them).
+
+**Rules:** the last admin can't delete their own account (**409**); admins can't delete their own account from the admin pages, or another admin's (remove their admin role first); a deleted account can't be reactivated, edited, suspended or have its password reset (**409**). Deleting an already deleted account is accepted and changes nothing.
 
 ### My computers and my software
 
@@ -464,6 +492,29 @@ The newest save comes first; the changes from one save share a time and are in b
 
 The database also refuses a part saved in the wrong slot (a foreign key on the part ID and its type), and more than one CPU, board, card, power supply, case or cooler. The demo user Sam has one saved build, "Gaming PC idea", in the Docker data, saved 30 days ago.
 
+### My wishlist
+
+PC parts the user likes and might buy later (any of the PC builder's eight types), each with an optional note. Logged in, with the CSRF token for changes. Users only ever reach their own items: another user's item ID is a **404**.
+
+| Request | What it does |
+|---|---|
+| `GET /api/me/wishlist` | Your items, the most recently added first. |
+| `GET /api/me/wishlist?build={id}` | The same, plus how each part would fit one of your saved builds (`fit`, below). **404** if it isn't your build. |
+| `POST /api/me/wishlist` | Body `{"partId": "...", "note": "wait for a sale"}` (the note is optional, up to 200 characters). **201** with the new item; **200** with the existing one if the part is already on your wishlist; **400** (field `partId`) for an unknown part or more than 100 items. |
+| `PATCH /api/me/wishlist/{id}` | Body `{"note": "..."}`: replaces the note. A blank or missing note clears it. |
+| `DELETE /api/me/wishlist/{id}` | **204**. |
+
+Each item is `{"itemId", "part", "note", "addedAt", "retired", "fit"}`. `part` is the whole part, as `GET /api/pc-parts/{id}`, with its type's own fields. `retired` is `true` when a newer data release dropped the part (it's no longer sold new). `fit` is `null` unless you ask with `?build=`:
+
+```json
+{ "itemId": 1, "part": { "partId": "d2fa0e60-…", "partType": "gpu", "name": "Asus ROG STRIX GAMING OC GeForce RTX 4090 24GB GDDR6X Black", "…": "…" },
+  "note": "If it ever goes on sale", "addedAt": "2026-10-20T10:00:00Z", "retired": false,
+  "fit": { "buildId": 1, "buildName": "Gaming PC idea", "action": "replace", "replaces": ["ASUS Dual GeForce RTX 4070 12GB GDDR6X"],
+           "verdict": "check the notes", "checks": [ { "check": "psu_wattage", "status": "warning", "message": "…" } ] } }
+```
+
+The part is checked as if it took its slot in that build, the same rule as `GET /api/pc-parts`: a graphics card replaces the build's card, and a RAM kit or drive is checked as the build's only one. `action` is `add` when the build has nothing in that slot, `in build` when the build already has this very part, otherwise `replace` (with the names of the parts it would replace). `verdict` is `works`, `check the notes`, `won't work`, or `null` when nothing in the build can be compared with it; `checks` are only the checks this part takes part in. The items are stored in `app.wishlist_item`, one row per part per user. The demo user Sam has three items.
+
 ### Feedback
 
 Anyone can send feedback; logged-in users can follow up on theirs (`app.feedback` and `app.feedback_comment`).
@@ -494,14 +545,15 @@ Admins only (anyone else gets **401** or **403**). The role is re-checked agains
 |---|---|
 | `GET /api/admin/feedback` | The queue, most urgent first (high priority, then oldest). Filters below. Returns `{"total", "limit", "offset", "items": [...]}`. |
 | `GET /api/admin/feedback/{id}` | One report with everything: the sender's email (or the contact email they left), the page they were on, replies and internal notes. |
-| `PATCH /api/admin/feedback/{id}` | Body `{"status": "resolved"}`, `{"priority": "high"}` or both. Resolving or dismissing records `resolvedAt`; reopening clears it. |
+| `PATCH /api/admin/feedback/{id}` | Body with any of `status`, `priority`, `subject`, `message` and `privacyChecked`, e.g. `{"status": "resolved"}`. Resolving or dismissing records `resolvedAt`; reopening clears it. For feedback from a deleted account, blank what the automatic check missed and mark it done in one go: `{"message": "My neighbour [name removed] says it works", "privacyChecked": true}`. |
+| `PATCH /api/admin/feedback/{id}/comments/{commentId}` | Body `{"body": "..."}`. Replaces the text of a reply or note, e.g. to blank a name. **404** if the report has no such comment. |
 | `PUT /api/admin/feedback/{id}/assignee` | Body `{"adminId": 1}`. **400** unless that account is an active admin. |
 | `DELETE /api/admin/feedback/{id}/assignee` | Leaves it with nobody. |
 | `POST /api/admin/feedback/{id}/comments` | Body `{"body": "Thanks, fixed.", "internal": false}`. A reply (the sender sees it) or, with `"internal": true`, a note only admins see. **201** with the whole report. |
 
-Queue filters (all optional): `status` (repeatable: `new`, `in_review`, `resolved`, `dismissed`, or `open` = new + in_review, the default, or `all`), `priority`, `category`, `assignee` (`me`, `none` or a user ID), `limit` (1 to 100, default 50) and `offset`.
+Queue filters (all optional): `status` (repeatable: `new`, `in_review`, `resolved`, `dismissed`, or `open` = new + in_review, the default, or `all`), `priority`, `category`, `assignee` (`me`, `none` or a user ID), `privacyCheck=needed` (only feedback from deleted accounts still waiting for a privacy check; `status` then defaults to `all`), `limit` (1 to 100, default 50) and `offset`.
 
-Each item has `feedbackId, category, subject, status, priority, sender, assignedTo, computerId, appName, os, commentCount, createdAt, updatedAt`. `sender` and `assignedTo` are `{"userId", "displayName", "email"}`; for a logged-out sender only `email` is set (and only if they left one).
+Each item has `feedbackId, category, subject, status, priority, sender, assignedTo, computerId, appName, os, commentCount, createdAt, updatedAt, privacyCheckNeeded`. `sender` and `assignedTo` are `{"userId", "displayName", "email"}`; for a logged-out sender only `email` is set (and only if they left one).
 
 ### Admin: users and the audit log
 
@@ -512,19 +564,21 @@ Admins only; changes need the CSRF token.
 | `GET /api/admin/users` | Accounts, oldest first. Filters: `q` (part of an email or name), `role` (`user`, `admin`), `status` (`active`, `inactive`, `all`, the default), `limit`, `offset`. Never includes password hashes. |
 | `GET /api/admin/users/{id}` | One account, how many computers and apps it has saved and feedback it has sent, and the 20 latest admin actions on it (`history`). |
 | `POST /api/admin/users/{id}/suspend` | Optional body `{"reason": "..."}`. Blocks logging in and ends their current logins. |
-| `POST /api/admin/users/{id}/reactivate` | Lets a suspended (or self-closed) account log in again. |
+| `POST /api/admin/users/{id}/reactivate` | Lets a suspended (or self-deactivated) account log in again. Not a deleted one. |
 | `PUT /api/admin/users/{id}/role` | Body `{"role": "admin"}` or `{"role": "user"}`. Ends their current logins, so the new role applies straight away. |
 | `POST /api/admin/users/{id}/password-reset` | Sets a random temporary password (e.g. `k7Qm-3xTa-Rp9w-Hs2E`) and returns it **once**; only its hash is stored. Ends their logins; they must choose a new password when they next log in. |
 | `PATCH /api/admin/users/{id}` | Body `{"displayName", "email"}` (either or both). **409** if the email belongs to another account. Changing the email ends their logins. |
+| `DELETE /api/admin/users/{id}` | Deletes the account permanently, e.g. when the person emails to ask (see [Deactivating or deleting an account](#deactivating-or-deleting-an-account)). **200** with the deleted account (`"deleted": true`). |
 | `GET /api/admin/audit` | Every admin action, newest first. Filters: `userId` (actions on that account), `adminId` (actions by that admin), `limit`, `offset`. |
 
 **Rules** (breaking one gives **409** with the reason):
 - **Not on yourself.** Use your own account settings instead.
 - **Other admins can only be demoted.** Suspending, resetting the password of, or editing another admin needs their admin role removed first, so one admin can't quietly take over another's account. That step is logged too.
 - **Never the last admin.** The last active admin can't be demoted or suspended.
+- **Deleted accounts are final.** Nothing about a deleted account can be changed (each account has `"deleted": true` or `false`).
 - Changes that change nothing (suspending a suspended account, say) are accepted and not logged.
 
-**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password) and `account_edit` ("email old -> new"), plus the hardware actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten.
+**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password), `account_edit` ("email old -> new") and `account_delete` (counts only), plus the hardware actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten. The one exception is blanking a deleted account's personal details (above).
 
 ### Admin: adding hardware
 
@@ -664,31 +718,36 @@ classDiagram
 
 ## CI
 
-`.github/workflows/ci.yml` runs on GitHub (the repository's **Actions** tab) for every pull request and every push to `main`:
+`.github/workflows/ci.yml` runs on GitHub (the repository's **Actions** tab) for every pull request and every push to `main`. Each kind of test is its own check (see `TESTING.md` at the top of the repository):
 
-1. **Tests:** `mvn verify` (every test below; GitHub's machines have Docker, so the PostgreSQL tests run too) and the Python build-check tests (`pipeline_source/parts/test_build_checks.py`).
-2. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
+1. **Unit tests:** `mvn verify -Dgroups=unit`, plus the Python build-check tests (`pipeline_source/parts/test_build_checks.py`).
+2. **Integration tests:** `mvn verify -Dgroups=integration`. GitHub's machines have Docker, so the PostgreSQL tests run too.
+3. **Regression tests:** `mvn verify -Dgroups=regression`.
+4. **Coverage:** combines the unit and integration runs' coverage. The run's summary page shows it by package, and the **coverage-report** artifact has the full report.
+5. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
 
 A red cross on a pull request means don't merge it yet: open **Details** to see which step failed. If a Java test failed, the run's **Artifacts** has the test reports.
 
 One-off settings on GitHub (repository admin):
 
-- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Tests** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
+- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Unit tests**, **Integration tests**, **Regression tests**, **Coverage** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
 - **Who can pull the image:** after the first run on `main`, the image is under the owner's *Packages*. It's linked to this repository, so it's as private as the repository. To let anyone (including the module leader) pull it without logging in, open the package's *Package settings → Change visibility → Public*. It contains only the backend, with no real passwords or keys.
 
 ## Tests
 
-Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All Tests'**.
+Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All Tests'**. Every test class is marked `@UnitTest` or `@IntegrationTest` (and tests that pin down a fixed bug also `@RegressionTest`), so one kind can be run on its own, e.g. `mvn test -Dgroups=unit`. `TESTING.md` at the top of the repository explains the kinds, how to run each, and the rules for new tests. `mvn verify` also writes a coverage report to `target/site/jacoco/index.html`.
 
 - **`ApiEndpointsTest`** sends HTTP requests through the whole app, with the in-memory DAO. It covers every endpoint, status code and error body.
 - **`CatalogueDaoContractTest`** is one set of checks that both DAOs must pass. The expected answers came from running the group's SQL on the sample data in PostgreSQL. It's run by:
   - **`InMemoryCatalogueDaoTest`**, which always runs;
   - **`SqlCatalogueDaoTest`**, which runs the real SQL in a throwaway PostgreSQL 16 using Docker (Testcontainers). It's **skipped if Docker isn't running**, so install Docker Desktop to include it.
 - **`AuthEndpointsTest`** covers registering, logging in and out, and `/api/me`, including duplicate emails, wrong passwords and session IDs changing on login. **`AccountEndpointsTest`** covers changing the name and password and closing the account, including a closed account being logged out in every browser. **`UserDaoContractTest`** (run by `InMemoryUserDaoTest` and `SqlUserDaoTest`) checks both account stores the same way as the catalogue.
+- **`WishlistEndpointsTest`** and **`WishlistDaoContractTest`** (run by `InMemoryWishlistDaoTest` and `SqlWishlistDaoTest`) cover the wishlist: adding (including twice), notes, removing, users only reaching their own items, and how parts fit a saved build.
 - **`SavedBuildEndpointsTest`** and **`SavedBuildDaoContractTest`** (run by `InMemorySavedBuildDaoTest` and `SqlSavedBuildDaoTest`) cover saved PC builds: saving, listing, replacing and deleting, the limits, users only reaching their own builds, checking a build against your saved apps, and the history. **`BuildEditsTest`** covers working out what changed between two versions of a build. **`PcBuildUpgradeEndpointsTest`** covers build upgrades: the least powerful parts that are enough, cards the power supply can't run, RAM of the board's type, adding to the RAM you have, CPUs that don't fit the board, and bad input.
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.
+- **`AccountDeletionEndpointsTest`**, **`AccountErasureTest`** and **`PersonalDetailsRedactorTest`** cover deactivating and deleting accounts: what's deleted and what's kept, feedback being blanked, unlinked and flagged, the admin privacy check, the audit log, the rules (wrong password, last admin, deleted accounts being final), and the automatic blanking leaving hardware names like `RTX 4070` alone. The DAO contract tests check each store's part (`erase`, `deleteAllForUser`, `anonymise`, `eraseDetails`) in memory and in PostgreSQL.
 - **`AdminUserEndpointsTest`**, **`UserDaoContractTest`** and **`AuditDaoContractTest`** (each run in memory and against PostgreSQL) cover managing users: every rule, logins ending after suspension, role changes and password resets, the temporary-password flow, unique emails and the audit log.
 - **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.

@@ -1,0 +1,85 @@
+# Testing
+
+How the project is tested: the kinds of test, where each lives, how to run it, and what it proves.
+
+## The kinds of test at a glance
+
+| Kind | What it proves | Where | How to run it | CI check | Status |
+|---|---|---|---|---|---|
+| **Unit** | One class or rule works on its own | `backend/src/test/java`, marked `@UnitTest`; `backend/pipeline_source/parts/test_build_checks.py` | `mvn test -Dgroups=unit` | Unit tests | In place (about 200 tests) |
+| **Integration** | Parts work together: HTTP requests through the controllers, services and DAOs; the SQL against a real PostgreSQL | `backend/src/test/java`, marked `@IntegrationTest` | `mvn test -Dgroups=integration` (Docker needed for the PostgreSQL ones) | Integration tests | In place (about 300 tests) |
+| **Regression** | Answers that must not change by accident: fixed bugs, and results agreed with the data pipeline | Tests also marked `@RegressionTest` | `mvn test -Dgroups=regression` | Regression tests | In place (about 50 tests) |
+| **Coverage** | How much of the code the unit and integration tests run | JaCoCo, set up in `backend/pom.xml` | `mvn verify`, then open `backend/target/site/jacoco/index.html` | Coverage | In place |
+| **Build / smoke** | The app builds, starts, and the basics answer | CI builds the Docker image; start-up checks planned in `tests/smoke` | | Docker image | Partly (build only) |
+| **System** | The finished app works as a whole, as delivered (Docker, full data) | `tests/system` | | | Planned |
+| **End-to-end** | A user can complete tasks through the website in a real browser | `tests/e2e` | | | Planned |
+| **Performance** | The heaviest requests are fast enough | `tests/performance` | | | Planned |
+| **Load** | The app copes with many users at once | `tests/load` | | | Planned |
+
+Run every Java test with `mvn test` in the `backend` folder, or in IntelliJ right-click `backend/src/test/java` and choose **Run 'All Tests'**. To run one kind in IntelliJ, create a JUnit run configuration, set **Test kind** to **Tags**, and enter `unit`, `integration` or `regression`.
+
+## How each test is labelled
+
+Every Java test class carries exactly one of two annotations, from `backend/src/test/java/com/groupproject/hardwareapi/testing`:
+
+- **`@UnitTest`**: no Spring application, database or Docker. Fast, and runs anywhere. Examples: `BuildChecksTest` (each PC compatibility rule), `PartChecksTest` (each CPU/GPU verdict rule), `BuildEditsTest` (working out what changed in a saved build), `RateLimiterTest`, and the `InMemory…DaoTest` classes (each DAO's in-memory version).
+- **`@IntegrationTest`**: starts the Spring application or a real PostgreSQL. Examples: every `…EndpointsTest` (HTTP requests through the whole app with MockMvc, checking status codes, JSON and security), `SecurityRulesTest`, and the `Sql…DaoTest` classes (the real SQL in PostgreSQL 16, started in Docker by Testcontainers; skipped when Docker isn't running).
+
+A class or single test that pins down a fixed bug or an agreed answer also carries **`@RegressionTest`**, with a comment saying what it protects.
+
+`TestCategoriesTest` (a unit test) checks every test class has `@UnitTest` or `@IntegrationTest`, and fails naming any that doesn't. That matters because CI runs the two kinds separately: an unlabelled test would never run.
+
+**Rules for new tests:**
+
+1. Put `@UnitTest` or `@IntegrationTest` on the class (`@IntegrationTest` if it uses `@SpringBootTest`, `@Testcontainers` or a database).
+2. When you fix a bug, first write a test that fails because of it, then fix it, and mark that test `@RegressionTest` with a comment saying what the bug was.
+3. Keep the in-memory and SQL versions of a DAO in step: both run the same `…DaoContractTest`, so a new DAO method needs a contract test, which both then run.
+
+## The regression tests
+
+| Test | What it protects |
+|---|---|
+| `KnownBuildsTest` | Eleven example PC builds and their expected check results, shared with the Python data pipeline's `test_build_checks.py`, so the Java and Python compatibility rules must agree |
+| `CatalogueDaoContractTest` (in memory and in PostgreSQL) | The software-search, hardware-filter and compatibility answers, which were taken from running the group's SQL queries on the sample data |
+| `PcBuildUpgradeEndpointsTest`: three tests | A build with only a CPU crashed with a 500 error; "add another of your RAM kit" was offered for DDR4 RAM in a DDR5 board; the same graphics chip was suggested several times |
+| `PcBuilderEndpointsTest`: one test | Ryzen 7000/9000 built-in graphics had no benchmark, so apps showed "Can't tell" |
+| `SavedBuildDaoContractTest`: one test (in memory and in PostgreSQL) | The changes from one save could come back out of order in PostgreSQL |
+
+## Coverage
+
+On every pull request, the **Coverage** check combines the unit and integration runs. Its summary page shows the percentage of lines and branches covered, by package. The run's **coverage-report** artifact has the full report, with every class and line: download it and open `index.html`. Locally, `mvn verify` writes the same kind of report to `backend/target/site/jacoco/index.html`.
+
+## In CI
+
+`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
+
+## What each feature is tested by
+
+`InMemory…`/`Sql…` means the shared DAO contract test, run as a unit test (in memory) and as an integration test (PostgreSQL).
+
+| Feature | Unit tests | Integration tests |
+|---|---|---|
+| Computers for chosen software | `InMemoryCatalogueDaoTest` | `SqlCatalogueDaoTest`, `ApiEndpointsTest` |
+| Hardware filters | `InMemoryHardwareFilterTest` | `SqlHardwareFilterTest`, `HardwareFilterEndpointsTest` |
+| One computer: details, apps, compatibility | `InMemoryCatalogueDaoTest` | `SqlCatalogueDaoTest`, `ApiEndpointsTest` |
+| Upgrades for a computer | `UpgradeRulesTest` | `ComponentEndpointsTest` |
+| CPUs and GPUs: search and software check | `PartChecksTest`, `InMemoryComponentDaoTest` | `SqlComponentDaoTest`, `ComponentEndpointsTest` |
+| Accounts and logging in | `InMemoryUserDaoTest` | `SqlUserDaoTest`, `AuthEndpointsTest`, `AccountEndpointsTest`, `SecurityRulesTest` |
+| My computers and apps | `UpgradeAdjustmentsTest`, `InMemorySavedItemsDaoTest` | `SqlSavedItemsDaoTest`, `SavedItemsEndpointsTest` |
+| Feedback | `RateLimiterTest`, `InMemoryFeedbackDaoTest` | `SqlFeedbackDaoTest`, `FeedbackEndpointsTest`, `FeedbackRateLimitTest` |
+| Admin: feedback queue | | `AdminFeedbackEndpointsTest` |
+| Admin: users and audit log | `InMemoryAuditDaoTest`, `InMemoryUserDaoTest` | `SqlAuditDaoTest`, `AdminUserEndpointsTest` |
+| Admin: adding hardware | `InMemorySubmissionDaoTest` | `HardwareEntryValidatorTest`, `SqlSubmissionDaoTest`, `AdminHardwareEndpointsTest` |
+| PC builder: parts and build check | `BuildChecksTest`, `KnownBuildsTest`, `InMemoryPcPartDaoTest` | `SqlPcPartDaoTest`, `PcBuilderEndpointsTest` |
+| What a build can run | `BuildSoftwareChecksTest` | `PcBuilderEndpointsTest` |
+| Suggested PC builds | `BuildRecommendationRulesTest` | `PcBuildRecommendationEndpointsTest` |
+| Upgrades for a build | | `PcBuildUpgradeEndpointsTest` |
+| Saved PC builds and history | `BuildEditsTest`, `InMemorySavedBuildDaoTest` | `SqlSavedBuildDaoTest`, `SavedBuildEndpointsTest` |
+| Wishlist | `InMemoryWishlistDaoTest` | `SqlWishlistDaoTest`, `WishlistEndpointsTest` |
+| Deactivating and deleting accounts (UK GDPR) | `AccountErasureTest`, `PersonalDetailsRedactorTest`, the `InMemory…DaoTest` classes | `AccountDeletionEndpointsTest`, the `Sql…DaoTest` classes |
+
+## Limitations
+
+- **The PostgreSQL integration tests need Docker.** Without it they're skipped, not failed (they always run in CI).
+- **The Python pipeline's known-build tests need the downloaded BuildCores data,** which isn't in the repository, so they're skipped in CI. The same builds are checked on the Java side by `KnownBuildsTest`, which uses the parts sample in the repository.
+- **Performance and load tests (planned) will run on a GitHub machine or a laptop,** not a production server, so their numbers show relative behaviour (how response times change as load grows), not real-world capacity.

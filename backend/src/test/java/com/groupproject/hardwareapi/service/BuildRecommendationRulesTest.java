@@ -6,6 +6,7 @@ import com.groupproject.hardwareapi.dto.BuildAppCheck;
 import com.groupproject.hardwareapi.dto.BuildNeeds;
 import com.groupproject.hardwareapi.dto.PcPart;
 import com.groupproject.hardwareapi.model.PartRequirement;
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -17,6 +18,7 @@ import static com.groupproject.hardwareapi.service.BuildChecksTest.ram;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** The rules behind suggested builds, with made-up apps and parts. The whole thing is in the endpoint tests. */
+@UnitTest
 class BuildRecommendationRulesTest {
 
     /** An app needing the given CPU and GPU scores, VRAM, RAM and storage (minimum, recommended). */

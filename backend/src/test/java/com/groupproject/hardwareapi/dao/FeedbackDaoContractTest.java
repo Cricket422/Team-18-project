@@ -50,6 +50,7 @@ abstract class FeedbackDaoContractTest {
         assertThat(row.createdAt()).isNotNull();
         assertThat(row.updatedAt()).isNotNull();
         assertThat(row.resolvedAt()).isNull();
+        assertThat(row.privacyCheckNeeded()).isFalse();
         assertThat(dao().find(row.feedbackId())).contains(row);
     }
 
@@ -105,7 +106,7 @@ abstract class FeedbackDaoContractTest {
 
     private static FeedbackFilter filter(Set<String> statuses, String priority, String category, Long assignee,
                                          boolean unassigned) {
-        return new FeedbackFilter(statuses, priority, category, assignee, unassigned, 50, 0);
+        return new FeedbackFilter(statuses, priority, category, assignee, unassigned, false, 50, 0);
     }
 
     private static List<Long> ids(List<FeedbackRow> rows) {
@@ -143,7 +144,7 @@ abstract class FeedbackDaoContractTest {
         assertThat(ids(dao().search(filter(Set.of(), null, null, null, true))))
                 .containsExactly(open.feedbackId(), done.feedbackId());
 
-        FeedbackFilter page = new FeedbackFilter(Set.of(), null, null, null, false, 1, 1);
+        FeedbackFilter page = new FeedbackFilter(Set.of(), null, null, null, false, false, 1, 1);
         assertThat(ids(dao().search(page))).containsExactly(open.feedbackId());   // second of three
         assertThat(dao().count(page)).isEqualTo(3);
         assertThat(dao().count(filter(Set.of("dismissed"), null, null, null, false))).isZero();
@@ -183,5 +184,108 @@ abstract class FeedbackDaoContractTest {
         dao().addComment(row.feedbackId(), admin, "Note", true);
         dao().addComment(row.feedbackId(), admin, "Reply", false);
         assertThat(dao().countComments(row.feedbackId())).isEqualTo(2);
+    }
+
+    // ------------------------------------------------------------------ privacy checks and deleted accounts
+
+    @Test
+    void updateText_replacesSubjectAndMessage() {
+        FeedbackRow row = send(newUser(), "From Sam Smith");
+        FeedbackRow updated = dao().updateText(row.feedbackId(), "From [name removed]", "Details, tidied").orElseThrow();
+        assertThat(updated.subject()).isEqualTo("From [name removed]");
+        assertThat(updated.message()).isEqualTo("Details, tidied");
+        assertThat(updated.userId()).isEqualTo(row.userId());
+        assertThat(dao().find(row.feedbackId())).contains(updated);
+        assertThat(dao().updateText(999_999, "abc", "x")).isEmpty();
+    }
+
+    @Test
+    void setPrivacyCheckNeeded_andTheQueueFilter() {
+        FeedbackRow first = send(newUser(), "First report");
+        FeedbackRow second = send(newUser(), "Second report");
+        assertThat(dao().setPrivacyCheckNeeded(second.feedbackId(), true).orElseThrow().privacyCheckNeeded()).isTrue();
+
+        FeedbackFilter needsCheck = new FeedbackFilter(Set.of(), null, null, null, false, true, 50, 0);
+        assertThat(ids(dao().search(needsCheck))).containsExactly(second.feedbackId());
+        assertThat(dao().count(needsCheck)).isEqualTo(1);
+        assertThat(ids(dao().search(filter(Set.of(), null, null, null, false))))
+                .contains(first.feedbackId(), second.feedbackId());
+
+        assertThat(dao().setPrivacyCheckNeeded(second.feedbackId(), false).orElseThrow().privacyCheckNeeded()).isFalse();
+        assertThat(dao().count(needsCheck)).isZero();
+        assertThat(dao().setPrivacyCheckNeeded(999_999, true)).isEmpty();
+    }
+
+    @Test
+    void updateCommentBody_changesOnlyThatComment() {
+        long admin = newAdmin();
+        FeedbackRow report = send(newUser(), "A report");
+        FeedbackCommentRow reply = dao().addComment(report.feedbackId(), admin, "Thanks Sam!", false);
+        FeedbackCommentRow note = dao().addComment(report.feedbackId(), admin, "Sam emailed too", true);
+
+        dao().updateCommentBody(reply.commentId(), "Thanks [name removed]!");
+
+        assertThat(dao().findComments(report.feedbackId(), true))
+                .extracting(FeedbackCommentRow::body)
+                .containsExactly("Thanks [name removed]!", note.body());
+    }
+
+    @Test
+    void findBySender_coversTheirAccountAndLoggedOutReportsWithTheirEmail() {
+        long sam = newUser();
+        FeedbackRow fromAccount = send(sam, "Sent while logged in");
+        FeedbackRow loggedOut = dao().create(new NewFeedback(null, "Sam@Example.com", "other", null, null, null,
+                "Sent while logged out", "Details", null));
+        send(newUser(), "Someone else");
+        dao().create(new NewFeedback(null, "visitor@example.org", "other", null, null, null, "Another visitor",
+                "Details", null));
+
+        assertThat(ids(dao().findBySender(sam, "sam@example.com")))
+                .containsExactlyInAnyOrder(fromAccount.feedbackId(), loggedOut.feedbackId());
+        assertThat(ids(dao().findBySender(sam, null))).containsExactly(fromAccount.feedbackId());
+    }
+
+    @Test
+    void anonymise_keepsTheReport_withoutItsSender() {
+        long sam = newUser();
+        long admin = newAdmin();
+        FeedbackRow row = send(sam, "From Sam");
+        dao().setAssignee(row.feedbackId(), admin);
+        dao().updateStatusAndPriority(row.feedbackId(), "in_review", "high");
+        FeedbackRow loggedOut = dao().create(new NewFeedback(null, "sam@example.com", "other", null, null, null,
+                "Logged out", "Details", null));
+
+        FeedbackRow done = dao().anonymise(row.feedbackId(), "From [name removed]", "Details").orElseThrow();
+        FeedbackRow doneToo = dao().anonymise(loggedOut.feedbackId(), "Logged out", "Details").orElseThrow();
+
+        assertThat(done.userId()).isNull();
+        assertThat(done.contactEmail()).isNull();
+        assertThat(done.subject()).isEqualTo("From [name removed]");
+        assertThat(done.privacyCheckNeeded()).isTrue();
+        assertThat(done.status()).isEqualTo("in_review");          // the admin workflow carries on
+        assertThat(done.priority()).isEqualTo("high");
+        assertThat(done.assignedAdminId()).isEqualTo(admin);
+        assertThat(doneToo.contactEmail()).isNull();
+        assertThat(dao().findByUser(sam)).isEmpty();
+        assertThat(dao().findBySender(sam, "sam@example.com")).isEmpty();
+        assertThat(dao().anonymise(999_999, "abc", "x")).isEmpty();
+    }
+
+    @Test
+    void unassignAdmin_returnsTheirReportsToTheQueue() {
+        long leaving = newAdmin();
+        long staying = newAdmin();
+        FeedbackRow a = send(newUser(), "Report A");
+        FeedbackRow b = send(newUser(), "Report B");
+        FeedbackRow c = send(newUser(), "Report C");
+        dao().setAssignee(a.feedbackId(), leaving);
+        dao().setAssignee(b.feedbackId(), leaving);
+        dao().setAssignee(c.feedbackId(), staying);
+
+        assertThat(dao().unassignAdmin(leaving)).isEqualTo(2);
+
+        assertThat(dao().find(a.feedbackId()).orElseThrow().assignedAdminId()).isNull();
+        assertThat(dao().find(b.feedbackId()).orElseThrow().assignedAdminId()).isNull();
+        assertThat(dao().find(c.feedbackId()).orElseThrow().assignedAdminId()).isEqualTo(staying);
     }
 }

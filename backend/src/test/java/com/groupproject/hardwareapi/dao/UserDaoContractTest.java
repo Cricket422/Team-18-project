@@ -187,12 +187,85 @@ abstract class UserDaoContractTest {
     @Test
     void deactivate_closesTheAccount_butKeepsIt() {
         UserAccount sam = dao().create("sam@example.com", "h", "Sam");
-        dao().deactivate(sam.userId());
+        assertThat(sam.selfDeactivated()).isFalse();
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        dao().deactivate(sam.userId(), at);
         UserAccount after = dao().findByEmail("sam@example.com").orElseThrow();
         assertThat(after.active()).isFalse();
+        assertThat(after.selfDeactivated()).isTrue();
+        assertThat(after.sessionsValidFrom()).isEqualTo(at);      // every login ends
         assertThat(after.email()).isEqualTo("sam@example.com");
         // the email stays taken, so nobody can register as the closed account
         assertThatThrownBy(() -> dao().create("sam@example.com", "h", "New Sam"))
                 .isInstanceOf(EmailAlreadyUsedException.class);
+    }
+
+    @Test
+    void reactivateSelf_onlyForAnAccountTheUserDeactivated() {
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        dao().deactivate(sam.userId(), at);
+
+        assertThat(dao().reactivateSelf(sam.userId())).isTrue();
+        UserAccount back = dao().findById(sam.userId()).orElseThrow();
+        assertThat(back.active()).isTrue();
+        assertThat(back.selfDeactivated()).isFalse();
+        assertThat(back.sessionsValidFrom()).isEqualTo(at);       // logins from before deactivating stay ended
+        assertThat(dao().reactivateSelf(sam.userId())).isFalse();  // already active
+
+        UserAccount priya = dao().create("priya@example.com", "h", "Priya");
+        assertThat(dao().reactivateSelf(priya.userId())).isFalse();
+        dao().setActive(priya.userId(), false, at);                // suspended by an admin
+        assertThat(dao().findById(priya.userId()).orElseThrow().selfDeactivated()).isFalse();
+        assertThat(dao().reactivateSelf(priya.userId())).isFalse();
+        assertThat(dao().findById(priya.userId()).orElseThrow().active()).isFalse();
+        assertThat(dao().reactivateSelf(999_999)).isFalse();
+    }
+
+    @Test
+    void anAdminSuspendingOrDeleting_aSelfDeactivatedAccount_stopsItReactivatingItself() {
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        UserAccount sam = dao().create("sam@example.com", "h", "Sam");
+        UserAccount priya = dao().create("priya@example.com", "h", "Priya");
+        dao().deactivate(sam.userId(), at);
+        dao().deactivate(priya.userId(), at);
+
+        dao().setActive(sam.userId(), false, at);
+        dao().erase(priya.userId(), at);
+
+        assertThat(dao().reactivateSelf(sam.userId())).isFalse();
+        assertThat(dao().reactivateSelf(priya.userId())).isFalse();
+        assertThat(dao().findById(priya.userId()).orElseThrow().selfDeactivated()).isFalse();
+    }
+
+    @Test
+    void erase_replacesThePersonalDetails_keepsTheRow_andFreesTheEmail() {
+        UserAccount sam = dao().create("sam@example.com", "$2a$10$hash", "Sam Smith");
+        dao().recordLogin(sam.userId());
+        dao().setRole(sam.userId(), "admin", null);
+        OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+
+        dao().erase(sam.userId(), at);
+
+        UserAccount erased = dao().findById(sam.userId()).orElseThrow();
+        assertThat(erased.email()).isEqualTo("deleted-" + sam.userId() + "@deleted.invalid");
+        assertThat(erased.displayName()).isEqualTo("Deleted user");
+        assertThat(erased.passwordHash()).isEqualTo(UserAccount.ERASED_PASSWORD_HASH);
+        assertThat(erased.role()).isEqualTo("user");
+        assertThat(erased.active()).isFalse();
+        assertThat(erased.lastLoginAt()).isNull();
+        assertThat(erased.mustChangePassword()).isFalse();
+        assertThat(erased.sessionsValidFrom()).isEqualTo(at);
+        assertThat(erased.erasedAt()).isEqualTo(at);
+        assertThat(erased.isErased()).isTrue();
+        assertThat(erased.createdAt()).isEqualTo(sam.createdAt());
+        assertThat(dao().findByEmail("sam@example.com")).isEmpty();
+        assertThat(dao().create("sam@example.com", "h", "New Sam").userId()).isNotEqualTo(sam.userId());
+        assertThat(dao().countActiveAdmins()).isZero();
+    }
+
+    @Test
+    void newAccounts_arentErased() {
+        assertThat(dao().create("sam@example.com", "h", "Sam").erasedAt()).isNull();
     }
 }

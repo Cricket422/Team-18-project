@@ -3,6 +3,7 @@ package com.groupproject.hardwareapi.service;
 import com.groupproject.hardwareapi.dto.AppCheck;
 import com.groupproject.hardwareapi.dto.CompatibilityIssue;
 import com.groupproject.hardwareapi.dto.CompatibilityResult;
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -11,6 +12,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** The rules for taking a user's own RAM and storage upgrades into account (UpgradeAdjustments). */
+@UnitTest
 class UpgradeAdjustmentsTest {
 
     private static CompatibilityIssue fail(String component, String required) {

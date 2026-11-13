@@ -43,4 +43,7 @@ public interface SavedItemsDao {
 
     /** Removes an app. False if it wasn't saved. */
     boolean removeApp(long userId, int appId);
+
+    /** Deletes all of a user's saved computers and apps (when their account is deleted). How many rows went. */
+    int deleteAllForUser(long userId);
 }

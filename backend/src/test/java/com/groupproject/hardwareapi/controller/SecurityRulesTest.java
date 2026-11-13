@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.controller;
 
+import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("in-memory")
+@IntegrationTest
 class SecurityRulesTest {
 
     @Autowired
@@ -70,6 +72,7 @@ class SecurityRulesTest {
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.detail").value("You need to log in to do that"));
         mvc.perform(get("/api/me/computers")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me/wishlist")).andExpect(status().isUnauthorized());
     }
 
     @Test

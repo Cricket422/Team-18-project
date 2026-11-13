@@ -15,15 +15,23 @@ CREATE TABLE app.user_account (
     password_hash      text NOT NULL,                 -- argon2/bcrypt hash from the web framework; never the password
     display_name       text NOT NULL CHECK (length(display_name) BETWEEN 1 AND 60),
     role               text NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
-    is_active          boolean NOT NULL DEFAULT true, -- false = suspended/closed; rows kept so feedback stays intact
+    is_active          boolean NOT NULL DEFAULT true, -- false = suspended/closed/deleted; rows kept so feedback stays intact
     email_verified_at  timestamptz,
     created_at         timestamptz NOT NULL DEFAULT now(),
     updated_at         timestamptz NOT NULL DEFAULT now(),
     last_login_at      timestamptz,
     must_change_password boolean NOT NULL DEFAULT false,      -- true after an admin resets the password
-    sessions_valid_from  timestamptz                         -- logins from before this are ended (password change
+    sessions_valid_from  timestamptz,                        -- logins from before this are ended (password change
                                                               -- or reset, suspension, role or email change). Set by
                                                               -- the app with its own clock; NULL = no cut-off.
+    -- Set when the account was deleted (UK GDPR erasure): the row stays, so feedback and the audit log still point
+    -- somewhere, but the email, name and password are replaced and everything the user saved is deleted.
+    erased_at          timestamptz,
+    -- true when the user deactivated the account themselves (they can reactivate it by logging in again); false when
+    -- it's active, suspended by an admin, or deleted
+    deactivated_by_user boolean NOT NULL DEFAULT false,
+    CHECK (erased_at IS NULL OR NOT is_active),
+    CHECK (NOT deactivated_by_user OR (NOT is_active AND erased_at IS NULL))
 );
 CREATE UNIQUE INDEX ux_user_email ON app.user_account (lower(email));
 CREATE TRIGGER trg_user_updated BEFORE UPDATE ON app.user_account FOR EACH ROW EXECUTE FUNCTION app.set_updated_at();
@@ -108,6 +116,18 @@ CREATE TABLE app.saved_build_change (
 );
 CREATE INDEX ix_saved_build_change_build ON app.saved_build_change (build_id);
 
+-- ============================================================ wishlist
+-- PC parts a user likes and might buy later, each with an optional note. Like saved builds, the parts point at
+-- catalogue.part, which the parts reload never deletes from, so an item always resolves (a dropped part is retired).
+CREATE TABLE app.wishlist_item (
+    item_id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id   bigint NOT NULL REFERENCES app.user_account(user_id) ON DELETE CASCADE,
+    part_id   uuid   NOT NULL REFERENCES catalogue.part(part_id),
+    note      text   CHECK (note IS NULL OR length(note) BETWEEN 1 AND 200),
+    added_at  timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (user_id, part_id)
+);
+
 -- ============================================================ feedback
 CREATE TABLE app.feedback (
     feedback_id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -129,11 +149,15 @@ CREATE TABLE app.feedback (
     created_at         timestamptz NOT NULL DEFAULT now(),
     updated_at         timestamptz NOT NULL DEFAULT now(),
     resolved_at        timestamptz,
+    -- true once the sender deleted their account: the obvious personal details were blanked automatically, and an
+    -- admin should check the rest of the text (then set it back to false)
+    privacy_check_needed boolean NOT NULL DEFAULT false,
     CHECK (os IS NULL OR app_id IS NOT NULL),
     CHECK ((status IN ('resolved', 'dismissed')) = (resolved_at IS NOT NULL))
 );
 CREATE INDEX ix_feedback_queue ON app.feedback (status, priority, created_at);
 CREATE INDEX ix_feedback_user  ON app.feedback (user_id);
+CREATE INDEX ix_feedback_privacy ON app.feedback (created_at) WHERE privacy_check_needed;
 CREATE TRIGGER trg_feedback_updated BEFORE UPDATE ON app.feedback FOR EACH ROW EXECUTE FUNCTION app.set_updated_at();
 
 -- Replies to the sender and internal admin notes
@@ -199,7 +223,8 @@ CREATE TABLE app.admin_audit_log (
     admin_id        bigint NOT NULL REFERENCES app.user_account(user_id),
     action          text   NOT NULL CHECK (action IN ('suspend', 'reactivate', 'role_change', 'password_reset',
                                                       'account_edit', 'hardware_create', 'hardware_update',
-                                                      'hardware_approve', 'hardware_delete', 'hardware_export')),
+                                                      'hardware_approve', 'hardware_delete', 'hardware_export',
+                                                      'account_delete')),
     target_user_id  bigint REFERENCES app.user_account(user_id),
     submission_id   bigint,                  -- a hardware submission; no foreign key, so deleting a draft never
                                              -- changes the log
@@ -208,3 +233,20 @@ CREATE TABLE app.admin_audit_log (
 );
 CREATE INDEX ix_audit_target ON app.admin_audit_log (target_user_id, created_at);
 CREATE INDEX ix_audit_time   ON app.admin_audit_log (created_at);
+
+-- The one change the log allows: when an account is deleted, entries about it whose details could hold its personal
+-- data (an old name or email from an edit, a suspension reason) have those details replaced. The website can't
+-- UPDATE the log itself (04_roles.sql), so this runs with its owner's rights, and it can only do this one thing.
+CREATE OR REPLACE FUNCTION app.erase_audit_details(erased_user bigint) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = app, pg_temp AS $$
+DECLARE changed integer;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM app.user_account WHERE user_id = erased_user AND erased_at IS NOT NULL) THEN
+        RAISE EXCEPTION 'account % has not been deleted', erased_user;
+    END IF;
+    UPDATE app.admin_audit_log SET details = '[removed: account deleted]'
+    WHERE target_user_id = erased_user AND action IN ('account_edit', 'suspend') AND details IS NOT NULL
+      AND details <> '[removed: account deleted]';
+    GET DIAGNOSTICS changed = ROW_COUNT;
+    RETURN changed;
+END $$;

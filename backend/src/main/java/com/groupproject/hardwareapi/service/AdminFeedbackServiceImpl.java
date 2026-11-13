@@ -42,7 +42,8 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
         List<AdminFeedbackSummary> items = feedback.search(filter).stream()
                 .map(f -> new AdminFeedbackSummary(f.feedbackId(), f.category(), f.subject(), f.status(), f.priority(),
                         lookups.sender(f), lookups.person(f.assignedAdminId()), f.computerId(), lookups.app(f.appId()),
-                        f.os(), feedback.countComments(f.feedbackId()), f.createdAt(), f.updatedAt()))
+                        f.os(), feedback.countComments(f.feedbackId()), f.createdAt(), f.updatedAt(),
+                        f.privacyCheckNeeded()))
                 .toList();
         return new AdminFeedbackPage(feedback.count(filter), filter.limit(), filter.offset(), items);
     }
@@ -55,9 +56,30 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     @Override
     public AdminFeedbackDetail update(long feedbackId, UpdateFeedbackRequest request) {
         FeedbackRow current = find(feedbackId);
-        String status = Objects.requireNonNullElse(request.status(), current.status());
-        String priority = Objects.requireNonNullElse(request.priority(), current.priority());
-        return describe(feedback.updateStatusAndPriority(feedbackId, status, priority).orElseThrow(() -> notFound(feedbackId)));
+        if (request.subject() != null || request.message() != null) {
+            feedback.updateText(feedbackId, Objects.requireNonNullElse(request.subject(), current.subject()),
+                    Objects.requireNonNullElse(request.message(), current.message()));
+        }
+        if (request.privacyChecked() != null) {
+            feedback.setPrivacyCheckNeeded(feedbackId, !request.privacyChecked());
+        }
+        if (request.status() != null || request.priority() != null) {
+            String status = Objects.requireNonNullElse(request.status(), current.status());
+            String priority = Objects.requireNonNullElse(request.priority(), current.priority());
+            feedback.updateStatusAndPriority(feedbackId, status, priority);
+        }
+        return detail(feedbackId);
+    }
+
+    @Override
+    public AdminFeedbackDetail editComment(long feedbackId, long commentId, String body) {
+        find(feedbackId);
+        boolean onThisReport = feedback.findComments(feedbackId, true).stream().anyMatch(c -> c.commentId() == commentId);
+        if (!onThisReport) {
+            throw new NotFoundException("No comment " + commentId + " on feedback " + feedbackId);
+        }
+        feedback.updateCommentBody(commentId, body);
+        return detail(feedbackId);
     }
 
     @Override
@@ -102,7 +124,8 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
                 .toList();
         return new AdminFeedbackDetail(f.feedbackId(), f.category(), f.subject(), f.message(), f.status(),
                 f.priority(), lookups.sender(f), lookups.person(f.assignedAdminId()), f.computerId(),
-                lookups.app(f.appId()), f.os(), f.pageUrl(), f.createdAt(), f.updatedAt(), f.resolvedAt(), comments);
+                lookups.app(f.appId()), f.os(), f.pageUrl(), f.createdAt(), f.updatedAt(), f.resolvedAt(),
+                f.privacyCheckNeeded(), comments);
     }
 
     /** Looks up people and app names once per request, however many rows mention them. */

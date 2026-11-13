@@ -132,4 +132,12 @@ public class InMemorySavedItemsDao implements SavedItemsDao {
     private static OffsetDateTime now() {
         return OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
     }
+
+    @Override
+    public synchronized int deleteAllForUser(long userId) {
+        int before = computers.size() + apps.size();
+        computers.removeIf(o -> o.userId() == userId);
+        apps.removeIf(o -> o.userId() == userId);
+        return before - computers.size() - apps.size();
+    }
 }

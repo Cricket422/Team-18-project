@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.core.io.ClassPathResource;
@@ -19,6 +20,7 @@ import java.util.UUID;
  * (so the foreign keys to the PC parts hold) and the app schema. Skipped without Docker.
  */
 @Testcontainers(disabledWithoutDocker = true)
+@IntegrationTest
 class SqlSavedBuildDaoTest extends SavedBuildDaoContractTest {
 
     @Container

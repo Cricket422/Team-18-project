@@ -1,8 +1,10 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.UnitTest;
 import org.junit.jupiter.api.BeforeEach;
 
 /** Runs the shared submission checks against {@link InMemorySubmissionDao}. */
+@UnitTest
 class InMemorySubmissionDaoTest extends SubmissionDaoContractTest {
 
     private SubmissionDao dao;

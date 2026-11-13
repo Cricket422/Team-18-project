@@ -45,7 +45,7 @@ public class InMemoryUserDao implements UserDao {
             throw new EmailAlreadyUsedException(email);
         }
         UserAccount account = new UserAccount(nextId++, email, passwordHash, displayName, UserAccount.ROLE_USER,
-                true, now(), null, false, null);
+                true, now(), null, false, null, null, false);
         accounts.put(account.userId(), account);
         return account;
     }
@@ -58,26 +58,44 @@ public class InMemoryUserDao implements UserDao {
     @Override
     public void recordLogin(long userId) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
-                a.active(), a.createdAt(), now(), a.mustChangePassword(), a.sessionsValidFrom()));
+                a.active(), a.createdAt(), now(), a.mustChangePassword(), a.sessionsValidFrom(), a.erasedAt(), a.selfDeactivated()));
     }
 
     @Override
     public void updateDisplayName(long userId, String displayName) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), displayName, a.role(),
-                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom()));
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom(), a.erasedAt(), a.selfDeactivated()));
     }
 
     @Override
     public void updatePasswordHash(long userId, String passwordHash, boolean mustChangePassword,
                                    OffsetDateTime sessionsValidFrom) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), passwordHash, a.displayName(), a.role(),
-                a.active(), a.createdAt(), a.lastLoginAt(), mustChangePassword, sessionsValidFrom));
+                a.active(), a.createdAt(), a.lastLoginAt(), mustChangePassword, sessionsValidFrom, a.erasedAt(), a.selfDeactivated()));
     }
 
     @Override
-    public void deactivate(long userId) {
+    public void deactivate(long userId, OffsetDateTime sessionsValidFrom) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
-                false, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), a.sessionsValidFrom()));
+                false, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom, a.erasedAt(), true));
+    }
+
+    @Override
+    public synchronized boolean reactivateSelf(long userId) {
+        UserAccount a = accounts.get(userId);
+        if (a == null || !a.selfDeactivated()) {
+            return false;
+        }
+        change(userId, x -> new UserAccount(x.userId(), x.email(), x.passwordHash(), x.displayName(), x.role(), true,
+                x.createdAt(), x.lastLoginAt(), x.mustChangePassword(), x.sessionsValidFrom(), x.erasedAt(), false));
+        return true;
+    }
+
+    @Override
+    public synchronized void erase(long userId, OffsetDateTime at) {
+        change(userId, a -> new UserAccount(a.userId(), UserAccount.erasedEmail(a.userId()),
+                UserAccount.ERASED_PASSWORD_HASH, UserAccount.ERASED_NAME, UserAccount.ROLE_USER, false, a.createdAt(),
+                null, false, at, at, false));
     }
 
     private Stream<UserAccount> matching(UserFilter f) {
@@ -108,13 +126,13 @@ public class InMemoryUserDao implements UserDao {
     @Override
     public void setActive(long userId, boolean active, OffsetDateTime sessionsValidFrom) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), a.role(),
-                active, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+                active, a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom, a.erasedAt(), false));
     }
 
     @Override
     public void setRole(long userId, String role, OffsetDateTime sessionsValidFrom) {
         change(userId, a -> new UserAccount(a.userId(), a.email(), a.passwordHash(), a.displayName(), role,
-                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom, a.erasedAt(), a.selfDeactivated()));
     }
 
     @Override
@@ -123,7 +141,7 @@ public class InMemoryUserDao implements UserDao {
             throw new EmailAlreadyUsedException(email);
         }
         change(userId, a -> new UserAccount(a.userId(), email, a.passwordHash(), a.displayName(), a.role(),
-                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom));
+                a.active(), a.createdAt(), a.lastLoginAt(), a.mustChangePassword(), sessionsValidFrom, a.erasedAt(), a.selfDeactivated()));
     }
 
     /** Only for the demo accounts: makes an existing account an admin. */

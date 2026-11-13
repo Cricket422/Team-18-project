@@ -1,5 +1,6 @@
 package com.groupproject.hardwareapi.dao;
 
+import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,6 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * the group's catalogue schema and the sample rows. Skipped automatically when Docker isn't running.
  */
 @Testcontainers(disabledWithoutDocker = true)
+@IntegrationTest
 class SqlCatalogueDaoTest extends CatalogueDaoContractTest {
 
     @Container

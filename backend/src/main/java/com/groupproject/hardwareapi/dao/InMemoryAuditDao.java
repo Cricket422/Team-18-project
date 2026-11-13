@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** The audit log kept in a list, for the "in-memory" profile. Mirrors {@link SqlAuditDao}. */
@@ -48,4 +49,22 @@ public class InMemoryAuditDao implements AuditDao {
     public synchronized int count(Long targetUserId, Long submissionId, Long adminId) {
         return (int) matching(targetUserId, submissionId, adminId).count();
     }
+
+    @Override
+    public synchronized int eraseDetails(long userId) {
+        int changed = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            AuditRow r = rows.get(i);
+            if (Objects.equals(r.targetUserId(), userId) && ERASABLE.contains(r.action()) && r.details() != null
+                    && !r.details().equals(ERASED_DETAILS)) {
+                rows.set(i, new AuditRow(r.auditId(), r.adminId(), r.action(), r.targetUserId(), r.submissionId(),
+                        ERASED_DETAILS, r.createdAt()));
+                changed++;
+            }
+        }
+        return changed;
+    }
+
+    /** As app.erase_audit_details() in PostgreSQL: the actions whose details can name the person. */
+    private static final Set<String> ERASABLE = Set.of("account_edit", "suspend");
 }

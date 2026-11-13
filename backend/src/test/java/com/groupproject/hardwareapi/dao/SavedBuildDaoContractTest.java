@@ -4,6 +4,7 @@ import com.groupproject.hardwareapi.model.BuildChangeRow;
 import com.groupproject.hardwareapi.model.BuildEdit;
 import com.groupproject.hardwareapi.model.BuildPartRef;
 import com.groupproject.hardwareapi.model.SavedBuildRow;
+import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -112,6 +113,8 @@ abstract class SavedBuildDaoContractTest {
         assertThat(history.get(0).changedAt()).isNotNull();
     }
 
+    // Bug fixed: the edits of one save could come back out of order in PostgreSQL.
+    @RegressionTest
     @Test
     void updateBuild_recordsEveryEdit_newestSaveFirst() {
         long sam = newUser();
@@ -134,5 +137,21 @@ abstract class SavedBuildDaoContractTest {
         assertThat(dao().findChanges(newUser(), id)).isEmpty();
         dao().removeBuild(sam, id);
         assertThat(dao().findChanges(sam, id)).isEmpty();
+    }
+
+    @Test
+    void deleteAllForUser_removesOnlyThatUsersBuilds() {
+        long sam = newUser();
+        long priya = newUser();
+        dao().addBuild(sam, "Gaming PC", List.of(part("cpu", 0, CPU)));
+        dao().addBuild(sam, "Office PC", List.of(part("gpu", 0, GPU)));
+        SavedBuildRow priyas = dao().addBuild(priya, "Priya's PC", List.of(part("cpu", 0, CPU)));
+
+        assertThat(dao().deleteAllForUser(sam)).isEqualTo(2);
+
+        assertThat(dao().findBuilds(sam)).isEmpty();
+        assertThat(dao().findBuilds(priya)).containsExactly(priyas);
+        assertThat(dao().findChanges(priya, priyas.buildId())).isNotEmpty();
+        assertThat(dao().deleteAllForUser(sam)).isZero();
     }
 }

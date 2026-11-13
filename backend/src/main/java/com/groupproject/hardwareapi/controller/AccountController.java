@@ -76,16 +76,26 @@ public class AccountController {
     }
 
     /**
-     * Closes the account and logs out. Example body: {"password": "..."}.
-     * 204 on success; 400 if the password is wrong. The account can't log in again, but its row is kept so feedback
-     * it sent stays intact.
+     * Closes the account and logs out, in one of two ways:
+     * <ul>
+     *   <li>{"password": "..."}: <b>deactivate</b>. The account can't log in, but nothing is deleted, and an admin
+     *       can reactivate it.</li>
+     *   <li>{"password": "...", "permanent": true}: <b>delete</b> (UK GDPR erasure). The email, name and password
+     *       are removed, saved computers, apps, builds and the wishlist are deleted, and feedback the user sent is
+     *       kept without anything identifying them (see AccountErasure). This can't be undone.</li>
+     * </ul>
+     * 204 on success; 400 if the password is wrong; 409 if this is the last admin and "permanent" is true.
      */
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void close(@AuthenticationPrincipal AccountPrincipal me, @Valid @RequestBody CloseAccountRequest body,
                       HttpServletRequest request, HttpServletResponse response) {
         UserAccount account = activeAccount(me, request, response);
-        accounts.closeAccount(account.userId(), body.password());
+        if (body.permanently()) {
+            accounts.deleteAccount(account.userId(), body.password());
+        } else {
+            accounts.closeAccount(account.userId(), body.password());
+        }
         sessionLogin.logOut(request, response);
     }
 

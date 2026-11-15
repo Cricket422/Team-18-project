@@ -52,7 +52,8 @@
 <option value="">CPUs and GPUs</option><option value="cpu">CPUs</option><option value="gpu">GPUs</option>
 </select>
 </div><br>
-<div class="col-auto"><button type="submit"  class="btn btn-primary">Search</button></div>
+<div class="col-auto"><button type="submit"  class="btn btn-primary">Search</button></div><br>
+<a href="hardware-submissions.html" type="button" class="btn btn-success">Add new hardware</a>
 </form><br>
 <div id="matches" class="mt-3"></div>
 
@@ -102,7 +103,7 @@ value="imported">Imported</option>
 </th></tr></thead>
 <tbody id="submissions"></tbody>
 </table>
-<a href="software-form.html" class="btn btn-primary">Add a new app</a>
+<a href="admin-software-form.html" class="btn btn-primary">Add a new app</a>
 <button id="exportButton" class="btn btn-outline-secondary">Download approved
 entries for the pipeline</button>
 <h2 class="h5 mt-4">Change an app that's already in the catalogue</h2>
@@ -302,7 +303,7 @@ id=${s.submissionId}">Open</a>`}</td>
 } catch (err) { showError(err); }
 }
 // The apps already in the catalogue, for the Edit picker
-async function loadApps() {
+async function loadAppsForm() {
 try {
 const apps = await api("GET", "/api/applications");
 document.getElementById("appPicker").innerHTML = apps
@@ -333,7 +334,7 @@ message.innerHTML = `<div class="alert alertwarning">${file.skipped.length} appr
 document.getElementById("statusFilter").addEventListener("change",
 loadSubmissions);
 loadSubmissions();
-loadApps();
+loadAppsForm();
 
 
 

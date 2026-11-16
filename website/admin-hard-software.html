@@ -73,6 +73,7 @@
     <div class="col-md-3">
       <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
         <h2>SOFTWARE</h2>
+        <a href="software-submissions.html" type="button" class="btn btn-success">Add new software</a><br><br>
         <form id="appForm">
         <div id="appList" class="mb-3">Loading apps…</div>
         <button type="submit" class="btn btn-primary">Find computers</button>
@@ -86,35 +87,6 @@
     </div>
   </div>
 
-
-  <br><br><br>
-  <div class="row px-1 gx-5 gy-5">
-    <div class="col-md-12">
-      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
-  <h1>Software submissions</h1>
-<div id="message"></div>
-<select id="statusFilter" class="form-select mb-3" style="max-width: 200px">
-<option value="all">All</option><option value="draft">Drafts</option>
-<option value="approved">Approved</option><option
-value="imported">Imported</option>
-</select>
-<table class="table">
-<thead><tr><th>App</th><th>Change</th><th>Status</th><th>Problems</th><th>
-</th></tr></thead>
-<tbody id="submissions"></tbody>
-</table>
-<a href="add-software-form.html" class="btn btn-primary">Add a new app</a>
-<button id="exportButton" class="btn btn-outline-secondary">Download approved
-entries for the pipeline</button>
-<h2 class="h5 mt-4">Change an app that's already in the catalogue</h2>
-<div class="d-flex gap-2" style="max-width: 500px">
-<select id="appPicker" class="form-select"></select>
-<button id="editAppButton" class="btn btn-outline-primary">Edit</button>
-</div>
-
-        </div>
-  </div>
-  </div>
 
 </div>
 
@@ -279,63 +251,6 @@ results.innerHTML = `
 <tbody>${rows}</tbody>
 </table>`;
 }
-
-//ADDING AND EDITING SOFTWARE
-
-const message = document.getElementById("message");
-function showError(err) {
-if (err.status === 401) { window.location.href = "login.html"; return; }
-message.innerHTML = `<div class="alert alert-danger">${esc(err.message)} </div>`;
-}
-async function loadSubmissions() {
-try {
-const page = await api("GET", "/api/admin/software?status=" + document.getElementById("statusFilter").value);
-document.getElementById("submissions").innerHTML = page.items.map(s => `
-<tr>
-<td>${esc(s.appName)}</td>
-<td>${s.kind === "new" ? "New app" : "Edit"}</td>
-<td>${esc(s.status)}${s.status === "imported" ? " as app " + s.appId
-: ""}</td>
-<td>${s.issueCount}</td>
-<td>${s.status === "imported" ? "" : `<a href="software-form.html?
-id=${s.submissionId}">Open</a>`}</td>
-</tr>`).join("");
-} catch (err) { showError(err); }
-}
-// The apps already in the catalogue, for the Edit picker
-async function loadAppsForm() {
-try {
-const apps = await api("GET", "/api/applications");
-document.getElementById("appPicker").innerHTML = apps
-.map(a => `<option value="${a.appId}">${esc(a.appName)}
-(${esc(a.category)})</option>`).join("");
-} catch (err) { showError(err); }
-}
-document.getElementById("editAppButton").addEventListener("click", () => {window.location.href = "software-form.html?app=" +
-document.getElementById("appPicker").value;
-});
-// Download the file for the data pipeline
-document.getElementById("exportButton").addEventListener("click", async () =>
-{
-try {
-const file = await api("GET", "/api/admin/software/export");
-const blob = new Blob([JSON.stringify(file, null, 2)], { type:
-"application/json" });
-const link = document.createElement("a");
-link.href = URL.createObjectURL(blob);
-link.download = "software-" + new Date().toISOString().slice(0, 10) +
-".json";
-link.click();
-if (file.skipped.length > 0) {
-message.innerHTML = `<div class="alert alertwarning">${file.skipped.length} approved entries were left out because they no longer pass.</div>`;
-}
-} catch (err) { showError(err); }
-});
-document.getElementById("statusFilter").addEventListener("change",
-loadSubmissions);
-loadSubmissions();
-loadAppsForm();
-
 
 
 </script>

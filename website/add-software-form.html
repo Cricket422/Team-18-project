@@ -23,7 +23,7 @@
 <div class="col-md-6"><label class="form-label w-100">App name
 <input class="form-control" data-field="appName" required></label></div>
 <div class="col-md-3"><label class="form-label w-100">Category
-<select class="form-select" data-field="category" dataoptions="categories"></select></label></div>
+<select class="form-select" data-field="category" data-options="categories"></select></label></div>
 <div class="col-md-3"><label class="form-label w-100">Type
 <select class="form-select" data-field="appType" data-options="appTypes">
 </select></label></div>
@@ -59,7 +59,7 @@ hidden>Delete</button>
 
 <script src="js/api.js"></script>
 <script>
-// software-form.html?id=12 opens submission 12; ?app=53 starts an edit of app 53; neither adds a new app
+// add-software-form.html?id=12 opens submission 12; ?app=53 starts an edit of app 53; neither adds a new app
 const params = new URLSearchParams(window.location.search);
 const submissionId = params.get("id");
 const form = document.getElementById("entryForm");
@@ -98,8 +98,8 @@ ${parts("gpu")}
 <div class="row g-2">
 <div class="col-6">${box("Graphics memory (GB)", f("vramGb"),
 'type="number" step="0.25"')}</div>
-${i === 0 ? `<div class="col-6"><label class="form-label w100">DirectX
-<select class="form-select" data-field="${f("directX")}" dataoptions="directXVersions"></select></label></div>` : ""}
+${i === 0 ? `<div class="col-6"><label class="form-label w-100">DirectX
+<select class="form-select" data-field="${f("directX")}" data-options="directXVersions"></select></label></div>` : ""}
 </div>
 ${tick("Only vendor-certified graphics cards", f("certifiedGpu"))}
 ${box("…or the vendor's words for the GPU", f("gpuText"))}
@@ -117,10 +117,10 @@ return `
 <legend class="h5">${os}</legend>
 <div class="row g-3">
 <div class="col-md-4"><label class="form-label w-100">How it runs
-<select class="form-select" data-field="${f("availability")}" dataoptions="availabilities"></select></label></div>
+<select class="form-select" data-field="${f("availability")}" data-options="availabilities"></select></label></div>
 <div class="col-md-5">${box("Versions it runs on", f("osVersions"),
 `placeholder="e.g. ${example}"`)}</div>
-${os === "Linux" ? "" : `<div class="col-md-3 installsonly">${box("Oldest version, as a number",
+${os === "Linux" ? "" : `<div class="col-md-3 installs-only">${box("Oldest version, as a number",
 f("minOsVersion"), `type="number" step="0.1" placeholder="${os
 === "Windows" ? "10" : "13"}"`)}</div>`}
 ${os === "macOS" ? `<div class="col-12 installs-only">${tick("Apple silicon only (Intel Macs can't run it)", f("appleSiliconOnly"))}</div>` : ""}
@@ -137,7 +137,7 @@ f("sourceUrl"), 'type="url"')}</div>
 }
 
 function showRequirements(i) {
-const availability = form.querySelector(`[datafield="platforms.${i}.availability"]`).value;
+const availability = form.querySelector(`[data-field="platforms.${i}.availability"]`).value;
 const installs = availability === "" || availability === "Native" ||
 availability === "Command line only";
 for (const part of form.querySelectorAll("fieldset")
@@ -165,7 +165,7 @@ document.getElementById("gpuList").innerHTML = parts.filter(p =>
 p.componentType === "gpu")
 .map(p => `<option value="${esc(p.componentId)}">${esc(p.name)}
 </option>`).join("");
-OSES.forEach((os, i) => form.querySelector(`[datafield="platforms.${i}.availability"]`)
+OSES.forEach((os, i) => form.querySelector(`[data-field="platforms.${i}.availability"]`)
 .addEventListener("change", () => showRequirements(i)));
 }
 
@@ -270,7 +270,7 @@ rowsTable("What the catalogue has now", s.current);
 }
 function showIssuesError(err) {
 if (err.status === 401) { window.location.href = "login.html"; return; }
-document.getElementById("issues").innerHTML = `<div class="alert alertdanger">${esc(err.message)}</div>`;
+document.getElementById("issues").innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
 }
 async function start() {
 try {
@@ -296,7 +296,7 @@ const s = submissionId
 : await api("POST", "/api/admin/software", readForm());
 if (!submissionId) {
 // Reload as the page for the new draft, so the next save is a PUT
-window.location.href = "software-form.html?id=" + s.submissionId;
+window.location.href = "add-software-form.html?id=" + s.submissionId;
 return;
 }
 showSubmission(s);
@@ -321,7 +321,7 @@ document.getElementById("deleteButton").addEventListener("click", async () =>
 if (!confirm("Delete this submission?")) return;
 try {
 await api("DELETE", "/api/admin/software/" + submissionId);
-window.location.href = "admin-software.html";
+window.location.href = "software-submissions.html";
 } catch (err) { showIssuesError(err); }
 });
 start();

@@ -62,8 +62,7 @@ document.getElementById("submissions").innerHTML = page.items.map(s => `
 <td>${esc(s.status)}${s.status === "imported" ? " as app " + s.appId
 : ""}</td>
 <td>${s.issueCount}</td>
-<td>${s.status === "imported" ? "" : `<a href="software-form.html?
-id=${s.submissionId}">Open</a>`}</td>
+<td>${s.status === "imported" ? "" : `<a href="add-software-form.html?id=${s.submissionId}">Open</a>`}</td>
 </tr>`).join("");
 } catch (err) { showError(err); }
 }
@@ -76,7 +75,7 @@ document.getElementById("appPicker").innerHTML = apps
 (${esc(a.category)})</option>`).join("");
 } catch (err) { showError(err); }
 }
-document.getElementById("editAppButton").addEventListener("click", () => {window.location.href = "software-form.html?app=" +
+document.getElementById("editAppButton").addEventListener("click", () => {window.location.href = "add-software-form.html?app=" +
 document.getElementById("appPicker").value;
 });
 // Download the file for the data pipeline
@@ -92,7 +91,7 @@ link.download = "software-" + new Date().toISOString().slice(0, 10) +
 ".json";
 link.click();
 if (file.skipped.length > 0) {
-message.innerHTML = `<div class="alert alertwarning">${file.skipped.length} approved entries were left out because they no longer pass.</div>`;
+message.innerHTML = `<div class="alert alert-warning">${file.skipped.length} approved entries were left out because they no longer pass.</div>`;
 }
 } catch (err) { showError(err); }
 });

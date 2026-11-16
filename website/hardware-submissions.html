@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="js/script.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home</title>
+    <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/style.css">
+      <script src="js/bootstrap.min.js"></script>
+  </head>
+<body>
+  <p id="nav"></p>
+
+  <div class ="container">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-12">
+      <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
+<h1>Hardware submissions</h1>
+<div id="message"></div>
+<select id="statusFilter" class="form-select mb-3" style="max-width: 200px">
+<option value="all">All</option><option value="draft">Drafts</option>
+<option value="approved">Approved</option><option
+value="imported">Imported</option>
+</select>
+<table class="table">
+<thead><tr><th>Model</th><th>Status</th><th>Problems</th><th></th></tr>
+</thead>
+<tbody id="submissions"></tbody>
+</table>
+<a href="add-hardware-form.html" class="btn btn-primary">Add a computer</a>
+<button id="exportButton" class="btn btn-outline-secondary">Download approved
+entries for the pipeline</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p id="footer"></p>
+
+<script src="js/api.js"></script>
+<script>
+const message = document.getElementById("message");
+function showError(err) {
+if (err.status === 401) { window.location.href = "login.html"; return; }
+message.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
+</div>`;
+}
+async function loadSubmissions() {
+try {
+const page = await api("GET", "/api/admin/hardware?status=" +
+document.getElementById("statusFilter").value);
+document.getElementById("submissions").innerHTML = page.items.map(s => `
+<tr>
+<td>${esc(s.brand ?? "")} ${esc(s.model)}</td>
+<td>${esc(s.status)}${s.computerId ? " as " + esc(s.computerId) : ""}
+</td>
+<td>${s.issueCount}</td>
+<td>${s.status === "imported" ? "" : `<a href="hardware-form.html?
+id=${s.submissionId}">Edit</a>`}</td>
+</tr>`).join("");
+} catch (err) { showError(err); }
+}
+// Download the file for the data pipeline
+document.getElementById("exportButton").addEventListener("click", async () =>
+{
+try {
+const file = await api("GET", "/api/admin/hardware/export");
+const blob = new Blob([JSON.stringify(file, null, 2)], { type:
+"application/json" });
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = "approved-" + new Date().toISOString().slice(0, 10) +
+".json";
+link.click();
+if (file.skipped.length > 0) {
+message.innerHTML = `<div class="alert alertwarning">${file.skipped.length} approved entries were left out because they
+no longer pass.</div>`;
+}
+} catch (err) { showError(err); }
+});
+document.getElementById("statusFilter").addEventListener("change",
+loadSubmissions);
+loadSubmissions();
+
+
+
+</script>
+</body>
+</html>

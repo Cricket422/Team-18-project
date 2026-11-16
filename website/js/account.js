@@ -10,7 +10,7 @@ async function loadAccount() {
         await loadBuildChoices();
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
         } else {
             document.getElementById("account-name").textContent = error.message;
         }
@@ -49,7 +49,7 @@ async function loadSoftware() {
                     await loadSoftware();
                 } catch (error) {
                     if (error.status === 401) {
-                        window.location.replace("index.html");
+                        window.location.replace("login.html");
                         return;
                     }
 
@@ -62,7 +62,7 @@ async function loadSoftware() {
         });
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
             return;
         }
 
@@ -111,7 +111,7 @@ async function loadHardware() {
         });
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
             return;
         }
 
@@ -128,7 +128,7 @@ logoutButton.addEventListener("click", async () => {
 
     try {
         await api("POST", "/api/auth/logout");
-        window.location.replace("index.html");
+        window.location.replace("login.html");
     } catch (error) {
         alert(error.message);
         logoutButton.disabled = false;
@@ -159,7 +159,7 @@ softwareForm.addEventListener("submit", async (event) => {
         await loadSoftware();
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
             return;
         }
         softwareMessage.textContent = error.message;
@@ -190,7 +190,7 @@ hardwareForm.addEventListener("submit", async (event) => {
         await loadHardware();
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
             return;
         }
         alert(error.message);
@@ -220,7 +220,7 @@ deleteHardwareButton.addEventListener("click", async () => {
         await loadHardware();
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
             return;
         }
         alert(error.message);
@@ -247,7 +247,7 @@ async function loadWishlist() {
         message.textContent = "";
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
             return;
         }
         message.textContent = error.message;
@@ -371,7 +371,7 @@ function showWishlistItems(items) {
                 await loadWishlist();
             } catch (error) {
                 if (error.status === 401) {
-                    window.location.replace("index.html");
+                    window.location.replace("login.html");
                     return;
                 }
                 document.getElementById("wishlist-message").textContent = error.message;
@@ -429,7 +429,7 @@ function showWishlistItems(items) {
                 await loadWishlist();
             } catch (error) {
                 if (error.status === 401) {
-                    window.location.replace("index.html");
+                    window.location.replace("login.html");
                     return;
                 }
 
@@ -458,7 +458,7 @@ async function loadBuildChoices() {
         }
     } catch (error) {
         if (error.status === 401) {
-            window.location.replace("index.html");
+            window.location.replace("login.html");
             return;
         }
         message.textContent = "Couldn’t load your saved builds. " + error.message;

@@ -27,21 +27,21 @@
 <div class="col-md-3"><label class="form-label">Year</label>
 <input class="form-control" type="number" data-field="year"></div>
 <div class="col-md-3"><label class="form-label">Type</label>
-<select class="form-select" data-field="formFactor" dataoptions="formFactors"></select></div>
+<select class="form-select" data-field="formFactor" data-options="formFactors"></select></div>
 <div class="col-md-3"><label class="form-label">OS</label>
 <select class="form-select" data-field="os" data-options="oses"></select>
 </div>
 <div class="col-md-3"><label class="form-label">Windows edition</label>
-<select class="form-select" data-field="windowsEdition" dataoptions="windowsEditions"></select></div>
+<select class="form-select" data-field="windowsEdition" data-options="windowsEditions"></select></div>
 <div class="col-md-3"><label class="form-label">Newest OS version (e.g. 11
 or 15.0)</label>
-<input class="form-control" type="number" step="0.1" datafield="osVersionMax"></div>
+<input class="form-control" type="number" step="0.1" data-field="osVersionMax"></div>
 <div class="col-md-6"><label class="form-label">CPU</label>
 <input class="form-control" data-field="cpuComponentId" list="cpuList"
 placeholder="Type to search, e.g. i5 8350u">
 <datalist id="cpuList"></datalist></div>
 <div class="col-md-3"><label class="form-label">Boost clock (GHz)</label>
-<input class="form-control" type="number" step="0.01" datafield="boostGhz"></div>
+<input class="form-control" type="number" step="0.01" data-field="boostGhz"></div>
 <div class="col-md-6"><label class="form-label">Separate GPU (leave empty
 for built-in graphics)</label>
 <input class="form-control" data-field="gpuComponentId" list="gpuList">
@@ -53,38 +53,38 @@ for built-in graphics)</label>
 <div class="col-md-3"><label class="form-label">Storage (GB)</label>
 <input class="form-control" type="number" data-field="storageGb"></div>
 <div class="col-md-3"><label class="form-label">Storage type</label>
-<select class="form-select" data-field="storageType" dataoptions="storageTypes"></select></div>
+<select class="form-select" data-field="storageType" data-options="storageTypes"></select></div>
 <div class="col-md-12"><label class="form-label">Source link for the
 specs</label>
 <input class="form-control" type="url" data-field="source"></div>
 <h2 class="h5 mt-4">Upgrades</h2>
 <div class="col-md-3"><label class="form-label">RAM</label>
-<select class="form-select" data-field="upgrades.ram" dataoptions="ramUpgrades"></select></div>
+<select class="form-select" data-field="upgrades.ram" data-options="ramUpgrades"></select></div>
 <div class="col-md-3"><label class="form-label">Most RAM it takes (GB)
 </label>
 <input class="form-control" type="number" data-field="upgrades.ramMaxGb">
 </div>
 <div class="col-md-3"><label class="form-label">Storage</label>
-<select class="form-select" data-field="upgrades.storage" dataoptions="storageUpgrades"></select></div>
+<select class="form-select" data-field="upgrades.storage" data-options="storageUpgrades"></select></div>
 <div class="col-md-3"><label class="form-label">GPU</label>
-<select class="form-select" data-field="upgrades.gpu" dataoptions="gpuUpgrades"></select></div>
+<select class="form-select" data-field="upgrades.gpu" data-options="gpuUpgrades"></select></div>
 <div class="col-md-12"><label class="form-label">CPU (e.g. "N" for
 soldered, or "Socketed: LGA1151 (Intel 8th–9th gen)")</label>
 <input class="form-control" data-field="upgrades.cpu"></div>
 <h2 class="h5 mt-4">Screen, battery, ports and wireless</h2>
 <div class="col-md-3"><label class="form-label">Screen (inches)</label>
-<input class="form-control" type="number" step="0.1" datafield="features.displayIn"></div>
+<input class="form-control" type="number" step="0.1" data-field="features.displayIn"></div>
 <div class="col-md-3"><label class="form-label">Battery (Wh)</label>
-<input class="form-control" type="number" step="0.1" datafield="features.batteryWh"></div>
+<input class="form-control" type="number" step="0.1" data-field="features.batteryWh"></div>
 <div class="col-md-3"><label class="form-label">Maker's battery claim
 (hours)</label>
-<input class="form-control" type="number" step="0.5" datafield="features.batteryClaimedHours"></div>
+<input class="form-control" type="number" step="0.5" data-field="features.batteryClaimedHours"></div>
 <div class="col-md-3"><label class="form-label">Wi-Fi</label>
-<select class="form-select" data-field="features.wifi" dataoptions="wifi"></select></div>
+<select class="form-select" data-field="features.wifi" data-options="wifi"></select></div>
 <div class="col-md-3"><label class="form-label">Bluetooth</label>
-<input class="form-control" type="number" step="0.1" datafield="features.bluetooth"></div>
+<input class="form-control" type="number" step="0.1" data-field="features.bluetooth"></div>
 <div class="col-md-3"><label class="form-label">How sure are you?</label>
-<select class="form-select" data-field="features.confidence" dataoptions="confidence"></select></div>
+<select class="form-select" data-field="features.confidence" data-options="confidence"></select></div>
 <div class="col-12">
 <label class="form-label">Ports (how many of each)</label>
 <div class="row g-2">
@@ -129,7 +129,7 @@ hidden>Delete</button>
 <script src="js/api.js"></script>
 <script>
 
-// hardware-form.html?id=12 edits submission 12; without an id it adds a newone
+// add-hardware-form.html?id=12 edits submission 12; without an id it adds a new one
 const submissionId = new URLSearchParams(window.location.search).get("id");
 const form = document.getElementById("entryForm");
 // Fill every <select data-options="..."> from GET /api/admin/hardware/options
@@ -222,7 +222,7 @@ showSubmission(s);
 
 function showIssuesError(err) {
 if (err.status === 401) { window.location.href = "login.html"; return; }
-document.getElementById("issues").innerHTML = `<div class="alert alertdanger">${esc(err.message)}</div>`;
+document.getElementById("issues").innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
 }
 
 form.addEventListener("submit", async (event) => {
@@ -233,7 +233,7 @@ const s = submissionId
 : await api("POST", "/api/admin/hardware", readForm());
 if (!submissionId) {
 // Reload as the edit page for the new draft, so the next save is a PUT
-window.location.href = "hardware-form.html?id=" + s.submissionId;
+window.location.href = "add-hardware-form.html?id=" + s.submissionId;
 return;
 }
 showSubmission(s);
@@ -260,7 +260,7 @@ document.getElementById("deleteButton").addEventListener("click", async () =>
 if (!confirm("Delete this submission?")) return;
 try {
 await api("DELETE", "/api/admin/hardware/" + submissionId);
-window.location.href = "admin-hardware.html";
+window.location.href = "hardware-submissions.html";
 } catch (err) { showIssuesError(err); }
 });
 start();

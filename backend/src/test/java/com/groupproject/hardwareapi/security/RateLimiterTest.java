@@ -50,4 +50,19 @@ class RateLimiterTest {
         clock.now = clock.now.plusSeconds(301);                  // 10 minutes after the only allowed one
         assertThat(limiter.tryAcquire("u")).isTrue();
     }
+
+    @Test
+    void forgettingOldKeys_toSaveMemory_keepsLimitsThatStillApply() {
+        TestClock clock = new TestClock();
+        RateLimiter limiter = new RateLimiter(1, Duration.ofHours(1), clock);
+        assertThat(limiter.tryAcquire("old")).isTrue();
+        clock.now = clock.now.plusSeconds(1800);
+        assertThat(limiter.tryAcquire("busy")).isTrue();
+        clock.now = clock.now.plusSeconds(1801);                  // "old" is now over an hour ago, "busy" isn't
+        for (int i = 0; i < 10_001; i++) {                       // enough keys to trigger the clean-up
+            limiter.tryAcquire("visitor-" + i);
+        }
+        assertThat(limiter.tryAcquire("busy")).isFalse();        // still limited: its attempt is recent
+        assertThat(limiter.tryAcquire("old")).isTrue();          // forgotten, and allowed again anyway
+    }
 }

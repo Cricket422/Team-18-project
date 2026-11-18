@@ -1,52 +1,34 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("login-form");
-  const emailInput = document.getElementById("UsernameLogin");
-  const passwordInput = document.getElementById("PasswordLogin");
-  const status = document.getElementById("login-status");
-  const submitButton = form?.querySelector('button[type="submit"]');
+const form = document.getElementById("user-login-form");
+const message = document.createElement("p");
+message.setAttribute("role", "status");
+form.append(message);
 
-  if (!form || !emailInput || !passwordInput || !status || !submitButton) {
-    console.error("Login: required form elements are missing.");
-    return;
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-
-    if (!email || !password) {
-      status.textContent = "Please enter your email and password.";
-      return;
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  message.textContent = "Signing in…";
+  try {
+    const account = await api("POST", "/api/auth/login", {
+      email: document.getElementById("user-email").value.trim(),
+      password: document.getElementById("PasswordLogin").value
+    });
+    if (account.reactivated === true) {
+      // shown by account-settings.js on the account page
+      sessionStorage.setItem("account-notice", "Your account has been successfully reactivated.");
     }
-
-    submitButton.disabled = true;
-    status.className = "mt-3 text-muted";
-    status.textContent = "Logging in...";
-
-    try {
-      const account = await api("POST", "/api/auth/login", {
-        email,
-        password,
-      });
-
-      passwordInput.value = "";
-
-      if (account.reactivated === true) {
-        sessionStorage.setItem(
-          "account-notice",
-          "Your account has been successfully reactivated.",
-        );
-      }
-
+    if (account.mustChangePassword) {
+      message.textContent = "Change your password before continuing.";
+    } else if (account.role === "admin") {
+      window.location.replace("admin-index.html");
+    } else if (account.role === "user") {
       window.location.replace("account.html");
-    } catch (error) {
-      status.className = "mt-3 text-danger";
-      status.textContent =
-        error.message || "Login failed. Please check your credentials.";
-    } finally {
-      submitButton.disabled = false;
+    } else {
+      message.textContent = "Your account role could not be recognised.";
     }
-  });
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 });

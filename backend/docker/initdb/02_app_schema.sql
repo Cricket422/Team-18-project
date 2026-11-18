@@ -215,8 +215,37 @@ CREATE TABLE app.hardware_submission (
 CREATE UNIQUE INDEX ux_submission_model ON app.hardware_submission (lower(model));
 CREATE INDEX ix_submission_status ON app.hardware_submission (status, updated_at);
 
+-- Software admins want added to the catalogue, or changes to an app already in it. Same workflow as hardware:
+--   draft     being written; may be incomplete
+--   approved  passed every check (SoftwareEntryValidator); edit it and it goes back to draft
+--   imported  the pipeline has applied it: app_id is the catalogue app (for a new app, set once it's imported)
+-- kind = 'new' adds an app; kind = 'edit' replaces an existing app's requirements (app_id says which, and the name
+-- can't change, because the pipeline gives each app its ID by name). Approved entries go to the pipeline as an export
+-- file (GET /api/admin/software/export), checked again by pipeline_source/software/import_software.py.
+-- Only one open (draft or approved) submission per app name, so two changes to the same app can't race.
+CREATE TABLE app.software_submission (
+    submission_id  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    kind           text   NOT NULL CHECK (kind IN ('new', 'edit')),
+    app_name       text   NOT NULL CHECK (length(app_name) BETWEEN 1 AND 80),
+    app_id         integer,                  -- no foreign key: a draft may name an app that doesn't exist yet
+    entry          jsonb  NOT NULL,          -- in the shape of the API's SoftwareEntry
+    status         text   NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'approved', 'imported')),
+    created_by     bigint NOT NULL REFERENCES app.user_account(user_id),
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_by     bigint NOT NULL REFERENCES app.user_account(user_id),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    approved_by    bigint REFERENCES app.user_account(user_id),
+    approved_at    timestamptz,
+    imported_at    timestamptz,
+    CHECK ((status IN ('approved', 'imported')) = (approved_by IS NOT NULL AND approved_at IS NOT NULL)),
+    CHECK ((status = 'imported') = (imported_at IS NOT NULL)),
+    CHECK (status <> 'imported' OR app_id IS NOT NULL)
+);
+CREATE UNIQUE INDEX ux_software_open_name ON app.software_submission (lower(app_name)) WHERE status <> 'imported';
+CREATE INDEX ix_software_status ON app.software_submission (status, updated_at);
+
 -- ============================================================ admin audit log
--- One row per admin action on an account or a hardware submission. Append-only: 04_roles.sql lets the
+-- One row per admin action on an account or a hardware or software submission. Append-only: 04_roles.sql lets the
 -- website add rows but not change or delete them, so the history can't be quietly rewritten.
 CREATE TABLE app.admin_audit_log (
     audit_id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -224,9 +253,11 @@ CREATE TABLE app.admin_audit_log (
     action          text   NOT NULL CHECK (action IN ('suspend', 'reactivate', 'role_change', 'password_reset',
                                                       'account_edit', 'hardware_create', 'hardware_update',
                                                       'hardware_approve', 'hardware_delete', 'hardware_export',
-                                                      'account_delete')),
+                                                      'software_create', 'software_update', 'software_approve',
+                                                      'software_delete', 'software_export', 'account_delete')),
     target_user_id  bigint REFERENCES app.user_account(user_id),
-    submission_id   bigint,                  -- a hardware submission; no foreign key, so deleting a draft never
+    submission_id   bigint,                  -- a hardware or software submission (the action says which); no
+                                             -- foreign key, so deleting a draft never
                                              -- changes the log
     details         text   CHECK (length(details) <= 2000),
     created_at      timestamptz NOT NULL DEFAULT now()

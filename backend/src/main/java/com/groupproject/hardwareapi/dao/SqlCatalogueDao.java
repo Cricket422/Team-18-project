@@ -8,6 +8,8 @@ import com.groupproject.hardwareapi.dto.ComputerFeatures;
 import com.groupproject.hardwareapi.dto.ComputerRecommendation;
 import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.dto.HardwareSearchRequest;
+import com.groupproject.hardwareapi.model.AppRequirementRow;
+import com.groupproject.hardwareapi.model.CatalogueApp;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.RowMapper;
@@ -16,6 +18,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -140,6 +143,20 @@ public class SqlCatalogueDao implements CatalogueDao {
             SELECT computer_id FROM catalogue.computer WHERE lower(model) = lower(:model) ORDER BY computer_id LIMIT 1
             """;
 
+    private static final String APP_ID_BY_NAME = """
+            SELECT app_id FROM catalogue.application WHERE lower(app_name) = lower(:appName) ORDER BY app_id LIMIT 1
+            """;
+
+    private static final String ONE_APP = """
+            SELECT app_id, app_name, category, is_active FROM catalogue.application WHERE app_id = :appId
+            """;
+
+    private static final String APP_REQUIREMENTS = """
+            SELECT os, availability, os_versions, min_cpu, min_ram_gb, min_gpu, min_vram_gb, min_storage_gb,
+                   rec_cpu, rec_ram_gb, rec_gpu, rec_vram_gb, rec_storage_gb, notes, source_url
+            FROM catalogue.app_requirement WHERE app_id = :appId ORDER BY os COLLATE "C"
+            """;
+
     private static final String COMPUTER_EXISTS = """
             SELECT EXISTS (SELECT 1 FROM catalogue.computer WHERE computer_id = :computerId)
             """;
@@ -166,6 +183,14 @@ public class SqlCatalogueDao implements CatalogueDao {
     private static final RowMapper<AppOnComputer> APP_ON_COMPUTER = (rs, i) -> new AppOnComputer(
             rs.getString("app_name"), rs.getString("category"), rs.getString("os"),
             rs.getString("verdict"), rs.getString("caveats"));
+
+    private static final RowMapper<AppRequirementRow> APP_REQUIREMENT = (rs, i) -> new AppRequirementRow(
+            rs.getString("os"), rs.getString("availability"), rs.getString("os_versions"),
+            rs.getString("min_cpu"), rs.getObject("min_ram_gb", BigDecimal.class), rs.getString("min_gpu"),
+            rs.getObject("min_vram_gb", BigDecimal.class), rs.getObject("min_storage_gb", BigDecimal.class),
+            rs.getString("rec_cpu"), rs.getObject("rec_ram_gb", BigDecimal.class), rs.getString("rec_gpu"),
+            rs.getObject("rec_vram_gb", BigDecimal.class), rs.getObject("rec_storage_gb", BigDecimal.class),
+            rs.getString("notes"), rs.getString("source_url"));
 
     private static final RowMapper<ApplicationSummary> APPLICATION = (rs, i) -> new ApplicationSummary(
             rs.getInt("app_id"), rs.getString("app_name"), rs.getString("category"));
@@ -271,6 +296,20 @@ public class SqlCatalogueDao implements CatalogueDao {
     public Optional<ComputerSummary> findComputer(String computerId) {
         var params = new MapSqlParameterSource().addValue("computerId", computerId);
         return jdbc.query(ONE_COMPUTER, params, SUMMARY).stream().findFirst();
+    }
+
+    @Override
+    public Optional<Integer> findAppIdByName(String appName) {
+        var params = new MapSqlParameterSource().addValue("appName", appName);
+        return jdbc.queryForList(APP_ID_BY_NAME, params, Integer.class).stream().findFirst();
+    }
+
+    @Override
+    public Optional<CatalogueApp> findApp(int appId) {
+        var params = new MapSqlParameterSource().addValue("appId", appId);
+        List<AppRequirementRow> requirements = jdbc.query(APP_REQUIREMENTS, params, APP_REQUIREMENT);
+        return jdbc.query(ONE_APP, params, (rs, i) -> new CatalogueApp(rs.getInt("app_id"), rs.getString("app_name"),
+                rs.getString("category"), rs.getBoolean("is_active"), requirements)).stream().findFirst();
     }
 
     /**

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script src="js/api.js"></script>
 <script src="js/script.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,77 +9,12 @@
 <link rel="stylesheet" href="CSS/style.css">
 <script src="js/JQuery.js"></script>
 <script src="js/bootstrap.min.js"></script>
-<style>
-  .software-scroll {
-    max-height: min(55vh, 32rem);
-    overflow: auto;
-    border: 1px solid #ced4da;
-    border-radius: .5rem;
-  }
-  .software-scroll thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background-color: #f8f9fa;
-    box-shadow: inset 0 -1px #ced4da;
-  }
-  .software-scroll:focus-visible {
-    outline: 2px solid #0d6efd;
-    outline-offset: 2px;
-  }
-</style>
-<style>
-  @media (max-width: 575.98px) {
-    .hardware-list, .hardware-list tbody {
-      display: block;
-      width: 100%;
-    }
-    .hardware-list thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .hardware-list tbody tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "model" "brand" "id" "status" "issues" "catalogue" "updated" "action";
-      gap: .25rem;
-      padding: .85rem 0;
-      border-top: 1px solid #ced4da;
-    }
-    .hardware-list tbody td {
-      display: block;
-      padding: 0;
-      border: 0;
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-    .hardware-list td:nth-child(1) { grid-area: id; }
-    .hardware-list td:nth-child(2) { grid-area: brand; }
-    .hardware-list td:nth-child(3) { grid-area: model; font-weight: 600; }
-    .hardware-list td:nth-child(4) { grid-area: status; }
-    .hardware-list td:nth-child(5) { grid-area: issues; }
-    .hardware-list td:nth-child(6) { grid-area: catalogue; }
-    .hardware-list td:nth-child(7) { grid-area: updated; }
-    .hardware-list td:nth-child(8) { grid-area: action; margin-top: .25rem; }
-    .hardware-list td:nth-child(1)::before { content: "Entry ID: "; }
-    .hardware-list td:nth-child(2)::before { content: "Brand: "; }
-    .hardware-list td:nth-child(4)::before { content: "Status: "; }
-    .hardware-list td:nth-child(5)::before { content: "Issues: "; }
-    .hardware-list td:nth-child(6)::before { content: "Catalogue ID: "; }
-    .hardware-list td:nth-child(7)::before { content: "Updated: "; }
-    .hardware-list button { min-height: 44px; }
-  }
-</style>
 </head>
 <body>
 <p id="nav"></p>
 <br><br><br><br><br><br>
 
 <div class="container" id="admin-panel" hidden>
-  <a href="admin-index.html" class="d-inline-block mb-3">Back to admin dashboard</a>
   <div class="row px-1 gx-5 gy-5">
     <div class="col-md-6">
       <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
@@ -107,744 +41,220 @@
 
   <br><br><br>
 
-  <section class="p-4 rounded-5 border border-dark bg-light"
-           aria-labelledby="hardware-title">
-    <h2 id="hardware-title">Hardware entries</h2>
-    <button id="hardware-new" class="btn btn-primary mb-3" type="button"
-            aria-controls="hardware-create" aria-expanded="false">New entry</button>
-    <button id="hardware-export" type="button" class="btn btn-outline-primary mb-3">
-      Export approved
-    </button>
-    <p id="hardware-export-status" role="status"></p>
-    <form id="hardware-create" class="border rounded p-3 mb-3" hidden>
-      <h3>New hardware draft</h3>
-      <label for="draft-brand" class="form-label">Brand</label>
-      <input id="draft-brand" class="form-control mb-2" required>
-      <label for="draft-model" class="form-label">Model</label>
-      <input id="draft-model" class="form-control mb-3" required>
-      <button type="submit" class="btn btn-primary">Save draft</button>
-      <button id="draft-cancel" type="button" class="btn btn-outline-dark">Cancel</button>
-    </form>
-    <p id="draft-result" role="status"></p>
-    <div class="row g-3 mb-3">
-      <div class="col-sm-4">
-        <label for="hardware-filter" class="form-label">Status</label>
-        <select id="hardware-filter" class="form-select">
-          <option value="all">All</option>
-          <option value="draft">Draft</option>
-          <option value="approved">Approved</option>
-          <option value="imported">Imported</option>
-        </select>
-      </div>
-      <div class="col-sm-8">
-        <label for="HardInput" class="form-label">Search loaded entries</label>
-        <input id="HardInput" type="search" class="form-control">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-3">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+        <h2>HARDWARE</h2>
+<form id="searchForm">
+<div class="col-md-12"><input id="q" class="form-control" placeholder="e.g. rtx 3060 or i5 8500"></div><br>
+<div class="col-md-12">
+<select id="type" class="form-select">
+<option value="">CPUs and GPUs</option><option value="cpu">CPUs</option><option value="gpu">GPUs</option>
+</select>
+</div><br>
+<div class="col-auto"><button type="submit"  class="btn btn-primary">Search</button></div><br>
+<a href="hardware-submissions.html" type="button" class="btn btn-success">Add new hardware</a>
+</form><br>
+<div id="matches" class="mt-3"></div>
+
       </div>
     </div>
-    <p id="hardware-status" role="status"></p>
-    <div class="table-responsive">
-      <table class="table table-sm table_custom hardware-list" aria-labelledby="hardware-title">
-        <thead><tr>
-          <th scope="col">Entry ID</th><th scope="col">Brand</th>
-          <th scope="col">Model</th><th scope="col">Status</th>
-          <th scope="col">Issues</th><th scope="col">Catalogue ID</th>
-          <th scope="col">Updated</th><th scope="col">Action</th>
-        </tr></thead>
-        <tbody id="HardwareTable"></tbody>
-      </table>
+    <div class="col-md-9">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+        <div id="report" class="mt-4"></div>
+      </div>
     </div>
-    <button id="hardware-more" class="btn btn-outline-dark" type="button" hidden>
-      Load more
-    </button>
-  </section>
+  </div>
 
-<section id="hardware-detail" class="p-4 my-4 rounded-5 border border-dark"
-         aria-labelledby="hardware-detail-title" hidden>
-  <h3 id="hardware-detail-title" tabindex="-1">Hardware entry</h3>
-  <p id="hardware-detail-status" role="status"></p>
-  <ul id="hardware-issues"></ul>
-  <button id="hardware-approve" type="button" class="btn btn-success me-2" hidden>
-    Approve entry
-  </button>
-  <p id="hardware-approve-status" role="status"></p>
-  <button id="hardware-delete" type="button" class="btn btn-outline-danger mb-2" hidden>
-    Delete entry
-  </button>
-  <p id="hardware-delete-status" role="status"></p>
-  <button id="hardware-edit-toggle" type="button"
-          class="btn btn-outline-primary" aria-controls="hardware-year-form"
-          aria-expanded="false" hidden>Edit specifications</button>
-  <form id="hardware-year-form" class="mt-3" hidden>
-    <label for="hardware-year" class="form-label">Year</label>
-    <input id="hardware-year" type="number" step="1"
-           class="form-control mb-2">
-<fieldset class="border-top pt-3 mt-4"><legend class="h5 mb-3">Processor</legend>
-<p id="hardware-current-cpu"></p>
-<div class="row g-3"><div class="col-md-6"><label for="hardware-cpu-query" class="form-label">Find a CPU</label>
-    <input id="hardware-cpu-query" type="search" class="form-control mb-2"
-           placeholder="Enter at least 2 characters"></div><div class="col-md-6"><label for="hardware-cpu-choice" class="form-label">Matching processors</label>
-    <select id="hardware-cpu-choice" class="form-select mb-2" disabled></select></div></div>
-<p id="hardware-cpu-status" role="status"></p>
-<label for="hardware-boost" class="form-label">CPU boost (GHz)</label>
-        <input id="hardware-boost" type="number" step="any" min="0" class="form-control">
-</fieldset>
-<fieldset class="border-top pt-3 mt-4"><legend class="h5 mb-3">Graphics</legend>
-<p id="hardware-current-gpu"></p>
-<div class="row g-3"><div class="col-md-6"><label for="hardware-gpu-query" class="form-label">Find a graphics card</label>
-    <input id="hardware-gpu-query" type="search" class="form-control mb-2"
-           placeholder="Enter at least 2 characters"></div><div class="col-md-6"><label for="hardware-gpu-choice" class="form-label">Matching graphics cards</label>
-    <select id="hardware-gpu-choice" class="form-select mb-2" disabled></select></div></div>
-<p id="hardware-gpu-status" role="status"></p>
-<label for="hardware-vram" class="form-label">GPU memory (GB)</label>
-        <input id="hardware-vram" type="number" step="any" min="0" class="form-control">
-</fieldset>
-<fieldset class="border-top pt-3 mt-4"><legend class="h5 mb-3">Memory and storage</legend>
-<div class="row g-3"><div class="col-md-6"><label for="hardware-ram" class="form-label">RAM (GB)</label>
-        <input id="hardware-ram" type="number" step="1" min="0" class="form-control"></div><div class="col-md-6"><label for="hardware-storage" class="form-label">Storage (GB)</label>
-        <input id="hardware-storage" type="number" step="1" min="0" class="form-control"></div></div>
-</fieldset>
-<fieldset class="border-top pt-3 mt-4"><legend class="h5 mb-3">Display and battery</legend>
-<div class="row g-3"><div class="col-md-6"><label for="hardware-display" class="form-label">Display size (inches)</label>
-        <input id="hardware-display" type="number" step="any" min="0" class="form-control"></div><div class="col-md-6"><label for="hardware-battery" class="form-label">Battery capacity (Wh)</label>
-        <input id="hardware-battery" type="number" step="any" min="0" class="form-control"></div></div>
-</fieldset>
-<fieldset id="hardware-options-fields" class="mb-3" disabled>
-      <legend class="h5">Upgrades and connectivity</legend>
-      <label for="hardware-ram-upgrade" class="form-label">RAM upgrade</label>
-      <select id="hardware-ram-upgrade" class="form-select mb-2"></select>
-      <label for="hardware-storage-upgrade" class="form-label">Storage upgrade</label>
-      <select id="hardware-storage-upgrade" class="form-select mb-2"></select>
-      <label for="hardware-wifi" class="form-label">Wi-Fi</label>
-      <select id="hardware-wifi" class="form-select"></select>
-    </fieldset>
-<p id="hardware-options-status" role="status"></p>
-<fieldset class="border-top pt-3 mt-4"><legend class="h5 mb-3">Sources</legend>
-<label for="hardware-source" class="form-label">Hardware specification URL</label>
-    <input id="hardware-source" type="url" class="form-control mb-3">
-<label for="hardware-feature-sources" class="form-label">
-      Laptop specification URLs (one per line)
-    </label>
-    <textarea id="hardware-feature-sources" rows="3" class="form-control mb-3"></textarea>
-<button id="copy-hardware-source" type="button" class="btn btn-outline-secondary btn-sm">Use hardware specification URL here</button>
-<p id="copy-source-status" role="status" class="mt-1 mb-0"></p>
-</fieldset>
-    <button type="submit" class="btn btn-primary">Save changes</button>
-    <p id="hardware-year-result" class="mt-2" role="status"></p>
-  </form>
-</section>
+<!--SOFTWARE TABLE-->
 
-  <section class="p-4 my-4 rounded-5 border border-dark bg-light"
-           aria-labelledby="software-title">
-    <h2 id="software-title">Software catalogue</h2>
-    <label for="software-search" class="form-label">Search by name, category or ID</label>
-    <input id="software-search" class="form-control mb-3" type="search"
-           placeholder="For example, Autodesk Fusion">
-    <p id="software-status" role="status"></p>
-    <button id="software-retry" type="button" class="btn btn-outline-dark mb-2" hidden>
-      Retry
-    </button>
-    <div class="table-responsive software-scroll" tabindex="0"
-         role="region" aria-labelledby="software-title">
-      <table class="table table-sm table_custom mb-0" aria-labelledby="software-title">
-        <thead><tr>
-          <th scope="col">ID</th><th scope="col">Program</th><th scope="col">Category</th>
-        </tr></thead>
-        <tbody id="software-rows"></tbody>
-      </table>
+  <br><br><br>
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-3">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+        <h2>SOFTWARE</h2>
+        <a href="software-submissions.html" type="button" class="btn btn-success">Add new software</a><br><br>
+        <form id="appForm">
+        <div id="appList" class="mb-3">Loading apps…</div>
+        <button type="submit" class="btn btn-primary">Find computers</button>
+        </form>
+      </div>
     </div>
-  </section>
+    <div class="col-md-9">
+      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background-color: rgb(247, 247, 247);">
+        <div id="results" class="mt-4"></div>
+      </div>
+    </div>
+  </div>
+
 
 </div>
 
-  <script>
-const hardwareRows = document.getElementById("HardwareTable");
-const hardwareStatus = document.getElementById("hardware-status");
-const hardwareFilter = document.getElementById("hardware-filter");
-const hardwareSearch = document.getElementById("HardInput");
-const hardwareMore = document.getElementById("hardware-more");
-let hardwareVersion = 0;
-let hardwareTotal = 0;
-const hardwareEntries = [];
+<script src="js/api.js"></script>
+<script>
 
-const hardwareDetail = document.getElementById("hardware-detail");
-const hardwareDetailTitle = document.getElementById("hardware-detail-title");
-const hardwareDetailStatus = document.getElementById("hardware-detail-status");
-const hardwareIssues = document.getElementById("hardware-issues");
-let detailVersion = 0;
-const yearForm = document.getElementById("hardware-year-form");
-const yearInput = document.getElementById("hardware-year");
-const yearResult = document.getElementById("hardware-year-result");
+const matches = document.getElementById("matches");
 
-function componentPicker(type, label) {
-  const query = document.getElementById("hardware-" + type + "-query");
-  const choice = document.getElementById("hardware-" + type + "-choice");
-  const status = document.getElementById("hardware-" + type + "-status");
-  const current = document.getElementById("hardware-current-" + type);
-  let version = 0;
-  let timer;
-
-  function clearResults() {
-    clearTimeout(timer);
-    version++;
-    choice.replaceChildren(new Option("Keep current " + label, ""));
-    choice.disabled = true;
-    status.textContent = "";
-  }
-
-  query.addEventListener("input", () => {
-    clearResults();
-    const q = query.value.trim();
-    if (q.length < 2) return;
-    const searchVersion = version;
-    const detailRequest = detailVersion;
-    status.textContent = "Searching…";
-    timer = setTimeout(async () => {
-      try {
-        const params = new URLSearchParams({ type, q, limit: "50" });
-        const matches = await api("GET", "/api/components?" + params);
-        if (searchVersion !== version || detailRequest !== detailVersion) return;
-        for (const part of matches) {
-          choice.add(new Option(part.name + " (" + part.componentId + ")", part.componentId));
-        }
-        choice.disabled = matches.length === 0;
-        status.textContent = matches.length
-          ? "Select a " + label + " to use." : "No matches found.";
-      } catch (error) {
-        if (searchVersion === version && detailRequest === detailVersion) {
-          status.textContent = error.message || "Could not search the catalogue.";
-        }
-      }
-    }, 250);
-  });
-
-  return {
-    choice,
-    reset(id) {
-      clearResults();
-      query.value = "";
-      current.textContent = "Current " + label + ": " + (id || "None selected");
-    }
-  };
+document.getElementById("searchForm").addEventListener("submit", async (event) => {
+event.preventDefault();
+const params = new URLSearchParams(); // builds ?q=...&type=...safely
+params.set("q", document.getElementById("q").value);
+const type = document.getElementById("type").value;
+if (type !== "") params.set("type", type);
+params.set("limit", "10");
+try {
+const parts = await api("GET", "/api/components?" + params);
+if (parts.length === 0) { matches.textContent = "Nothing matches."; return; }
+matches.innerHTML = '<div class="list-group">' + parts.map(p => `<button type="button" class="list-group-item list-group-item-action" data-id="${esc(p.componentId)}">
+${esc(p.name)} <small class="text-muted">score ${p.score}</small> </button>`).join("") + "</div>";
+} catch (err) {
+matches.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
+</div>`;
 }
-
-const cpuPicker = componentPicker("cpu", "CPU");
-const gpuPicker = componentPicker("gpu", "graphics card");
-
-const optionFields = document.getElementById("hardware-options-fields");
-const optionStatus = document.getElementById("hardware-options-status");
-const draftOptions = [
-  { input: document.getElementById("hardware-ram-upgrade"),
-    group: "upgrades", key: "ram", source: "ramUpgrades" },
-  { input: document.getElementById("hardware-storage-upgrade"),
-    group: "upgrades", key: "storage", source: "storageUpgrades" },
-  { input: document.getElementById("hardware-wifi"),
-    group: "features", key: "wifi", source: "wifi" }
-];
-let hardwareOptions;
-
-async function fillDraftOptions(entry, request) {
-  optionFields.disabled = true;
-  optionStatus.textContent = "Loading available options…";
-  for (const { input } of draftOptions) input.replaceChildren();
-  try {
-    hardwareOptions ??= await api("GET", "/api/admin/hardware/options");
-    if (request !== detailVersion) return;
-    for (const { input, group, key, source } of draftOptions) {
-      const values = hardwareOptions[source];
-      const choices = Array.isArray(values)
-        ? values.map(value => [value, value]) : Object.entries(values);
-      input.add(new Option("Choose an option", ""));
-      for (const [value, label] of choices) input.add(new Option(label, value));
-      const saved = String(entry[group]?.[key] ?? "");
-      if (saved && !Array.from(input.options).some(option => option.value === saved)) {
-        input.add(new Option(saved, saved));
-      }
-      input.value = saved;
-    }
-    optionStatus.textContent = "";
-    optionFields.disabled = false;
-  } catch (error) {
-    if (request === detailVersion) {
-      optionStatus.textContent = error.message || "Could not load upgrade and Wi-Fi options.";
-    }
-  }
-}
-
-const copyStatus = document.getElementById("copy-source-status");
-document.getElementById("copy-hardware-source").addEventListener("click", () => {
-  const source = document.getElementById("hardware-source");
-  const target = document.getElementById("hardware-feature-sources");
-  const url = source.value.trim();
-  let valid = false;
-  try { valid = ["https:", "http:"].includes(new URL(url).protocol); } catch {}
-  if (!valid) {
-    copyStatus.textContent = "Enter a full hardware specification URL first.";
-    source.focus();
-    return;
-  }
-  const urls = target.value.split("\n").map(line => line.trim()).filter(Boolean);
-  if (urls.includes(url)) {
-    copyStatus.textContent = "This URL is already listed.";
-    return;
-  }
-  target.value = [...urls, url].join("\n");
-  target.dispatchEvent(new Event("input"));
-  copyStatus.textContent = "URL added. Save changes to keep it.";
+});
+// One listener for all the result buttons: find which one was clicked
+matches.addEventListener("click", (event) => {
+const button = event.target.closest("button[data-id]");
+if (button) loadReport(button.dataset.id);
 });
 
-const editToggle = document.getElementById("hardware-edit-toggle");
-editToggle.addEventListener("click", () => {
-  yearForm.hidden = !yearForm.hidden;
-  const editing = !yearForm.hidden;
-  editToggle.setAttribute("aria-expanded", String(editing));
-  editToggle.textContent = editing ? "Hide editor" : "Edit specifications";
-  if (editing) yearInput.focus();
+//break
+
+async function loadReport(componentId) {
+const report = document.getElementById("report");
+report.textContent = "Checking every app…";
+try {
+const result = await api("GET",`/api/components/${encodeURIComponent(componentId)}/software?os=Windows`);
+// summary is an object like { "Meets recommended": 40, "Below minimum": 12 }
+const counts = Object.entries(result.summary)
+.map(([verdict, count]) => `<li>${esc(verdict)}: ${count} </li>`).join("");
+const rows = result.apps.map(a => `
+<tr>
+<td>${esc(a.appName)}</td>
+<td>${esc(a.verdict)}</td>
+<td>${esc(a.reasons.join(" "))}</td>
+</tr>`).join("");
+report.innerHTML = `
+<h2>${esc(result.component.name)}</h2>
+<ul>${counts}</ul>
+<table class="table table-sm">
+<thead><tr><th>App</th><th>Verdict</th><th>Why</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>`;
+} catch (err) {
+report.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
+</div>`;
+}
+}
+
+
+// ---------------------------------------------------------------- app picker (GET /api/applications)
+
+// steps 3, 4 and 5 go here, one after another
+const appList = document.getElementById("appList");
+const results = document.getElementById("results");
+
+// Fills the form with a tick box for every app, grouped by category.
+async function loadApps() {
+    try {
+        const apps = await api("GET", "/api/applications");
+        let html = "";
+        let lastCategory = "";
+        let categoryIndex = 0;
+
+        for (const app of apps) {
+            if (app.category !== lastCategory) {
+                // If this isn't the first category, close the previous category's container
+                if (lastCategory !== "") {
+                    html += `</div></div>`; 
+                }
+                
+                categoryIndex++;
+                // Create a safe CSS-friendly ID for the collapse element
+                const catId = `category-${categoryIndex}`;
+                
+                html += `
+                    <div class="mb-3">
+                        <button class="btn btn-link text-dark text-decoration-none fw-bold p-0 mb-2 d-flex align-items-center dropdown-toggle" 
+                                type="button" 
+                                data-bs-toggle="collapse" 
+                                data-bs-target="#${catId}" 
+                                aria-expanded="false" 
+                                aria-controls="${catId}">
+                            <h5 class="m-0">${esc(app.category)}</h5>
+                        </button>
+                        <div class="collapse" id="${catId}">
+                `;
+                lastCategory = app.category;
+            }
+
+            html += `
+                <div class="form-check ms-3">
+                    <input class="form-check-input" type="checkbox" name="app" id="app-${app.appId}" value="${esc(app.appName)}">
+                    <label class="form-check-label" for="app-${app.appId}">${esc(app.appName)}</label>
+                </div>
+            `;
+        }
+
+        // Close the final open category container
+        if (lastCategory !== "") {
+            html += `</div></div>`;
+        }
+
+        appList.innerHTML = html;
+    } catch (err) {
+        appList.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+    }
+}
+
+loadApps(); // run it when the page opens
+
+document.getElementById("appForm").addEventListener("submit", async (event)=> {
+event.preventDefault(); // stop the browser reloading the page
+// The names of every ticked box
+const ticked = document.querySelectorAll('input[name="app"]:checked');
+const apps = Array.from(ticked).map(box => box.value);
+if (apps.length === 0) {
+results.innerHTML = `<div class="alert alert-warning">Tick at least one app.</div>`;
+return;
+}
+results.textContent = "Searching…";
+try {
+const computers = await api("POST", "/api/recommendations/by-software", { apps: apps, limit: 10 });
+showComputers(computers);
+} catch (err) {
+results.innerHTML = `<div class="alert alert-danger">${esc(err.message)}
+</div>`;
+}
 });
 
-const approveButton = document.getElementById("hardware-approve");
-const approveStatus = document.getElementById("hardware-approve-status");
-
-const deleteEntryButton = document.getElementById("hardware-delete");
-const deleteEntryStatus = document.getElementById("hardware-delete-status");
-
-async function openHardwareEntry(id) {
-  const request = ++detailVersion;
-  deleteEntryButton.hidden = true;
-  deleteEntryButton.onclick = null;
-  deleteEntryStatus.textContent = "";
-  approveButton.hidden = true;
-  approveButton.onclick = null;
-  approveStatus.textContent = "";
-  copyStatus.textContent = "";
-  yearForm.hidden = true;
-  yearForm.onsubmit = null;
-  editToggle.hidden = true;
-  editToggle.textContent = "Edit specifications";
-  editToggle.setAttribute("aria-expanded", "false");
-  yearResult.textContent = "";
-  hardwareDetail.hidden = false;
-  hardwareDetailTitle.textContent = "Hardware entry #" + id;
-  hardwareIssues.replaceChildren();
-  hardwareDetailStatus.textContent = "Loading entry…";
-  hardwareDetailTitle.focus();
-
-  try {
-    const data = await api("GET", "/api/admin/hardware/" + encodeURIComponent(id));
-    if (request !== detailVersion) return;
-    const name = [data.entry.brand, data.entry.model].filter(Boolean).join(" ");
-    hardwareDetailTitle.textContent = "Entry #" + data.submissionId + " · " + name;
-
-    if (data.status === "draft" || data.status === "approved") {
-      deleteEntryButton.hidden = false;
-      deleteEntryButton.disabled = false;
-      deleteEntryButton.onclick = async () => {
-        if (deleteEntryButton.disabled || request !== detailVersion) return;
-        if (!window.confirm("Delete entry #" + data.submissionId + " (" + name + ")?")) return;
-
-        const approvalWasDisabled = approveButton.disabled;
-        deleteEntryButton.disabled = true;
-        approveButton.disabled = true;
-        editToggle.disabled = true;
-        deleteEntryStatus.textContent = "Deleting entry…";
-        try {
-          await api("DELETE", "/api/admin/hardware/" + encodeURIComponent(id));
-        } catch (error) {
-          if (request === detailVersion) {
-            deleteEntryStatus.textContent = error.message || "Could not delete this entry.";
-            deleteEntryButton.disabled = false;
-            approveButton.disabled = approvalWasDisabled;
-          }
-          return;
-        } finally {
-          editToggle.disabled = false;
-        }
-        if (request !== detailVersion) return;
-        reloadHardware();
-        document.getElementById("draft-result").textContent =
-          "Deleted entry #" + data.submissionId + " (" + name + ").";
-      };
-    }
-
-    if (data.status === "draft") {
-      approveButton.hidden = false;
-      approveButton.disabled = data.issues.length > 0;
-      approveButton.onclick = async () => {
-        if (approveButton.disabled || request !== detailVersion) return;
-        if (!yearForm.hidden) {
-          approveStatus.textContent = "Save your edits or reopen the entry before approving.";
-          return;
-        }
-        const confirmed = window.confirm(
-          "Approve entry #" + data.submissionId + " (" + name +
-          ") for the next catalogue export?"
-        );
-        if (!confirmed) return;
-
-        approveButton.disabled = true;
-        editToggle.disabled = true;
-        approveStatus.textContent = "Approving entry…";
-        try {
-          const url = "/api/admin/hardware/" + encodeURIComponent(id) + "/approve";
-          await api("POST", url);
-          if (request !== detailVersion) return;
-          hardwareFilter.value = "approved";
-          hardwareSearch.value = "";
-          reloadHardware();
-          await openHardwareEntry(id);
-        } catch (error) {
-          if (request === detailVersion) {
-            approveStatus.textContent = error.message || "Could not approve this entry.";
-            approveButton.disabled = false;
-          }
-        } finally {
-          editToggle.disabled = false;
-        }
-      };
-      yearInput.value = data.entry.year ?? "";
-      const initialYear = yearInput.value;
-      const sourceInput = document.getElementById("hardware-source");
-      const displayInput = document.getElementById("hardware-display");
-      const batteryInput = document.getElementById("hardware-battery");
-      const sourcesInput = document.getElementById("hardware-feature-sources");
-      const features = data.entry.features ?? {};
-      const originalSources = features.sources ?? [];
-      sourceInput.value = data.entry.source ?? "";
-      displayInput.value = features.displayIn ?? "";
-      batteryInput.value = features.batteryWh ?? "";
-      sourcesInput.value = originalSources.join("\n");
-      sourcesInput.setCustomValidity("");
-      sourcesInput.oninput = () => sourcesInput.setCustomValidity("");
-      fillDraftOptions(data.entry, request);
-      const numericFields = [
-        ["boostGhz", document.getElementById("hardware-boost")],
-        ["vramGb", document.getElementById("hardware-vram")],
-        ["ramGb", document.getElementById("hardware-ram")],
-        ["storageGb", document.getElementById("hardware-storage")]
-      ];
-      for (const [key, input] of numericFields) {
-        input.value = data.entry[key] ?? "";
-      }
-      cpuPicker.reset(data.entry.cpuComponentId);
-      gpuPicker.reset(data.entry.gpuComponentId);
-      editToggle.hidden = false;
-      yearForm.onsubmit = async event => {
-        event.preventDefault();
-        const button = yearForm.querySelector("button");
-        if (button.disabled) return;
-        const changes = {};
-        if (yearInput.value !== initialYear) {
-          changes.year = yearInput.value === "" ? null : yearInput.valueAsNumber;
-        }
-        for (const [key, input] of numericFields) {
-          const value = input.value === "" ? null : input.valueAsNumber;
-          if (value !== (data.entry[key] ?? null)) changes[key] = value;
-        }
-        if (cpuPicker.choice.value) changes.cpuComponentId = cpuPicker.choice.value;
-        if (gpuPicker.choice.value) changes.gpuComponentId = gpuPicker.choice.value;
-        const nestedChanges = {};
-        const source = sourceInput.value.trim();
-        if (source !== (data.entry.source ?? "")) changes.source = source;
-
-        const featureChanges = {};
-        for (const [key, input] of [
-          ["displayIn", displayInput], ["batteryWh", batteryInput]
-        ]) {
-          const value = input.value === "" ? null : input.valueAsNumber;
-          if (value !== (features[key] ?? null)) featureChanges[key] = value;
-        }
-        const urls = sourcesInput.value.split("\n").map(line => line.trim()).filter(Boolean);
-        if (JSON.stringify(urls) !== JSON.stringify(originalSources)) {
-          for (const value of urls) {
-            let valid = false;
-            try {
-              valid = ["http:", "https:"].includes(new URL(value).protocol);
-            } catch {}
-            if (!valid) {
-              sourcesInput.setCustomValidity("Enter a full HTTP or HTTPS URL on each line.");
-              sourcesInput.reportValidity();
-              return;
-            }
-          }
-          featureChanges.sources = urls;
-        }
-        if (Object.keys(featureChanges).length) nestedChanges.features = featureChanges;
-        if (!optionFields.disabled) {
-          for (const { input, group, key } of draftOptions) {
-            if (input.value !== String(data.entry[group]?.[key] ?? "")) {
-              nestedChanges[group] ??= {};
-              nestedChanges[group][key] = input.value;
-            }
-          }
-        }
-        if (!Object.keys(changes).length && !Object.keys(nestedChanges).length) {
-          yearResult.textContent = "Change a hardware field or select a component first.";
-          return;
-        }
-
-        button.disabled = true;
-        yearResult.textContent = "Saving changes…";
-        const url = "/api/admin/hardware/" + encodeURIComponent(id);
-        try {
-          const current = await api("GET", url);
-          if (request !== detailVersion) return;
-          if (current.status !== "draft") {
-            yearResult.textContent = "The entry status changed. Reopen it to see the latest version.";
-            return;
-          }
-          const updated = { ...current.entry, ...changes };
-          for (const [group, values] of Object.entries(nestedChanges)) {
-            updated[group] = { ...current.entry[group], ...values };
-          }
-          await api("PUT", url, updated);
-          if (request !== detailVersion) return;
-          reloadHardware();
-          await openHardwareEntry(id);
-        } catch (error) {
-          if (request === detailVersion) {
-            yearResult.textContent = error.message || "Could not save the changes.";
-          }
-        } finally {
-          button.disabled = false;
-        }
-      };
-    }
-
-    if (data.status === "imported") {
-      hardwareDetailStatus.textContent = data.computerId
-        ? "Imported into the catalogue as " + data.computerId + "."
-        : "Imported into the catalogue.";
-    } else if (data.status === "approved") {
-      hardwareDetailStatus.textContent = "Approved and ready for export.";
-    } else {
-      hardwareDetailStatus.textContent = data.issues.length
-        ? "Issues to fix before approval: " + data.issues.length
-        : "No issues. This draft is ready for approval.";
-      for (const issue of data.issues) {
-        const item = document.createElement("li");
-        const field = document.createElement("code");
-        field.textContent = issue.field;
-        item.append(field, " — " + issue.message);
-        hardwareIssues.append(item);
-      }
-    }
-  } catch (error) {
-    if (request === detailVersion) {
-      hardwareDetailStatus.textContent = error.message || "Could not load this entry.";
-    }
-  }
+function showComputers(computers) {
+if (computers.length === 0) {
+results.innerHTML = "<p>No computer in our list runs all of those apps.</p>";
+return;
+}
+let rows = "";
+for (const c of computers) {
+rows += `<tr>
+<td><a href="computer.html?id=${encodeURIComponent(c.computerId)}">
+${esc(c.brand)} ${esc(c.model)}</a></td>
+<td>${c.year}</td>
+<td>${esc(c.formFactor)}</td>
+<td>${esc(c.os)}</td>
+<td>${c.appsAtRecommended}</td>
+</tr>`;
+}
+results.innerHTML = `
+<table class="table">
+<thead><tr><th>Computer</th><th>Year</th><th>Type</th><th>OS</th>
+<th>Apps at recommended spec</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>`;
 }
 
-function renderHardware() {
-  const term = hardwareSearch.value.trim().toLowerCase();
-  hardwareRows.replaceChildren();
-  for (const entry of hardwareEntries) {
-    const date = new Date(entry.updatedAt);
-    const updated = entry.updatedAt && !Number.isNaN(date.getTime())
-      ? date.toLocaleString() : "—";
-    const values = [
-      entry.submissionId, entry.brand, entry.model, entry.status,
-      entry.issueCount ?? 0, entry.computerId || "—", updated
-    ];
-    if (!values.some(value => String(value ?? "").toLowerCase().includes(term))) continue;
-    const row = hardwareRows.insertRow();
-    for (const value of values) row.insertCell().textContent = value ?? "—";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "btn btn-info btn-sm";
-    button.textContent = "View entry";
-    button.setAttribute("aria-label", "View hardware entry #" + entry.submissionId);
-    button.addEventListener("click", () => openHardwareEntry(entry.submissionId));
-    row.insertCell().append(button);
-  }
-  if (!hardwareEntries.length) hardwareStatus.textContent = "No hardware entries for this status.";
-  else if (!hardwareRows.rows.length) hardwareStatus.textContent = "No matches in loaded entries.";
-  else hardwareStatus.textContent = "Showing " + hardwareRows.rows.length + " of " +
-    hardwareTotal + " entries.";
-}
 
-async function loadHardwarePage() {
-  const version = hardwareVersion;
-  const params = new URLSearchParams({
-    status: hardwareFilter.value, limit: "25", offset: String(hardwareEntries.length)
-  });
-  hardwareMore.disabled = true;
-  hardwareStatus.textContent = "Loading hardware entries…";
-  try {
-    const page = await api("GET", "/api/admin/hardware?" + params);
-    if (version !== hardwareVersion) return;
-    hardwareEntries.push(...page.items);
-    hardwareTotal = page.total;
-    renderHardware();
-    hardwareMore.textContent = "Load more";
-    hardwareMore.hidden = !page.items.length || hardwareEntries.length >= page.total;
-  } catch (error) {
-    if (version !== hardwareVersion) return;
-    hardwareStatus.textContent = error.message || "Could not load hardware entries.";
-    hardwareMore.textContent = "Retry";
-    hardwareMore.hidden = false;
-  } finally {
-    if (version === hardwareVersion) hardwareMore.disabled = false;
-  }
-}
-
-function reloadHardware() {
-  hardwareVersion++;
-  detailVersion++;
-  hardwareDetail.hidden = true;
-  hardwareEntries.length = 0;
-  hardwareRows.replaceChildren();
-  hardwareMore.hidden = true;
-  loadHardwarePage();
-}
-
-const ENTRY_TEMPLATE = {
-  brand: "", model: "", year: null, formFactor: "laptop", os: "Windows", windowsEdition: "Home", osVersionMax: 11,
-  cpuComponentId: "", boostGhz: null, gpuComponentId: null, vramGb: null, ramGb: null, storageGb: null, storageType: "NVMe SSD",
-  source: "", notes: null,
-  upgrades: { ram: "", ramMaxGb: null, storage: "", gpu: "N", cpu: "N" },
-  features: { displayIn: null, batteryWh: null, batteryClaimedHours: null,
-    ports: { usbC: 0, thunderbolt: 0, usbA: 0, hdmi: 0, displayPort: 0, ethernet: 0, sdCard: 0, headphone: 0 },
-    wifi: "", bluetooth: null, confidence: "high", sources: [] }
-};
-
-async function exportApprovedHardware() {
-  const button = document.getElementById("hardware-export");
-  const status = document.getElementById("hardware-export-status");
-  if (button.disabled) return;
-  button.disabled = true;
-  status.textContent = "Preparing export…";
-
-  try {
-    const file = await api("GET", "/api/admin/hardware/export");
-    const count = file.submissions.length;
-    const skipped = file.skipped.length;
-    const name = "approved-" + new Date().toISOString().slice(0, 10) + ".json";
-    const blob = new Blob([JSON.stringify(file, null, 2) + "\n"], {
-      type: "application/json"
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = name;
-    document.body.append(link);
-    try {
-      link.click();
-    } finally {
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-    status.textContent = "Download started: " + name + ". " +
-      count + (count === 1 ? " entry exported." : " entries exported.") +
-      (skipped ? " Skipped after validation: " + skipped + "." : "");
-  } catch (error) {
-    status.textContent = error.message || "Could not export approved entries.";
-  } finally {
-    button.disabled = false;
-  }
-}
-
-function enableHardwareCreation() {
-  const form = document.getElementById("hardware-create");
-  const newButton = document.getElementById("hardware-new");
-  const cancel = document.getElementById("draft-cancel");
-  const result = document.getElementById("draft-result");
-  const brand = document.getElementById("draft-brand");
-  const model = document.getElementById("draft-model");
-  const save = form.querySelector('button[type="submit"]');
-
-  function closeForm() {
-    form.reset();
-    form.hidden = true;
-    newButton.setAttribute("aria-expanded", "false");
-    newButton.focus();
-  }
-
-  newButton.addEventListener("click", () => {
-    form.hidden = false;
-    newButton.setAttribute("aria-expanded", "true");
-    result.textContent = "";
-    brand.focus();
-  });
-  cancel.addEventListener("click", closeForm);
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (save.disabled) return;
-    const body = { ...ENTRY_TEMPLATE, brand: brand.value.trim(), model: model.value.trim() };
-    if (!body.brand || !body.model) {
-      result.textContent = "Enter a brand and model.";
-      (body.brand ? model : brand).focus();
-      return;
-    }
-
-    const controls = [save, cancel, newButton, brand, model];
-    controls.forEach(control => { control.disabled = true; });
-    result.textContent = "Saving draft…";
-    try {
-      const saved = await api("POST", "/api/admin/hardware", body);
-      controls.forEach(control => { control.disabled = false; });
-      closeForm();
-      hardwareSearch.value = "";
-      hardwareFilter.value = "draft";
-      reloadHardware();
-      result.textContent = "Saved draft #" + saved.submissionId + ".";
-    } catch (error) {
-      controls.forEach(control => { control.disabled = false; });
-      result.textContent = error.message || "Could not save the draft.";
-    }
-  });
-}
-
-document.getElementById("admin-panel").addEventListener("admin-access-granted", () => {
-  enableHardwareCreation();
-  document.getElementById("hardware-export").addEventListener("click", exportApprovedHardware);
-  hardwareFilter.addEventListener("change", reloadHardware);
-  hardwareSearch.addEventListener("input", renderHardware);
-  hardwareMore.addEventListener("click", loadHardwarePage);
-  reloadHardware();
-}, { once: true });
-
-const softwareSearch = document.getElementById("software-search");
-const softwareRows = document.getElementById("software-rows");
-const softwareStatus = document.getElementById("software-status");
-const softwareRetry = document.getElementById("software-retry");
-let softwareApps = [];
-
-function renderSoftware() {
-  const term = softwareSearch.value.trim().toLowerCase();
-  softwareRows.replaceChildren();
-  for (const app of softwareApps) {
-    const values = [app.appId, app.appName, app.category];
-    if (!values.some(value => String(value ?? "").toLowerCase().includes(term))) continue;
-    const row = softwareRows.insertRow();
-    for (const value of values) row.insertCell().textContent = value ?? "—";
-  }
-  if (!softwareApps.length) softwareStatus.textContent = "The catalogue is empty.";
-  else if (!softwareRows.rows.length) softwareStatus.textContent = "No matching programs.";
-  else softwareStatus.textContent = "Showing " + softwareRows.rows.length +
-    " of " + softwareApps.length + " programs.";
-}
-
-async function loadSoftware() {
-  softwareRetry.hidden = true;
-  softwareSearch.disabled = true;
-  softwareStatus.textContent = "Loading software catalogue…";
-  try {
-    softwareApps = await api("GET", "/api/applications");
-    renderSoftware();
-    softwareSearch.disabled = false;
-  } catch (error) {
-    softwareStatus.textContent = error.message || "Could not load the software catalogue.";
-    softwareRetry.hidden = false;
-  }
-}
-
-document.getElementById("admin-panel").addEventListener("admin-access-granted", () => {
-  softwareSearch.addEventListener("input", renderSoftware);
-  softwareRetry.addEventListener("click", loadSoftware);
-  loadSoftware();
-}, { once: true });
 </script>
+
 
 <p id="footer"></p>
 <script src="js/admin-panel.js"></script>

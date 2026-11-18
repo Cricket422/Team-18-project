@@ -185,4 +185,28 @@ class PcBuildUpgradeEndpointsTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("limit"));
     }
+
+    @Test
+    void aBrowserApp_needsNoUpgrade() throws Exception {
+        upgrades("{\"cpu\": \"" + CPU + "\", \"app\": \"Microsoft Word\", \"os\": \"Linux\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdictNow").value("Runs in browser"))
+                .andExpect(jsonPath("$.parts", empty()))
+                .andExpect(jsonPath("$.message").value("Microsoft Word runs in a web browser on Linux, so it doesn't need any upgrade."));
+    }
+
+    @Test
+    void theMinimumTarget_isNamedInTheMessage() throws Exception {
+        upgrades(build(CPU, BOARD, RAM_32, GPU, PSU, ", \"app\": \"" + FLIGHT_SIM + "\", \"target\": \"minimum\""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdictNow").value("Meets recommended"))
+                .andExpect(jsonPath("$.message", containsString("minimum spec: no upgrade needed")));
+    }
+
+    @Test
+    void cardOptions_sayTheyFitTheCaseAndPowerSupply() throws Exception {
+        upgrades(build(CPU, BOARD, RAM_32, null, PSU, ", \"app\": \"" + FLIGHT_SIM + "\", \"target\": \"recommended\""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts[1].options[0].why", containsString("fits your case and power supply")));
+    }
 }

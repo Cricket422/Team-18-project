@@ -578,7 +578,7 @@ Admins only; changes need the CSRF token.
 - **Deleted accounts are final.** Nothing about a deleted account can be changed (each account has `"deleted": true` or `false`).
 - Changes that change nothing (suspending a suspended account, say) are accepted and not logged.
 
-**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password), `account_edit` ("email old -> new") and `account_delete` (counts only), plus the hardware actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten. The one exception is blanking a deleted account's personal details (above).
+**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password), `account_edit` ("email old -> new") and `account_delete` (counts only), plus the hardware and software actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`, and the same for `software_`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten. The one exception is blanking a deleted account's personal details (above).
 
 ### Admin: adding hardware
 
@@ -608,6 +608,37 @@ The website can't write to the catalogue: only the data pipeline can, because it
 - **Nothing is duplicated:** the model isn't already in the catalogue or in another submission.
 
 Every create, edit, approval, deletion and export goes in the audit log (`GET /api/admin/audit?submissionId=…`).
+
+### Admin: adding and editing software
+
+Software works like hardware: admins propose a change, and the pipeline makes it. A submission is either a **new** app or an **edit** of an app already in the catalogue (its requirements, category, type or notes). It moves **draft → approved → imported** in the same way, and the endpoints mirror the hardware ones under `/api/admin/software`.
+
+- **To start an edit**, `GET /api/admin/software/current/{appId}` gives the app as an entry, filled in from the catalogue. Change what you need and `POST` it. An edit **can't rename** the app, because the pipeline gives each app its ID by name (saved apps and feedback point at that ID).
+- **Requirements** are given per OS (one row each for Windows, macOS and Linux, with `availability` Native, Command line only, Browser or Not available). The minimum and recommended CPU and GPU can be **parts from the database** (`cpuComponentIds`, up to 3 alternatives, plus cores and AVX2; `gpuComponentIds` plus DirectX and "certified GPU"). The site can then compare them with any computer by benchmark score. Or they can be **the vendor's wording** (`cpuText` / `gpuText`) when it doesn't name a model.
+- **The response shows a `preview`:** the rows the pipeline will write, with the CPU and GPU wording built from the parts (e.g. "Intel Core i5-8400 @ 2.80GHz or AMD Ryzen 5 2600, 4 cores"). For an edit it also shows the `current` rows.
+- **One open submission per app.** A second change to the same app gets **409** until the first is imported or deleted.
+- **Imported** means the catalogue now shows the change. For a new app, its name is in the catalogue (the response then has its new `appId`). For an edit, the app's rows match the preview. Changes to fields the website can't see (the OS version number, SSD, app type, the app's notes) aren't visible in the catalogue, so an edit must change something that is.
+
+| Request | What it does |
+|---|---|
+| `GET /api/admin/software?status=draft` | Submissions (`draft`, `approved`, `imported` or `all`), most recently changed first, each with its `kind` and `issueCount`. |
+| `GET /api/admin/software/current/{appId}` | An app from the catalogue as an edit entry, to start an edit from. **404** if there's no such app. |
+| `GET /api/admin/software/{id}` | One submission: the entry, its issues, the `preview` (and `current` rows for an edit), and who created and approved it. |
+| `POST /api/admin/software` | Save a new draft (only `kind` and `appName` are needed). **201**; **409** if the app already has an open submission. |
+| `PUT /api/admin/software/{id}` | Replace the entry (an approved one goes back to draft). **409** once imported. |
+| `POST /api/admin/software/{id}/approve` | Approve it. **422** with the issues if it isn't ready. |
+| `DELETE /api/admin/software/{id}` | Delete a draft or approved entry. **409** once imported. |
+| `GET /api/admin/software/export` | The file for the pipeline (`software-YYYY-MM-DD.json`): save it in `pipeline_source/software/submissions/` and run `python run_all.py`. |
+| `GET /api/admin/software/options` | Categories, app types, OSes, availability values and DirectX versions, for building a form. |
+
+**What "compliant" means** (`SoftwareEntryValidator`, repeated in Python by `software/import_software.py`):
+- **The right app:** a new app isn't already in the catalogue. An edit names an app that is (and isn't retired), and keeps its name.
+- **About the app:** a category and app type from the lists (an edit can leave the type out to keep it), and a source link.
+- **One row per OS,** and the app is available on at least one. Where it only runs in a browser or isn't available, there are no requirements.
+- **Numbers in range,** and recommended at least the minimum. That includes the parts: the slowest recommended CPU or GPU must score at least the slowest minimum one. The CPUs and GPUs exist in the parts database. DirectX is only for Windows, "Apple silicon only" only for macOS, and the OS version number is 7–11 for Windows or 10–30 for macOS.
+- **An edit changes something** the catalogue shows.
+
+The pipeline step runs after `merge_reverify.py` and before `add_benchmarks.py`. It writes the entries into `applications.csv` and `requirements_by_os.csv`, and tells `add_benchmarks.py` which benchmark parts each new requirement names, so they get scores and verdicts like every other app. See `pipeline_source/software/submissions/README.md`.
 
 ## Screen, battery, ports and wireless data
 
@@ -724,13 +755,14 @@ classDiagram
 2. **Integration tests:** `mvn verify -Dgroups=integration`. GitHub's machines have Docker, so the PostgreSQL tests run too.
 3. **Regression tests:** `mvn verify -Dgroups=regression`.
 4. **Coverage:** combines the unit and integration runs' coverage. The run's summary page shows it by package, and the **coverage-report** artifact has the full report.
-5. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches. Pull requests only check that it builds.
+5. **Smoke test:** builds the image, starts it with a fresh database using `docker-compose.yml`, and runs `tests/smoke/smoke_test.py` against it: the app answers, the website is served, the data loaded, the searches work, and logins and the security rules are on. See `TESTING.md`.
+6. **Docker image:** builds the backend's image for Intel/Windows PCs and Apple silicon Macs. On `main` it's published as `ghcr.io/cricket422/hardware-api:latest` (and tagged with the commit), which `docker compose pull` fetches, but only once every other check has passed. Pull requests only check that it builds.
 
 A red cross on a pull request means don't merge it yet: open **Details** to see which step failed. If a Java test failed, the run's **Artifacts** has the test reports.
 
 One-off settings on GitHub (repository admin):
 
-- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Unit tests**, **Integration tests**, **Regression tests**, **Coverage** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
+- **Protect `main`:** *Settings → Branches → Add rule* for `main`: require a pull request, and require the **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test** and **Docker image** checks to pass. Nothing that breaks the build can then reach `main`.
 - **Who can pull the image:** after the first run on `main`, the image is under the owner's *Packages*. It's linked to this repository, so it's as private as the repository. To let anyone (including the module leader) pull it without logging in, open the package's *Package settings → Change visibility → Public*. It contains only the backend, with no real passwords or keys.
 
 ## Tests
@@ -750,6 +782,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`AccountDeletionEndpointsTest`**, **`AccountErasureTest`** and **`PersonalDetailsRedactorTest`** cover deactivating and deleting accounts: what's deleted and what's kept, feedback being blanked, unlinked and flagged, the admin privacy check, the audit log, the rules (wrong password, last admin, deleted accounts being final), and the automatic blanking leaving hardware names like `RTX 4070` alone. The DAO contract tests check each store's part (`erase`, `deleteAllForUser`, `anonymise`, `eraseDetails`) in memory and in PostgreSQL.
 - **`AdminUserEndpointsTest`**, **`UserDaoContractTest`** and **`AuditDaoContractTest`** (each run in memory and against PostgreSQL) cover managing users: every rule, logins ending after suspension, role changes and password resets, the temporary-password flow, unique emails and the audit log.
 - **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
+- **`SoftwareEntryValidatorTest`**, **`SoftwareTextTest`**, **`AdminSoftwareEndpointsTest`** and **`SoftwareSubmissionDaoContractTest`** (in memory and against PostgreSQL) do the same for software: every rule, the wording built for the pipeline (which `software/import_software.py` must build identically), filling in an edit from the catalogue, one open submission per app, and new apps and edits showing as imported.
 - **`SecurityRulesTest`** checks the access rules above: what's public, what needs a login or the admin role, CSRF, CORS and password hashing.
 - **`HardwareFilterEndpointsTest`** and **`HardwareFilterContractTest`** (run by `InMemoryHardwareFilterTest` and `SqlHardwareFilterTest`) cover the storage, screen, battery, port and wireless filters, `GET /api/computers/{id}`, and that requests with only the original filters behave as before.
 - **`PcBuilderEndpointsTest`**, **`PcPartDaoContractTest`** (run by `InMemoryPcPartDaoTest` and `SqlPcPartDaoTest`), **`BuildChecksTest`** and **`KnownBuildsTest`** cover the PC builder: searching and checking against picked parts, every compatibility rule, and the shared example builds. **`BuildSoftwareChecksTest`** covers what a build can run: the worst-part rule, RAM and storage totals, and builds without a graphics card. **`BuildRecommendationRulesTest`** and **`PcBuildRecommendationEndpointsTest`** cover suggested builds: the needs and floors, picking parts that fit, and the target rule.

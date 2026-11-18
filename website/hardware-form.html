@@ -19,115 +19,144 @@
   <div class="row px-1 gx-5 gy-5 flex-column-reverse flex-md-row">
     <div class="col-md-6">
       <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
-        <div class="row px-1 gx-5 gy-5 flex-column-reverse flex-md-row">
-          
-          <!-- Existing System Trigger -->
-          <div class="col-md-4">
-            <div class="p-4 shadow-4 border border-dark h-100">
-              <h5 data-bs-toggle="collapse" data-bs-target="#ExistingSystem" role="button" aria-expanded="false" aria-controls="ExistingSystem" style="cursor: pointer;">Existing System</h5>
-            </div>
-          </div>
-          
-          <!-- New System Trigger -->
-          <div class="col-md-4">
-            <div class="p-4 shadow-4 border border-dark h-100">
-              <h5 data-bs-toggle="collapse" data-bs-target="#NewSystem" role="button" aria-expanded="false" aria-controls="NewSystem" style="cursor: pointer;">New System</h5>
-            </div>
-          </div>
-          
-          <!-- Pre-Built System Trigger -->
-          <div class="col-md-4">
-            <div class="p-4 shadow-4 border border-dark h-100">
-              <h5 data-bs-toggle="collapse" data-bs-target="#PreBuilt" role="button" aria-expanded="false" aria-controls="PreBuilt" style="cursor: pointer;">Pre-Built System</h5>
-            </div>
-          </div>
+
+        <!-- ============ STEP 1: what do you want to do? ============ -->
+        <div data-panel="start">
+          <h4>What would you like to do?</h4>
+          <p class="text-muted small">Pick one to get started. You can come back and try the other afterwards.</p>
+          <button type="button" class="btn btn-outline-dark text-start w-100 p-3 mb-3" data-go="check">
+            <h5 class="mb-1">Check my current hardware</h5>
+            <span class="small">I already own the parts or the computer. Tell me if it works for my software, what to upgrade, and let me save it to my account.</span>
+          </button>
+          <button type="button" class="btn btn-outline-dark text-start w-100 p-3" data-go="recommend">
+            <h5 class="mb-1">Get a hardware recommendation</h5>
+            <span class="small">I'm looking to buy. Suggest a PC to build or a pre-built computer for me.</span>
+          </button>
         </div>
 
-        <!-- COMMON PARENT WRAPPER FOR ACCORDION BEHAVIOR -->
-        <div id="systemAccordion">  
+        <!-- ============ STEP 2a: check my current hardware ============ -->
+        <div data-panel="check" class="d-none">
+          <button type="button" class="btn btn-link p-0 mb-3" data-go="start">&larr; Back</button>
+          <h4>Check my current hardware</h4>
+          <p class="text-muted small">What kind of computer do you have?</p>
+          <button type="button" class="btn btn-outline-dark text-start w-100 p-3 mb-3" data-go="builder">
+            <h5 class="mb-1">A PC made from parts</h5>
+            <span class="small">You know (or can look up) your CPU, motherboard, GPU and so on. We check the parts fit together and run your software.</span>
+          </button>
+          <button type="button" class="btn btn-outline-dark text-start w-100 p-3" data-go="own-prebuilt">
+            <h5 class="mb-1">A pre-built computer</h5>
+            <span class="small">A laptop or desktop bought ready-made from a brand like Dell or Apple. Find your model, check it against your software and save it to your account.</span>
+          </button>
+        </div>
 
-          <!-- ============ EXISTING SYSTEM ============ -->
-          <div class="collapse" id="ExistingSystem" data-bs-parent="#systemAccordion">
-            <form id="existing-form" class="mt-4" autocomplete="off">
-              <h4>Your current system</h4>
-              <p class="text-muted small">Search for your parts by name. Use the guide on the right if you don't know what you have.</p>
+        <!-- ============ STEP 2b: get a recommendation ============ -->
+        <div data-panel="recommend" class="d-none">
+          <button type="button" class="btn btn-link p-0 mb-3" data-go="start">&larr; Back</button>
+          <h4>Get a hardware recommendation</h4>
+          <p class="text-muted small">How would you like to describe what you need?</p>
+          <button type="button" class="btn btn-outline-dark text-start w-100 p-3 mb-3" data-go="by-software">
+            <h5 class="mb-1">By software</h5>
+            <span class="small">Pick the apps you want to run. We suggest a PC to build or pre-built computers that can run them.</span>
+          </button>
+          <button type="button" class="btn btn-outline-dark text-start w-100 p-3" data-go="by-attributes">
+            <h5 class="mb-1">By attributes</h5>
+            <span class="small">Search pre-built computers by brand, screen size, RAM, storage, ports and so on.</span>
+          </button>
+        </div>
 
-              <div id="ex-cpu" class="mb-3"></div>
-              <div id="ex-gpu" class="mb-3"></div>
-              <div id="ex-mobo" class="mb-3"></div>
+        <!-- ============ CHECK > PC BUILDER ============ -->
+        <div data-panel="builder" class="d-none">
+          <button type="button" class="btn btn-link p-0 mb-3" data-go="check">&larr; Back</button>
+          <form id="builder-form" autocomplete="off">
+            <h4>Your parts</h4>
+            <p class="text-muted small">Search for each part by name. Results only show parts that fit the ones you've already chosen. Add as many as you have. You can save the build and add upgrade ideas to your wishlist on the next page.</p>
 
-              <div class="row">
-                <div class="col-sm-6 mb-3">
-                  <label class="form-label" for="ex-ram">RAM</label>
-                  <select id="ex-ram" class="form-select">
-                    <option value="">Choose…</option>
-                    <option value="4">4 GB</option><option value="8">8 GB</option><option value="12">12 GB</option>
-                    <option value="16">16 GB</option><option value="24">24 GB</option><option value="32">32 GB</option>
-                    <option value="48">48 GB</option><option value="64">64 GB</option><option value="128">128 GB</option>
-                  </select>
-                </div>
-                <div class="col-sm-6 mb-3">
-                  <label class="form-label" for="ex-storage">Storage size</label>
-                  <select id="ex-storage" class="form-select">
-                    <option value="">Choose…</option>
-                    <option value="128">128 GB</option><option value="256">256 GB</option><option value="512">512 GB</option>
-                    <option value="1000">1 TB</option><option value="2000">2 TB</option><option value="4000">4 TB</option>
-                  </select>
-                </div>
-                <div class="col-sm-6 mb-3">
-                  <label class="form-label" for="ex-storage-type">Storage type</label>
-                  <select id="ex-storage-type" class="form-select">
-                    <option value="">Choose…</option>
-                    <option>SSD</option><option>NVMe SSD</option><option>HDD</option><option>eMMC</option>
-                  </select>
-                </div>
-                <div class="col-sm-6 mb-3">
-                  <label class="form-label" for="ex-os">Operating system</label>
-                  <select id="ex-os" class="form-select">
-                    <option>Windows</option><option>macOS</option><option>Linux</option>
-                  </select>
-                </div>
-              </div>
+            <div id="nw-cpu" class="mb-3"></div>
+            <div id="nw-motherboard" class="mb-3"></div>
+            <div id="nw-ram" class="mb-3"></div>
+            <div id="nw-gpu" class="mb-3"></div>
+            <div id="nw-psu" class="mb-3"></div>
+            <div id="nw-case" class="mb-3"></div>
+            <div id="nw-cooler" class="mb-3"></div>
+            <div id="nw-storage" class="mb-3"></div>
 
-              <div id="ex-apps" class="mb-3"></div>
-              <div id="ex-msg"></div>
-              <button type="submit" class="btn btn-primary">Get my response</button>
-            </form>
-          </div>
+            <div class="mb-3">
+              <label class="form-label" for="nw-os">Operating system</label>
+              <select id="nw-os" class="form-select">
+                <option>Windows</option><option>Linux</option>
+              </select>
+            </div>
 
-          <!-- ============ NEW SYSTEM ============ -->
-          <div class="collapse" id="NewSystem" data-bs-parent="#systemAccordion">
-            <form id="new-form" class="mt-4" autocomplete="off">
-              <h4>Parts for your new build</h4>
-              <p class="text-muted small">Search for each part by name. Results only show parts that fit the ones you've already chosen. Add as many as you have so far.</p>
+            <div id="nw-apps" class="mb-3"></div>
+            <div id="nw-msg"></div>
+            <button type="submit" class="btn btn-primary">Check my build</button>
+          </form>
+        </div>
 
-              <div id="nw-cpu" class="mb-3"></div>
-              <div id="nw-motherboard" class="mb-3"></div>
-              <div id="nw-ram" class="mb-3"></div>
-              <div id="nw-gpu" class="mb-3"></div>
-              <div id="nw-psu" class="mb-3"></div>
-              <div id="nw-case" class="mb-3"></div>
-              <div id="nw-cooler" class="mb-3"></div>
-              <div id="nw-storage" class="mb-3"></div>
+        <!-- ============ CHECK > PRE-BUILT COMPUTER ============ -->
+        <div data-panel="own-prebuilt" class="d-none">
+          <button type="button" class="btn btn-link p-0 mb-3" data-go="check">&larr; Back</button>
+          <form id="own-form" autocomplete="off">
+            <h4>Find your pre-built computer</h4>
+            <p class="text-muted small">Narrow the list down by brand, operating system or form factor (all optional, but the more you tick the easier yours is to find). On the next page, pick yours to see what it can run and save it to your account.</p>
 
-              <div class="mb-3">
-                <label class="form-label" for="nw-os">Operating system</label>
-                <select id="nw-os" class="form-select">
-                  <option>Windows</option><option>Linux</option>
+            <h6>Brand</h6>
+            <div id="own-brands" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+            <h6>Operating system</h6>
+            <div id="own-os" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+            <h6>Form factor</h6>
+            <div id="own-ff" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+            <div id="own-apps" class="mb-3"></div>
+            <div id="own-msg"></div>
+            <button type="submit" class="btn btn-primary">Find my computer</button>
+          </form>
+        </div>
+
+        <!-- ============ RECOMMEND > BY SOFTWARE ============ -->
+        <div data-panel="by-software" class="d-none">
+          <button type="button" class="btn btn-link p-0 mb-3" data-go="recommend">&larr; Back</button>
+          <form id="software-form" autocomplete="off">
+            <h4>Recommend hardware for my software</h4>
+            <p class="text-muted small">Pick the apps you want to run, then choose what kind of recommendation you'd like.</p>
+
+            <div id="sw-apps" class="mb-3"></div>
+
+            <div class="row">
+              <div class="col-sm-6 mb-3">
+                <label class="form-label" for="sw-target">Aim for</label>
+                <select id="sw-target" class="form-select">
+                  <option value="recommended">Running it well (recommended spec)</option>
+                  <option value="minimum">Just running it (minimum spec)</option>
                 </select>
               </div>
+              <div class="col-sm-6 mb-3">
+                <label class="form-label" for="sw-limit">Number of pre-built results</label>
+                <input type="number" id="sw-limit" class="form-control" value="10" min="1" max="50">
+              </div>
+            </div>
+            <label class="form-check d-flex align-items-center gap-2 mb-3" title="Only CPUs and motherboards for platforms still sold new">
+              <input type="checkbox" id="sw-new" class="form-check-input">
+              <span class="form-check-label">New parts only (PC builds)</span>
+            </label>
 
-              <div id="nw-apps" class="mb-3"></div>
-              <div id="nw-msg"></div>
-              <button type="submit" class="btn btn-primary">Get my response</button>
-            </form>
-          </div>
+            <div id="sw-msg"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="submit" value="build" class="btn btn-primary">Suggest a PC to build</button>
+              <button type="submit" value="prebuilt" class="btn btn-outline-primary">Find pre-built computers</button>
+            </div>
+          </form>
+        </div>
 
-          <!-- ============ PRE-BUILT SYSTEM ============ -->
-          <div class="collapse" id="PreBuilt" data-bs-parent="#systemAccordion">
-            <form id="prebuilt-form" class="mt-4" autocomplete="off">
-              <h4>What are you looking for?</h4>
-              <p class="text-muted small">Leave anything blank for "no preference".</p>
+        <!-- ============ RECOMMEND > BY ATTRIBUTES ============ -->
+        <div data-panel="by-attributes" class="d-none">
+          <button type="button" class="btn btn-link p-0 mb-3" data-go="recommend">&larr; Back</button>
+          <form id="prebuilt-form" autocomplete="off">
+            <h4>Find a pre-built computer by attributes</h4>
+            <p class="text-muted small">Tell us what you want from a laptop or desktop and we'll list matching pre-built computers. Leave anything blank for "no preference".</p>
+
 
               <h6>Brand</h6>
               <div id="pb-brands" class="d-flex flex-wrap gap-3 mb-3"></div>
@@ -198,10 +227,9 @@
 
               <div id="pb-msg"></div>
               <button type="submit" class="btn btn-primary">Get my response</button>
-            </form>
-          </div>
+          </form>
+        </div>
 
-        </div> <!-- End of systemAccordion -->  
       </div>
     </div>
 
@@ -363,7 +391,7 @@ function componentSearch(type) {
   return async q => {
     const rows = await api("GET", `/api/components?q=${enc(q)}&type=${type}&limit=30`);
     return rows.map(r => ({
-      label: `${r.name}  (${type === "cpu" ? (r.cores ?? "?") + " cores" : (r.vramGb != null ? r.vramGb + " GB" : "shared memory")}, score ${Number(r.score).toLocaleString()})`,
+      label: `${r.name}  (${type === "cpu" ? (r.cores ?? "?") + " cores" : (r.vramGb != null ? r.vramGb + " GB" : "shared memory")})`,
       item: { componentId: r.componentId, name: r.name, type }
     }));
   };
@@ -453,38 +481,18 @@ function saveAndSend(submission) {
 }
 const STORAGE_ERROR = "Your browser wouldn't let us save this. Turn off private browsing or allow site storage, then try again.";
 
-/* ================================================================ 1. EXISTING SYSTEM */
-const exCpu = searchField($("ex-cpu"), {
-  label: "Processor (CPU) *", placeholder: "e.g. i5-8500, Ryzen 5 3600", hint: "Type at least 2 letters to search.",
-  minChars: 2, search: componentSearch("cpu")
-});
-const exGpu = searchField($("ex-gpu"), {
-  label: "Graphics card (GPU)", placeholder: "e.g. RTX 3060, GTX 1650", hint: "Type at least 2 letters. Leave empty if you only have built-in graphics.",
-  minChars: 2, search: componentSearch("gpu")
-});
-const exMobo = searchField($("ex-mobo"), {
-  label: "Motherboard", placeholder: "e.g. B550, Z690", hint: "Click here to see the list, or type to search.",
-  searchOnFocus: true, search: partSearch("motherboard")
-});
-const exApps = appPicker($("ex-apps"));
 
-$("existing-form").addEventListener("submit", ev => {
-  ev.preventDefault();
-  if (!exCpu.value.length) return showMsg("ex-msg", "Search for your processor (CPU) and pick it from the list.");
-  const input = {
-    cpu: exCpu.value[0],
-    gpu: exGpu.value[0] || null,
-    motherboard: exMobo.value[0] || null,
-    ramGb: $("ex-ram").value ? Number($("ex-ram").value) : null,
-    storageGb: $("ex-storage").value ? Number($("ex-storage").value) : null,
-    storageType: $("ex-storage-type").value || null,
-    os: $("ex-os").value,
-    apps: exApps.value
-  };
-  if (!saveAndSend({ type: "existing", input })) showMsg("ex-msg", STORAGE_ERROR);
+/* ---------------------------------------------------------------- which step of the form is showing */
+function go(id) {
+  document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("d-none", p.dataset.panel !== id));
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-go]");
+  if (b) go(b.dataset.go);
 });
 
-/* ================================================================ 2. NEW SYSTEM */
+/* ================================================================ CHECK MY CURRENT HARDWARE > PC BUILDER
+   Every search and check here goes through the PC builder endpoints, so the compatibility checks all apply. */
 const NEW_SLOTS = [
   { type: "cpu", label: "Processor (CPU)", placeholder: "e.g. 7600X, i5-12600K" },
   { type: "motherboard", label: "Motherboard", placeholder: "e.g. B650, Z790" },
@@ -511,16 +519,48 @@ for (const s of NEW_SLOTS) {
 }
 const nwApps = appPicker($("nw-apps"));
 
-$("new-form").addEventListener("submit", ev => {
+$("builder-form").addEventListener("submit", ev => {
   ev.preventDefault();
   const parts = {};
   let count = 0;
   for (const s of NEW_SLOTS) { parts[s.type] = newFields[s.type].value; count += parts[s.type].length; }
   if (!count) return showMsg("nw-msg", "Choose at least one part for your build.");
-  if (!saveAndSend({ type: "new", input: { parts, os: $("nw-os").value, apps: nwApps.value } })) showMsg("nw-msg", STORAGE_ERROR);
+  if (!saveAndSend({ type: "builder", input: { parts, os: $("nw-os").value, apps: nwApps.value } })) showMsg("nw-msg", STORAGE_ERROR);
 });
 
-/* ================================================================ 3. PRE-BUILT SYSTEM */
+/* ================================================================ CHECK MY CURRENT HARDWARE > PRE-BUILT COMPUTER
+   Lists pre-built computers (POST /api/recommendations/by-hardware) so you can pick yours on the response page. */
+checkGroup("own-brands", "obrand", BRANDS.map(b => [b, b]));
+checkGroup("own-os", "oos", [["Windows", "Windows"], ["macOS", "macOS"]]);
+checkGroup("own-ff", "off", [["laptop", "Laptop"], ["desktop", "Desktop"]]);
+const ownApps = appPicker($("own-apps"));
+
+$("own-form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const filters = { limit: 50 };
+  if (ticked("obrand").length) filters.brands = ticked("obrand");
+  if (ticked("oos").length) filters.oses = ticked("oos");
+  if (ticked("off").length) filters.formFactors = ticked("off");
+  if (!saveAndSend({ type: "prebuilt", input: { mode: "own", filters, apps: ownApps.value } })) showMsg("own-msg", STORAGE_ERROR);
+});
+
+/* ================================================================ GET A RECOMMENDATION > BY SOFTWARE
+   "Suggest a PC to build" -> POST /api/recommendations/pc-build
+   "Find pre-built computers" -> POST /api/recommendations/by-software */
+const swApps = appPicker($("sw-apps"));
+
+$("software-form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const apps = swApps.value;
+  if (!apps.length) return showMsg("sw-msg", "Pick at least one app first.");
+  const kind = ev.submitter ? ev.submitter.value : "build";
+  const submission = kind === "prebuilt"
+    ? { type: "software-prebuilt", input: { apps, limit: Number($("sw-limit").value) || 10 } }
+    : { type: "software-build", input: { apps, target: $("sw-target").value, newParts: $("sw-new").checked } };
+  if (!saveAndSend(submission)) showMsg("sw-msg", STORAGE_ERROR);
+});
+
+/* ================================================================ GET A RECOMMENDATION > BY ATTRIBUTES */
 checkGroup("pb-brands", "brand", BRANDS.map(b => [b, b]));
 checkGroup("pb-os", "os", [["Windows", "Windows"], ["macOS", "macOS"]]);
 checkGroup("pb-ff", "ff", [["laptop", "Laptop"], ["desktop", "Desktop"]]);
@@ -545,7 +585,7 @@ $("prebuilt-form").addEventListener("submit", ev => {
   if ($("pb-wifi").value) body.minWifi = $("pb-wifi").value;
   if ($("pb-bt").value) body.minBluetooth = Number($("pb-bt").value);
   if ($("pb-limit").value) body.limit = Number($("pb-limit").value);
-  if (!saveAndSend({ type: "prebuilt", input: { filters: body } })) showMsg("pb-msg", STORAGE_ERROR);
+  if (!saveAndSend({ type: "prebuilt", input: { mode: "attributes", filters: body } })) showMsg("pb-msg", STORAGE_ERROR);
 });
 </script>
 </body>

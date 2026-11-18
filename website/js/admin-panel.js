@@ -19,7 +19,7 @@ async function checkAdminAccess() {
     }
   } catch (error) {
     if (error.status === 401) {
-      window.location.replace("admin-login.html");
+      window.location.replace("login.html");
     } else {
       notice.textContent = error.message;
     }

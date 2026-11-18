@@ -23,13 +23,12 @@
           <p>Welcome to your account!</p>
         </div>
       </div>
-      <div class="col-md-3 d-flex">
-        <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100"
-          style="background-color: rgb(247, 247, 247);">
-          <h3>Account Information</h3>
-          <p>Username: john_doe</p>
-          <p>Email: john.doe@example.com</p>
-        </div>
+    <div class="col-md-3 d-flex">
+      <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100" style="background-color: rgb(247, 247, 247);">
+        <h3>Account Information</h3>
+        <p>Username: <span id="acctName">john_doe</span></p>
+        <p>Email: <span id="acctEmail">john.doe@example.com</span></p>
+        <button type="button" id="logout-button" class="btn btn-secondary">Log out</button>
       </div>
     </div>
   </div>
@@ -54,36 +53,9 @@
               </tr>
             </thead>
 
-            <tbody id="HardwareTable">
-              <tr>
-                <th scope="row">1</th>
-                <td>GPU</td>
-                <td>RTX 3080</td>
-                <td>NVIDIA</td>
-                <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal"
-                    data-bs-whatever="RTX 3080">#</button></td>
-              </tr>
-
-              <tr>
-                <th scope="row">2</th>
-                <td>CPU</td>
-                <td>i9-12900K</td>
-                <td>Intel</td>
-                <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal"
-                    data-bs-whatever="I9-12900K">#</button></td>
-              </tr>
-
-              <tr>
-                <th scope="row">3</th>
-                <td>Motherboard</td>
-                <td>Z690</td>
-                <td>ASUS</td>
-                <td><button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#hardwareModal"
-                    data-bs-whatever="Z690">#</button></td>
-              </tr>
+            <tbody id="saved-computers-table">
             </tbody>
           </table>
-
         </div>
         <div class="p-4 shadow-4 rounded-3 border border-dark flex-fill" style="background-color: rgb(247, 247, 247);">
           <div class="d-flex align-items-center justify-content-center mb-4">
@@ -98,50 +70,46 @@
                 <th scope="col">#</th>
                 <th scope="col">Category</th>
                 <th scope="col">Name</th>
-                <th scope="col">Company</th>
                 <th scope="col">Action</th>
               </tr>
             </thead>
 
             <tbody id="SoftwareTable">
-              <tr>
-                <th scope="row">1</th>
-                <td>Video Software</td>
-                <td>DaVinci Resolve</td>
-                <td>Blackmagic Design</td>
-                <td><button type="button" class="btn btn-danger">X</button></td>
-              </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Right Column: Contains 'b', set to stretch full height -->
-      <div class="col-md-3 d-flex">
-        <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100"
-          style="background-color: rgb(247, 247, 247);">
-          <p>WISHLIST</p>
-          <table class="table table-sm table_custom">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody id="HardwareTable">
-              <tr>
-                <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="1">RTX 4090</a>
-                </td>
-                <td><button type="button" class="btn btn-danger">X</button></td>
-              </tr>
-              <tr>
-                <td><a href="#" data-bs-toggle="modal" data-bs-target="#wishlistModal" data-bs-whatever="2">Ryzen 9
-                    5950X</a></td>
-                <td><button type="button" class="btn btn-danger">X</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- Right Column: Contains 'b', set to stretch full height -->
+    <div class="col-md-3 d-flex">
+      <div class="p-4 shadow-4 rounded-3 border border-dark w-100 h-100" style="background-color: rgb(247, 247, 247);">
+        <p>WISHLIST</p>
+        <div id="wishNote" class="small text-muted mb-2"></div>
+        <table class="table table-sm table_custom">
+        <thead>
+        <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Action</th>
+        </tr>
+        </thead>
+        <tbody id="WishlistTable">
+        <tr><td colspan="2" class="text-muted">Loading…</td></tr>
+        </tbody>
+        </table>
+
+        <p class="mt-4">SAVED BUILDS</p>
+        <table class="table table-sm table_custom">
+        <tbody id="BuildsTable">
+        <tr><td class="text-muted">Loading…</td></tr>
+        </tbody>
+        </table>
+
+        <p class="mt-4">SAVED COMPUTERS</p>
+        <table class="table table-sm table_custom">
+        <tbody id="ComputersTable">
+        <tr><td class="text-muted">Loading…</td></tr>
+        </tbody>
+        </table>
       </div>
 
     </div>
@@ -158,7 +126,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form>
+          <form id="edit-hardware-form">
             <div class="mb-3">
               <label for="HardwareName" class="form-label">Hardware Name</label>
               <input type="text" class="form-control" id="HardwareName">
@@ -170,8 +138,8 @@
           </form>
         </div>
         <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Save Changes</button>
-          <button type="button" class="btn btn-danger">Delete Hardware</button>
+          <button type="submit" form="edit-hardware-form" class="btn btn-success">Save Changes</button>
+          <button type="button" id="delete-hardware-button" class="btn btn-danger">Delete Hardware</button>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -188,15 +156,16 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form>
+          <form id="add-software-form">
             <div class="mb-3">
               <label for="SoftwareName" class="form-label">Software Name</label>
-              <input type="text" class="form-control" id="SoftwareName">
+              <input type="text" class="form-control" id="SoftwareName" required>
+              <p id="software-message" role="status"></p>
             </div>
           </form>
         </div>
         <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Add to List</button>
+          <button type="submit" form="add-software-form" class="btn btn-success">Add to List</button>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -223,6 +192,130 @@
       </div>
     </div>
   </div>
+
+
+
+
+<p id="footer"></p>
+
+<script>
+/* Wishlist, saved builds and saved computers come from the user's account on the hardware API
+   (the same data response.html saves to). Keep API_BASE the same as in the other pages. */
+const API_BASE = location.protocol === "file:" ? "http://localhost:8080" : "";
+const LOGIN_PAGE = "login.html";
+const $ = id => document.getElementById(id);
+
+function csrfCookie() {
+  const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+async function csrfToken() {
+  if (!csrfCookie()) await fetch(API_BASE + "/api/auth/csrf", { credentials: API_BASE ? "include" : "same-origin" });
+  return csrfCookie();
+}
+async function api(method, url) {
+  const options = { method, headers: { Accept: "application/json" }, credentials: API_BASE ? "include" : "same-origin" };
+  if (method !== "GET") options.headers["X-XSRF-TOKEN"] = await csrfToken();
+  let response;
+  try { response = await fetch(API_BASE + url, options); }
+  catch (e) { throw Object.assign(new Error("Can't reach the hardware API."), { status: 0 }); }
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!response.ok) {
+    console.error("API error", response.status, method, url, data);
+    const base = (data && (data.detail || data.title)) || "Error " + response.status;
+    // For server crashes say which request failed, so it can be found in the API's log
+    throw Object.assign(new Error(response.status >= 500 ? `${base} [${response.status} from ${method} ${url.split("?")[0]}]` : base), { status: response.status });
+  }
+  return data;
+}
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c !== null && c !== undefined) node.append(c);
+  return node;
+}
+const removeBtn = (label, onclick) => el("button", { type: "button", class: "btn btn-danger", "aria-label": label, title: label, onclick }, "X");
+const emptyRow = (cols, text) => el("tr", {}, el("td", { colspan: String(cols), class: "text-muted" }, text));
+
+function showLoggedOut() {
+  const msg = el("span", {}, "Log in to see your wishlist. ", el("a", { href: LOGIN_PAGE }, "Go to login"));
+  $("WishlistTable").replaceChildren(el("tr", {}, el("td", { colspan: "2" }, msg)));
+  $("BuildsTable").replaceChildren(emptyRow(1, "Log in to see your saved builds."));
+  $("ComputersTable").replaceChildren(emptyRow(1, "Log in to see your saved computers."));
+}
+
+async function act(method, url) {
+  try { await api(method, url); await loadAll(); }
+  catch (e) { $("wishNote").textContent = e.message; }
+}
+
+function renderWishlist(items) {
+  $("WishlistTable").replaceChildren(...(items.length ? items.map(i => el("tr", {},
+    el("td", {},
+      el("a", { href: "#", "data-bs-toggle": "modal", "data-bs-target": "#wishlistModal", "data-bs-whatever": i.part.name }, i.part.name),
+      el("div", { class: "small text-muted" }, i.part.partType + (i.retired ? " · no longer sold new" : "")),
+      i.note ? el("div", { class: "small" }, "\u201c" + i.note + "\u201d") : null),
+    el("td", {}, removeBtn("Remove " + i.part.name + " from wishlist", () => act("DELETE", "/api/me/wishlist/" + i.itemId)))))
+    : [emptyRow(2, "Nothing yet. Add parts from your results page.")]));
+}
+const SLOT_ORDER = ["cpu", "motherboard", "ram", "gpu", "psu", "case", "cooler", "storage"];
+const SLOT_LABELS = { cpu: "CPU", motherboard: "Motherboard", ram: "RAM", gpu: "GPU", psu: "Power supply", case: "Case", cooler: "CPU cooler", storage: "Storage" };
+function verdictBadge(verdict) {
+  if (verdict == null) return el("span", { class: "badge fw-normal text-bg-secondary" }, "not checked");
+  const cls = verdict === "works" ? "text-bg-success" : verdict === "won't work" ? "text-bg-danger" : "text-bg-warning";
+  return el("span", { class: "badge fw-normal " + cls }, verdict);
+}
+function renderBuilds(builds) {
+  $("BuildsTable").replaceChildren(...(builds.length ? builds.map(b => {
+    const parts = b.check.parts || {};
+    const slots = [...SLOT_ORDER.filter(t => parts[t] && parts[t].length), ...Object.keys(parts).filter(t => !SLOT_ORDER.includes(t) && parts[t] && parts[t].length)];
+    const count = slots.reduce((n, t) => n + parts[t].length, 0);
+    const partList = slots.length
+      ? el("ul", { class: "list-unstyled small mb-1 mt-1" }, ...slots.map(t => el("li", {},
+          el("span", { class: "text-muted" }, (SLOT_LABELS[t] || t) + ": "),
+          parts[t].map(p => p.name || p.partId || String(p)).join(", "))))
+      : el("div", { class: "small text-muted" }, "No parts in this build.");
+    const missing = b.check.missing || [];
+    const retired = b.retiredParts || [];
+    return el("tr", {},
+      el("td", {},
+        el("strong", {}, b.name), " ", verdictBadge(b.check.verdict),
+        partList,
+        el("div", { class: "small text-muted" }, count + " part(s)" + (missing.length ? " \u00b7 still needs " + missing.join(", ") : " \u00b7 complete")),
+        retired.length ? el("div", { class: "small text-warning-emphasis" }, "No longer sold new: " + retired.join(", ")) : null),
+      el("td", {}, removeBtn("Delete build " + b.name, () => act("DELETE", "/api/me/builds/" + b.buildId))));
+  }) : [emptyRow(2, "No saved builds yet.")]));
+}
+function renderComputers(list) {
+  $("ComputersTable").replaceChildren(...(list.length ? list.map(c => el("tr", {},
+    el("td", {}, el("strong", {}, c.nickname || c.brand + " " + c.model),
+      el("div", { class: "small text-muted" }, (c.nickname ? c.brand + " " + c.model + " · " : "") + c.os + " · " + c.ramGb + " GB RAM")),
+    el("td", {}, removeBtn("Remove " + (c.nickname || c.model), () => act("DELETE", "/api/me/computers/" + c.userComputerId)))))
+    : [emptyRow(2, "No saved computers yet.")]));
+}
+
+async function loadAll() {
+  const [wl, builds, pcs] = await Promise.allSettled([api("GET", "/api/me/wishlist"), api("GET", "/api/me/builds"), api("GET", "/api/me/computers")]);
+  if (wl.status === "fulfilled") renderWishlist(wl.value); else $("WishlistTable").replaceChildren(emptyRow(2, wl.reason.message));
+  if (builds.status === "fulfilled") renderBuilds(builds.value); else $("BuildsTable").replaceChildren(emptyRow(2, builds.reason.message));
+  if (pcs.status === "fulfilled") renderComputers(pcs.value); else $("ComputersTable").replaceChildren(emptyRow(2, pcs.reason.message));
+}
+
+(async function () {
+  let me;
+  try { me = await api("GET", "/api/me"); }
+  catch (e) { showLoggedOut(); return; }
+  if (me.displayName) $("acctName").textContent = me.displayName;
+  if (me.email) $("acctEmail").textContent = me.email;
+  await loadAll();
+})();
+</script>
 <!-- Account Settings -->
 <section class="container my-5" id="account-settings">
   <div class="p-4 rounded-3 border border-dark bg-light">
@@ -316,13 +409,10 @@
 </div>
 <!-- End Account Confirmation Modal -->
 
-
-
   <p id="footer"></p>
-
   <script src="js/api.js"></script>
+  <script src="js/account.js"></script>
   <script src="js/account-settings.js"></script>
-
 </body>
 
 </html>

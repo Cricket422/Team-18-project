@@ -271,4 +271,19 @@ class AdminUserEndpointsTest {
                 .andExpect(jsonPath("$.items[*].target.userId", hasItem((int) a.id())));
         mvc.perform(get("/api/admin/audit").param("limit", "0").session(admin)).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void roleChanges_theRulesAroundThem() throws Exception {
+        MockHttpSession admin = admin();
+        Account sam = register("Rolerules");
+        // already a user: nothing changes, and nothing is logged
+        send(admin, put("/api/admin/users/" + sam.id() + "/role"), "{\"role\": \"user\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.history.length()").value(0));
+        // a suspended account can't be made an admin until it's reactivated
+        send(admin, post("/api/admin/users/" + sam.id() + "/suspend"), null).andExpect(status().isOk());
+        send(admin, put("/api/admin/users/" + sam.id() + "/role"), "{\"role\": \"admin\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Reactivate this account before making it an admin"));
+    }
 }

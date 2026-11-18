@@ -7,6 +7,8 @@
 /computers/*.csv
 /computers/*.xlsx
 /computers/accepted_submissions.json
+/software/benchmark_map.json
+/software/accepted_software.json
 /database/hardware.db
 /database/postgres/load/
 __pycache__/

@@ -12,6 +12,8 @@ import com.groupproject.hardwareapi.dto.ComputerRecommendation;
 import com.groupproject.hardwareapi.dto.ComputerFeatures;
 import com.groupproject.hardwareapi.dto.ComputerSummary;
 import com.groupproject.hardwareapi.dto.HardwareSearchRequest;
+import com.groupproject.hardwareapi.model.AppRequirementRow;
+import com.groupproject.hardwareapi.model.CatalogueApp;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
@@ -87,13 +89,26 @@ public class InMemoryCatalogueDao implements CatalogueDao {
     record IssueRow(String computerId, int appId, String os, int issueNo, String issueType, String component,
                     String problem, String required, String computerHas, String upgradePossible, String upgradeNote) { }
 
-    record SampleCatalogue(List<VerdictRow> verdictType, List<AppRow> application, List<ComputerRow> computer,
+    record AppReqRow(int appId, String os, String availability, String osVersions, String minCpu,
+                     BigDecimal minRamGb, String minGpu, BigDecimal minVramGb, BigDecimal minStorageGb, String recCpu,
+                     BigDecimal recRamGb, String recGpu, BigDecimal recVramGb, BigDecimal recStorageGb, String notes,
+                     String sourceUrl) {
+
+        AppRequirementRow toRow() {
+            return new AppRequirementRow(os, availability, osVersions, minCpu, minRamGb, minGpu, minVramGb,
+                    minStorageGb, recCpu, recRamGb, recGpu, recVramGb, recStorageGb, notes, sourceUrl);
+        }
+    }
+
+    record SampleCatalogue(List<VerdictRow> verdictType, List<AppRow> application,
+                           List<AppReqRow> appRequirement, List<ComputerRow> computer,
                            List<FeatureRow> computerFeature,
                            List<CompatRow> compatibility, List<IssueRow> compatibilityIssue) { }
 
     private final Map<String, VerdictRow> verdicts;
     private final Map<Integer, AppRow> appsById;
     private final List<AppRow> apps;
+    private final List<AppReqRow> appRequirements;
     private final List<ComputerRow> computers;
     private final Map<String, FeatureRow> features;   // by computer_id
     private final List<CompatRow> compatibility;
@@ -108,6 +123,7 @@ public class InMemoryCatalogueDao implements CatalogueDao {
         verdicts = data.verdictType().stream().collect(Collectors.toMap(VerdictRow::verdict, Function.identity()));
         apps = data.application();
         appsById = apps.stream().collect(Collectors.toMap(AppRow::appId, Function.identity()));
+        appRequirements = data.appRequirement() == null ? List.of() : data.appRequirement();
         computers = data.computer();
         features = (data.computerFeature() == null ? List.<FeatureRow>of() : data.computerFeature()).stream()
                 .collect(Collectors.toMap(FeatureRow::computerId, Function.identity()));
@@ -284,5 +300,22 @@ public class InMemoryCatalogueDao implements CatalogueDao {
     @Override
     public Optional<ComputerSummary> findComputer(String computerId) {
         return computers.stream().filter(c -> c.computerId().equals(computerId)).findFirst().map(this::summary);
+    }
+
+    @Override
+    public Optional<Integer> findAppIdByName(String appName) {
+        return apps.stream().filter(a -> a.appName().equalsIgnoreCase(appName)).map(AppRow::appId)
+                .min(Comparator.naturalOrder());
+    }
+
+    @Override
+    public Optional<CatalogueApp> findApp(int appId) {
+        AppRow app = appsById.get(appId);
+        if (app == null) {
+            return Optional.empty();
+        }
+        List<AppRequirementRow> requirements = appRequirements.stream().filter(r -> r.appId() == appId)
+                .map(AppReqRow::toRow).sorted(Comparator.comparing(AppRequirementRow::os)).toList();
+        return Optional.of(new CatalogueApp(app.appId(), app.appName(), app.category(), app.active(), requirements));
     }
 }

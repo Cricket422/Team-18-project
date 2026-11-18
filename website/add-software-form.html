@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="js/script.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home</title>
+    <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/style.css">
+      <script src="js/bootstrap.min.js"></script>
+  </head>
+<body>
+  <p id="nav"></p>
+
+  <div class="container" id="admin-panel" hidden>
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-12">
+      <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
+<h1 id="formTitle">Add a new app</h1>
+<form id="entryForm" class="row g-3">
+<!-- data-field is the field's name in the SoftwareEntry JSON; a dot means
+"inside" -->
+<div class="col-md-6"><label class="form-label w-100">App name
+<input class="form-control" data-field="appName" required></label></div>
+<div class="col-md-3"><label class="form-label w-100">Category
+<select class="form-select" data-field="category" data-options="categories"></select></label></div>
+<div class="col-md-3"><label class="form-label w-100">Type
+<select class="form-select" data-field="appType" data-options="appTypes">
+</select></label></div>
+<div class="col-md-12"><label class="form-label w-100">Where the
+requirements came from (a link)
+<input class="form-control" type="url" data-field="sourceUrl"></label>
+</div>
+<div class="col-md-12"><label class="form-label w-100">Notes about the app
+(optional)
+<textarea class="form-control" rows="2" data-field="notes"></textarea>
+</label></div>
+<!-- Windows, macOS and Linux: built by step 4 -->
+<div id="platforms" class="col-12"></div>
+<div class="col-12">
+<button type="submit" class="btn btn-primary">Save draft</button>
+<button type="button" id="approveButton" class="btn btn-success"
+hidden>Approve</button>
+<button type="button" id="deleteButton" class="btn btn-outline-danger"
+hidden>Delete</button>
+</div>
+</form>
+<div id="issues" class="mt-3"></div>
+<div id="preview" class="mt-3"></div>
+<!-- The part boxes suggest from these lists (filled in step 4) -->
+<datalist id="cpuList"></datalist>
+<datalist id="gpuList"></datalist>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p id="footer"></p>
+
+<script src="js/api.js"></script>
+<script>
+// add-software-form.html?id=12 opens submission 12; ?app=53 starts an edit of app 53; neither adds a new app
+const params = new URLSearchParams(window.location.search);
+const submissionId = params.get("id");
+const form = document.getElementById("entryForm");
+const OSES = ["Windows", "macOS", "Linux"];
+let kind = params.get("app") ? "edit" : "new"; // step 6 changes these when opening a submission
+let appId = params.get("app") ? Number(params.get("app")) : null;
+const AVAILABILITY_LABELS = { "Native": "Installs and runs", "Command line only": "Command line only", "Browser": "Web version only (in a browser)", "Not available": "Not available" };
+// A box inside its label, so clicking the words focuses the box
+function box(label, field, attrs = "") {
+return `<label class="form-label w-100">${label}<input class="form-control" data-field="${field}" ${attrs}></label>`;
+}
+function tick(label, field) {
+return `<div class="form-check"><label class="form-check-label">
+<input class="form-check-input" type="checkbox" data-field="${field}">
+${label}</label></div>`;
+}
+// The minimum or recommended column: CPU, RAM, GPU, storage
+function requirementBoxes(i, side) {
+const f = name => `platforms.${i}.${side}.${name}`;
+const parts = type => [0, 1, 2].map(n => box(n === 0 ? "" : "or", `${f(type
++ "ComponentIds")}.${n}`,
+`list="${type}List" placeholder="Type to search, e.g. ${type === "cpu"
+? "i5-8400" : "GTX 1060"}"`)).join("");
+return `
+<div class="col-md-6">
+<h3 class="h6">${side === "minimum" ? "Minimum" : "Recommended"}</h3>
+<p class="small text-muted mb-1">CPU: up to 3 alternatives</p>
+${parts("cpu")}
+<div class="row g-2">
+<div class="col-6">${box("Cores", f("cpuCores"), 'type="number" min="1"')}</div> <div class="col-6 pt-4">${tick("Needs AVX2", f("avx2"))}</div></div>
+${box("…or the vendor's words for the CPU", f("cpuText"),
+'placeholder="e.g. Any 64-bit CPU"')}
+${box("RAM (GB)", f("ramGb"), 'type="number" step="0.5"')}
+<p class="small text-muted mb-1 mt-2">GPU: up to 3 alternatives</p>
+${parts("gpu")}
+<div class="row g-2">
+<div class="col-6">${box("Graphics memory (GB)", f("vramGb"),
+'type="number" step="0.25"')}</div>
+${i === 0 ? `<div class="col-6"><label class="form-label w-100">DirectX
+<select class="form-select" data-field="${f("directX")}" data-options="directXVersions"></select></label></div>` : ""}
+</div>
+${tick("Only vendor-certified graphics cards", f("certifiedGpu"))}
+${box("…or the vendor's words for the GPU", f("gpuText"))}
+${box("Storage (GB)", f("storageGb"), 'type="number" step="0.5"')}
+${tick(side === "minimum" ? "Needs an SSD" : "SSD recommended",
+f("ssd"))}
+</div>`;
+}
+// One section per OS. Anything in .installs-only is hidden when the app doesn't install on that OS.
+function platformSection(os, i) {
+const f = name => `platforms.${i}.${name}`;
+const example = { Windows: "Windows 10 or later", macOS: "macOS 13 or later", Linux: "Ubuntu 22.04 or later" }[os];
+return `
+<fieldset class="border rounded p-3 mb-3">
+<legend class="h5">${os}</legend>
+<div class="row g-3">
+<div class="col-md-4"><label class="form-label w-100">How it runs
+<select class="form-select" data-field="${f("availability")}" data-options="availabilities"></select></label></div>
+<div class="col-md-5">${box("Versions it runs on", f("osVersions"),
+`placeholder="e.g. ${example}"`)}</div>
+${os === "Linux" ? "" : `<div class="col-md-3 installs-only">${box("Oldest version, as a number",
+f("minOsVersion"), `type="number" step="0.1" placeholder="${os
+=== "Windows" ? "10" : "13"}"`)}</div>`}
+${os === "macOS" ? `<div class="col-12 installs-only">${tick("Apple silicon only (Intel Macs can't run it)", f("appleSiliconOnly"))}</div>` : ""}
+<div class="col-12 installs-only">
+<div class="row g-3">${requirementBoxes(i,
+"minimum")}${requirementBoxes(i, "recommended")}</div>
+</div>
+<div class="col-md-8">${box("Notes for this OS (optional)",
+f("notes"))}</div>
+<div class="col-md-4">${box("Its own source link (optional)",
+f("sourceUrl"), 'type="url"')}</div>
+</div>
+</fieldset>`;
+}
+
+function showRequirements(i) {
+const availability = form.querySelector(`[data-field="platforms.${i}.availability"]`).value;
+const installs = availability === "" || availability === "Native" ||
+availability === "Command line only";
+for (const part of form.querySelectorAll("fieldset")
+[i].querySelectorAll(".installs-only")) part.hidden = !installs;
+}
+// Builds the three sections, then fills every <select data-options="..."> and the part suggestions
+async function buildForm() {
+document.getElementById("platforms").innerHTML =
+OSES.map(platformSection).join("");
+const options = await api("GET", "/api/admin/software/options");
+for (const select of form.querySelectorAll("select[data-options]")) {
+select.innerHTML = '<option value="">–</option>' +
+options[select.dataset.options]
+.map(v => `<option
+value="${esc(String(v))}">${esc(AVAILABILITY_LABELS[v] ?? String(v))}
+</option>`).join("");
+}
+// The part boxes suggest parts by name and save the part's id
+const parts = await api("GET", "/api/components/all");
+document.getElementById("cpuList").innerHTML = parts.filter(p =>
+p.componentType === "cpu")
+.map(p => `<option value="${esc(p.componentId)}">${esc(p.name)}
+</option>`).join("");
+document.getElementById("gpuList").innerHTML = parts.filter(p =>
+p.componentType === "gpu")
+.map(p => `<option value="${esc(p.componentId)}">${esc(p.name)}
+</option>`).join("");
+OSES.forEach((os, i) => form.querySelector(`[data-field="platforms.${i}.availability"]`)
+.addEventListener("change", () => showRequirements(i)));
+}
+
+//step 5
+
+// Puts value at entry[path]; a number in the path makes a list: ["platforms", "0", "ramGb"]
+function setPath(entry, path, value) {
+let target = entry;
+path.slice(0, -1).forEach((key, n) => {
+target[key] = target[key] ?? (/^\d+$/.test(path[n + 1]) ? [] : {});
+target = target[key];
+});
+target[path[path.length - 1]] = value;
+}
+function readForm() {
+const entry = { kind, appId };
+for (const box of form.querySelectorAll("[data-field]")) {
+if (box.closest("[hidden]")) continue; // not used on this OS
+let value;
+if (box.type === "checkbox") {
+if (!box.checked) continue;
+value = true;
+} else {
+value = box.value.trim();
+if (value === "") continue;
+if (box.type === "number" || box.dataset.field.endsWith(".directX"))
+value = Number(value);
+}
+setPath(entry, box.dataset.field.split("."), value);
+}
+// One entry per OS, in order, each knowing its OS; empty part boxes leave gaps in the lists
+entry.platforms = OSES.map((os, i) => ({ ...(entry.platforms?.[i] ?? {}),
+os }));
+for (const p of entry.platforms) {
+for (const side of ["minimum", "recommended"]) {
+for (const key of ["cpuComponentIds", "gpuComponentIds"]) {
+if (p[side]?.[key]) p[side][key] = p[side][key].filter(id => id);
+}
+}
+}
+return entry;
+
+}
+// The opposite: puts a saved entry back into the boxes
+function fillForm(entry) {
+// Line the platforms up with the sections, whatever order they came in
+entry = { ...entry, platforms: OSES.map(os => (entry.platforms ??
+[]).find(p => p.os === os) ?? { os }) };
+for (const box of form.querySelectorAll("[data-field]")) {
+let value = entry;
+for (const key of box.dataset.field.split(".")) value = value == null ?
+null : value[key];
+if (box.type === "checkbox") box.checked = value === true;
+else box.value = value ?? "";
+}
+OSES.forEach((os, i) => showRequirements(i));
+}
+
+//step 6
+
+let lastSubmission = null;
+// The rows the pipeline will write (or the catalogue has now), as a table
+function rowsTable(title, rows) {
+if (!rows || rows.length === 0) return "";
+const needs = (cpu, ram, gpu, vram, disk) => [cpu, ram != null ? ram + " GB RAM" : null, gpu, vram != null ? vram + " GB graphics memory" : null, disk != null ? disk + " GB storage" : null]
+.filter(x => x).map(esc).join("<br>");
+return `<h2 class="h5">${title}</h2><table class="table table-sm"><thead>
+<tr>
+<th>OS</th><th>How it runs</th><th>Versions</th><th>Minimum</th>
+<th>Recommended</th></tr></thead><tbody>`
++ rows.map(r => `<tr><td>${esc(r.os)}</td>
+<td>${esc(AVAILABILITY_LABELS[r.availability] ?? "")}</td>
+<td>${esc(r.osVersions ?? "")}</td>
+<td>${needs(r.minCpu, r.minRamGb, r.minGpu, r.minVramGb,
+r.minStorageGb)}</td>
+<td>${needs(r.recCpu, r.recRamGb, r.recGpu, r.recVramGb,
+r.recStorageGb)}</td></tr>`).join("")
++ "</tbody></table>";
+}
+function showSubmission(s) {
+lastSubmission = s;
+kind = s.kind;
+appId = s.appId;
+document.getElementById("formTitle").textContent =
+`${s.entry.appName} (${s.kind === "edit" ? "edit" : "new app"},
+${s.status})`;
+form.querySelector('[data-field="appName"]').readOnly = s.kind === "edit";
+document.getElementById("approveButton").hidden = s.status !== "draft";
+document.getElementById("deleteButton").hidden = s.status === "imported";
+document.getElementById("issues").innerHTML =
+s.status === "approved" ? '<div class="alert alert-success">Approved: it will be in the next export.</div>'
+: s.status === "imported" ? `<div class="alert alert-info">In the
+catalogue as app ${s.appId}.</div>`
+: s.issues.length === 0 ? '<div class="alert alert-success">Ready to approve.</div>'
+: '<div class="alert alert-warning">Still to fix before it can be approved:<ul>'
++ s.issues.map(i => `<li><strong>${esc(i.field)}</strong>
+${esc(i.message)}</li>`).join("")
++ "</ul></div>";
+document.getElementById("preview").innerHTML = s.status === "imported" ? ""
+: rowsTable("What the pipeline will write", s.preview) +
+rowsTable("What the catalogue has now", s.current);
+}
+function showIssuesError(err) {
+if (err.status === 401) { window.location.href = "login.html"; return; }
+document.getElementById("issues").innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+}
+async function start() {
+try {
+await buildForm();
+if (submissionId) { // a saved submission
+const s = await api("GET", "/api/admin/software/" + submissionId);
+fillForm(s.entry);
+showSubmission(s);
+} else if (kind === "edit") { // a new edit of an existing app
+const entry = await api("GET", "/api/admin/software/current/" + appId);
+fillForm(entry);
+document.getElementById("formTitle").textContent = "Edit " +
+entry.appName;
+form.querySelector('[data-field="appName"]').readOnly = true;
+}
+} catch (err) { showIssuesError(err); }
+}
+form.addEventListener("submit", async (event) => {
+event.preventDefault();
+try {
+const s = submissionId
+? await api("PUT", "/api/admin/software/" + submissionId, readForm())
+: await api("POST", "/api/admin/software", readForm());
+if (!submissionId) {
+// Reload as the page for the new draft, so the next save is a PUT
+window.location.href = "add-software-form.html?id=" + s.submissionId;
+return;
+}
+showSubmission(s);
+} catch (err) { showIssuesError(err); } // 409: this app already has an open change
+});
+document.getElementById("approveButton").addEventListener("click", async () => {
+try {
+showSubmission(await api("POST",
+`/api/admin/software/${submissionId}/approve`));
+} catch (err) {
+// 422: not ready. err.data.issues lists what's wrong
+if (err.status === 422 && err.data.issues) {
+showSubmission({ ...lastSubmission, status: "draft", issues:
+err.data.issues });
+} else {
+showIssuesError(err);
+}
+}
+});
+document.getElementById("deleteButton").addEventListener("click", async () =>
+{
+if (!confirm("Delete this submission?")) return;
+try {
+await api("DELETE", "/api/admin/software/" + submissionId);
+window.location.href = "software-submissions.html";
+} catch (err) { showIssuesError(err); }
+});
+start();
+
+
+</script>
+<script src="js/admin-panel.js"></script>
+</body>
+</html>

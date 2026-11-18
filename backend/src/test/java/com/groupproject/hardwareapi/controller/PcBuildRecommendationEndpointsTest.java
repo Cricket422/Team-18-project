@@ -124,4 +124,14 @@ class PcBuildRecommendationEndpointsTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.unknownApps", contains("Nope")));
     }
+
+    @Test
+    void browserOnlyApps_stillGetABasicBuild() throws Exception {
+        // Word runs in the browser on Linux: nothing to meet, so the least powerful working build is suggested
+        suggest("{\"apps\": [\"Microsoft Word\"], \"os\": \"Linux\", \"brand\": \"Intel\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notPossible", empty()))
+                .andExpect(jsonPath("$.builds", hasSize(1)))
+                .andExpect(jsonPath("$.builds[0].check.verdict", not("won't work")));
+    }
 }

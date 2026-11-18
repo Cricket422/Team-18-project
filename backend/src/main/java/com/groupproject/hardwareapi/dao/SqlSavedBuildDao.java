@@ -161,4 +161,10 @@ public class SqlSavedBuildDao implements SavedBuildDao {
                     .addValue("position", part.position()).addValue("partId", part.partId()));
         }
     }
+
+    @Override
+    public int deleteAllForUser(long userId) {
+        // their parts and change history go with them (ON DELETE CASCADE)
+        return jdbc.update("DELETE FROM app.saved_build WHERE user_id = :userId", params(userId, null));
+    }
 }

@@ -38,4 +38,7 @@ public interface SavedBuildDao {
 
     /** False if the user has no such build. */
     boolean removeBuild(long userId, long buildId);
+
+    /** Deletes all of a user's saved builds and their change history (when their account is deleted). How many builds. */
+    int deleteAllForUser(long userId);
 }

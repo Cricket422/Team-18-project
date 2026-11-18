@@ -3,6 +3,7 @@ package com.groupproject.hardwareapi.dao;
 import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -12,6 +13,9 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Runs the shared account checks against the real SQL in PostgreSQL 16 (Docker), using the group's app schema
@@ -47,5 +51,19 @@ class SqlUserDaoTest extends UserDaoContractTest {
     @Override
     protected UserDao dao() {
         return dao;
+    }
+
+    @Test
+    void erase_alsoDeletesOneTimeTokens_andTheDatabaseKeepsDeletedAccountsClosed() {
+        long sam = dao.create("sam@example.com", "h", "Sam").userId();
+        jdbc.update("INSERT INTO app.auth_token (user_id, purpose, token_hash, expires_at) "
+                + "VALUES (?, 'reset_password', 'abc', now() + interval '1 hour')", sam);
+
+        dao.erase(sam, java.time.OffsetDateTime.now());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM app.auth_token WHERE user_id = ?", Integer.class, sam))
+                .isZero();
+        assertThatThrownBy(() -> jdbc.update("UPDATE app.user_account SET is_active = true WHERE user_id = ?", sam))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
 }

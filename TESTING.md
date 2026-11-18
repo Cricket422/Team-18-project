@@ -116,6 +116,7 @@ On every pull request, the **Coverage** check combines the unit and integration 
 | Upgrades for a build | | `PcBuildUpgradeEndpointsTest` |
 | Saved PC builds and history | `BuildEditsTest`, `InMemorySavedBuildDaoTest` | `SqlSavedBuildDaoTest`, `SavedBuildEndpointsTest` |
 | Wishlist | `InMemoryWishlistDaoTest` | `SqlWishlistDaoTest`, `WishlistEndpointsTest` |
+| Deactivating and deleting accounts (UK GDPR) | `AccountErasureTest`, `PersonalDetailsRedactorTest`, the `InMemory…DaoTest` classes | `AccountDeletionEndpointsTest`, the `Sql…DaoTest` classes |
 
 ## Limitations
 

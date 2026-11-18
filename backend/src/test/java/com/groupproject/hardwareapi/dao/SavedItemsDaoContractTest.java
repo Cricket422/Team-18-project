@@ -145,4 +145,25 @@ abstract class SavedItemsDaoContractTest {
         assertThat(dao().removeApp(priya, 53)).isFalse();
         assertThat(dao().findApps(sam)).extracting(SavedAppRow::appId).containsExactly(53);
     }
+
+    // ------------------------------------------------------------------ deleting an account
+
+    @Test
+    void deleteAllForUser_removesOnlyThatUsersComputersAndApps() {
+        long sam = newUser();
+        long priya = newUser();
+        dao().addComputer(sam, "C063", null, null, null, true);
+        dao().addComputer(sam, "C048", null, null, null, false);
+        dao().addApp(sam, 53);
+        dao().addComputer(priya, "C063", null, null, null, true);
+        dao().addApp(priya, 53);
+
+        assertThat(dao().deleteAllForUser(sam)).isEqualTo(3);
+
+        assertThat(dao().findComputers(sam)).isEmpty();
+        assertThat(dao().findApps(sam)).isEmpty();
+        assertThat(dao().findComputers(priya)).hasSize(1);
+        assertThat(dao().findApps(priya)).hasSize(1);
+        assertThat(dao().deleteAllForUser(sam)).isZero();
+    }
 }

@@ -21,4 +21,14 @@ public interface AuditDao {
 
     /** How many entries match (ignoring limit and offset). */
     int count(Long targetUserId, Long submissionId, Long adminId);
+
+    /**
+     * The one exception to append-only, for UK GDPR erasure: on entries about a deleted account whose details could
+     * hold its personal data (an old name or email from an account edit, a suspension reason), replaces the details
+     * with {@link #ERASED_DETAILS}. The account must already be erased. How many entries changed.
+     */
+    int eraseDetails(long userId);
+
+    /** What erased details are replaced with. */
+    String ERASED_DETAILS = "[removed: account deleted]";
 }

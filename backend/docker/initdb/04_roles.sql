@@ -14,4 +14,7 @@ GRANT USAGE ON SCHEMA app TO web_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA app TO web_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA app TO web_app;
 REVOKE UPDATE, DELETE ON app.admin_audit_log FROM web_app;   -- the audit log is append-only
+-- ...except for blanking a deleted account's personal details, which only this function can do (02_app_schema.sql)
+REVOKE EXECUTE ON FUNCTION app.erase_audit_details(bigint) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.erase_audit_details(bigint) TO web_app;
 REVOKE ALL ON SCHEMA app FROM pipeline;

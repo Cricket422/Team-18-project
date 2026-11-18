@@ -16,6 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
@@ -66,6 +67,20 @@ class SqlAuditDaoTest extends AuditDaoContractTest {
         long id = newUser();
         users.setRole(id, "admin", null);
         return id;
+    }
+
+    @Override
+    protected void eraseUser(long userId) {
+        users.erase(userId, java.time.OffsetDateTime.now());
+    }
+
+    @Test
+    void eraseDetails_isRefusedForAnAccountThatHasntBeenErased() {
+        long admin = newAdmin();
+        long sam = newUser();
+        dao.record(admin, "account_edit", sam, null, "name 'Sam' -> 'Samuel'");
+        assertThatThrownBy(() -> dao.eraseDetails(sam)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(dao.find(sam, null, null, 50, 0).get(0).details()).isEqualTo("name 'Sam' -> 'Samuel'");
     }
 
     @Test

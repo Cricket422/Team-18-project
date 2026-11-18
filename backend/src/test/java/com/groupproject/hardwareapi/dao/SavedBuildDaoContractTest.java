@@ -138,4 +138,20 @@ abstract class SavedBuildDaoContractTest {
         dao().removeBuild(sam, id);
         assertThat(dao().findChanges(sam, id)).isEmpty();
     }
+
+    @Test
+    void deleteAllForUser_removesOnlyThatUsersBuilds() {
+        long sam = newUser();
+        long priya = newUser();
+        dao().addBuild(sam, "Gaming PC", List.of(part("cpu", 0, CPU)));
+        dao().addBuild(sam, "Office PC", List.of(part("gpu", 0, GPU)));
+        SavedBuildRow priyas = dao().addBuild(priya, "Priya's PC", List.of(part("cpu", 0, CPU)));
+
+        assertThat(dao().deleteAllForUser(sam)).isEqualTo(2);
+
+        assertThat(dao().findBuilds(sam)).isEmpty();
+        assertThat(dao().findBuilds(priya)).containsExactly(priyas);
+        assertThat(dao().findChanges(priya, priyas.buildId())).isNotEmpty();
+        assertThat(dao().deleteAllForUser(sam)).isZero();
+    }
 }

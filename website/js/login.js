@@ -13,6 +13,10 @@ form.addEventListener("submit", async (event) => {
       email: document.getElementById("user-email").value.trim(),
       password: document.getElementById("PasswordLogin").value
     });
+    if (account.reactivated === true) {
+      // shown by account-settings.js on the account page
+      sessionStorage.setItem("account-notice", "Your account has been successfully reactivated.");
+    }
     if (account.mustChangePassword) {
       message.textContent = "Change your password before continuing.";
     } else if (account.role === "admin") {

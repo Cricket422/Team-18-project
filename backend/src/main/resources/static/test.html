@@ -395,10 +395,14 @@
             <button class="secondary" type="submit">Change password</button>
           </form>
           <form id="close-account">
-            <h3>Close account</h3>
-            <p class="muted" style="font-size:13px;margin:0">You won't be able to log in again. Enter your password to confirm.</p>
+            <h3>Deactivate or delete account</h3>
+            <p class="muted" style="font-size:13px;margin:0"><b>Deactivate:</b> you're logged out and nothing is deleted; log in again any time to reactivate it.
+              <b>Delete:</b> your email, name and everything you saved are removed for good; feedback you sent is kept without your details.</p>
             <label class="field">Password <input type="password" id="close-password" autocomplete="current-password" required></label>
-            <button class="secondary" type="submit" style="color:var(--bad);border-color:var(--bad)">Close my account</button>
+            <div class="row">
+              <button class="secondary" type="submit" id="deactivate-account" style="color:var(--bad);border-color:var(--bad)">Deactivate my account</button>
+              <button class="secondary" type="submit" id="delete-account" style="color:#fff;background:var(--bad);border-color:var(--bad)">Delete my account permanently</button>
+            </div>
           </form>
         </details>
       </div>
@@ -453,6 +457,7 @@
           <label class="field">Assigned to <select id="aq-assignee">
             <option value="">Anyone</option><option value="me">Me</option><option value="none">Nobody</option></select></label>
         </div>
+        <label><input type="checkbox" id="aq-privacy"> Only feedback from deleted accounts that needs a privacy check</label>
         <div class="row"><button class="primary" type="button" id="aq-load">Show queue</button></div>
       </div>
 
@@ -460,7 +465,7 @@
         <label class="field">Search email or name <input type="search" id="au-q"></label>
         <div class="acct-grid">
           <label class="field">Role <select id="au-role"><option value="">Any</option><option>user</option><option>admin</option></select></label>
-          <label class="field">Status <select id="au-status"><option value="all">All</option><option value="active">Active</option><option value="inactive">Suspended or closed</option></select></label>
+          <label class="field">Status <select id="au-status"><option value="all">All</option><option value="active">Active</option><option value="inactive">Suspended, deactivated or deleted</option></select></label>
         </div>
         <div class="row"><button class="primary" type="button" id="au-load">Show users</button></div>
       </div>
@@ -1609,7 +1614,8 @@ $("login-form").addEventListener("submit", async ev => {
     $("login-password").value = "";
     $("acct-out-msg").replaceChildren();
     showAccount(me);
-    if (!me.mustChangePassword) notice($("acct-msg"), "Welcome back, " + me.displayName + ".");
+    if (me.reactivated) notice($("acct-msg"), "Welcome back, " + me.displayName + ". Your account has been reactivated.");
+    else if (!me.mustChangePassword) notice($("acct-msg"), "Welcome back, " + me.displayName + ".");
   } catch (e) { showError($("acct-out-msg"), e.message); }
 });
 
@@ -1922,14 +1928,20 @@ $("change-password").addEventListener("submit", async ev => {
   } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
 });
 
+// Two buttons, one form: ev.submitter says which was pressed
 $("close-account").addEventListener("submit", async ev => {
   ev.preventDefault();
-  if (!confirm("Close your account? You won't be able to log in again.")) return;
+  const permanent = ev.submitter && ev.submitter.id === "delete-account";
+  const question = permanent
+    ? "Delete your account permanently? Your email, name and everything you saved will be removed. This can't be undone."
+    : "Deactivate your account? You'll be logged out everywhere. Log in again any time to reactivate it.";
+  if (!confirm(question)) return;
   try {
-    await api("DELETE", "/api/me", { password: $("close-password").value });
+    await api("DELETE", "/api/me", { password: $("close-password").value, permanent });
     ev.target.reset();
     showAccount(null);
-    notice($("acct-out-msg"), "Your account has been closed.");
+    notice($("acct-out-msg"), permanent ? "Your account has been deleted."
+        : "Your account has been deactivated. Log in again to reactivate it.");
   } catch (e) { showError($("acct-msg"), loggedOutCheck(e)); }
 });
 
@@ -2011,13 +2023,16 @@ function button(text, onclick, cls = "secondary") { return el("button", { type: 
 // ---- feedback queue
 async function loadQueue(keepDetails) {
   try {
-    const page = await api("GET", "/api/admin/feedback" + query({ status: $("aq-status").value, assignee: $("aq-assignee").value }));
+    const privacy = $("aq-privacy").checked;
+    const page = await api("GET", "/api/admin/feedback" + query({ status: privacy ? "all" : $("aq-status").value,
+        assignee: $("aq-assignee").value, privacyCheck: privacy ? "needed" : "" }));
     $("results-title").textContent = "Feedback queue";
     $("results").replaceChildren(table([
       { label: "#", key: "feedbackId" }, { label: "Subject", key: "subject" }, { label: "Category", render: r => nice(r.category) },
       { label: "Status", render: r => nice(r.status) }, { label: "Priority", key: "priority" },
       { label: "From", render: r => who(r.sender) }, { label: "Assigned", render: r => who(r.assignedTo) },
-      { label: "Notes", key: "commentCount" }, { label: "Updated", render: r => when(r.updatedAt) }],
+      { label: "Notes", key: "commentCount" }, { label: "Updated", render: r => when(r.updatedAt) },
+      { label: "Privacy", render: r => r.privacyCheckNeeded ? el("span", { class: "pill bad" }, "check") : "" }],
       page.items, r => openFeedback(r.feedbackId)), pageNote(page));
     if (keepDetails !== true) $("details").replaceChildren();
   } catch (e) { adminFail(e); }
@@ -2037,7 +2052,20 @@ async function openFeedback(id) {
     try { await api(method, url, body); openFeedback(id); loadQueueQuietly(); } catch (e) { showError(msg, failMessage(e)); }
   };
   const mine = f.assignedTo && f.assignedTo.userId === account.me.userId;
-  box.replaceChildren(el("h3", {}, "Feedback #" + f.feedbackId + ": " + f.subject),
+  // From a deleted account: let the admin blank what the automatic check missed, then mark it checked
+  const subject = el("input", { type: "text", maxlength: "200", value: f.subject, "aria-label": "Subject" });
+  const message = el("textarea", { rows: "4", maxlength: "5000", "aria-label": "Message" }, f.message);
+  const privacyBox = !f.privacyCheckNeeded ? null : el("div", { class: "notice" },
+    el("div", {}, el("b", {}, "Privacy check needed: "), "the sender deleted their account. Their name, email, phone numbers and postcodes were blanked automatically. Check for anything else that identifies someone (other names, addresses), blank it, then mark it checked."),
+    el("label", { class: "field" }, "Subject", subject),
+    el("label", { class: "field" }, "Message", message),
+    button("Save and mark checked", () => act("PATCH", "/api/admin/feedback/" + id,
+        { subject: subject.value, message: message.value, privacyChecked: true }), "primary"));
+  const editComment = c => !f.privacyCheckNeeded ? null : button("Edit text", () => {
+    const body = prompt("Comment text (blank out any personal details):", c.body);
+    if (body !== null) act("PATCH", "/api/admin/feedback/" + id + "/comments/" + c.commentId, { body });
+  });
+  box.replaceChildren(...[el("h3", {}, "Feedback #" + f.feedbackId + ": " + f.subject), privacyBox].filter(Boolean),
     el("div", { class: "info" },
       el("div", {}, "From " + who(f.sender) + " · " + when(f.createdAt) + " · " + nice(f.category)),
       el("div", {}, [f.computerId && "Computer " + f.computerId, f.appName && "App " + f.appName, f.os, f.pageUrl && "Page " + f.pageUrl].filter(Boolean).join(" · ") || ""),
@@ -2050,7 +2078,7 @@ async function openFeedback(id) {
     el("h3", {}, "Comments"),
     ...(f.comments.length ? f.comments.map(c => el("div", { class: "comment" + (c.internal ? " internal" : "") },
         el("div", { class: "meta" }, who(c.author) + " · " + when(c.createdAt) + (c.internal ? " · internal note" : " · reply (the sender sees this)")),
-        el("div", { style: "white-space:pre-wrap" }, c.body))) : [el("div", { class: "muted" }, "None yet.")]),
+        el("div", { style: "white-space:pre-wrap" }, c.body), editComment(c))) : [el("div", { class: "muted" }, "None yet.")]),
     el("label", { class: "field" }, "Add a comment", reply),
     el("div", { class: "inline-form" }, el("label", {}, internal, " Internal note (the sender won't see it)"),
       button("Add comment", () => act("POST", "/api/admin/feedback/" + id + "/comments", { body: reply.value, internal: internal.checked }), "primary")),
@@ -2066,7 +2094,7 @@ async function loadUsers(keepDetails) {
     $("results").replaceChildren(table([
       { label: "#", key: "userId" }, { label: "Name", key: "displayName" }, { label: "Email", key: "email" },
       { label: "Role", key: "role" },
-      { label: "Status", render: r => el("span", { class: "pill " + (r.active ? "ok" : "bad") }, r.active ? "active" : "suspended/closed") },
+      { label: "Status", render: r => el("span", { class: "pill " + (r.active ? "ok" : "bad") }, r.deleted ? "deleted" : r.active ? "active" : r.deactivatedByUser ? "deactivated by user" : "suspended") },
       { label: "Last login", render: r => when(r.lastLoginAt) }], page.items, r => openUser(r.userId)), pageNote(page));
     if (keepDetails !== true) $("details").replaceChildren();
   } catch (e) { adminFail(e); }
@@ -2090,13 +2118,14 @@ async function openUser(id, message) {
   role.value = a.role;
   $("details").replaceChildren(el("h3", {}, a.displayName + " (#" + a.userId + ")"),
     el("div", { class: "info" },
-      el("div", {}, a.email + " · " + a.role + " · " + (a.active ? "active" : "suspended or closed") + (a.mustChangePassword ? " · must change password" : "")),
+      el("div", {}, a.email + " · " + a.role + " · " + (a.deleted ? "deleted" : a.active ? "active" : a.deactivatedByUser ? "deactivated by the user (logging in reactivates it)" : "suspended") + (a.mustChangePassword ? " · must change password" : "")),
       el("div", {}, "Joined " + when(a.createdAt) + " · last login " + when(a.lastLoginAt)),
       el("div", {}, d.savedComputers + " saved computer(s), " + d.savedApps + " saved app(s), " + d.feedbackSent + " feedback report(s)")),
-    self ? el("div", { class: "notice" }, "This is your own account. Use the Account tab to change it.") : el("div", {},
-      el("div", { class: "inline-form" }, ...(a.active
+    self ? el("div", { class: "notice" }, "This is your own account. Use the Account tab to change it.")
+    : a.deleted ? el("div", { class: "notice" }, "This account has been deleted, so it can't be changed.") : el("div", {},
+      el("div", { class: "inline-form" }, ...(a.active || a.deactivatedByUser
         ? [reason, button("Suspend", () => act("POST", "/api/admin/users/" + id + "/suspend", { reason: reason.value }))]
-        : [button("Reactivate", () => act("POST", "/api/admin/users/" + id + "/reactivate"))])),
+        : []), ...(a.active ? [] : [button("Reactivate", () => act("POST", "/api/admin/users/" + id + "/reactivate"))])),
       el("div", { class: "inline-form" }, role, button("Change role", () => act("PUT", "/api/admin/users/" + id + "/role", { role: role.value }))),
       el("div", { class: "inline-form" }, name, email,
         button("Save name/email", () => act("PATCH", "/api/admin/users/" + id, { displayName: name.value, email: email.value }))),
@@ -2104,6 +2133,10 @@ async function openUser(id, message) {
         r => el("div", { class: "notice" }, "Temporary password (shown once, give it to the user): ",
           el("span", { class: "secret", id: "temp-password" }, r.temporaryPassword),
           el("div", { style: "font-size:13px" }, "They'll be logged out everywhere and must choose a new password when they log in."))))),
+      el("div", { class: "inline-form" }, button("Delete account permanently", () => {
+        if (confirm("Delete " + a.displayName + "'s account permanently? Their email, name and saved items are removed, and their feedback is kept without their details. This can't be undone."))
+          act("DELETE", "/api/admin/users/" + id, undefined, () => el("div", { class: "notice" }, "Account deleted."));
+      })),
     ),
     msg,
     el("h3", {}, "History"),

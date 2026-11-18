@@ -30,6 +30,23 @@ public interface AccountService {
      */
     void changePassword(long userId, String currentPassword, String newPassword);
 
-    /** Closes the account after checking the password. Throws InvalidFieldException (400) if it's wrong. */
+    /**
+     * Deactivates the account after checking the password: nothing is deleted, every login ends, and logging in again
+     * with the right password reactivates it (as can an admin). Throws InvalidFieldException (400) if the password is
+     * wrong.
+     */
     void closeAccount(long userId, String password);
+
+    /**
+     * Called by the login endpoint before the usual login checks: if this email belongs to an account its user
+     * deactivated, and the password is right, reactivates it so the login can go ahead. True if it did. Accounts an
+     * admin suspended, and deleted accounts, are never reactivated here.
+     */
+    boolean reactivateOnLogin(String email, String password);
+
+    /**
+     * Deletes the account permanently (UK GDPR erasure, see AccountErasure) after checking the password.
+     * Throws InvalidFieldException (400) if the password is wrong, or ConflictException (409) for the last admin.
+     */
+    AccountErasure.Result deleteAccount(long userId, String password);
 }

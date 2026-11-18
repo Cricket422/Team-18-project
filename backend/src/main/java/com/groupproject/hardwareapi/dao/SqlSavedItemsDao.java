@@ -166,4 +166,10 @@ public class SqlSavedItemsDao implements SavedItemsDao {
     public boolean removeApp(long userId, int appId) {
         return jdbc.update(DELETE_APP, user(userId).addValue("appId", appId)) == 1;
     }
+
+    @Override
+    public int deleteAllForUser(long userId) {
+        return jdbc.update("DELETE FROM app.user_computer WHERE user_id = :userId", user(userId))
+                + jdbc.update("DELETE FROM app.user_app WHERE user_id = :userId", user(userId));
+    }
 }

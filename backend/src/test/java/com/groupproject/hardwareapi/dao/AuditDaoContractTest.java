@@ -16,6 +16,9 @@ abstract class AuditDaoContractTest {
     /** A new ordinary account; returns its user ID. */
     protected abstract long newUser();
 
+    /** Erases the account (PostgreSQL only lets the log be blanked for an erased account). */
+    protected abstract void eraseUser(long userId);
+
     @Test
     void record_storesEveryField() {
         long admin = newAdmin();
@@ -55,5 +58,30 @@ abstract class AuditDaoContractTest {
         assertThat(dao().count(sam, null, null)).isEqualTo(2);
         assertThat(dao().count(null, 7L, null)).isEqualTo(1);
         assertThat(dao().count(null, null, admin2)).isEqualTo(2);
+    }
+
+    @Test
+    void eraseDetails_blanksOnlyEditsAndSuspensionReasons_aboutThatAccount() {
+        long admin = newAdmin();
+        long sam = newUser();
+        long priya = newUser();
+        AuditRow edit = dao().record(admin, "account_edit", sam, null, "email sam@example.com -> sam.s@example.com");
+        AuditRow suspend = dao().record(admin, "suspend", sam, null, "reason: Sam asked us to");
+        AuditRow plainSuspend = dao().record(admin, "suspend", sam, null, null);
+        AuditRow role = dao().record(admin, "role_change", sam, null, "role user -> admin");
+        AuditRow priyaEdit = dao().record(admin, "account_edit", priya, null, "name 'Priya' -> 'Priya K'");
+        eraseUser(sam);
+
+        assertThat(dao().eraseDetails(sam)).isEqualTo(2);
+
+        assertThat(dao().find(sam, null, null, 50, 0))
+                .extracting(AuditRow::auditId, AuditRow::details)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple(edit.auditId(), AuditDao.ERASED_DETAILS),
+                        org.assertj.core.groups.Tuple.tuple(suspend.auditId(), AuditDao.ERASED_DETAILS),
+                        org.assertj.core.groups.Tuple.tuple(plainSuspend.auditId(), null),
+                        org.assertj.core.groups.Tuple.tuple(role.auditId(), "role user -> admin"));
+        assertThat(dao().find(priya, null, null, 50, 0)).containsExactly(priyaEdit);   // someone else: untouched
+        assertThat(dao().eraseDetails(sam)).isZero();                                    // already done
     }
 }

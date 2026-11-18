@@ -29,4 +29,9 @@ class InMemoryAuditDaoTest extends AuditDaoContractTest {
     protected long newUser() {
         return nextUser++;
     }
+
+    @Override
+    protected void eraseUser(long userId) {
+        // the in-memory log doesn't check
+    }
 }

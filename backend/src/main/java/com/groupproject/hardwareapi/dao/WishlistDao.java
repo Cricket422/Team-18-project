@@ -29,4 +29,7 @@ public interface WishlistDao {
 
     /** False if the user has no such item. */
     boolean removeItem(long userId, long itemId);
+
+    /** Deletes a user's whole wishlist (when their account is deleted). How many items went. */
+    int deleteAllForUser(long userId);
 }

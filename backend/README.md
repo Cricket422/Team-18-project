@@ -30,7 +30,7 @@ docker compose up -d db
 
 This starts PostgreSQL 16 and, on the first start only, loads the full catalogue: 185 apps, 110 computers, 499 CPUs and GPUs, 35,150 verdicts and 11,428 PC parts for "build your own PC" (see `pipeline_source/parts/README.md`), plus the example users from `06_test_data.sql`. It uses the group's own scripts, copied into `docker/initdb/`. Then run `HardwareApiApplication` **without** a profile. The defaults below already match this database, so nothing needs setting.
 
-**Already had the database before the PC parts or saved PC builds were added?** The new tables are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
+**Already had the database before the PC parts, saved PC builds, wishlist or account deletion were added?** New tables and columns are only created on a first start. Run `docker compose down -v` and then `docker compose up -d db` (or `up -d --build` for everything) to rebuild it. This also resets accounts, saved items and feedback to the example data.
 
 | Command | What it does |
 |---|---|
@@ -375,11 +375,11 @@ Spring Security sits in front of every request (`config/SecurityConfig`):
 |---|---|
 | `GET /api/auth/csrf` | A CSRF token (see above). |
 | `POST /api/auth/register` | Body `{"email", "password", "displayName"}`. Creates the account and logs in: **201** with the account. **400** lists every invalid field; **409** if the email already has an account (any upper/lower case). |
-| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email or a closed account alike, so it doesn't reveal who has an account. |
+| `POST /api/auth/login` | Body `{"email", "password"}`. **200** with the account. **401** `"Email or password is incorrect"` for a wrong password, an unknown email, or a suspended or deleted account alike, so it doesn't reveal who has an account. An account the user deactivated is reactivated by logging in, and the answer then has `"reactivated": true`. |
 | `GET /api/me` | The logged-in account, or **401**. |
 | `PATCH /api/me` | Body `{"displayName"}`. **200** with the updated account. |
 | `POST /api/me/password` | Body `{"currentPassword", "newPassword"}`. **204**; **400** if the current password is wrong or the new one breaks the rules (or is the same). The session gets a new ID and CSRF token, and the account is logged out in every other browser. |
-| `DELETE /api/me` | Body `{"password"}`. Closes the account and logs out: **204**; **400** if the password is wrong. |
+| `DELETE /api/me` | Body `{"password"}` to **deactivate** the account, or `{"password", "permanent": true}` to **delete** it (see [Deactivating or deleting an account](#deactivating-or-deleting-an-account)). Logs out: **204**; **400** if the password is wrong; **409** if you're the last admin and asked to delete. |
 | `POST /api/auth/logout` | Ends the session: **204**. |
 
 Every POST here needs the CSRF token. An account looks like this (never the password or its hash):
@@ -395,9 +395,37 @@ Every POST here needs the CSRF token. An account looks like this (never the pass
 - **Logging in** gives the session a new ID and a new CSRF token, so values picked up before login can't be reused. Fetch the token again afterwards.
 - **Temporary passwords:** after an admin resets a password, logging in returns `"mustChangePassword": true`. Until the user chooses a new password (`POST /api/me/password`, with the temporary one as `currentPassword`), every other `/api/me` request gets **403** with `"passwordChangeRequired": true`, so the frontend can send them to a "choose a new password" page.
 - **Logins can be ended from elsewhere:** changing your password, or an admin suspending you, resetting your password, or changing your role or email, ends your other logins (their next request gets **401**). Each account records a `sessions_valid_from` time, and every `/api/me` and `/api/admin` request checks its login started after it.
-- **Closing an account** sets `is_active = false` instead of deleting the row, so feedback it sent stays intact and the email can't be re-registered by someone else. It can't log in again, and any other browser still logged in to it gets **401** on its next request.
+- **Deactivating an account** (`DELETE /api/me` without `"permanent"`) sets `is_active = false`, marks it as deactivated by the user (`deactivated_by_user`) and deletes nothing. Every browser logged in to it gets **401** on its next request. Logging in again with the right password reactivates it; the old logins stay ended. **Deleting** it is different: see below.
 - **Users only ever reach their own account:** `/api/me` takes the user from the session, never from an ID in the request. Changing the password or closing the account asks for the password again, so a computer left logged in can't be taken over.
 - **Demo accounts:** `admin@example.ac.uk` (admin), `sam@example.com` and `priya@example.com`, all with the password `demo-password`. They're in `06_test_data.sql` for Docker and created automatically in the in-memory profile. For trying the site only.
+
+### Deactivating or deleting an account
+
+Users have two choices, and admins can delete an account for someone who asks (for example by email). Deleting is how the site meets the UK GDPR "right to erasure".
+
+| | Deactivate | Delete |
+|---|---|---|
+| **How** | `DELETE /api/me` with `{"password": "..."}` | `DELETE /api/me` with `{"password": "...", "permanent": true}`, or an admin's `DELETE /api/admin/users/{id}` |
+| **Logging in** | Every login ends. Logging in again with the right password **reactivates** it (the login answer has `"reactivated": true`) | Every login ends, and it can't log in again |
+| **Email, name, password** | Kept | Replaced: the email becomes `deleted-<id>@deleted.invalid`, the name `Deleted user`, and no password can match. The real email is free to register again. |
+| **Saved computers, apps, builds, wishlist** | Kept | Deleted |
+| **Feedback they sent** | Kept, linked to the account | Kept but anonymised (below) |
+| **Undo** | The user logs in again, or an admin reactivates it | Can't be undone |
+
+**Why the account row isn't deleted:** the audit log, feedback replies and hardware submissions point at accounts by ID. Keeping the row with its personal details replaced (anonymising) leaves those records intact while nothing in them identifies the person any more.
+
+**Feedback from a deleted account** is kept, because it can still help fix the data, but:
+1. The obvious personal details are blanked automatically: the person's name (and each word of it 3 letters or longer), their email, any other email address, phone numbers and UK postcodes, e.g. `"call me on 07700 900123"` becomes `"call me on [phone removed]"`. The same goes for replies and notes on it.
+2. The link to the account and any contact email are removed.
+3. It's marked `"privacyCheckNeeded": true`, so an admin checks the rest by hand: the automatic blanking can't spot another person's name or an address written out in words. Text is never sent to an AI service to check, because that would mean handing the personal data to another company.
+
+Feedback they sent while logged out with the same email as their contact address is treated the same way. If they were an admin, feedback assigned to them goes back to the queue unassigned.
+
+**The audit log** keeps a record that the account was deleted, by ID only (`account_delete`, with counts of what was removed). Earlier entries about the account whose details could hold its personal data (`account_edit` with an old name or email, `suspend` with a reason) have their details replaced with `[removed: account deleted]`. The website's database login still can't change the log any other way: only the `app.erase_audit_details()` function can, and only for a deleted account (`02_app_schema.sql`, `04_roles.sql`).
+
+**Deactivated by the user or suspended by an admin?** Both make the account inactive, but only one the user deactivated can be reactivated by logging in. A suspended account still gets "Email or password is incorrect", so suspension can't be undone by the user, and an admin who suspends an account the user had deactivated stops it reactivating itself. Admins see which it is from `"deactivatedByUser"` on each account. Accounts deactivated before this was added count as suspended (an admin can reactivate them).
+
+**Rules:** the last admin can't delete their own account (**409**); admins can't delete their own account from the admin pages, or another admin's (remove their admin role first); a deleted account can't be reactivated, edited, suspended or have its password reset (**409**). Deleting an already deleted account is accepted and changes nothing.
 
 ### My computers and my software
 
@@ -517,14 +545,15 @@ Admins only (anyone else gets **401** or **403**). The role is re-checked agains
 |---|---|
 | `GET /api/admin/feedback` | The queue, most urgent first (high priority, then oldest). Filters below. Returns `{"total", "limit", "offset", "items": [...]}`. |
 | `GET /api/admin/feedback/{id}` | One report with everything: the sender's email (or the contact email they left), the page they were on, replies and internal notes. |
-| `PATCH /api/admin/feedback/{id}` | Body `{"status": "resolved"}`, `{"priority": "high"}` or both. Resolving or dismissing records `resolvedAt`; reopening clears it. |
+| `PATCH /api/admin/feedback/{id}` | Body with any of `status`, `priority`, `subject`, `message` and `privacyChecked`, e.g. `{"status": "resolved"}`. Resolving or dismissing records `resolvedAt`; reopening clears it. For feedback from a deleted account, blank what the automatic check missed and mark it done in one go: `{"message": "My neighbour [name removed] says it works", "privacyChecked": true}`. |
+| `PATCH /api/admin/feedback/{id}/comments/{commentId}` | Body `{"body": "..."}`. Replaces the text of a reply or note, e.g. to blank a name. **404** if the report has no such comment. |
 | `PUT /api/admin/feedback/{id}/assignee` | Body `{"adminId": 1}`. **400** unless that account is an active admin. |
 | `DELETE /api/admin/feedback/{id}/assignee` | Leaves it with nobody. |
 | `POST /api/admin/feedback/{id}/comments` | Body `{"body": "Thanks, fixed.", "internal": false}`. A reply (the sender sees it) or, with `"internal": true`, a note only admins see. **201** with the whole report. |
 
-Queue filters (all optional): `status` (repeatable: `new`, `in_review`, `resolved`, `dismissed`, or `open` = new + in_review, the default, or `all`), `priority`, `category`, `assignee` (`me`, `none` or a user ID), `limit` (1 to 100, default 50) and `offset`.
+Queue filters (all optional): `status` (repeatable: `new`, `in_review`, `resolved`, `dismissed`, or `open` = new + in_review, the default, or `all`), `priority`, `category`, `assignee` (`me`, `none` or a user ID), `privacyCheck=needed` (only feedback from deleted accounts still waiting for a privacy check; `status` then defaults to `all`), `limit` (1 to 100, default 50) and `offset`.
 
-Each item has `feedbackId, category, subject, status, priority, sender, assignedTo, computerId, appName, os, commentCount, createdAt, updatedAt`. `sender` and `assignedTo` are `{"userId", "displayName", "email"}`; for a logged-out sender only `email` is set (and only if they left one).
+Each item has `feedbackId, category, subject, status, priority, sender, assignedTo, computerId, appName, os, commentCount, createdAt, updatedAt, privacyCheckNeeded`. `sender` and `assignedTo` are `{"userId", "displayName", "email"}`; for a logged-out sender only `email` is set (and only if they left one).
 
 ### Admin: users and the audit log
 
@@ -535,19 +564,21 @@ Admins only; changes need the CSRF token.
 | `GET /api/admin/users` | Accounts, oldest first. Filters: `q` (part of an email or name), `role` (`user`, `admin`), `status` (`active`, `inactive`, `all`, the default), `limit`, `offset`. Never includes password hashes. |
 | `GET /api/admin/users/{id}` | One account, how many computers and apps it has saved and feedback it has sent, and the 20 latest admin actions on it (`history`). |
 | `POST /api/admin/users/{id}/suspend` | Optional body `{"reason": "..."}`. Blocks logging in and ends their current logins. |
-| `POST /api/admin/users/{id}/reactivate` | Lets a suspended (or self-closed) account log in again. |
+| `POST /api/admin/users/{id}/reactivate` | Lets a suspended (or self-deactivated) account log in again. Not a deleted one. |
 | `PUT /api/admin/users/{id}/role` | Body `{"role": "admin"}` or `{"role": "user"}`. Ends their current logins, so the new role applies straight away. |
 | `POST /api/admin/users/{id}/password-reset` | Sets a random temporary password (e.g. `k7Qm-3xTa-Rp9w-Hs2E`) and returns it **once**; only its hash is stored. Ends their logins; they must choose a new password when they next log in. |
 | `PATCH /api/admin/users/{id}` | Body `{"displayName", "email"}` (either or both). **409** if the email belongs to another account. Changing the email ends their logins. |
+| `DELETE /api/admin/users/{id}` | Deletes the account permanently, e.g. when the person emails to ask (see [Deactivating or deleting an account](#deactivating-or-deleting-an-account)). **200** with the deleted account (`"deleted": true`). |
 | `GET /api/admin/audit` | Every admin action, newest first. Filters: `userId` (actions on that account), `adminId` (actions by that admin), `limit`, `offset`. |
 
 **Rules** (breaking one gives **409** with the reason):
 - **Not on yourself.** Use your own account settings instead.
 - **Other admins can only be demoted.** Suspending, resetting the password of, or editing another admin needs their admin role removed first, so one admin can't quietly take over another's account. That step is logged too.
 - **Never the last admin.** The last active admin can't be demoted or suspended.
+- **Deleted accounts are final.** Nothing about a deleted account can be changed (each account has `"deleted": true` or `false`).
 - Changes that change nothing (suspending a suspended account, say) are accepted and not logged.
 
-**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password) and `account_edit` ("email old -> new"), plus the hardware and software actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`, and the same for `software_`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten.
+**The audit log** (`app.admin_audit_log`) records who did what to whom and when: `suspend`, `reactivate`, `role_change` ("role user -> admin"), `password_reset` (never the password), `account_edit` ("email old -> new") and `account_delete` (counts only), plus the hardware and software actions below (`hardware_create`, `_update`, `_approve`, `_delete`, `_export`, and the same for `software_`). Each change and its log entry are saved in one transaction. The website's database login can add entries but not change or delete them (`04_roles.sql`), so the history can't be rewritten. The one exception is blanking a deleted account's personal details (above).
 
 ### Admin: adding hardware
 
@@ -748,6 +779,7 @@ Run `mvn test`, or right-click `src/test/java` in IntelliJ and choose **Run 'All
 - **`SavedItemsEndpointsTest`**, **`SavedItemsDaoContractTest`** (run by `InMemorySavedItemsDaoTest` and `SqlSavedItemsDaoTest`) and **`UpgradeAdjustmentsTest`** cover saved computers and apps, including that users can't reach each other's items and how upgrades change verdicts.
 - **`FeedbackEndpointsTest`**, **`FeedbackDaoContractTest`** (run by `InMemoryFeedbackDaoTest` and `SqlFeedbackDaoTest`), **`FeedbackRateLimitTest`** and **`RateLimiterTest`** cover sending feedback logged in and out, following it up, replies versus internal notes, and the hourly limit.
 - **`AdminFeedbackEndpointsTest`** covers the admin queue: who can use it, filters, paging, status changes, assigning only to admins, and replies versus internal notes.
+- **`AccountDeletionEndpointsTest`**, **`AccountErasureTest`** and **`PersonalDetailsRedactorTest`** cover deactivating and deleting accounts: what's deleted and what's kept, feedback being blanked, unlinked and flagged, the admin privacy check, the audit log, the rules (wrong password, last admin, deleted accounts being final), and the automatic blanking leaving hardware names like `RTX 4070` alone. The DAO contract tests check each store's part (`erase`, `deleteAllForUser`, `anonymise`, `eraseDetails`) in memory and in PostgreSQL.
 - **`AdminUserEndpointsTest`**, **`UserDaoContractTest`** and **`AuditDaoContractTest`** (each run in memory and against PostgreSQL) cover managing users: every rule, logins ending after suspension, role changes and password resets, the temporary-password flow, unique emails and the audit log.
 - **`HardwareEntryValidatorTest`**, **`AdminHardwareEndpointsTest`** and **`SubmissionDaoContractTest`** (in memory and against PostgreSQL) cover adding hardware: every compliance rule, the draft → approved → imported workflow, the export file, and imported entries being locked.
 - **`SoftwareEntryValidatorTest`**, **`SoftwareTextTest`**, **`AdminSoftwareEndpointsTest`** and **`SoftwareSubmissionDaoContractTest`** (in memory and against PostgreSQL) do the same for software: every rule, the wording built for the pipeline (which `software/import_software.py` must build identically), filling in an edit from the catalogue, one open submission per app, and new apps and edits showing as imported.

@@ -14,8 +14,15 @@ public interface AdminFeedbackService {
     /** @throws com.groupproject.hardwareapi.exception.NotFoundException if there's no such report */
     AdminFeedbackDetail detail(long feedbackId);
 
-    /** Changes the status and/or priority. */
+    /** Changes any of the status, priority, subject and message, and/or marks the privacy check as done. */
     AdminFeedbackDetail update(long feedbackId, UpdateFeedbackRequest request);
+
+    /**
+     * Replaces the text of a reply or note on this report (for blanking personal details).
+     *
+     * @throws com.groupproject.hardwareapi.exception.NotFoundException if the report has no such comment
+     */
+    AdminFeedbackDetail editComment(long feedbackId, long commentId, String body);
 
     /**
      * Gives the report to an admin.

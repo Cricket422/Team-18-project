@@ -65,4 +65,11 @@ public class InMemoryWishlistDao implements WishlistDao {
     public synchronized boolean removeItem(long userId, long itemId) {
         return items.removeIf(o -> o.userId() == userId && o.row().itemId() == itemId);
     }
+
+    @Override
+    public synchronized int deleteAllForUser(long userId) {
+        int before = items.size();
+        items.removeIf(o -> o.userId() == userId);
+        return before - items.size();
+    }
 }

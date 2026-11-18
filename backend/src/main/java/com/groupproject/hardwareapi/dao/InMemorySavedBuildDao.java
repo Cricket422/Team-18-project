@@ -100,4 +100,12 @@ public class InMemorySavedBuildDao implements SavedBuildDao {
                         .thenComparingInt(BuildPartRef::position))
                 .toList();
     }
+
+    @Override
+    public synchronized int deleteAllForUser(long userId) {
+        List<Long> ids = builds.stream().filter(o -> o.userId() == userId).map(o -> o.row().buildId()).toList();
+        builds.removeIf(o -> o.userId() == userId);
+        changes.removeIf(c -> ids.contains(c.buildId()));   // as ON DELETE CASCADE
+        return ids.size();
+    }
 }

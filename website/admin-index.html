@@ -15,31 +15,43 @@
 <p id="nav"></p>
 <br><br><br><br><br><br>
 
-<div class="container" id="admin-panel" hidden>
-  <div class="row px-1 gx-5 gy-5">
-    <div class="col-md-6">
-      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
-        <h2>Admin Nav</h2>
-        <hr class="my-4" />
-        <a href="admin-users.html" type="button" class="btn btn-info" style="color: white;">Manage Users</a><br><br>
-        <a href="admin-hard-software.html" type="button" class="btn btn-info" style="color: white;">Manage Hardware and Software</a><br><br>
-        <a href="admin-feedback.html" type="button" class="btn btn-info" style="color: white;">View Feedback</a><br>
-      </div>
+<main class="container pb-5" id="admin-panel" hidden>
+  <h1 class="mb-4">Admin dashboard</h1>
+  <div class="row g-4">
+    <div class="col-12 col-md-6">
+      <section class="h-100 p-4 rounded-5 border border-dark"
+               style="background: linear-gradient(to bottom, #f8f9fa, white, #c8fff8);">
+        <h2>Users</h2>
+        <p>Find a user by name or email.</p>
+        <a class="btn btn-info" href="admin-users.html">Manage users</a>
+      </section>
     </div>
-    <div class="col-md-6">
-      <div class="p-4 shadow-4 rounded-5 border border-dark h-100" style="background-color: rgb(247, 247, 247); background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(200, 255, 248));">
-        <h2>Welcome to the Admin Panel</h2>
-        <hr class="my-4" />
-        <p>
-        the admin panel is where you can manage users, hardware and view feedback from users. 
-        please use the navigation on the left to access the different sections of the admin panel. 
-        please be careful when deleting users or hardware as this action is permanent and cannot be undone. 
-        if you have any questions or concerns please contact the site administrator.
-        </p>
-      </div>
+    <div class="col-12 col-md-6">
+      <section class="h-100 p-4 rounded-5 border border-dark"
+               style="background: linear-gradient(to bottom, #f8f9fa, white, #c8fff8);">
+        <h2>Hardware and software</h2>
+        <p>Open the hardware and software management page.</p>
+        <a class="btn btn-info" href="admin-hard-software.html">Manage hardware and software</a>
+      </section>
+    </div>
+    <div class="col-12 col-md-6">
+      <section class="h-100 p-4 rounded-5 border border-dark"
+               style="background: linear-gradient(to bottom, #f8f9fa, white, #c8fff8);">
+        <h2>Feedback</h2>
+        <p>Open the feedback section for user submissions.</p>
+        <a class="btn btn-info" href="admin-feedback.html">View feedback</a>
+      </section>
+    </div>
+    <div class="col-12 col-md-6">
+      <section class="h-100 p-4 rounded-5 border border-dark"
+               style="background: linear-gradient(to bottom, #f8f9fa, white, #c8fff8);">
+        <h2>Audit log</h2>
+        <p>Review administrator actions by account or hardware entry.</p>
+        <a class="btn btn-info" href="admin-audit.html">View audit log</a>
+      </section>
     </div>
   </div>
-</div>
+</main>
 <p id="footer"></p>
 <script src="js/admin-panel.js"></script>
 </body>

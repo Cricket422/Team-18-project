@@ -14,7 +14,7 @@ How the project is tested: the kinds of test, where each lives, how to run it, a
 | **System** | The finished app works as a whole, as delivered (Docker, full data) | `tests/system` | | | Planned |
 | **End-to-end** | A user can complete tasks through the website in a real browser | `tests/e2e` | | | Planned |
 | **Performance** | The heaviest requests are fast enough | `tests/performance` | | | Planned |
-| **Load** | The app copes with many users at once | `tests/load` | | | Planned |
+| **Load** | The app copes with many users at once (test plan T8-12 to T8-19) | `tests/load/locustfile.py` (Locust) | Start the app with Docker, then the command for each test in `tests/load/README.md` | Not in CI (run by hand) | Script in place; runs not recorded yet |
 
 Run every Java test with `mvn test` in the `backend` folder, or in IntelliJ right-click `backend/src/test/java` and choose **Run 'All Tests'**. To run one kind in IntelliJ, create a JUnit run configuration, set **Test kind** to **Tags**, and enter `unit`, `integration` or `regression`.
 
@@ -66,6 +66,10 @@ In CI, the **Smoke test** check builds the Docker image, starts it with a brand 
 The **Docker image** check only publishes the image to `ghcr.io` after the smoke test (and every other check) has passed, so the image the team pulls has been started and checked. If the smoke test fails, the run shows the app's and database's logs.
 
 To run it yourself, start the app (`docker compose up -d` in `backend`, or from IntelliJ), then from the top of the repository: `python tests/smoke/smoke_test.py` (`python3` on a Mac). It takes a few seconds. Give another address to check a different copy, e.g. `python tests/smoke/smoke_test.py http://localhost:8081`. It needs Python 3.9 or later and nothing else.
+
+## Load tests
+
+`tests/load/locustfile.py` uses [Locust](https://locust.io) to simulate many visitors at once. Each simulated visitor registers once, then searches for computers, opens one, checks a PC build, and saves and removes a computer, pausing between actions like a person. One simulated admin browses the admin lists. They run by hand against the Docker stack, not in CI, because they take minutes and need agreed targets to pass or fail. `tests/load/README.md` has the command for each test in the plan and explains how to read the report.
 
 ## Coverage
 

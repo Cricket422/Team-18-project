@@ -13,7 +13,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests
 
 # ---- 2. Run it on a small Java 17 runtime ----
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /src/target/hardware-api-*.jar app.jar
 EXPOSE 8080

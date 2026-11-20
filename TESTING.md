@@ -14,8 +14,8 @@ How the project is tested: the kinds of test, where each lives, how to run it, a
 | **API checks** | The running app, from the outside: access rules, bad and hostile input, sessions, CSRF and CORS, the website's files, failed writes, restarts and a database outage | `tests/api` | Start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v` | API checks | In place (28 checks) |
 | **System** | The finished app works as a whole, as delivered (Docker, full data) | `tests/system` | | | Planned |
 | **End-to-end** | A user can complete tasks through the website in a real browser | `tests/e2e` | | | Planned |
-| **Performance** | The heaviest requests are fast enough | `tests/performance` | | | Planned |
-| **Load** | The app copes with many users at once | `tests/load` | | | Planned |
+| **Performance** | One user at a time: logins, searches and writes are fast enough (test plan T8-08 to T8-10) | `tests/performance/test_speed.py` | Start the app (`docker compose up -d` in `backend`), then in `tests/performance`: `python -m unittest -v test_speed` | Performance tests | In place (3 tests) |
+| **Load** | The app copes with many users at once (test plan T8-12 to T8-19) | `tests/load/locustfile.py` (Locust) | Start the app with Docker, then the command for each test in `tests/load/README.md` | Load tests (T8-14 and T8-17; the rest by hand) | In place |
 
 Run every Java test with `mvn test` in the `backend` folder, or in IntelliJ right-click `backend/src/test/java` and choose **Run 'All Tests'**. To run one kind in IntelliJ, create a JUnit run configuration, set **Test kind** to **Tags**, and enter `unit`, `integration` or `regression`.
 
@@ -84,6 +84,21 @@ The **API checks** run the backend test plan's security and resilience tests aut
 
 To run them yourself, start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v test_access test_input test_sessions test_assets` (`python3` on a Mac), and `python -m unittest -v test_resilience` for the rest. They take under a minute. Like the smoke test they log in as the demo accounts and add test data, so use them on the demo database, not real data. They need Python 3.9 or later and nothing else. Set `API_BASE` to check another address.
 
+## Performance and load tests
+
+Both run against the freshly built Docker image with a fresh demo database, like the smoke test, as two CI checks:
+
+| CI check | Test plan | What it runs | Passes when |
+|---|---|---|---|
+| **Performance tests** | T8-08 to T8-10 | `tests/performance/test_speed.py`, one user at a time: 30 logins, 20 rounds of three searches, 20 feedback reports and 20 saved computers | 95% of logins and writes under 2 s and of searches under 500 ms, and the answers and records are right |
+| **Load tests** | T8-14, T8-17 | `tests/load/locustfile.py` (Locust): 20 users for 5 minutes, then a spike from 2 to 30 users and back (4 minutes) | No failed requests and 95% of all requests under 2 s (`tests/load/ci_targets.py`) |
+
+The targets are the ones proposed to the team. Each run's figures are printed in the log and on the run's summary page, and the Locust HTML reports are kept as the run's **load-reports** artifact.
+
+GitHub's machines are shared and vary in speed, and Locust runs on the same machine as the app. So in CI these tests are ceilings that catch a real slowdown (a query that runs once per row, a missing index, a long timeout), not measurements to report. The figures for the test plan come from runs on fixed hardware, by hand: the sustained (T8-18) and capacity (T8-19) tests take 30–40 minutes and need fixed hardware, so they aren't in CI at all.
+
+`tests/load/locustfile.py` simulates visitors who each register once, then search for computers, open one, check a PC build, and save and remove a computer, pausing between actions like a person. One simulated admin browses the admin lists. `tests/load/README.md` has the command for each test in the plan and explains how to read the report.
+
 ## Coverage
 
 On every pull request, the **Coverage** check combines the unit and integration runs. Its summary page shows the percentage of lines and branches covered, by package. The run's **coverage-report** artifact has the full report, with every class and line: download it and open `index.html`. Locally, `mvn verify` writes the same kind of report to `backend/target/site/jacoco/index.html`.
@@ -107,7 +122,7 @@ On every pull request, the **Coverage** check combines the unit and integration 
 
 ## In CI
 
-`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test**, **API checks** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
+`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test**, **API checks**, **Performance tests**, **Load tests** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
 
 ## What each feature is tested by
 

@@ -11,6 +11,7 @@ How the project is tested: the kinds of test, where each lives, how to run it, a
 | **Regression** | Answers that must not change by accident: fixed bugs, and results agreed with the data pipeline | Tests also marked `@RegressionTest` | `mvn test -Dgroups=regression` | Regression tests | In place (about 50 tests) |
 | **Coverage** | How much of the code the unit and integration tests run | JaCoCo, set up in `backend/pom.xml` | `mvn verify`, then open `backend/target/site/jacoco/index.html` | Coverage | In place |
 | **Build / smoke** | The app builds, starts with a fresh database, and the basics answer | `tests/smoke/smoke_test.py` | Start the app (`docker compose up -d` in `backend`), then `python tests/smoke/smoke_test.py` | Smoke test, Docker image | In place (8 checks) |
+| **API checks** | The running app, from the outside: access rules, bad and hostile input, sessions, CSRF and CORS, the website's files, failed writes, restarts and a database outage | `tests/api` | Start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v` | API checks | In place (28 checks) |
 | **System** | The finished app works as a whole, as delivered (Docker, full data) | `tests/system` | | | Planned |
 | **End-to-end** | A user can complete tasks through the website in a real browser | `tests/e2e` | | | Planned |
 | **Performance** | The heaviest requests are fast enough | `tests/performance` | | | Planned |
@@ -67,6 +68,22 @@ The **Docker image** check only publishes the image to `ghcr.io` after the smoke
 
 To run it yourself, start the app (`docker compose up -d` in `backend`, or from IntelliJ), then from the top of the repository: `python tests/smoke/smoke_test.py` (`python3` on a Mac). It takes a few seconds. Give another address to check a different copy, e.g. `python tests/smoke/smoke_test.py http://localhost:8081`. It needs Python 3.9 or later and nothing else.
 
+## The API checks
+
+The **API checks** run the backend test plan's security and resilience tests automatically on every pull request, against the freshly built Docker image with a fresh demo database, the same way the smoke test does. Each check names its test plan ID (for example `T7-14`), so a failure points straight at the plan.
+
+| File | Test plan | What it checks |
+|---|---|---|
+| `test_access.py` | T7-01 to T7-05, T7-09 | Every `/api/me` and `/api/admin` route needs a login (the route list comes from the app's own `/v3/api-docs`, so new routes are covered automatically); every admin route refuses a regular user; users can't read or change each other's data; role, ID and unknown fields sent by the browser are ignored |
+| `test_input.py` | T7-06 to T7-08, T7-10, T7-11, T7-13, T4-11, T4-12 | Unsupported methods, malformed JSON, missing fields and wrong types, bad IDs, script text and SQL-like text are all refused or treated as plain text, never a 500; search filters and result limits |
+| `test_sessions.py` | T7-14, T7-15, T7-17 to T7-19, T7-25 | CSRF protection, CORS (only the website's origins), the session cookie's settings, a new session at login, error messages that show nothing internal (and a wrong password looks the same as an unknown email), logout |
+| `test_assets.py` | T8-03 | Every image, script, style sheet and font the pages load is served. The server is Linux, so a file name whose capitals differ (like `User.png` for `user.png`) fails here even though it works on a Mac |
+| `test_resilience.py` | T7-22, T7-23, T8-20 | A change whose later step fails keeps nothing (a temporary database trigger makes one insert fail); data survives a restart; a database outage answers 503 within about 5 seconds and the backend recovers by itself |
+
+`test_resilience.py` restarts the app and stops the database, so CI runs it last, as its own step. It uses `docker compose` in `backend` by default; see the top of the file to point it at another setup.
+
+To run them yourself, start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v test_access test_input test_sessions test_assets` (`python3` on a Mac), and `python -m unittest -v test_resilience` for the rest. They take under a minute. Like the smoke test they log in as the demo accounts and add test data, so use them on the demo database, not real data. They need Python 3.9 or later and nothing else. Set `API_BASE` to check another address.
+
 ## Coverage
 
 On every pull request, the **Coverage** check combines the unit and integration runs. Its summary page shows the percentage of lines and branches covered, by package. The run's **coverage-report** artifact has the full report, with every class and line: download it and open `index.html`. Locally, `mvn verify` writes the same kind of report to `backend/target/site/jacoco/index.html`.
@@ -90,7 +107,7 @@ On every pull request, the **Coverage** check combines the unit and integration 
 
 ## In CI
 
-`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
+`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test**, **API checks** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
 
 ## What each feature is tested by
 

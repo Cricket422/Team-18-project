@@ -1,6 +1,10 @@
 # Dependabot: once a week, GitHub checks the project's libraries and tools for newer versions and opens a pull request
 # for each group of updates, so CI tests them before anyone merges. Security fixes for known vulnerabilities also need
 # "Dependabot alerts" and "Dependabot security updates" switched on in the repository's settings (Security).
+#
+# Major version upgrades of the backend's libraries, its Java images and Locust are ignored: they can change how things
+# work (Spring Boot 4, for example, is a migration) and the project keeps to Java 17. The "ignore" rules below only
+# apply to these routine version updates: security fixes still arrive as their own pull requests.
 version: 2
 updates:
   - package-ecosystem: maven          # backend libraries (Spring Boot, the PostgreSQL driver, test libraries)
@@ -8,6 +12,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
     groups:
       minor-and-patch:
@@ -18,12 +25,18 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pip            # Locust, for the load tests
     directory: /tests/load
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions # the actions the CI workflow uses
     directory: /

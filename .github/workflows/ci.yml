@@ -26,7 +26,7 @@ on:
 
 concurrency:                  # a newer push to the same branch cancels the older run
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   unit:

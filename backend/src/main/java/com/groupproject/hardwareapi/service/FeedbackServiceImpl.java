@@ -13,9 +13,11 @@ import com.groupproject.hardwareapi.model.NewFeedback;
 import com.groupproject.hardwareapi.model.UserAccount;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -33,7 +35,7 @@ public class FeedbackServiceImpl implements FeedbackService {
     }
 
     @Override
-    public FeedbackView submit(Long userId, FeedbackRequest r) {
+    public Sent submit(Long userId, FeedbackRequest r) {
         if (r.computerId() != null && !catalogue.computerExists(r.computerId())) {
             throw new InvalidFieldException("computerId", "no computer with id '" + r.computerId() + "'");
         }
@@ -49,10 +51,23 @@ public class FeedbackServiceImpl implements FeedbackService {
         if (r.os() != null && appId == null) {
             throw new InvalidFieldException("os", "give appName too: a verdict is for one app on one OS");
         }
+        if (userId != null) {
+            Integer app = appId;
+            OffsetDateTime since = Clocks.now().minus(REPEAT_WINDOW);
+            Optional<FeedbackRow> repeat = feedback.findByUser(userId).stream()
+                    .filter(f -> !f.createdAt().isBefore(since))
+                    .filter(f -> f.category().equals(r.category()) && f.subject().equals(r.subject())
+                            && f.message().equals(r.message()) && Objects.equals(f.computerId(), r.computerId())
+                            && Objects.equals(f.appId(), app) && Objects.equals(f.os(), r.os()))
+                    .findFirst();
+            if (repeat.isPresent()) {
+                return new Sent(view(repeat.get()), false);
+            }
+        }
         String contactEmail = userId == null ? r.contactEmail() : null;   // logged in: we already have their email
         FeedbackRow row = feedback.create(new NewFeedback(userId, contactEmail, r.category(), r.computerId(), appId,
                 r.os(), r.subject(), r.message(), r.pageUrl()));
-        return view(row);
+        return new Sent(view(row), true);
     }
 
     @Override

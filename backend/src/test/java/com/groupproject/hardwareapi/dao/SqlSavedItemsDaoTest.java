@@ -3,6 +3,8 @@ package com.groupproject.hardwareapi.dao;
 import com.groupproject.hardwareapi.testing.IntegrationTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -14,6 +16,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Runs the shared saved-items checks against the real SQL in PostgreSQL 16 (Docker), with the catalogue sample
@@ -47,6 +52,18 @@ class SqlSavedItemsDaoTest extends SavedItemsDaoContractTest {
     @BeforeEach
     void emptyTables() {
         jdbc.execute("TRUNCATE app.user_account RESTART IDENTITY CASCADE");
+    }
+
+    // Defect D-05: the database itself allows each model once per user, so two saves at the same moment can't both land
+    @Test
+    void sameModelTwice_isRefusedByTheDatabase() {
+        long sam = newUser();
+        dao.addComputer(sam, "C063", null, null, null, true);
+        assertThatThrownBy(() -> dao.addComputer(sam, "C063", null, null, null, false))
+                .isInstanceOf(DuplicateKeyException.class);
+        long priya = newUser();
+        dao.addComputer(priya, "C063", null, null, null, true);   // another user may save the same model
+        assertThat(dao.findComputers(sam)).hasSize(1);
     }
 
     @Override

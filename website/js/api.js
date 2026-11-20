@@ -22,15 +22,23 @@ async function api(method, url, body) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  if (method !== "GET") {
-    options.headers["X-XSRF-TOKEN"] = await csrfToken();
+  let response;
+  try {
+    if (method !== "GET") {
+      options.headers["X-XSRF-TOKEN"] = await csrfToken();
+    }
+    response = await fetch(url, options);
+  } catch (e) {
+    // no answer at all: the server is down or the connection dropped (status 0)
+    const error = new Error("Can't reach the server. Check your connection and try again.");
+    error.status = 0;
+    throw error;
   }
-  const response = await fetch(url, options);
   if (response.status === 204) return null;   // success, nothing to send back
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const error = new Error(errorMessage(data, response.status));
-    error.status = response.status;   // 400, 401, 403, 404, 409, 422 or 429
+    error.status = response.status;   // 400, 401, 403, 404, 409, 422, 429 or 503 (0 if no answer, above)
     error.data = data;                // the full error JSON
     throw error;
   }

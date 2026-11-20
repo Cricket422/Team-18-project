@@ -15,6 +15,7 @@ import com.groupproject.hardwareapi.exception.NotFoundException;
 import com.groupproject.hardwareapi.exception.UnknownApplicationsException;
 import com.groupproject.hardwareapi.model.SavedAppRow;
 import com.groupproject.hardwareapi.model.SavedComputerRow;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
@@ -49,17 +50,31 @@ public class SavedItemsServiceImpl implements SavedItemsService {
     }
 
     @Override
-    public SavedComputer addComputer(long userId, SaveComputerRequest request) {
+    public Saved<SavedComputer> addComputer(long userId, SaveComputerRequest request) {
         if (!catalogue.computerExists(request.computerId())) {
             throw new InvalidFieldException("computerId", "no computer with id '" + request.computerId() + "'");
         }
         List<SavedComputerRow> existing = saved.findComputers(userId);
+        Optional<SavedComputerRow> already = sameModel(existing, request.computerId());
+        if (already.isPresent()) {
+            return new Saved<>(describe(already.get()), false);
+        }
         if (existing.size() >= MAX_COMPUTERS) {
             throw new InvalidFieldException("computerId", "you can save at most " + MAX_COMPUTERS + " computers");
         }
         boolean primary = existing.isEmpty() || Boolean.TRUE.equals(request.primary());
-        return describe(saved.addComputer(userId, request.computerId(), request.nickname(), request.ramGb(),
-                request.storageGb(), primary));
+        try {
+            return new Saved<>(describe(saved.addComputer(userId, request.computerId(), request.nickname(),
+                    request.ramGb(), request.storageGb(), primary)), true);
+        } catch (DuplicateKeyException e) {
+            // the same model saved by another request at the same moment (the database allows it once per user)
+            return new Saved<>(describe(sameModel(saved.findComputers(userId), request.computerId()).orElseThrow()),
+                    false);
+        }
+    }
+
+    private static Optional<SavedComputerRow> sameModel(List<SavedComputerRow> rows, String computerId) {
+        return rows.stream().filter(r -> r.computerId().equals(computerId)).findFirst();
     }
 
     @Override

@@ -44,8 +44,10 @@ public class FeedbackController {
 
     /**
      * Sends a report. 201 with the stored report. Logged in, it's linked to your account and you can follow it at
-     * /api/me/feedback; logged out, you can leave a contactEmail. 400 for invalid fields or an unknown computer or
-     * app; 429 after too many reports in an hour (counted per account, or per network address when logged out).
+     * /api/me/feedback; logged out, you can leave a contactEmail. Logged in, sending an identical report again within
+     * 10 minutes gives 200 with the first one rather than storing it twice (so a retry is safe). 400 for invalid
+     * fields or an unknown computer or app; 429 after too many reports in an hour (counted per account, or per
+     * network address when logged out).
      */
     @PostMapping("/api/feedback")
     public ResponseEntity<FeedbackView> send(@AuthenticationPrincipal AccountPrincipal me,
@@ -56,8 +58,8 @@ public class FeedbackController {
         if (!limiter.tryAcquire(who)) {
             throw new TooManyRequestsException("You've sent a lot of feedback recently. Please try again later.");
         }
-        FeedbackView sent = feedback.submit(userId, body);
-        return ResponseEntity.status(HttpStatus.CREATED).body(sent);
+        FeedbackService.Sent sent = feedback.submit(userId, body);
+        return ResponseEntity.status(sent.created() ? HttpStatus.CREATED : HttpStatus.OK).body(sent.report());
     }
 
     /** Everything you've sent, newest first, with the admins' replies. */

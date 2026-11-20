@@ -57,6 +57,7 @@ If `docker compose up` says port 5432 is already in use, another PostgreSQL is r
 | `DB_URL` | `jdbc:postgresql://localhost:5432/hardware` |
 | `DB_USER` | `web_app` |
 | `DB_PASSWORD` | `change-me` |
+| `DB_CONNECT_TIMEOUT_MS` | `5000` (how long a request waits for the database before answering 503) |
 | `CORS_ORIGINS` | `http://localhost:3000,http://localhost:5173` (the website's address) |
 
 ### Option D: everything in Docker (no Java or IDE)
@@ -434,7 +435,7 @@ Saved items for the logged-in user (`app.user_computer` and `app.user_app`). All
 | Request | What it does |
 |---|---|
 | `GET /api/me/computers` | Your computers, the primary one first. |
-| `POST /api/me/computers` | Body `{"computerId": "C063", "nickname": "Study PC", "ramGb": 16, "storageGb": 512, "primary": true}` (only `computerId` is required). **201**. Your first computer is always primary. **400** for an unknown computer or more than 20. |
+| `POST /api/me/computers` | Body `{"computerId": "C063", "nickname": "Study PC", "ramGb": 16, "storageGb": 512, "primary": true}` (only `computerId` is required). **201**. Your first computer is always primary. Each model is saved once: saving one you already have gives **200** with it, unchanged, so sending the request twice is safe. **400** for an unknown computer or more than 20. |
 | `GET /api/me/computers/{id}` | One of your computers. |
 | `PUT /api/me/computers/{id}` | Body `{"nickname", "ramGb", "storageGb"}`: replaces all three (leave one out to clear it). |
 | `POST /api/me/computers/{id}/primary` | Makes it your primary computer. |
@@ -534,6 +535,7 @@ Anyone can send feedback; logged-in users can follow up on theirs (`app.feedback
 - **Required:** `category` (`incorrect_result`, `missing_software`, `missing_computer`, `data_error`, `website_bug`, `suggestion` or `other`), `subject` (3 to 200 characters) and `message` (up to 5000).
 - **Optional:** `computerId` and `appName` (must exist, else **400**), `os` (only with `appName`, because a verdict is for one app on one OS), `pageUrl`, and `contactEmail` for someone who isn't logged in (ignored when logged in, since the account has an email).
 - **Replies, not notes:** a report comes back with `status` (`new`, `in_review`, `resolved`, `dismissed`) and the admins' `replies`. Admins' internal notes, the priority and who it's assigned to are never sent to the sender.
+- **Repeats:** logged in, sending an identical report (same category, subject, message, computer, app and OS) again within 10 minutes gives **200** with the first one instead of storing it twice, so a retry after a lost connection is safe. Logged-out reports can't be told apart by sender, so they're always stored.
 - **Flood protection:** at most 10 reports an hour per account, or per network address when logged out (**429** after that). Change it with `FEEDBACK_MAX_PER_HOUR`. The count is kept in memory, so it resets when the app restarts.
 - The demo user Sam has the same example report (with one admin reply and one internal note) as `06_test_data.sql`.
 

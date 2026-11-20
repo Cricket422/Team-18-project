@@ -25,10 +25,12 @@ public interface SavedItemsService {
     SavedComputer computer(long userId, long userComputerId);
 
     /**
-     * Saves a computer. The user's first computer is always primary. Throws InvalidFieldException (400) for an
-     * unknown computer ID or when the user already has {@value #MAX_COMPUTERS}.
+     * Saves a computer. The user's first computer is always primary. Each model is saved once per user: saving one
+     * that's already saved returns it unchanged (created = false), so a retried request can't make a duplicate.
+     * Throws InvalidFieldException (400) for an unknown computer ID or when the user already has
+     * {@value #MAX_COMPUTERS}.
      */
-    SavedComputer addComputer(long userId, SaveComputerRequest request);
+    Saved<SavedComputer> addComputer(long userId, SaveComputerRequest request);
 
     SavedComputer updateComputer(long userId, long userComputerId, UpdateComputerRequest request);
 

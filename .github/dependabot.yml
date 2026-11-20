@@ -1,0 +1,35 @@
+# Dependabot: once a week, GitHub checks the project's libraries and tools for newer versions and opens a pull request
+# for each group of updates, so CI tests them before anyone merges. Security fixes for known vulnerabilities also need
+# "Dependabot alerts" and "Dependabot security updates" switched on in the repository's settings (Security).
+version: 2
+updates:
+  - package-ecosystem: maven          # backend libraries (Spring Boot, the PostgreSQL driver, test libraries)
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker         # the Java runtime image the backend is built on
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: pip            # Locust, for the load tests
+    directory: /tests/load
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: github-actions # the actions the CI workflow uses
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

@@ -11,7 +11,8 @@ How the project is tested: the kinds of test, where each lives, how to run it, a
 | **Regression** | Answers that must not change by accident: fixed bugs, and results agreed with the data pipeline | Tests also marked `@RegressionTest` | `mvn test -Dgroups=regression` | Regression tests | In place (about 50 tests) |
 | **Coverage** | How much of the code the unit and integration tests run | JaCoCo, set up in `backend/pom.xml` | `mvn verify`, then open `backend/target/site/jacoco/index.html` | Coverage | In place |
 | **Build / smoke** | The app builds, starts with a fresh database, and the basics answer | `tests/smoke/smoke_test.py` | Start the app (`docker compose up -d` in `backend`), then `python tests/smoke/smoke_test.py` | Smoke test, Docker image | In place (8 checks) |
-| **API checks** | The running app, from the outside: access rules, bad and hostile input, sessions, CSRF and CORS, the website's files, failed writes, restarts and a database outage | `tests/api` | Start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v` | API checks | In place (28 checks) |
+| **API checks** | The running app, from the outside: access rules, bad and hostile input, sessions, CSRF and CORS, the website's files and API calls, failed writes, restarts and a database outage | `tests/api` | Start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v` | API checks | In place (29 checks) |
+| **Security scanning** | No secrets (API keys, passwords, tokens) are committed; libraries and tools are kept up to date | gitleaks with `.gitleaks.toml`; Dependabot with `.github/dependabot.yml` | Secret scan: in CI. Dependabot: GitHub, weekly | Secret scan (and Dependabot's own pull requests) | In place |
 | **System** | The finished app works as a whole, as delivered (Docker, full data) | `tests/system` | | | Planned |
 | **End-to-end** | A user can complete tasks through the website in a real browser | `tests/e2e` | | | Planned |
 | **Performance** | One user at a time: logins, searches and writes are fast enough (test plan T8-08 to T8-10) | `tests/performance/test_speed.py` | Start the app (`docker compose up -d` in `backend`), then in `tests/performance`: `python -m unittest -v test_speed` | Performance tests | In place (3 tests) |
@@ -78,11 +79,12 @@ The **API checks** run the backend test plan's security and resilience tests aut
 | `test_input.py` | T7-06 to T7-08, T7-10, T7-11, T7-13, T4-11, T4-12 | Unsupported methods, malformed JSON, missing fields and wrong types, bad IDs, script text and SQL-like text are all refused or treated as plain text, never a 500; search filters and result limits |
 | `test_sessions.py` | T7-14, T7-15, T7-17 to T7-19, T7-25 | CSRF protection, CORS (only the website's origins), the session cookie's settings, a new session at login, error messages that show nothing internal (and a wrong password looks the same as an unknown email), logout |
 | `test_assets.py` | T8-03 | Every image, script, style sheet and font the pages load is served. The server is Linux, so a file name whose capitals differ (like `User.png` for `user.png`) fails here even though it works on a Mac |
+| `test_contract.py` | (frontend-backend contract) | Every API path in the website's pages and scripts is a route the backend has, checked against the app's own `/v3/api-docs`, so a renamed or removed route fails here with the file and line that still uses it |
 | `test_resilience.py` | T7-22, T7-23, T8-20 | A change whose later step fails keeps nothing (a temporary database trigger makes one insert fail); data survives a restart; a database outage answers 503 within about 5 seconds and the backend recovers by itself |
 
 `test_resilience.py` restarts the app and stops the database, so CI runs it last, as its own step. It uses `docker compose` in `backend` by default; see the top of the file to point it at another setup.
 
-To run them yourself, start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v test_access test_input test_sessions test_assets` (`python3` on a Mac), and `python -m unittest -v test_resilience` for the rest. They take under a minute. Like the smoke test they log in as the demo accounts and add test data, so use them on the demo database, not real data. They need Python 3.9 or later and nothing else. Set `API_BASE` to check another address.
+To run them yourself, start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v test_access test_input test_sessions test_assets test_contract` (`python3` on a Mac), and `python -m unittest -v test_resilience` for the rest. They take under a minute. Like the smoke test they log in as the demo accounts and add test data, so use them on the demo database, not real data. They need Python 3.9 or later and nothing else. Set `API_BASE` to check another address.
 
 ## Performance and load tests
 
@@ -98,6 +100,14 @@ The targets are the ones proposed to the team. Each run's figures are printed in
 GitHub's machines are shared and vary in speed, and Locust runs on the same machine as the app. So in CI these tests are ceilings that catch a real slowdown (a query that runs once per row, a missing index, a long timeout), not measurements to report. The figures for the test plan come from runs on fixed hardware, by hand: the sustained (T8-18) and capacity (T8-19) tests take 30–40 minutes and need fixed hardware, so they aren't in CI at all.
 
 `tests/load/locustfile.py` simulates visitors who each register once, then search for computers, open one, check a PC build, and save and remove a computer, pausing between actions like a person. One simulated admin browses the admin lists. `tests/load/README.md` has the command for each test in the plan and explains how to read the report.
+
+## Security scanning
+
+**Secret scan.** On every pull request and push to `main`, [gitleaks](https://github.com/gitleaks/gitleaks) checks the files as they are and the commits in that change for API keys, passwords and tokens, using its standard rules. CI downloads a pinned version and checks it against its published checksum before running it. `.gitleaks.toml` lists the few lines that look like keys but aren't (for example the alphabet temporary passwords are drawn from); never add a real secret there. If the check finds a real key, removing it in a later commit isn't enough, because it stays in the history: revoke the key with its provider, make a new one, and keep it in an untracked `.env` file. Only each change's own commits are scanned, so a key committed in the past (like the Gemini key in `2d4c8e9`) doesn't fail every run; revoking it is what makes it safe.
+
+**Dependabot.** `.github/dependabot.yml` has GitHub check once a week for newer versions of the backend's Maven libraries, the Java runtime image in `backend/Dockerfile`, Locust, and the actions this workflow uses, and open a pull request for each, so CI tests the update before anyone merges it. Warnings about known vulnerabilities, and pull requests that fix them straight away, also need **Dependabot alerts** and **Dependabot security updates** switched on in the repository's settings (Security), which only the repository's owner can do.
+
+A scan of the Docker image itself (for example with Trivy) was considered and left out for now: the Trivy GitHub Action's release tags were taken over by malware in March 2026, and running a third-party scanner safely would mean pinning it to a reviewed commit.
 
 ## Coverage
 

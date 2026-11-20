@@ -1,0 +1,12 @@
+# Secret scanning (gitleaks), run by the "Secret scan" CI check. Uses gitleaks' standard rules, plus the exceptions
+# below for things that look like keys but aren't. Never add a real secret here: revoke it and remove it instead.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Not secrets"
+regexTarget = "line"
+regexes = [
+  # the alphabet temporary passwords are drawn from (AdminUserServiceImpl)
+  '''TEMP_PASSWORD_CHARS\s*=''',
+]

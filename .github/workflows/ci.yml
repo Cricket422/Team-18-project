@@ -7,10 +7,12 @@
 #   Smoke test          starts the freshly built image with its database, as the team does, and checks the basics
 #                       answer (tests/smoke/smoke_test.py)
 #   API checks          against the same kind of running app: access rules, bad input, sessions, CSRF and CORS, the
-#                       website's files, failed writes, a restart and a database outage (tests/api)
+#                       website's files and API calls, failed writes, a restart and a database outage (tests/api)
 #   Performance tests   one user at a time: login, searches and writes stay within the proposed targets (tests/performance)
 #   Load tests          Locust: 20 users for 5 minutes, then a spike to 30 users; no failures and 95% of requests
 #                       under 2 s (tests/load). The HTML reports are kept as the run's load-reports artifact
+#   Secret scan         gitleaks: no API keys, passwords or tokens in the files or in this change's commits
+#                       (.gitleaks.toml lists the few things that look like keys but aren't)
 #   Docker image        builds the backend image; on main it's also published as ghcr.io/cricket422/hardware-api
 #                       (only after every other check has passed)
 # A pull request should only be merged when every check is green. Nothing here needs a secret.
@@ -206,9 +208,9 @@ jobs:
       - name: Wait for the first start (the database loads)
         run: python3 tests/smoke/smoke_test.py http://localhost:8080 --wait 300
 
-      - name: Security, input, session and website file checks (test plan Parts 04, 07 and 08)
+      - name: Security, input, session, website file and frontend-backend contract checks (test plan Parts 04, 07 and 08)
         working-directory: tests/api
-        run: python3 -m unittest -v test_access test_input test_sessions test_assets
+        run: python3 -m unittest -v test_access test_input test_sessions test_assets test_contract
 
       - name: Failure and restart checks (they stop the database and restart the app, so they run last)
         working-directory: tests/api
@@ -324,9 +326,44 @@ jobs:
         working-directory: backend
         run: docker compose down -v
 
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0           # the whole history, so the commits in this change can be read
+
+      - name: Install gitleaks (a pinned version, checked against its published checksum)
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  gitleaks.tgz" | sha256sum -c -
+          tar xzf gitleaks.tgz gitleaks
+
+      - name: Scan the files as they are now
+        run: ${{ runner.temp }}/gitleaks dir . --config .gitleaks.toml --redact --no-banner --verbose
+
+      - name: Scan the commits in this change
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ "$EVENT" = push ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            range="$PUSH_BEFORE..$GITHUB_SHA"
+          else
+            range="-1"     # run by hand: the latest commit
+          fi
+          echo "Scanning commits: $range"
+          ${{ runner.temp }}/gitleaks git . --config .gitleaks.toml --redact --no-banner --verbose --log-opts="$range"
+
   image:
     name: Docker image
-    needs: [unit, integration, regression, smoke, api, performance, load]
+    needs: [unit, integration, regression, smoke, api, performance, load, secrets]
     runs-on: ubuntu-latest
     permissions:
       contents: read

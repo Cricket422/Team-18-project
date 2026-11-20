@@ -5,7 +5,7 @@
 # ---- 1. Build the app with Maven (Java 17) ----
 # The jar is the same on every kind of computer, so it's always built natively ($BUILDPLATFORM), even when
 # GitHub builds the image for Apple silicon Macs as well as Intel/Windows PCs (.github/workflows/ci.yml).
-FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17 AS build
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-26 AS build
 WORKDIR /src
 COPY pom.xml .
 COPY src ./src

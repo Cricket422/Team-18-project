@@ -18,37 +18,91 @@
 
   <main class="container account-dashboard">
 
-    <!-- Welcome and Account Information -->
+    <!-- Welcome banner -->
+    <section class="account-card account-welcome mb-4">
+      <h1 class="h4 mb-2">Welcome to your account!</h1>
+      <p class="text-muted mb-0">
+        Manage your saved computers, software and hardware wishlist.
+      </p>
+    </section>
+
+    <!-- Account information and saved computers -->
     <div class="row g-4 mb-4">
-      <div class="col-12 col-lg-7">
-        <section class="account-card h-100">
-          <h1 class="h4">Welcome to your account!</h1>
-          <p class="text-muted mb-0">
-            Manage your saved computers, software and hardware wishlist.
-          </p>
-        </section>
-      </div>
 
       <div class="col-12 col-lg-5">
         <section class="account-card h-100">
-          <h2 class="h4">Account Information</h2>
-          <p>Username: <span id="acctName">Loading...</span></p>
-          <p>Email: <span id="acctEmail">Loading...</span></p>
-          <button type="button" id="logout-button"
-                  class="btn btn-secondary">
+          <h2 class="h4 mb-4">Account Information</h2>
+
+          <p>
+            <strong>Username:</strong>
+            <span id="acctName">Loading...</span>
+          </p>
+
+          <p>
+            <strong>Email:</strong>
+            <span id="acctEmail">Loading...</span>
+          </p>
+
+          <button
+            type="button"
+            id="logout-button"
+            class="btn btn-secondary mt-2">
             Log out
           </button>
         </section>
       </div>
+
+      <div class="col-12 col-lg-7">
+        <section class="account-card h-100">
+          <h2 class="h4 mb-4">Saved Computers</h2>
+
+          <div class="table-responsive">
+            <table class="table table-sm table_custom">
+              <tbody id="ComputersTable">
+                <tr>
+                  <td class="text-muted">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
     </div>
 
-    <!-- Hardware, Software and Wishlist -->
+    <!-- Full-width wishlist -->
+    <section class="account-card mb-4">
+      <h2 class="h4 mb-3">Hardware Wishlist</h2>
+
+      <p class="text-muted mb-3">
+        Hardware components you have saved for future reference.
+      </p>
+
+      <div id="wishNote" class="small text-muted mb-2"></div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table_custom">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="WishlistTable">
+            <tr>
+              <td colspan="2" class="text-muted">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Hardware and software -->
     <div class="row g-4 mb-4">
 
-      <div class="col-12 col-lg-7 d-flex flex-column gap-4">
-
-        <!-- Hardware -->
-        <section class="account-card">
+      <div class="col-12 col-lg-6">
+        <section class="account-card h-100">
           <h2 class="h4 mb-4">Hardware</h2>
 
           <div class="table-responsive">
@@ -62,22 +116,26 @@
                   <th scope="col">Action</th>
                 </tr>
               </thead>
-              <tbody id="saved-computers-table"></tbody>
+
+              <tbody id="saved-computers-table">
+              </tbody>
             </table>
           </div>
         </section>
+      </div>
 
-        <!-- Software -->
-        <section class="account-card">
-          <div class="d-flex align-items-center
-                      justify-content-between mb-4 gap-2">
+      <div class="col-12 col-lg-6">
+        <section class="account-card h-100">
+
+          <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
             <h2 class="h4 mb-0">Software</h2>
 
-            <button type="button"
-                    class="btn btn-success"
-                    data-bs-toggle="modal"
-                    data-bs-target="#addSoftwareModal"
-                    data-bs-whatever="Add Software">
+            <button
+              type="button"
+              class="btn btn-success"
+              data-bs-toggle="modal"
+              data-bs-target="#addSoftwareModal"
+              data-bs-whatever="Add Software">
               + Add software
             </button>
           </div>
@@ -92,69 +150,41 @@
                   <th scope="col">Action</th>
                 </tr>
               </thead>
-              <tbody id="SoftwareTable"></tbody>
+
+              <tbody id="SoftwareTable">
+              </tbody>
             </table>
           </div>
         </section>
-
       </div>
 
-      <!-- Wishlist and Saved Items -->
-      <div class="col-12 col-lg-5">
-        <section class="account-card h-100">
-
-          <h2 class="h4 mb-4">Wishlist</h2>
-          <div id="wishNote" class="small text-muted mb-2"></div>
-
-          <div class="table-responsive">
-            <table class="table table-sm table_custom">
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody id="WishlistTable">
-                <tr>
-                  <td colspan="2" class="text-muted">Loading...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3 class="h5 mt-4">Saved Builds</h3>
-
-          <div class="table-responsive">
-            <table class="table table-sm table_custom">
-              <tbody id="BuildsTable">
-                <tr>
-                  <td class="text-muted">Loading...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3 class="h5 mt-4">Saved Computers</h3>
-
-          <div class="table-responsive">
-            <table class="table table-sm table_custom">
-              <tbody id="ComputersTable">
-                <tr>
-                  <td class="text-muted">Loading...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-        </section>
-      </div>
     </div>
+
+    <!-- Full-width saved builds -->
+    <section class="account-card mb-4">
+      <h2 class="h4 mb-4">Saved Builds</h2>
+
+      <div class="table-responsive">
+        <table class="table table-sm table_custom">
+          <tbody id="BuildsTable">
+            <tr>
+              <td class="text-muted">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
   </main>
 
-  <!-- Hardware Modal -->
-  <div class="modal fade" id="hardwareModal" tabindex="-1"
-       aria-labelledby="hardwareModalLabel" aria-hidden="true">
+  <!-- Hardware actions modal -->
+  <div
+    class="modal fade"
+    id="hardwareModal"
+    tabindex="-1"
+    aria-labelledby="hardwareModalLabel"
+    aria-hidden="true">
+
     <div class="modal-dialog">
       <div class="modal-content">
 
@@ -162,37 +192,59 @@
           <h1 class="modal-title fs-5" id="hardwareModalLabel">
             Hardware Actions
           </h1>
-          <button type="button" class="btn-close"
-                  data-bs-dismiss="modal" aria-label="Close"></button>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close">
+          </button>
         </div>
 
         <div class="modal-body">
           <form id="edit-hardware-form">
+
             <div class="mb-3">
               <label for="HardwareName" class="form-label">
                 Hardware Name
               </label>
-              <input type="text" class="form-control" id="HardwareName">
+              <input
+                type="text"
+                class="form-control"
+                id="HardwareName">
             </div>
 
             <div class="mb-3">
-              <label for="CompanyName" class="form-label">Company</label>
-              <input type="text" class="form-control" id="CompanyName">
+              <label for="CompanyName" class="form-label">
+                Company
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="CompanyName">
             </div>
+
           </form>
         </div>
 
         <div class="modal-footer">
-          <button type="submit" form="edit-hardware-form"
-                  class="btn btn-success">
+          <button
+            type="submit"
+            form="edit-hardware-form"
+            class="btn btn-success">
             Save Changes
           </button>
-          <button type="button" id="delete-hardware-button"
-                  class="btn btn-danger">
+
+          <button
+            type="button"
+            id="delete-hardware-button"
+            class="btn btn-danger">
             Delete Hardware
           </button>
-          <button type="button" class="btn btn-secondary"
-                  data-bs-dismiss="modal">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
             Close
           </button>
         </div>
@@ -201,9 +253,14 @@
     </div>
   </div>
 
-  <!-- Add Software Modal -->
-  <div class="modal fade" id="addSoftwareModal" tabindex="-1"
-       aria-labelledby="addSoftwareModalLabel" aria-hidden="true">
+  <!-- Add software modal -->
+  <div
+    class="modal fade"
+    id="addSoftwareModal"
+    tabindex="-1"
+    aria-labelledby="addSoftwareModalLabel"
+    aria-hidden="true">
+
     <div class="modal-dialog">
       <div class="modal-content">
 
@@ -211,8 +268,13 @@
           <h1 class="modal-title fs-5" id="addSoftwareModalLabel">
             Add Software
           </h1>
-          <button type="button" class="btn-close"
-                  data-bs-dismiss="modal" aria-label="Close"></button>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close">
+          </button>
         </div>
 
         <div class="modal-body">
@@ -221,20 +283,30 @@
               <label for="SoftwareName" class="form-label">
                 Software Name
               </label>
-              <input type="text" class="form-control"
-                     id="SoftwareName" required>
+
+              <input
+                type="text"
+                class="form-control"
+                id="SoftwareName"
+                required>
+
               <p id="software-message" role="status"></p>
             </div>
           </form>
         </div>
 
         <div class="modal-footer">
-          <button type="submit" form="add-software-form"
-                  class="btn btn-success">
+          <button
+            type="submit"
+            form="add-software-form"
+            class="btn btn-success">
             Add to List
           </button>
-          <button type="button" class="btn btn-secondary"
-                  data-bs-dismiss="modal">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
             Close
           </button>
         </div>
@@ -243,9 +315,14 @@
     </div>
   </div>
 
-  <!-- Wishlist Modal: Existing Functionality Preserved -->
-  <div class="modal fade" id="wishlistModal" tabindex="-1"
-       aria-labelledby="wishlistModalLabel" aria-hidden="true">
+  <!-- Wishlist vendor modal -->
+  <div
+    class="modal fade"
+    id="wishlistModal"
+    tabindex="-1"
+    aria-labelledby="wishlistModalLabel"
+    aria-hidden="true">
+
     <div class="modal-dialog">
       <div class="modal-content">
 
@@ -253,8 +330,13 @@
           <h1 class="modal-title fs-5" id="wishlistModalLabel">
             Where to buy
           </h1>
-          <button type="button" class="btn-close"
-                  data-bs-dismiss="modal" aria-label="Close"></button>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close">
+          </button>
         </div>
 
         <div class="modal-body">
@@ -268,8 +350,10 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary"
-                  data-bs-dismiss="modal">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
             Close
           </button>
         </div>
@@ -278,18 +362,17 @@
     </div>
   </div>
 
-  <!-- Existing Wishlist and Saved Item JavaScript -->
+  <!-- Existing wishlist and saved computer functionality -->
   <script>
     const API_BASE = location.protocol === "file:"
-      ? "http://localhost:8080" : "";
+      ? "http://localhost:8080"
+      : "";
 
     const LOGIN_PAGE = "login.html";
     const $ = id => document.getElementById(id);
 
     function csrfCookie() {
-      const m = document.cookie.match(
-        /(?:^|;\s*)XSRF-TOKEN=([^;]+)/
-      );
+      const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
       return m ? decodeURIComponent(m[1]) : null;
     }
 
@@ -299,6 +382,7 @@
           credentials: API_BASE ? "include" : "same-origin"
         });
       }
+
       return csrfCookie();
     }
 
@@ -334,12 +418,11 @@
       }
 
       if (!response.ok) {
-        console.error(
-          "API error", response.status, method, url, data
-        );
+        console.error("API error", response.status, method, url, data);
 
-        const base = (data && (data.detail || data.title))
-          || "Error " + response.status;
+        const base =
+          (data && (data.detail || data.title)) ||
+          "Error " + response.status;
 
         throw Object.assign(
           new Error(
@@ -377,33 +460,42 @@
     }
 
     const removeBtn = (label, onclick) =>
-      el("button", {
-        type: "button",
-        class: "btn btn-danger",
-        "aria-label": label,
-        title: label,
-        onclick
-      }, "X");
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-danger",
+          "aria-label": label,
+          title: label,
+          onclick
+        },
+        "X"
+      );
 
     const emptyRow = (cols, text) =>
-      el("tr", {},
-        el("td", {
-          colspan: String(cols),
-          class: "text-muted"
-        }, text)
+      el(
+        "tr",
+        {},
+        el(
+          "td",
+          {
+            colspan: String(cols),
+            class: "text-muted"
+          },
+          text
+        )
       );
 
     function showLoggedOut() {
       const msg = el(
-        "span", {},
+        "span",
+        {},
         "Log in to see your wishlist. ",
         el("a", { href: LOGIN_PAGE }, "Go to login")
       );
 
       $("WishlistTable").replaceChildren(
-        el("tr", {},
-          el("td", { colspan: "2" }, msg)
-        )
+        el("tr", {}, el("td", { colspan: "2" }, msg))
       );
 
       $("BuildsTable").replaceChildren(
@@ -428,47 +520,64 @@
       $("WishlistTable").replaceChildren(
         ...(items.length
           ? items.map(i =>
-              el("tr", {},
-                el("td", {},
-                  el("a", {
-                    href: "#",
-                    "data-bs-toggle": "modal",
-                    "data-bs-target": "#wishlistModal",
-                    "data-bs-whatever": i.part.name
-                  }, i.part.name),
-
-                  el("div", {
-                    class: "small text-muted"
-                  }, i.part.partType +
-                    (i.retired ? " · no longer sold new" : "")),
-
+              el(
+                "tr",
+                {},
+                el(
+                  "td",
+                  {},
+                  el(
+                    "a",
+                    {
+                      href: "#",
+                      "data-bs-toggle": "modal",
+                      "data-bs-target": "#wishlistModal",
+                      "data-bs-whatever": i.part.name
+                    },
+                    i.part.name
+                  ),
+                  el(
+                    "div",
+                    { class: "small text-muted" },
+                    i.part.partType +
+                      (i.retired ? " · no longer sold new" : "")
+                  ),
                   i.note
-                    ? el("div", { class: "small" },
-                        "\u201c" + i.note + "\u201d")
+                    ? el("div", { class: "small" }, "“" + i.note + "”")
                     : null
                 ),
-
-                el("td", {},
+                el(
+                  "td",
+                  {},
                   removeBtn(
                     "Remove " + i.part.name + " from wishlist",
-                    () => act(
-                      "DELETE",
-                      "/api/me/wishlist/" + i.itemId
-                    )
+                    () =>
+                      act(
+                        "DELETE",
+                        "/api/me/wishlist/" + i.itemId
+                      )
                   )
                 )
               )
             )
-          : [emptyRow(
-              2,
-              "Nothing yet. Add parts from your results page."
-            )])
+          : [
+              emptyRow(
+                2,
+                "Nothing yet. Add parts from your results page."
+              )
+            ])
       );
     }
 
     const SLOT_ORDER = [
-      "cpu", "motherboard", "ram", "gpu",
-      "psu", "case", "cooler", "storage"
+      "cpu",
+      "motherboard",
+      "ram",
+      "gpu",
+      "psu",
+      "case",
+      "cooler",
+      "storage"
     ];
 
     const SLOT_LABELS = {
@@ -484,20 +593,25 @@
 
     function verdictBadge(verdict) {
       if (verdict == null) {
-        return el("span", {
-          class: "badge fw-normal text-bg-secondary"
-        }, "not checked");
+        return el(
+          "span",
+          { class: "badge fw-normal text-bg-secondary" },
+          "not checked"
+        );
       }
 
-      const cls = verdict === "works"
-        ? "text-bg-success"
-        : verdict === "won't work"
-          ? "text-bg-danger"
-          : "text-bg-warning";
+      const cls =
+        verdict === "works"
+          ? "text-bg-success"
+          : verdict === "won't work"
+            ? "text-bg-danger"
+            : "text-bg-warning";
 
-      return el("span", {
-        class: "badge fw-normal " + cls
-      }, verdict);
+      return el(
+        "span",
+        { class: "badge fw-normal " + cls },
+        verdict
+      );
     }
 
     function renderBuilds(builds) {
@@ -511,70 +625,93 @@
                   t => parts[t] && parts[t].length
                 ),
                 ...Object.keys(parts).filter(
-                  t => !SLOT_ORDER.includes(t) &&
-                       parts[t] && parts[t].length
+                  t =>
+                    !SLOT_ORDER.includes(t) &&
+                    parts[t] &&
+                    parts[t].length
                 )
               ];
 
               const count = slots.reduce(
-                (n, t) => n + parts[t].length, 0
+                (n, t) => n + parts[t].length,
+                0
               );
 
               const partList = slots.length
-                ? el("ul", {
-                    class: "list-unstyled small mb-1 mt-1"
-                  },
+                ? el(
+                    "ul",
+                    { class: "list-unstyled small mb-1 mt-1" },
                     ...slots.map(t =>
-                      el("li", {},
-                        el("span", {
-                          class: "text-muted"
-                        }, (SLOT_LABELS[t] || t) + ": "),
-                        parts[t].map(
-                          p => p.name || p.partId || String(p)
-                        ).join(", ")
+                      el(
+                        "li",
+                        {},
+                        el(
+                          "span",
+                          { class: "text-muted" },
+                          (SLOT_LABELS[t] || t) + ": "
+                        ),
+                        parts[t]
+                          .map(
+                            p =>
+                              p.name ||
+                              p.partId ||
+                              String(p)
+                          )
+                          .join(", ")
                       )
                     )
                   )
-                : el("div", {
-                    class: "small text-muted"
-                  }, "No parts in this build.");
+                : el(
+                    "div",
+                    { class: "small text-muted" },
+                    "No parts in this build."
+                  );
 
               const missing = b.check.missing || [];
               const retired = b.retiredParts || [];
 
-              return el("tr", {},
-                el("td", {},
+              return el(
+                "tr",
+                {},
+                el(
+                  "td",
+                  {},
                   el("strong", {}, b.name),
                   " ",
                   verdictBadge(b.check.verdict),
                   partList,
-
-                  el("div", {
-                    class: "small text-muted"
-                  },
-                    count + " part(s)" +
-                    (missing.length
-                      ? " · still needs " + missing.join(", ")
-                      : " · complete")
+                  el(
+                    "div",
+                    { class: "small text-muted" },
+                    count +
+                      " part(s)" +
+                      (missing.length
+                        ? " · still needs " +
+                          missing.join(", ")
+                        : " · complete")
                   ),
-
                   retired.length
-                    ? el("div", {
-                        class: "small text-warning-emphasis"
-                      },
+                    ? el(
+                        "div",
+                        {
+                          class:
+                            "small text-warning-emphasis"
+                        },
                         "No longer sold new: " +
-                        retired.join(", ")
+                          retired.join(", ")
                       )
                     : null
                 ),
-
-                el("td", {},
+                el(
+                  "td",
+                  {},
                   removeBtn(
                     "Delete build " + b.name,
-                    () => act(
-                      "DELETE",
-                      "/api/me/builds/" + b.buildId
-                    )
+                    () =>
+                      act(
+                        "DELETE",
+                        "/api/me/builds/" + b.buildId
+                      )
                   )
                 )
               );
@@ -587,44 +724,60 @@
       $("ComputersTable").replaceChildren(
         ...(list.length
           ? list.map(c =>
-              el("tr", {},
-                el("td", {},
-                  el("strong", {},
-                    c.nickname || c.brand + " " + c.model
+              el(
+                "tr",
+                {},
+                el(
+                  "td",
+                  {},
+                  el(
+                    "strong",
+                    {},
+                    c.nickname ||
+                      c.brand + " " + c.model
                   ),
-                  el("div", {
-                    class: "small text-muted"
-                  },
+                  el(
+                    "div",
+                    { class: "small text-muted" },
                     (c.nickname
-                      ? c.brand + " " + c.model + " · "
+                      ? c.brand +
+                        " " +
+                        c.model +
+                        " · "
                       : "") +
-                    c.os + " · " + c.ramGb + " GB RAM"
+                      c.os +
+                      " · " +
+                      c.ramGb +
+                      " GB RAM"
                   )
                 ),
-
-                el("td", {},
+                el(
+                  "td",
+                  {},
                   removeBtn(
-                    "Remove " + (c.nickname || c.model),
-                    () => act(
-                      "DELETE",
-                      "/api/me/computers/" + c.userComputerId
-                    )
+                    "Remove " +
+                      (c.nickname || c.model),
+                    () =>
+                      act(
+                        "DELETE",
+                        "/api/me/computers/" +
+                          c.userComputerId
+                      )
                   )
                 )
               )
             )
-          : [emptyRow(
-              2, "No saved computers yet."
-            )])
+          : [emptyRow(2, "No saved computers yet.")])
       );
     }
 
     async function loadAll() {
-      const [wl, builds, pcs] = await Promise.allSettled([
-        api("GET", "/api/me/wishlist"),
-        api("GET", "/api/me/builds"),
-        api("GET", "/api/me/computers")
-      ]);
+      const [wl, builds, pcs] =
+        await Promise.allSettled([
+          api("GET", "/api/me/wishlist"),
+          api("GET", "/api/me/builds"),
+          api("GET", "/api/me/computers")
+        ]);
 
       if (wl.status === "fulfilled") {
         renderWishlist(wl.value);
@@ -675,51 +828,65 @@
 
   <!-- Account Settings -->
   <section class="container my-5" id="account-settings">
-  <div class="account-card">
+    <div class="account-card account-settings-card">
 
-      <h2 class="h4 mb-3">Account Settings</h2>
-      <p>Manage your account and personal data.</p>
-
-      <hr>
-
-      <h3 class="h5 fw-semibold mb-3">Deactivate Account</h3>
-      <p>
-        Temporarily deactivate your account.
-        Your data will be saved.
-        You can reactivate your account by logging in again.
+      <h2 class="h4 mb-2">Account Settings</h2>
+      <p class="text-muted mb-4">
+        Manage your account and personal data.
       </p>
 
-      <button type="button"
-              id="deactivate-account-btn"
-              class="btn btn-warning">
-        Deactivate Account
-      </button>
+      <div class="account-settings-option">
+        <h3 class="h5">Deactivate Account</h3>
 
-      <hr>
+        <p class="text-muted">
+          Temporarily deactivate your account.
+          Your data will be saved.
+          You can reactivate your account by logging in again.
+        </p>
 
-      <h3 class="h5  fw-semibold text-danger">Delete Account Permanently</h3>
-      <p>
-        Permanently delete your account and associated personal data.
-        This action cannot be undone.
+        <button
+          type="button"
+          id="deactivate-account-btn"
+          class="btn btn-warning">
+          Deactivate Account
+        </button>
+      </div>
+
+      <div class="account-settings-option">
+        <h3 class="h5 text-danger">
+          Delete Account Permanently
+        </h3>
+
+        <p class="text-muted">
+          Permanently delete your account and associated personal data.
+          This action cannot be undone.
+        </p>
+
+        <button
+          type="button"
+          id="delete-account-btn"
+          class="btn btn-danger">
+          Delete Account Permanently
+        </button>
+      </div>
+
+      <p
+        id="account-action-status"
+        class="mt-3"
+        role="status"
+        aria-live="polite">
       </p>
-
-      <button type="button"
-              id="delete-account-btn"
-              class="btn btn-danger">
-        Delete Account Permanently
-      </button>
-
-      <p id="account-action-status" class="mt-3"
-         role="status" aria-live="polite"></p>
 
     </div>
   </section>
-  <!-- End Account Settings -->
 
-  <!-- Account Confirmation Modal -->
-  <div class="modal fade" id="accountActionModal" tabindex="-1"
-       aria-labelledby="accountActionModalLabel"
-       aria-hidden="true">
+  <!-- Account confirmation modal -->
+  <div
+    class="modal fade"
+    id="accountActionModal"
+    tabindex="-1"
+    aria-labelledby="accountActionModalLabel"
+    aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -727,54 +894,67 @@
         <form id="account-action-form">
 
           <div class="modal-header">
-            <h5 class="modal-title" id="accountActionModalLabel">
+            <h5
+              class="modal-title"
+              id="accountActionModalLabel">
               Confirm Account Action
             </h5>
 
-            <button type="button" class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"></button>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close">
+            </button>
           </div>
 
           <div class="modal-body">
-
             <p id="accountActionDescription"></p>
 
             <div class="mb-3">
-              <label for="accountActionPassword" class="form-label">
+              <label
+                for="accountActionPassword"
+                class="form-label">
                 Enter your password to confirm
               </label>
 
-              <input type="password"
-                     id="accountActionPassword"
-                     class="form-control"
-                     autocomplete="current-password"
-                     required>
+              <input
+                type="password"
+                id="accountActionPassword"
+                class="form-control"
+                autocomplete="current-password"
+                required>
             </div>
 
-            <p id="accountModalStatus" class="text-danger"
-               role="alert" aria-live="polite"></p>
-
+            <p
+              id="accountModalStatus"
+              class="text-danger"
+              role="alert"
+              aria-live="polite">
+            </p>
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary"
-                    data-bs-dismiss="modal">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal">
               Cancel
             </button>
 
-            <button type="submit"
-                    id="confirmAccountAction"
-                    class="btn btn-danger">
+            <button
+              type="submit"
+              id="confirmAccountAction"
+              class="btn btn-danger">
               Confirm
             </button>
           </div>
 
         </form>
+
       </div>
     </div>
   </div>
-  <!-- End Account Confirmation Modal -->
 
   <p id="footer"></p>
 

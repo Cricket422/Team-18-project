@@ -1,6 +1,7 @@
 package com.groupproject.hardwareapi.controller;
 
 import com.groupproject.hardwareapi.testing.IntegrationTest;
+import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -109,6 +110,21 @@ class SavedItemsEndpointsTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].userComputerId").value(desktop))
                 .andExpect(jsonPath("$[0].primary").value(true));   // promoted
+    }
+
+    // Bug fixed (test plan T8-22, defect D-05): if the answer to a save was lost and the user pressed Save again,
+    // the same computer was saved twice. Each model is now saved once per user, and a repeat answers 200.
+    @Test
+    @RegressionTest
+    void addComputer_sameModelAgain_returnsTheOneAlreadySaved_with200() throws Exception {
+        MockHttpSession s = newUser();
+        long first = addComputer(s, "{\"computerId\": \"C063\", \"nickname\": \"Study PC\"}");
+        send(s, post("/api/me/computers"), "{\"computerId\": \"c063\", \"nickname\": \"Other name\"}")
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Location"))
+                .andExpect(jsonPath("$.userComputerId").value(first))
+                .andExpect(jsonPath("$.nickname").value("Study PC"));   // left unchanged
+        mvc.perform(get("/api/me/computers").session(s)).andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test

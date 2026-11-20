@@ -60,14 +60,18 @@ public class SavedItemsController {
 
     /**
      * Saves a computer you own. Example body: {"computerId": "C063", "nickname": "Study PC", "ramGb": 16}.
-     * 201 with the saved computer; 400 for an unknown computer ID or too many computers.
+     * 201 with the saved computer; 200 with the one already saved if you'd saved that model before (it's left
+     * unchanged, so sending the same request twice is safe); 400 for an unknown computer ID or too many computers.
      */
     @PostMapping("/computers")
     public ResponseEntity<SavedComputer> addComputer(@AuthenticationPrincipal AccountPrincipal me,
                                                      @Valid @RequestBody SaveComputerRequest body,
                                                      HttpServletRequest req, HttpServletResponse res) {
-        SavedComputer created = saved.addComputer(userId(me, req, res), body);
-        return ResponseEntity.created(URI.create("/api/me/computers/" + created.userComputerId())).body(created);
+        SavedItemsService.Saved<SavedComputer> result = saved.addComputer(userId(me, req, res), body);
+        SavedComputer computer = result.item();
+        return result.created()
+                ? ResponseEntity.created(URI.create("/api/me/computers/" + computer.userComputerId())).body(computer)
+                : ResponseEntity.ok(computer);
     }
 
     /** One of your computers, or 404. */

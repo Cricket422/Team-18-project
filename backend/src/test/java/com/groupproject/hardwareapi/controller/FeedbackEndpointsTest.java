@@ -1,6 +1,7 @@
 package com.groupproject.hardwareapi.controller;
 
 import com.groupproject.hardwareapi.testing.IntegrationTest;
+import com.groupproject.hardwareapi.testing.RegressionTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -94,6 +95,33 @@ class FeedbackEndpointsTest {
         mvc.perform(get("/api/me/feedback/" + id).session(s))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Runs fine."));
+    }
+
+    // Bug fixed (test plan T8-22, defect D-05): if the answer was lost and the user sent the report again, it was
+    // stored twice. An identical report from the same account within 10 minutes now gives back the first one.
+    @Test
+    @RegressionTest
+    void loggedIn_sameReportAgain_isStoredOnce_andAnswers200() throws Exception {
+        MockHttpSession s = register();
+        String report = """
+                {"category": "website_bug", "subject": "Save button", "message": "Nothing happened."}""";
+        String body = send(s, report).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = Long.parseLong(body.replaceAll(".*\"feedbackId\":(\\d+).*", "$1"));
+        send(s, report).andExpect(status().isOk()).andExpect(jsonPath("$.feedbackId").value(id));
+        // a different message is a new report
+        send(s, """
+                {"category": "website_bug", "subject": "Save button", "message": "Still nothing."}""")
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/me/feedback").session(s)).andExpect(jsonPath("$", hasSize(2)));
+    }
+
+    @Test
+    void loggedOut_identicalReports_areBothStored() throws Exception {
+        // logged-out senders can't be told apart, so two people sending the same words both count
+        String report = """
+                {"category": "suggestion", "subject": "Dark mode", "message": "Please add dark mode."}""";
+        send(null, report).andExpect(status().isCreated());
+        send(null, report).andExpect(status().isCreated());
     }
 
     @Test

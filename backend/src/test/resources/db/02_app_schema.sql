@@ -59,7 +59,7 @@ CREATE TABLE app.user_computer (
     is_primary        boolean NOT NULL DEFAULT false,
     added_at          timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX ix_user_computer_user ON app.user_computer (user_id);
+CREATE UNIQUE INDEX ux_user_computer ON app.user_computer (user_id, computer_id);   -- each model once per user
 CREATE UNIQUE INDEX ux_user_primary_computer ON app.user_computer (user_id) WHERE is_primary;   -- at most one primary
 
 -- The software a user wants to use (query 1 input)

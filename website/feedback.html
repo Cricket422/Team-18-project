@@ -63,6 +63,7 @@
 
         <div class="mb-3">
           <div class="mx-auto w-50 text-center">
+            <p id="feedback-sender" class="small text-muted"></p>
             <button type="submit" form="feedback-form" class="btn btn-primary">Submit</button>
             <p id="feedback-result" class="mt-2" role="status"></p>
           </div>
@@ -75,6 +76,36 @@
 <p id="footer"></p>
 <script src="js/api.js"></script>
 <script>
+// Who the feedback will be sent as. Anyone may send feedback; a logged-in user's report is linked to their account.
+let senderName = null;          // display name while logged in, null when not
+let sendWithoutAccount = false;  // set once the user has been told their login ended and presses Submit again
+
+// The logged-in account, null if not logged in, or undefined if the server can't be reached
+async function currentUser() {
+  try {
+    const response = await fetch("/api/me", { headers: { Accept: "application/json" } });
+    return response.ok ? await response.json() : null;
+  } catch (e) {
+    return undefined;
+  }
+}
+
+function showSender() {
+  const line = document.getElementById("feedback-sender");
+  line.replaceChildren();
+  if (senderName) {
+    line.textContent = "Sending as " + senderName + ".";
+  } else {
+    line.append("You're not logged in, so this will be sent without your account. ");
+    const link = document.createElement("a");
+    link.href = "login.html";
+    link.textContent = "Log in";
+    line.append(link, " to link it to your account.");
+  }
+}
+
+currentUser().then(me => { senderName = me ? me.displayName : null; showSender(); });
+
 document.getElementById("feedback-form").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -91,6 +122,16 @@ document.getElementById("feedback-form").addEventListener("submit", async event 
 
   button.disabled = true;
   result.textContent = "Sending feedback…";
+  // the page showed "Sending as ...": check the login hasn't ended since (e.g. the server restarted)
+  if (senderName && !sendWithoutAccount && (await currentUser()) === null) {
+    senderName = null;
+    sendWithoutAccount = true;
+    showSender();
+    result.textContent = "Your login has ended. Log in again to send this from your account, "
+        + "or press Submit again to send it without your account.";
+    button.disabled = false;
+    return;
+  }
   try {
     const sent = await api("POST", "/api/feedback", {
       category: document.getElementById("feedback-category").value,
@@ -99,6 +140,7 @@ document.getElementById("feedback-form").addEventListener("submit", async event 
       pageUrl: location.pathname
     });
     form.reset();
+    sendWithoutAccount = false;
     result.textContent = "Feedback sent. Reference #" + sent.feedbackId + ".";
   } catch (error) {
     result.textContent = error.message || "Could not send feedback. Please try again.";

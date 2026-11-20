@@ -6,8 +6,10 @@
 #   Coverage            how much of the code the unit and integration tests run (summary on the run's page)
 #   Smoke test          starts the freshly built image with its database, as the team does, and checks the basics
 #                       answer (tests/smoke/smoke_test.py)
+#   API checks          against the same kind of running app: access rules, bad input, sessions, CSRF and CORS, the
+#                       website's files, failed writes, a restart and a database outage (tests/api)
 #   Docker image        builds the backend image; on main it's also published as ghcr.io/cricket422/hardware-api
-#                       (only after every other check, the smoke test included, has passed)
+#                       (only after every other check, the smoke and API checks included, has passed)
 # A pull request should only be merged when every check is green. Nothing here needs a secret.
 name: CI
 
@@ -178,9 +180,50 @@ jobs:
         working-directory: backend
         run: docker compose down -v
 
+  api:
+    name: API checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the backend image (for this machine only)
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          platforms: linux/amd64
+          load: true
+          tags: ghcr.io/cricket422/hardware-api:latest
+          cache-from: type=gha
+
+      - name: Start the app and a fresh database, as the team does
+        working-directory: backend
+        run: docker compose up -d --no-build
+
+      - name: Wait for the first start (the database loads)
+        run: python3 tests/smoke/smoke_test.py http://localhost:8080 --wait 300
+
+      - name: Security, input, session and website file checks (test plan Parts 04, 07 and 08)
+        working-directory: tests/api
+        run: python3 -m unittest -v test_access test_input test_sessions test_assets
+
+      - name: Failure and restart checks (they stop the database and restart the app, so they run last)
+        working-directory: tests/api
+        run: python3 -m unittest -v test_resilience
+
+      - name: Show the logs if it failed
+        if: failure()
+        working-directory: backend
+        run: docker compose logs --no-color --tail 200
+
+      - name: Stop and remove everything
+        if: always()
+        working-directory: backend
+        run: docker compose down -v
+
   image:
     name: Docker image
-    needs: [unit, integration, regression, smoke]
+    needs: [unit, integration, regression, smoke, api]
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -1,19 +1,94 @@
+
 body {
-  background-color: white; /* For browsers that do not support gradients */
-  background: linear-gradient(to bottom, #f8f9fa, white, white, rgb(151, 150, 150));
-    background-attachment: fixed; /*edit*/
+    background-color: white;
+    background: linear-gradient(
+        to bottom,
+        #f8f9fa,
+        white,
+        white,
+        rgb(151, 150, 150)
+    );
+    background-attachment: fixed;
     font-family: Arial, Helvetica, sans-serif, Georgia, Garamond, serif;
 }
 
- .footer{
+.footer {
     text-align: center;
- }
+}
 
- .table_custom { --bs-table-bg: transparent !important;
---bs-table-border-color: transparent !important; }
+.table_custom {
+    --bs-table-bg: transparent !important;
+    --bs-table-border-color: transparent !important;
+}
 
 @font-face {
     font-family: 'Poppins';
-    src: url('/fonts/Poppins/Poppins-Regular.ttf') format('woff');
     src: url('/fonts/Poppins/Poppins-Regular.ttf') format('truetype');
+}
+
+/* Account dashboard */
+
+.account-dashboard {
+    padding-top: 1rem;
+    padding-bottom: 1.5rem;
+}
+
+.account-card {
+    min-width: 0;
+    padding: 1.75rem;
+    background-color: #f7f7f7;
+    border: 1px solid #d9dee3;
+    border-radius: 0.8rem;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.account-card h1,
+.account-card h2,
+.account-card h3 {
+    font-weight: 600;
+}
+
+#acctName,
+#acctEmail {
+    overflow-wrap: anywhere;
+}
+
+.account-card .table {
+    margin-bottom: 0;
+}
+
+.account-card .table th,
+.account-card .table td {
+    padding: 0.7rem 0.55rem;
+    vertical-align: middle;
+}
+
+.account-card .table td {
+    overflow-wrap: anywhere;
+}
+
+.account-card .table .btn {
+    white-space: nowrap;
+}
+
+/* Tablet and smaller screens */
+
+@media (max-width: 991.98px) {
+    .account-card {
+        padding: 1.25rem;
+    }
+}
+
+/* Mobile screens */
+
+@media (max-width: 575.98px) {
+    .account-card {
+        padding: 1rem;
+    }
+
+    .account-card .table th,
+    .account-card .table td {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
 }

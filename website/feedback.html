@@ -59,6 +59,13 @@
             <textarea class="form-control" id="body" rows="3" maxlength="5000" required></textarea>
           </div>
         </div>
+
+        <div class="mb-3" id="contact-box">
+          <div class="mx-auto w-50 text-center">
+            <label for="contact-email" class="form-label">Your email, if you'd like a reply (optional):</label>
+            <input type="email" class="form-control" id="contact-email" maxlength="254" autocomplete="email">
+          </div>
+        </div>
         </form>
 
         <div class="mb-3">
@@ -68,6 +75,19 @@
             <p id="feedback-result" class="mt-2" role="status"></p>
           </div>
         </div> 
+      </div>
+    </div>
+  </div>
+</div>
+
+<br>
+
+<div class="container">
+  <div class="row px-1 gx-5 gy-5">
+    <div class="col-md-12">
+      <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
+        <h2 class="h4">Feedback you've sent</h2>
+        <div id="my-feedback"></div>
       </div>
     </div>
   </div>
@@ -104,7 +124,61 @@ function showSender() {
   }
 }
 
-currentUser().then(me => { senderName = me ? me.displayName : null; showSender(); });
+// Results pages can link here with the computer and app the feedback is about (?computer= or ?computerId=, ?app=, ?os=)
+const params = new URLSearchParams(location.search);
+const about = {
+  computerId: params.get("computer") || params.get("computerId") || undefined,
+  appName: params.get("app") || undefined,
+  os: params.get("os") || undefined
+};
+
+// Feedback this account has sent, with any replies from the team (GET /api/me/feedback)
+const STATUS_TEXT = { new: "Waiting", in_review: "Being looked at", resolved: "Resolved", dismissed: "Closed" };
+async function loadMyFeedback() {
+  const box = document.getElementById("my-feedback");
+  if (!senderName) {
+    box.innerHTML = '<p><a href="login.html">Log in</a> to see feedback you\'ve sent and any replies.</p>';
+    return;
+  }
+  try {
+    const reports = await api("GET", "/api/me/feedback");
+    if (reports.length === 0) { box.textContent = "Nothing yet."; return; }
+    box.replaceChildren(...reports.map(r => {
+      const card = document.createElement("div");
+      card.className = "card mb-2";
+      const body = document.createElement("div");
+      body.className = "card-body";
+      const title = document.createElement("strong");
+      title.textContent = r.subject;
+      const status = document.createElement("span");
+      status.className = "badge bg-secondary ms-2";
+      status.textContent = STATUS_TEXT[r.status] || r.status;
+      const text = document.createElement("p");
+      text.className = "mb-1";
+      text.textContent = r.message;
+      body.append(title, status, text);
+      for (const reply of r.replies || []) {
+        const div = document.createElement("div");
+        div.className = "border-start ps-2 mt-2";
+        const who = document.createElement("small");
+        who.textContent = reply.from + " replied:";
+        div.append(who, document.createElement("br"), reply.body);
+        body.append(div);
+      }
+      card.append(body);
+      return card;
+    }));
+  } catch (error) {
+    box.textContent = error.message || "Could not load your feedback.";
+  }
+}
+
+currentUser().then(me => {
+  senderName = me ? me.displayName : null;
+  showSender();
+  document.getElementById("contact-box").hidden = !!senderName;   // replies go to the account instead
+  loadMyFeedback();
+});
 
 document.getElementById("feedback-form").addEventListener("submit", async event => {
   event.preventDefault();
@@ -127,21 +201,27 @@ document.getElementById("feedback-form").addEventListener("submit", async event 
     senderName = null;
     sendWithoutAccount = true;
     showSender();
+    document.getElementById("contact-box").hidden = false;
+    loadMyFeedback();
     result.textContent = "Your login has ended. Log in again to send this from your account, "
         + "or press Submit again to send it without your account.";
     button.disabled = false;
     return;
   }
   try {
+    const contactEmail = document.getElementById("contact-email").value.trim();
     const sent = await api("POST", "/api/feedback", {
       category: document.getElementById("feedback-category").value,
       subject,
       message,
-      pageUrl: location.pathname
+      pageUrl: location.pathname,
+      ...about,
+      contactEmail: !senderName && contactEmail ? contactEmail : undefined
     });
     form.reset();
     sendWithoutAccount = false;
     result.textContent = "Feedback sent. Reference #" + sent.feedbackId + ".";
+    loadMyFeedback();
   } catch (error) {
     result.textContent = error.message || "Could not send feedback. Please try again.";
   } finally {

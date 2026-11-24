@@ -56,7 +56,7 @@ document.getElementById("submissions").innerHTML = page.items.map(s => `
 <td>${esc(s.status)}${s.computerId ? " as " + esc(s.computerId) : ""}
 </td>
 <td>${s.issueCount}</td>
-<td>${s.status === "imported" ? "" : `<a href="hardware-form.html?
+<td>${s.status === "imported" ? "" : `<a href="add-hardware-form.html?
 id=${s.submissionId}">Edit</a>`}</td>
 </tr>`).join("");
 } catch (err) { showError(err); }

@@ -14,7 +14,7 @@ How the project is tested: the kinds of test, where each lives, how to run it, a
 | **API checks** | The running app, from the outside: access rules, bad and hostile input, sessions, CSRF and CORS, the website's files and API calls, failed writes, restarts and a database outage | `tests/api` | Start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v` | API checks | In place (29 checks) |
 | **Security scanning** | No secrets (API keys, passwords, tokens) are committed; libraries and tools are kept up to date | gitleaks with `.gitleaks.toml`; Dependabot with `.github/dependabot.yml` | Secret scan: in CI. Dependabot: GitHub, weekly | Secret scan (and Dependabot's own pull requests) | In place |
 | **System** | The finished app works as a whole, as delivered (Docker, full data) | `tests/system` | | | Planned |
-| **End-to-end** | A user can complete tasks through the website in a real browser | `tests/e2e` | | | Planned |
+| **End-to-end** | A user can complete the main workflows (the ones in the demo) through the website in a real browser, with no script or server errors | `tests/e2e` (Playwright) | Start the app (`docker compose up -d` in `backend`), install the tools once (see `tests/e2e/README.md`), then in `tests/e2e`: `python -m unittest -v` | End-to-end tests (in Chromium, Firefox and WebKit) | In place (47 tests) |
 | **Performance** | One user at a time: logins, searches and writes are fast enough (test plan T8-08 to T8-10) | `tests/performance/test_speed.py` | Start the app (`docker compose up -d` in `backend`), then in `tests/performance`: `python -m unittest -v test_speed` | Performance tests | In place (3 tests) |
 | **Load** | The app copes with many users at once (test plan T8-12 to T8-19) | `tests/load/locustfile.py` (Locust) | Start the app with Docker, then the command for each test in `tests/load/README.md` | Load tests (T8-14 and T8-17; the rest by hand) | In place |
 
@@ -86,6 +86,23 @@ The **API checks** run the backend test plan's security and resilience tests aut
 
 To run them yourself, start the app (`docker compose up -d` in `backend`), then in `tests/api`: `python -m unittest -v test_access test_input test_sessions test_assets test_contract` (`python3` on a Mac), and `python -m unittest -v test_resilience` for the rest. They take under a minute. Like the smoke test they log in as the demo accounts and add test data, so use them on the demo database, not real data. They need Python 3.9 or later and nothing else. Set `API_BASE` to check another address.
 
+## The end-to-end tests
+
+The **end-to-end tests** drive a real browser (Chromium, Firefox or WebKit, Safari's engine, through Playwright) through the website the way a person would: filling in forms, clicking buttons and reading what the page shows. They follow the workflows shown in the demo video, one file per demo section, so a green run means every workflow in the demo works on that version of the site.
+
+| File | Demo section | What it covers |
+|---|---|---|
+| `test_01_pages.py` | All | Every page opens without errors for a visitor, a user and an admin, and on a phone-sized screen; the header links and the phone menu work |
+| `test_02_check_hardware.py` | 2. Check my hardware | The PC builder (parts that fit, build checks, what the build can run, the storage note, how to upgrade, switching to Linux), finding a pre-built computer; checking with no parts |
+| `test_03_recommendations.py` | 3. Recommendations | Pre-built computers and a PC to build for chosen apps, search by attributes; no apps picked, apps no computer can run |
+| `test_04_accounts.py` | 4. Accounts | Register, log out and in, the account page, adding and removing an app, saving a computer, a build and a wishlist part and removing them, deactivating and reactivating, deleting an account; wrong passwords |
+| `test_05_feedback.py` | 5. Feedback | A user sends feedback, the admin replies and changes its status, the user sees both; internal notes never reach the user; assigning; a visitor's feedback; an empty subject |
+| `test_06_admin.py` | 6. Admin | Paging through users, changing a role, suspending, resetting a password, adding and approving a computer, editing and adding software, finding computers for software, the audit log; ordinary users and visitors kept out |
+
+As well as what each test checks on screen, every test fails if a page throws a script error or the API answers with a server error (5xx), so a broken script is caught even when the page looks fine. They were checked against two real bugs found during the final review: with the account page's old element names put back, the account tests fail, and with the old whole-catalogue storage note put back, the PC builder tests fail.
+
+CI runs them three times, side by side: in Chromium (standing in for Chrome and Edge), Firefox and WebKit (Safari's engine). To run them yourself, start the app (`docker compose up -d` in `backend`), then in `tests/e2e`: `pip install -r requirements.txt` and `python -m playwright install chromium firefox webkit` once, then `python -m unittest -v` (`pip3` and `python3` on a Mac), adding `E2E_BROWSER=firefox` or `E2E_BROWSER=webkit` for the other browsers. They take about two minutes. Like the API checks, they add test data with unique names, so use them on the demo database only; they can be run again and again on it. `HEADED=1` shows the browser window, `E2E_BASE` tests another address, and every test saves a screenshot to `tests/e2e/results/`.
+
 ## Performance and load tests
 
 Both run against the freshly built Docker image with a fresh demo database, like the smoke test, as two CI checks:
@@ -132,7 +149,7 @@ On every pull request, the **Coverage** check combines the unit and integration 
 
 ## In CI
 
-`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test**, **API checks**, **Performance tests**, **Load tests** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
+`.github/workflows/ci.yml` runs every check on every pull request and every push to `main`. A pull request lists them by name: **Unit tests**, **Integration tests**, **Regression tests**, **Coverage**, **Smoke test**, **API checks**, **End-to-end tests**, **Performance tests**, **Load tests** and **Docker image**. If a Java test fails, the run's artifacts include that kind's test reports. A pull request should only be merged when every check is green; protecting `main` on GitHub enforces this.
 
 ## What each feature is tested by
 
@@ -160,8 +177,11 @@ On every pull request, the **Coverage** check combines the unit and integration 
 | Wishlist | `InMemoryWishlistDaoTest` | `SqlWishlistDaoTest`, `WishlistEndpointsTest` |
 | Deactivating and deleting accounts (UK GDPR) | `AccountErasureTest`, `PersonalDetailsRedactorTest`, the `InMemory…DaoTest` classes | `AccountDeletionEndpointsTest`, the `Sql…DaoTest` classes |
 
+The end-to-end tests then check the same features through the website itself; *The end-to-end tests* above lists which file covers which.
+
 ## Limitations
 
+- **The end-to-end tests use browser engines, not the real browsers on every device.** WebKit is Safari's engine but not Safari itself, and the phone check uses a phone-sized screen in a desktop engine, not a real phone. They show the workflows work; they don't check how the pages look, apart from the phone menu.
 - **The PostgreSQL integration tests need Docker.** Without it they're skipped, not failed (they always run in CI).
 - **The Python pipeline's known-build tests need the downloaded BuildCores data,** which isn't in the repository, so they're skipped in CI. The same builds are checked on the Java side by `KnownBuildsTest`, which uses the parts sample in the repository.
 - **Performance and load tests (planned) will run on a GitHub machine or a laptop,** not a production server, so their numbers show relative behaviour (how response times change as load grows), not real-world capacity.

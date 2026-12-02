@@ -236,8 +236,7 @@ return;
 let rows = "";
 for (const c of computers) {
 rows += `<tr>
-<td><a href="computer.html?id=${encodeURIComponent(c.computerId)}">
-${esc(c.brand)} ${esc(c.model)}</a></td>
+<td>${esc(c.brand)} ${esc(c.model)}</td>
 <td>${c.year}</td>
 <td>${esc(c.formFactor)}</td>
 <td>${esc(c.os)}</td>

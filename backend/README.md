@@ -740,7 +740,7 @@ classDiagram
 |---|---|
 | `controller` | HTTP only: reading the request, validation, and choosing the status code |
 | `service` | Rules, for example removing duplicate app names, rejecting unknown ones, and returning 404 for missing computers |
-| `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql`. `InMemoryCatalogueDao` does the same queries in Java |
+| `dao` | Data access. `SqlCatalogueDao` holds the group's SQL from `05_queries.sql` (kept with the group's database documents, not in this repo). `InMemoryCatalogueDao` does the same queries in Java |
 | `dto` | Request and response records. Each response matches one query's `SELECT` list, so no entity class is needed |
 | `model` | Internal records the services work with (`PartRequirement`, `ComputerParts`, `UserAccount`); never returned as-is |
 | `security` | The logged-in user (`AccountPrincipal`), looking accounts up by email for Spring Security, `SessionLogin` (stores a login in the session), `CurrentUser` (checks on every request that the account is still open, and for admin pages that it's still an admin) and `RateLimiter` (the hourly feedback limit) |

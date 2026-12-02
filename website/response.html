@@ -673,13 +673,27 @@ async function renderBuilder(input) {
     out, upgradeBox);
   let sw = null;
 
+  // The backend checks every app, so its storage total covers the whole catalogue.
+  // Replace it with a total for the apps the user picked; showing every app, leave it out.
+  function notesFor(shown) {
+    const notes = (sw.notes || []).filter(n => !n.startsWith("Storage is checked one app at a time"));
+    if (!(mine.checked && wanted.size)) return notes;
+    const needs = shown.filter(a => !/^(Not available|Runs in browser)/.test(a.verdict) && a.storage && a.storage.minGb != null);
+    if (needs.length < 2) return notes;
+    const gb = n => +Number(n).toFixed(2) + " GB";
+    const total = needs.reduce((sum, a) => sum + Number(a.storage.minGb), 0);
+    const have = needs[0].storage.haveGb;
+    return [...notes, "Storage is checked one app at a time. Installed together, these apps need at least " + gb(total)
+      + ", plus room for the operating system" + (have == null ? "." : "; the build has " + gb(have) + ".")];
+  }
+
   function renderSoftware() {
     let apps = sw.apps;
     if (mine.checked && wanted.size) apps = apps.filter(a => wanted.has(a.appName.toLowerCase()));
     const total = apps.length, limited = !expanded && total > 10;
     if (limited) apps = apps.slice(0, 10);
     out.replaceChildren(chipsRow(countVerdicts(apps)),
-      ...(sw.notes || []).map(n => el("p", { class: "small text-muted" }, n)),
+      ...notesFor(apps).map(n => el("p", { class: "small text-muted" }, n)),
       sw.buildVerdict === "won't work" ? errorBox("The parts don't fit together yet, so fix the build check first.") : "",
       simpleTable([
         { label: "App", key: "appName" },

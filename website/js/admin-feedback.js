@@ -357,9 +357,9 @@ function showPrivacyEditor(feedback) {
         },
       );
 
-      result.textContent = "Privacy review completed successfully.";
-
+      // Reloading the queue closes this panel (and the message with it), so say so in the list's status line too
       await reloadQueue();
+      status.textContent = "Privacy review completed successfully. " + status.textContent;
     } catch (error) {
       result.textContent =
         error.message || "Could not complete privacy review.";

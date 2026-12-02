@@ -4,6 +4,8 @@ Demo section 2: a visitor checks hardware they already own.
   - a pre-built computer: find your model, open it and see how it does with your apps
   - unexpected use: submitting the form empty
 """
+import re
+
 from e2e import BrowserTest, expect
 
 # Lewis's demo build, plus a case so nothing is missing. The parts fit, with one note: an H310 board made before the
@@ -75,6 +77,18 @@ class PcBuilder(BrowserTest):
         expect(page.locator("tr", has_text="Overwatch 2")).to_contain_text("Meets")
         page.get_by_label("Operating system").select_option("Linux")
         expect(page.locator("tr", has_text="Overwatch 2")).to_contain_text("Not available on this OS")
+
+    def test_saving_without_logging_in_asks_the_visitor_to_log_in(self):
+        page = self.open_form("check", "builder")
+        self.pick_part("cpu", "9400F", "Intel Core i5 9400F")
+        page.click("#builder-form button[type=submit]")
+        page.wait_for_url("**/response.html")
+        page.locator("div.border.bg-white", has_text="CPU: Intel Core i5 9400F") \
+            .get_by_role("button", name="Add to wishlist").click()
+        expect(page.get_by_text("Log in to save things to your account.")).to_be_visible()
+        page.get_by_role("button", name="Save this build to my account").click()
+        expect(page.get_by_text("Log in to save things to your account.").first).to_be_visible()
+        expect(page.get_by_role("link", name="Go to login").first).to_have_attribute("href", re.compile("login"))
 
     def test_a_part_that_does_not_fit_is_not_offered(self):
         page = self.open_form("check", "builder")

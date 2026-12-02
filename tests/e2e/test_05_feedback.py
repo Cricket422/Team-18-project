@@ -6,7 +6,11 @@ Demo section 5: the feedback loop between a user and the admin.
   - a visitor can send feedback too, leaving an email for a reply
   - unexpected use: sending with the subject left empty
 """
-from e2e import DEMO_ADMIN, DEMO_USER, BrowserTest, expect, unique
+import random
+import re
+import string
+
+from e2e import DEMO_ADMIN, DEMO_USER, TEST_PASSWORD, BrowserTest, expect, unique
 
 
 class FeedbackLoop(BrowserTest):
@@ -19,9 +23,10 @@ class FeedbackLoop(BrowserTest):
         page.click("button[form=feedback-form]")
         expect(page.locator("#feedback-result")).to_contain_text("Feedback sent. Reference #")
 
-    def open_in_admin_queue(self, page, subject):
+    def open_in_admin_queue(self, page, subject, reload=True):
         """The admin queue lists the oldest first, 25 at a time, so keep loading until the report shows."""
-        page.goto("/admin-feedback.html")
+        if reload:
+            page.goto("/admin-feedback.html")
         page.select_option("#queue-status", "all")
         page.fill("#feedback-search", subject)
         row = page.locator("#feedback-rows tr", has_text=subject)
@@ -96,6 +101,36 @@ class FeedbackLoop(BrowserTest):
         expect(detail.get_by_role("button", name="Unassign")).to_be_visible()
         detail.get_by_role("button", name="Unassign").click()
         expect(detail.get_by_role("button", name="Assign to me")).to_be_visible()
+
+    def test_feedback_from_a_deleted_account_is_flagged_for_a_privacy_review(self):
+        # Letters only: deleting the account blanks anything that looks like a phone number, which unique()'s
+        # digits do
+        subject = "E2E GDPR " + "".join(random.choice(string.ascii_lowercase) for _ in range(12))
+        page = self.register(unique("gdpr").replace(" ", ".") + "@example.com", "Alex Example")
+        self.send_feedback(page, subject, "My laptop is wrong. Call me on 07700 900123 or email alex.example@example.com.")
+        page.goto("/account.html")
+        page.click("#delete-account-btn")
+        page.fill("#accountActionPassword", TEST_PASSWORD)
+        page.click("#confirmAccountAction")
+        page.wait_for_url("**/login.html")
+
+        admin = self.log_in(DEMO_ADMIN, page=self.new_page())
+        admin.goto("/admin-feedback.html")
+        admin.locator("#privacy-review-filter").check()
+        self.open_in_admin_queue(admin, subject, reload=False)
+        review = admin.locator("#feedback-detail .privacy-editor")
+        expect(review.get_by_role("heading", name="GDPR Privacy Review")).to_be_visible()
+        message = review.locator("textarea")
+        expect(message).not_to_have_value(re.compile("07700 900123|alex.example@example.com"))   # blanked already
+        message.fill("My laptop's result looks wrong.")
+        admin.once("dialog", lambda dialog: dialog.accept())     # "Have you removed any personal information?"
+        review.get_by_role("button", name="Save and Mark as Privacy Reviewed").click()
+        expect(admin.locator("#feedback-rows tr", has_text=subject)).to_have_count(0)   # off the review list
+
+        admin.locator("#privacy-review-filter").uncheck()        # still in the queue, now reviewed and edited
+        self.open_in_admin_queue(admin, subject, reload=False)
+        expect(admin.locator("#feedback-message")).to_have_text("My laptop's result looks wrong.")
+        expect(admin.locator("#feedback-detail .privacy-editor")).to_have_count(0)
 
     def test_a_visitor_can_send_feedback_with_an_email_for_a_reply(self):
         page = self.page

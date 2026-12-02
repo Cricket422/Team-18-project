@@ -4,7 +4,7 @@ Every page of the website opens without script errors or server errors, for a vi
 """
 from pathlib import Path
 
-from e2e import BASE, BROWSER, DEMO_ADMIN, DEMO_USER, BrowserTest, expect
+from e2e import BASE, BROWSER, DEMO_ADMIN, DEMO_USER, BrowserTest, expect, navigation_abort
 
 PAGES = sorted(p.name for p in (Path(__file__).resolve().parents[2] / "website").glob("*.html"))
 
@@ -38,6 +38,13 @@ class EveryPage(BrowserTest):
                 self.page.wait_for_url("**/" + address)
                 self.page.go_back()
 
+    def test_the_footer_links_to_the_privacy_policy(self):
+        self.page.goto("/index.html")
+        self.page.locator("footer").get_by_role("link", name="Privacy Policy").click()
+        self.page.wait_for_url("**/information.html")
+        expect(self.page.get_by_role("heading", name="Privacy Policy")).to_be_visible()
+        expect(self.page.get_by_role("heading", name="Terms of Service")).to_be_visible()
+
 
 class OnAPhone(BrowserTest):
     """The same pages on a phone-sized screen (an iPhone 13's size; touch and the phone's browser name too, except
@@ -51,7 +58,8 @@ class OnAPhone(BrowserTest):
         context = self.browser.new_context(**device, base_url=BASE)
         page = context.new_page()
         page.problems = []
-        page.on("pageerror", lambda e: page.problems.append(f"script error on {page.url}: {e}"))
+        page.on("pageerror", lambda e: None if navigation_abort(e) else
+                page.problems.append(f"script error on {page.url}: {e}"))
         self.addCleanup(context.close)
         self.addCleanup(self.check_no_problems, page)
         return page

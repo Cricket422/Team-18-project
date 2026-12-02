@@ -170,7 +170,7 @@ Then open http://localhost:8080/index.html. Use the Docker set-up to see the ful
 | Smoke test (8 checks) | Start the app, then from the top folder: `python tests/smoke/smoke_test.py` | Python 3.9+ |
 | API checks | Start the app, then in `tests/api`: `python -m unittest -v test_access test_input test_sessions test_assets test_contract` | Python 3.9+ |
 | Performance tests | Start the app, then in `tests/performance`: `python -m unittest -v test_speed` | Python 3.9+ |
-| End-to-end tests (47 browser tests of the main workflows) | Start the app, then in `tests/e2e`: `pip install -r requirements.txt` and `python -m playwright install chromium firefox webkit` (once), then `python -m unittest -v` (add `E2E_BROWSER=firefox` or `webkit` for the other browsers) | Python 3.9+ and Playwright (installed by those commands) |
+| End-to-end tests (54 browser tests of the main workflows) | Start the app, then in `tests/e2e`: `pip install -r requirements.txt` and `python -m playwright install chromium firefox webkit` (once), then `python -m unittest -v` (add `E2E_BROWSER=firefox` or `webkit` for the other browsers) | Python 3.9+ and Playwright (installed by those commands) |
 
 On macOS and Linux, use `python3` and `pip3` instead of `python` and `pip`. The Python tests add test data, so run them on the sample database, not real data. All of these also run automatically on GitHub Actions for every pull request. `TESTING.md` describes every kind of test, `tests/e2e/README.md` explains the end-to-end tests, and `tests/load/README.md` explains the Locust load tests.
 

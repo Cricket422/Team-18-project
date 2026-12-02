@@ -113,6 +113,59 @@ class SuspendUser(BrowserTest):
         self.log_in((email, TEST_PASSWORD), page=other)
 
 
+class EditAndDeleteUser(BrowserTest):
+
+    new_user = ManageUsers.new_user
+
+    def open_user(self, page, email):
+        page.goto("/admin-users.html")
+        page.fill("#user-query", email)
+        page.locator("#user-search button[type=submit]").click()
+        page.get_by_role("button", name="View user: " + email).click()
+
+    def test_edit_a_users_name_and_email(self):
+        email, _ = self.new_user()
+        new_name = "Renamed Member"
+        new_email = "renamed." + email
+        page = self.log_in(DEMO_ADMIN)
+        self.open_user(page, email)
+        expect(page.locator("#edit-user-name")).to_have_value("Member")
+        page.fill("#edit-user-name", new_name)
+        page.fill("#edit-user-email", new_email)
+        page.get_by_role("button", name="Save name and email").click()
+        expect(page.locator("#user-status")).to_contain_text("Profile saved.")
+
+        self.log_in((new_email, TEST_PASSWORD), page=self.new_page())   # the user now logs in with the new email
+        self.open_user(page, new_email)
+        expect(page.locator("#edit-user-name")).to_have_value(new_name)
+
+    def test_delete_a_user_permanently(self):
+        email, user_id = self.new_user()
+        page = self.log_in(DEMO_ADMIN)
+        self.open_user(page, email)
+        page.once("dialog", lambda dialog: dialog.accept())     # "This action CANNOT be undone."
+        page.click("#delete-user-btn")
+        expect(page.locator("#user-status")).to_contain_text(f"Account #{user_id} has been permanently deleted.")
+
+        other = self.new_page()
+        other.goto("/login.html")
+        other.fill("#user-email", email)
+        other.fill("#PasswordLogin", TEST_PASSWORD)
+        other.click("#user-login-form button[type=submit]")
+        expect(other.locator("#user-login-form [role=status]")).to_have_text("Email or password is incorrect")
+
+    def test_cancelling_the_delete_keeps_the_user(self):
+        email, _ = self.new_user()
+        page = self.log_in(DEMO_ADMIN)
+        self.open_user(page, email)
+        page.once("dialog", lambda dialog: dialog.dismiss())    # the admin changes their mind
+        page.click("#delete-user-btn")
+        page.goto("/admin-users.html")
+        page.fill("#user-query", email)
+        page.locator("#user-search button[type=submit]").click()
+        expect(page.locator("#UsersTable tr", has_text=email)).to_have_count(1)
+
+
 class ResetPassword(BrowserTest):
 
     new_user = ManageUsers.new_user
@@ -190,6 +243,49 @@ class EditSoftware(BrowserTest):
         page.once("dialog", lambda dialog: dialog.accept())
         page.click("#deleteButton")
         page.wait_for_url("**/software-submissions.html")
+
+
+# A complete new app, as the admin would type it into add-software-form.html: runs on Windows only
+NEW_APP = {
+    "category": "Creative", "appType": "Desktop app", "sourceUrl": "https://example.com/paint-studio/requirements",
+    "platforms.0.availability": "Native", "platforms.0.osVersions": "Windows 10 or later (64-bit)",
+    "platforms.0.minOsVersion": "10", "platforms.0.minimum.cpuComponentIds.0": "cpu-i5-8350u",
+    "platforms.0.minimum.cpuCores": "4", "platforms.0.minimum.ramGb": "8", "platforms.0.minimum.storageGb": "4",
+    "platforms.0.recommended.ramGb": "16", "platforms.0.recommended.storageGb": "10",
+    "platforms.1.availability": "Not available", "platforms.2.availability": "Not available",
+}
+
+
+class AddSoftware(BrowserTest):
+
+    def test_a_complete_new_app_is_approved_for_the_next_export(self):
+        name = unique("E2E Paint Studio")
+        page = self.log_in(DEMO_ADMIN)
+        page.goto("/add-software-form.html")
+        expect(page.locator("[data-field='category'] option[value=Creative]")).to_be_attached()
+        page.locator("[data-field='appName']").fill(name)
+        for field, value in NEW_APP.items():
+            box = page.locator(f"[data-field='{field}']")
+            if box.evaluate("e => e.tagName") == "SELECT":
+                box.select_option(value)
+            else:
+                box.fill(value)
+        page.get_by_role("button", name="Save draft").click()
+        page.wait_for_url("**/add-software-form.html?id=*")
+        expect(page.locator("#issues")).to_contain_text("Ready to approve.")
+        entry_id = page.url.split("id=")[1]
+
+        page.click("#approveButton")
+        expect(page.locator("#issues")).to_contain_text("Approved: it will be in the next export.")
+        page.goto("/software-submissions.html")
+        expect(page.locator("#submissions")).to_contain_text(name)
+
+        # Tidy up: delete the entry so it isn't exported
+        page.goto(f"/add-software-form.html?id={entry_id}")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.click("#deleteButton")
+        page.wait_for_url("**/software-submissions.html")
+        expect(page.locator("#submissions")).not_to_contain_text(name)
 
 
 class AddHardware(BrowserTest):

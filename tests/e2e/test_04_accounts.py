@@ -71,7 +71,9 @@ class AccountPage(BrowserTest):
         expect(page.locator("#ComputersTable")).to_contain_text("Old work laptop")
         expect(page.locator("#SoftwareTable")).to_contain_text("Microsoft Word")
         expect(page.locator("#WishlistTable")).to_contain_text("Fractal Design Meshify C")
-        expect(page.locator("#BuildsTable")).to_contain_text("Gaming PC idea")
+        build = page.locator("#BuildsTable tr", has_text="Gaming PC idea")
+        expect(build.locator(".badge").first).to_have_text("works")          # its parts are checked again
+        expect(build).to_contain_text("AMD Ryzen 7 7800X3D")
 
     def test_add_and_remove_an_app(self):
         page = self.log_in(DEMO_USER)

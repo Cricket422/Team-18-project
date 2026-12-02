@@ -35,6 +35,14 @@ def unique(prefix):
     return f"{prefix} {time.strftime('%H%M%S')}-{time.time_ns() % 100_000}"
 
 
+def navigation_abort(error):
+    """WebKit (Safari's engine) reports the site's own requests that are cancelled because the test moved to another
+    page as "Fetch API cannot load ... due to access control checks". Chromium and Firefox cancel them silently, and
+    a person never sees it, so it isn't a fault in the site. Any other error still fails the test."""
+    text = str(error)
+    return BROWSER == "webkit" and "due to access control checks" in text and BASE.split("//", 1)[1] + "/api/" in text
+
+
 class BrowserTest(unittest.TestCase):
     """Base class: self.page is a new browser tab, logged out, for every test."""
 
@@ -59,7 +67,8 @@ class BrowserTest(unittest.TestCase):
         context = self.browser.new_context(viewport={"width": 1280, "height": 900}, base_url=BASE)
         page = context.new_page()
         page.problems = []
-        page.on("pageerror", lambda e: page.problems.append(f"script error on {page.url}: {e}"))
+        page.on("pageerror", lambda e: None if navigation_abort(e) else
+                page.problems.append(f"script error on {page.url}: {e}"))
         page.on("response", lambda r: page.problems.append(f"server error {r.status} from {r.request.method} {r.url}")
                 if r.status >= 500 else None)
         self.addCleanup(context.close)

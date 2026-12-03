@@ -18,7 +18,7 @@
       <div class="p-4 shadow-4 rounded-3 border border-dark h-100" style="background-color: rgb(241, 241, 241);">
   <h1>Software submissions</h1>
 <div id="message"></div>
-<select id="statusFilter" class="form-select mb-3" style="max-width: 200px">
+<select id="statusFilter" aria-label="Show submissions that are" class="form-select mb-3" style="max-width: 200px">
 <option value="all">All</option><option value="draft">Drafts</option>
 <option value="approved">Approved</option><option
 value="imported">Imported</option>
@@ -33,7 +33,7 @@ value="imported">Imported</option>
 entries for the pipeline</button>
 <h2 class="h5 mt-4">Change an app that's already in the catalogue</h2>
 <div class="d-flex gap-2" style="max-width: 500px">
-<select id="appPicker" class="form-select"></select>
+<select id="appPicker" class="form-select" aria-label="App to change"></select>
 <button id="editAppButton" class="btn btn-outline-primary">Edit</button>
 </div>
       </div>

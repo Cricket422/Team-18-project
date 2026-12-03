@@ -24,7 +24,7 @@ class BadInput(unittest.TestCase):
         """T7-07: broken JSON and the wrong content type are refused with a JSON error, and nothing is created."""
         c = Client()
         cases = {
-            "truncated JSON": c.request("POST", "/api/auth/register", raw=b'{"email": "api-check-bad@example.com", "password": ',
+            "truncated JSON": c.request("POST", "/api/auth/register", raw=b'{"email": "api-check-bad-json@example.com", "password": ',
                                         headers={"Content-Type": "application/json"}),
             "text/plain body": c.request("POST", "/api/auth/register", raw=b"email=x&password=y",
                                          headers={"Content-Type": "text/plain"}),
@@ -35,7 +35,9 @@ class BadInput(unittest.TestCase):
             with self.subTest(case=label):
                 self.assertIn(r.status, (400, 415))
                 self.assertTrue(r.is_problem(), r.text[:200])
-        self.assertEqual(admin().get("/api/admin/users?q=api-check-bad").json()["total"], 0)
+        # "bad-json" can't appear in the other checks' random emails (api-check-<10 hex characters>), so a match
+        # here can only be an account the broken request created
+        self.assertEqual(admin().get("/api/admin/users?q=api-check-bad-json").json()["total"], 0)
 
     def test_t7_08_missing_fields_and_wrong_types_are_400(self):
         """T7-08: missing fields, wrong types and nulls are refused with a 400 naming the problem, never a 500."""

@@ -4,7 +4,7 @@
     <script src="js/script.js"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
+    <title>Add Software</title>
     <link rel="stylesheet" href="CSS/bootstrap.min.css">
     <link rel="stylesheet" href="CSS/style.css">
       <script src="js/bootstrap.min.js"></script>
@@ -81,7 +81,7 @@ function requirementBoxes(i, side) {
 const f = name => `platforms.${i}.${side}.${name}`;
 const parts = type => [0, 1, 2].map(n => box(n === 0 ? "" : "or", `${f(type
 + "ComponentIds")}.${n}`,
-`list="${type}List" placeholder="Type to search, e.g. ${type === "cpu"
+`list="${type}List" aria-label="${side === "minimum" ? "Minimum" : "Recommended"} ${type.toUpperCase()}, choice ${n + 1}" placeholder="Type to search, e.g. ${type === "cpu"
 ? "i5-8400" : "GTX 1060"}"`)).join("");
 return `
 <div class="col-md-6">

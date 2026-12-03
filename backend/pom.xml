@@ -13,7 +13,7 @@
 
     <groupId>com.groupproject</groupId>
     <artifactId>hardware-api</artifactId>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <name>hardware-api</name>
     <description>REST API for the hardware recommendation website</description>
 

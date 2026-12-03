@@ -31,7 +31,7 @@ window.onload = function () {
         <footer>
             <div class="row">
                 <div class="col-lg-12">
-                    <p style='font-family: Garamond';>Hardware E-Waste Website - Group 18 - 2026 - <a href="information.html">Privacy Policy</a></p>
+                    <p style='font-family: Garamond';>Recompute - Group 18 - 2026 - <a href="information.html">Privacy Policy</a></p>
                 </div>
             </div>
         </footer>

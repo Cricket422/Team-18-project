@@ -10,10 +10,16 @@ import random
 import re
 import string
 
-from e2e import DEMO_ADMIN, DEMO_USER, TEST_PASSWORD, BrowserTest, expect, unique
+from e2e import DEMO_ADMIN, TEST_PASSWORD, BrowserTest, expect, unique
 
 
 class FeedbackLoop(BrowserTest):
+    """Each test sends feedback from a new account: feedback is limited to 10 an hour per account (and per network
+    address for visitors), so running the tests again soon after, as the demo user, would hit the limit."""
+
+    def new_user(self, name="Feedback tester"):
+        email = unique(name).replace(" ", ".").lower() + "@example.com"
+        return self.register(email, name)
 
     def send_feedback(self, page, subject, message):
         page.goto("/feedback.html")
@@ -44,9 +50,9 @@ class FeedbackLoop(BrowserTest):
         subject = unique("E2E report")
         reply = "Thanks, we're looking into it. (" + subject + ")"
 
-        sam = self.log_in(DEMO_USER)
+        sam = self.new_user("Sam Tester")
         sam.goto("/feedback.html")
-        expect(sam.locator("#feedback-sender")).to_have_text("Sending as Sam.")
+        expect(sam.locator("#feedback-sender")).to_have_text("Sending as Sam Tester.")
         self.send_feedback(sam, subject, "The results page shows the wrong verdict for my laptop.")
         mine = sam.locator("#my-feedback")
         expect(mine).to_contain_text(subject)
@@ -74,7 +80,7 @@ class FeedbackLoop(BrowserTest):
     def test_an_internal_note_is_never_shown_to_the_user(self):
         subject = unique("E2E private")
         note = "Internal only: probably a data error in the catalogue. (" + subject + ")"
-        sam = self.log_in(DEMO_USER)
+        sam = self.new_user()
         self.send_feedback(sam, subject, "Something looks wrong.")
 
         admin = self.log_in(DEMO_ADMIN, page=self.new_page())
@@ -93,7 +99,7 @@ class FeedbackLoop(BrowserTest):
 
     def test_the_admin_can_assign_feedback_to_themselves(self):
         subject = unique("E2E assign")
-        self.send_feedback(self.log_in(DEMO_USER), subject, "Please take a look.")
+        self.send_feedback(self.new_user(), subject, "Please take a look.")
         admin = self.log_in(DEMO_ADMIN, page=self.new_page())
         self.open_in_admin_queue(admin, subject)
         detail = admin.locator("#feedback-detail")
@@ -141,7 +147,7 @@ class FeedbackLoop(BrowserTest):
         self.send_feedback(page, unique("Visitor report"), "Please add the Dell Latitude 5490.")
 
     def test_sending_with_an_empty_subject_is_stopped(self):
-        page = self.log_in(DEMO_USER)
+        page = self.new_user()
         page.goto("/feedback.html")
         page.select_option("#feedback-category", "suggestion")
         page.fill("#body", "A message with no subject.")

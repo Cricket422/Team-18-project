@@ -46,6 +46,11 @@ with a server error (5xx)**.
 Every test saves a screenshot of each page as it left it to `tests/e2e/results/` (ignored by Git). When a test
 fails, its screenshot shows what the page looked like.
 
+Sending feedback is limited to 10 an hour per account and per network address (see `FEEDBACK_MAX_PER_HOUR` in the
+main README). The tests send feedback from new accounts, so they don't run into this, apart from the one visitor
+test: if you run the whole suite many times within an hour, restart the app (or start it with
+`FEEDBACK_MAX_PER_HOUR=100`) first.
+
 The tests log in as the demo accounts and add test data (new accounts, feedback, saved items), so run them against
 the sample database only, never real data. Every name they create is unique, so they can be run again and again on
 the same database; `docker compose down -v` and `up -d` resets it.

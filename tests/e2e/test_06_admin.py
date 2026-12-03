@@ -201,6 +201,8 @@ class FindComputersForSoftware(BrowserTest):
         page = self.log_in(DEMO_ADMIN)
         page.goto("/admin-hard-software.html")
         page.get_by_role("button", name="Office").click()           # open the Office category
+        expect(page.get_by_label("Microsoft Word")).to_be_visible()
+        expect(page.locator(".collapsing")).to_have_count(0)        # let it finish opening, or the tick can be lost
         page.get_by_label("Microsoft Word").check()
         page.get_by_role("button", name="Find computers").click()
         rows = page.locator("#appForm ~ * table tbody tr, table tbody tr")

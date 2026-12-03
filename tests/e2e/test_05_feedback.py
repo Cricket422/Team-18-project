@@ -125,6 +125,7 @@ class FeedbackLoop(BrowserTest):
         message.fill("My laptop's result looks wrong.")
         admin.once("dialog", lambda dialog: dialog.accept())     # "Have you removed any personal information?"
         review.get_by_role("button", name="Save and Mark as Privacy Reviewed").click()
+        expect(admin.locator("#feedback-status")).to_contain_text("Privacy review completed successfully.")
         expect(admin.locator("#feedback-rows tr", has_text=subject)).to_have_count(0)   # off the review list
 
         admin.locator("#privacy-review-filter").uncheck()        # still in the queue, now reviewed and edited

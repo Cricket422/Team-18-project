@@ -70,7 +70,11 @@ class PcBuilder(BrowserTest):
         expect(page.get_by_role("heading", name="Upgrades for Overwatch 2")).to_be_visible()
         expect(page.get_by_text("This build already meets Overwatch 2's minimum spec: no upgrade needed.")).to_be_visible()
         page.get_by_label("Aim for").select_option(label="to run it well (recommended)")
-        expect(page.get_by_text("Overwatch 2's recommended spec")).to_be_visible()     # the panel updates
+        # Overwatch 2 lists no recommended CPU, so the panel says so rather than claiming the recommended spec is
+        # met, which would contradict the "Meets minimum" beside it
+        expect(page.get_by_text("This build meets everything Overwatch 2 recommends. It doesn't list a recommended "
+                                "CPU, so that is checked against the minimum")).to_be_visible()
+        expect(page.get_by_text("already meets Overwatch 2's recommended spec")).to_have_count(0)
 
     def test_switching_to_linux_rechecks_the_apps(self):
         page = self.check_build(["Overwatch 2"])

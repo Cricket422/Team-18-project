@@ -706,7 +706,7 @@ async function renderBuilder(input) {
                 upgradesPanel(a.appName, osSel.value, body, upgradeBox);
               } }, "How to upgrade") },
       ], apps),
-      limited ? el("button", { type: "button", class: "btn btn-outline-secondary btn-sm", onclick: () => { expanded = true; renderSoftware(); } }, "Show all " + total + " apps") : null);
+      limited ? el("button", { type: "button", class: "btn btn-outline-secondary btn-sm", onclick: () => { expanded = true; renderSoftware(); } }, "Show all " + total + " apps") : "");
   }
   async function loadSoftware() {
     out.replaceChildren(loading("Checking…"));

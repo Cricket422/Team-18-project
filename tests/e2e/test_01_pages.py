@@ -64,12 +64,14 @@ class OnAPhone(BrowserTest):
         self.addCleanup(self.check_no_problems, page)
         return page
 
-    def test_every_page_opens_on_a_phone(self):
+    def test_every_page_opens_on_a_phone_without_scrolling_sideways(self):
         for name in PAGES:
             with self.subTest(page=name):
                 self.page.goto("/" + name)
                 expect(self.page.locator("footer")).to_contain_text("Group 18")
                 self.page.wait_for_timeout(500)
+                wider = self.page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                self.assertLessEqual(wider, 0, f"{name} is {wider}px wider than the screen")
 
     def test_the_menu_button_opens_the_header_links(self):
         self.page.goto("/index.html")

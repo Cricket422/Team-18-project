@@ -251,3 +251,11 @@ body {
   }
 
 }
+
+/* Phones: the "row gx-5" layouts' wide gutter (3rem) pulled them 0.75rem past each edge of the page, so every page
+   scrolled sideways slightly. Below the md breakpoint the columns stack anyway, so use Bootstrap's standard gutter. */
+@media (max-width: 767.98px) {
+  .row.gx-5 {
+    --bs-gutter-x: 1.5rem;
+  }
+}

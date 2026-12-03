@@ -195,6 +195,21 @@ class PcBuildUpgradeEndpointsTest {
                 .andExpect(jsonPath("$.message").value("Microsoft Word runs in a web browser on Linux, so it doesn't need any upgrade."));
     }
 
+    // Bug fixed: for an app with no recommended figure for a part, the build was said to "already meet the
+    // recommended spec", while the software check rated that part (and the build) "Meets minimum".
+    @RegressionTest
+    @Test
+    void noRecommendedFigure_saysSoInsteadOfClaimingTheRecommendedSpec() throws Exception {
+        upgrades(build(CPU, BOARD, RAM_32, GPU, PSU, ", \"app\": \"Microsoft Word\", \"target\": \"recommended\""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdictNow").value("Meets minimum"))
+                .andExpect(jsonPath("$.parts[*].upgradeNeeded", everyItem(is(false))))
+                .andExpect(jsonPath("$.message", containsString("Microsoft Word recommends. It doesn't list a recommended")))
+                .andExpect(jsonPath("$.message", containsString("RAM")))
+                .andExpect(jsonPath("$.message", containsString("no upgrade needed")))
+                .andExpect(jsonPath("$.message", not(containsString("already meets"))));
+    }
+
     @Test
     void theMinimumTarget_isNamedInTheMessage() throws Exception {
         upgrades(build(CPU, BOARD, RAM_32, GPU, PSU, ", \"app\": \"" + FLIGHT_SIM + "\", \"target\": \"minimum\""))

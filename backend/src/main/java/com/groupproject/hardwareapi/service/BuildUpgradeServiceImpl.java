@@ -89,9 +89,19 @@ public class BuildUpgradeServiceImpl implements BuildUpgradeService {
         List<String> toUpgrade = advice.stream().filter(BuildPartUpgrade::upgradeNeeded)
                 .map(p -> IN_A_SENTENCE.get(p.slot())).toList();
         String level = ctx.recommended() ? "recommended" : "minimum";
-        String message = toUpgrade.isEmpty()
-                ? "This build already meets " + req.appName() + "'s " + level + " spec: no upgrade needed."
-                : "To meet " + req.appName() + "'s " + level + " spec, upgrade the " + and(toUpgrade) + ".";
+        List<String> noFigure = ctx.recommended() ? partsWithNoRecommendedFigure(now) : List.of();
+        String message;
+        if (!toUpgrade.isEmpty()) {
+            message = "To meet " + req.appName() + "'s " + level + " spec, upgrade the " + and(toUpgrade) + ".";
+        } else if (!noFigure.isEmpty()) {
+            // Don't claim the recommended spec is met for a part the app gives no recommended figure for: the
+            // software check rates that part "Meets minimum", and the two must agree
+            message = "This build meets everything " + req.appName() + " recommends. It doesn't list a recommended "
+                    + and(noFigure) + ", so " + (noFigure.size() == 1 ? "that is" : "those are")
+                    + " checked against the minimum, which this build meets: no upgrade needed.";
+        } else {
+            message = "This build already meets " + req.appName() + "'s " + level + " spec: no upgrade needed.";
+        }
         return new BuildUpgradeAdvice(req.appName(), os, target, now.verdict(), advice, message);
     }
 
@@ -392,6 +402,28 @@ public class BuildUpgradeServiceImpl implements BuildUpgradeService {
     private static String join(String a, String b) {
         String s = Stream.of(a, b).filter(x -> x != null).collect(Collectors.joining(", "));
         return s.isEmpty() ? null : s;
+    }
+
+    /** The parts rated "Meets minimum" only because the app gives no recommended figure for them, in a sentence. */
+    private static List<String> partsWithNoRecommendedFigure(BuildAppCheck now) {
+        List<String> parts = new ArrayList<>();
+        if (onlyMinimum(now.cpu().verdict(), now.cpu().recScore() == null)) {
+            parts.add(IN_A_SENTENCE.get("cpu"));
+        }
+        if (onlyMinimum(now.gpu().verdict(), now.gpu().recScore() == null && now.gpu().recVramGb() == null)) {
+            parts.add(IN_A_SENTENCE.get("gpu"));
+        }
+        if (onlyMinimum(now.ram().verdict(), now.ram().recGb() == null)) {
+            parts.add(IN_A_SENTENCE.get("ram"));
+        }
+        if (onlyMinimum(now.storage().verdict(), now.storage().recGb() == null)) {
+            parts.add(IN_A_SENTENCE.get("storage"));
+        }
+        return parts;
+    }
+
+    private static boolean onlyMinimum(String verdict, boolean noRecommendedFigure) {
+        return noRecommendedFigure && PartChecks.MEETS_MINIMUM.equals(verdict);
     }
 
     private static String and(List<String> items) {
